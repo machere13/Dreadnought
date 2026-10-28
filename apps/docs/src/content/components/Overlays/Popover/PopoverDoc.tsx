@@ -7,6 +7,8 @@ import { PopoverControlledDemo } from './PopoverControlledDemo.tsx';
 import controlledCode from './PopoverControlledDemo.tsx?raw';
 import { PopoverPlacementDemo } from './PopoverPlacementDemo.tsx';
 import placementCode from './PopoverPlacementDemo.tsx?raw';
+import { PopoverComboboxDemo } from './PopoverComboboxDemo.tsx';
+import comboboxCode from './PopoverComboboxDemo.tsx?raw';
 
 export const popoverDoc: ComponentDoc = {
   ...getCatalogDoc('popover'),
@@ -18,7 +20,7 @@ export const popoverDoc: ComponentDoc = {
   adapterDescription:
     'PopoverAdapter управляет раскрытием, позиционированием и фокусом без оформления. Использует native Popover API для верхнего слоя; контролируемое open остаётся решением родителя.',
   logicDescription:
-    'usePopover возвращает triggerProps, contentProps, open, show() и close(). getPopoverState из core задаёт доступную связь между кнопкой и немодальной панелью, а getTooltipPosition рассчитывает положение без привязки к React.',
+    'usePopover возвращает triggerProps, contentProps, open, show() и close(). Для своей панели доступны useAnchoredPopover (положение и native top layer) и useDismissableLayer (клик снаружи, уход фокуса, Escape и вложенность). Передайте anchor/popup refs обоим хукам, popover="manual" и position: fixed; onDismiss запрашивает закрытие, а возврат фокуса остаётся задачей вашей композиции. При переопределении onBlur вызывайте полученный обработчик после своего. Для готового Combobox используйте useSelect: он сохраняет фокус в поле, поиск и форму. Портал через createPortal необязателен: native top layer уже выводит панель поверх контейнеров.',
   notes: [
     <>При открытии фокус переходит на первый доступный элемент или саму панель.</>,
     <>Escape и close() возвращают его на кнопку; Tab свободно выходит наружу.</>,
@@ -54,6 +56,14 @@ export const popoverDoc: ComponentDoc = {
         'Откройте панель сверху справа или вариант справа без стрелки. placement задаёт предпочтительное положение; при нехватке места оно корректируется автоматически. Закройте панель повторным нажатием или Escape.',
       demo: <PopoverPlacementDemo />,
       code: placementCode,
+    },
+    {
+      id: 'popover-combobox',
+      title: 'Свой Combobox внутри панели',
+      description:
+        'Откройте панель и найдите участника. Список рендерится через createPortal вне панели; выбор не закрывает родителя. Стрелки пропускают Бориса. Первый Escape закрывает список, второй — панель и возвращает фокус на кнопку. Input, список, поиск, клавиатура и форма собраны через публичные импорты без копирования обработчиков.',
+      demo: <PopoverComboboxDemo />,
+      code: comboboxCode,
     },
   ],
 };

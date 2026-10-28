@@ -20,6 +20,7 @@ import type { KeyboardEvent, ChangeEvent, FocusEvent, FormEvent, MouseEvent } fr
 import type { SelectAdapterProps } from './SelectAdapter.types.ts';
 import { useFieldValue } from '../../shared/useFieldValue.ts';
 import { useAnchoredPopover } from '../../shared/useAnchoredPopover.ts';
+import { useDismissableLayer } from '../../shared/useDismissableLayer.ts';
 
 const empty: string[] = [];
 export function useSelect(props: SelectAdapterProps) {
@@ -248,24 +249,14 @@ export function useSelect(props: SelectAdapterProps) {
     pointAtCenter: false,
     arrow: false,
   });
-  useEffect(() => {
-    const document = root.current?.ownerDocument;
-    if (!open || !document) {
-      return;
-    }
-    function outside(event: PointerEvent) {
-      const path = event.composedPath();
-      if (
-        !event.defaultPrevented &&
-        !path.includes(root.current!) &&
-        !path.includes(popup.current!)
-      ) {
-        close();
-      }
-    }
-    document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
-  }, [open]);
+  useDismissableLayer({
+    open,
+    anchor: root,
+    popup,
+    onDismiss: close,
+    dismissOnEscape: false,
+    dismissOnFocusOutside: false,
+  });
   useEffect(() => {
     if (props.disabled) {
       setLocalExpanded(false);
@@ -391,7 +382,11 @@ export function useSelect(props: SelectAdapterProps) {
 
   function handleRootBlur(event: FocusEvent<HTMLDivElement>) {
     slotProps.root?.onBlur?.(event);
-    if (!event.defaultPrevented && !event.currentTarget.contains(event.relatedTarget)) {
+    if (
+      !event.defaultPrevented &&
+      !event.currentTarget.contains(event.relatedTarget) &&
+      !popup.current?.contains(event.relatedTarget)
+    ) {
       select.close();
     }
   }

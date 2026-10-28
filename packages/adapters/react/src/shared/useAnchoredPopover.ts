@@ -4,7 +4,7 @@ import { getTooltipPosition } from '@dreadnought/core';
 import type { TooltipPlacement } from '@dreadnought/core';
 import { OverlayVisibilityContext } from './OverlayVisibilityContext.ts';
 
-export interface AnchoredTooltipOptions {
+export interface AnchoredPopoverOptions {
   placement: TooltipPlacement;
   autoAdjustOverflow: boolean;
   pointAtCenter: boolean;
@@ -19,7 +19,7 @@ export function useAnchoredPopover(
   popup: RefObject<HTMLElement | null>,
   anchorElement: Element | null = anchor.current,
   matchAnchorWidth = true,
-  tooltip?: AnchoredTooltipOptions,
+  tooltip?: AnchoredPopoverOptions,
 ) {
   open = useContext(OverlayVisibilityContext) && open;
   function position() {

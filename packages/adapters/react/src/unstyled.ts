@@ -164,3 +164,7 @@ export * from './Visualization/WaterfallChart/index.ts';
 export * from './Visualization/Sankey/index.ts';
 export * from './Visualization/Gauge/index.ts';
 export * from './Visualization/CandlestickChart/index.ts';
+export { useAnchoredPopover } from './shared/useAnchoredPopover.ts';
+export type { AnchoredPopoverOptions } from './shared/useAnchoredPopover.ts';
+export { useDismissableLayer } from './shared/useDismissableLayer.ts';
+export type { UseDismissableLayerOptions, DismissReason } from './shared/useDismissableLayer.ts';

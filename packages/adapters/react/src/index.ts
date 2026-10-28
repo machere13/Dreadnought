@@ -26,3 +26,7 @@ export * from './Feedback/Loader/index.ts';
 export * from './Feedback/Progress/index.ts';
 export * from './DataDisplay/MarkdownPreview/index.ts';
 export * from './Navigation/Tree/index.ts';
+export { useAnchoredPopover } from './shared/useAnchoredPopover.ts';
+export type { AnchoredPopoverOptions } from './shared/useAnchoredPopover.ts';
+export { useDismissableLayer } from './shared/useDismissableLayer.ts';
+export type { UseDismissableLayerOptions, DismissReason } from './shared/useDismissableLayer.ts';
