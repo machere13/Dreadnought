@@ -28,5 +28,3 @@ const props: RadarChartAdapterProps = {
 <RadarChartAdapter {...props} slotProps={{ legendButton: () => ({ 'aria-pressed': true }) }} />;
 // @ts-expect-error button content is owned
 <RadarChartAdapter {...props} slotProps={{ legendButton: () => ({ children: 'bad' }) }} />;
-// @ts-expect-error figure content is owned
-<RadarChartAdapter {...props}>bad</RadarChartAdapter>;

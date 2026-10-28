@@ -13,14 +13,17 @@ interface Row {
   optionIndex?: number;
 }
 
-export function SelectOptionList({
-  select,
-  props,
-}: {
+export interface SelectOptionsAdapterProps {
   select: ReturnType<typeof useSelect>;
-  props: SelectAdapterProps;
-}) {
-  const { slotProps = {}, optionRender } = props;
+  slotProps?: SelectAdapterProps['slotProps'];
+  optionRender?: SelectAdapterProps['optionRender'];
+}
+
+export function SelectOptionsAdapter({
+  select,
+  slotProps = {},
+  optionRender,
+}: SelectOptionsAdapterProps) {
   const { state, virtual, open, activeValue } = select;
   const viewport = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
@@ -127,7 +130,7 @@ export function SelectOptionList({
     const selected = state.values.includes(option.value);
     return (
       <div
-        {...slotProps.option}
+        {...select.getOptionProps(option.value, slotProps.option)}
         key={`option-${option.value}`}
         id={select.optionId(option.value)}
         aria-label={option.label}
@@ -139,10 +142,6 @@ export function SelectOptionList({
         data-slot="option"
         data-active={option.value === activeValue ? '' : undefined}
         style={rowStyle(row, slotProps.option?.style)}
-        onClick={(event) => {
-          slotProps.option?.onClick?.(event);
-          if (!event.defaultPrevented) select.choose(option.value);
-        }}
       >
         {optionRender
           ? optionRender(option, {

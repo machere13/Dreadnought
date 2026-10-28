@@ -8,7 +8,9 @@
   "states": ["disabled", "selected", "expanded", "collapsed"],
   "composesWith": ["pattern:collection-navigation", "behavior:get-visible-menu-rows", "behavior:get-tree-key-action", "behavior:get-selection-value", "behavior:get-next-enabled-value", "behavior:get-typeahead-value"],
   "constraints": ["Значения пунктов непустые и уникальные.", "Задайте aria-label или aria-labelledby.", "Menu сам не открывает всплывающее окно.", "Поиск по буквам меняет только фокус: повтор буквы перебирает совпадения, пауза больше 500 мс сбрасывает запрос. Для сложной подписи задайте ariaLabel; иначе поиск использует textContent."],
-  "bindings": [{
+  "bindings": [
+
+  {
     "id": "core", "layer": 1, "framework": null, "importPath": "@dreadnought/core", "exportName": "getVisibleMenuRows",
     "examples": [{ "id": "projection", "code": "import { getVisibleMenuRows } from '@dreadnought/core';\ntype Item = { value: string; children?: readonly Item[] };\nconst items: readonly Item[] = [{ value: 'export', children: [{ value: 'pdf' }] }];\nconst rows = getVisibleMenuRows(items, { getKey: item => item.value, getChildren: item => item.children, getKind: item => item.children ? 'submenu' : 'item', expandedKeys: ['export'] });" }]
   }, {
@@ -27,5 +29,20 @@
     },
     "defaults": { "mode": "actions", "defaultOpenKeys": [] },
     "examples": [{ "id": "basic", "code": "import { MenuAdapter } from '@dreadnought/react/unstyled';\nexport function Example() { return <MenuAdapter aria-label=\"Действия\" items={[{ value: 'copy', label: 'Копировать' }]} onAction={value => console.log(value)} />; }" }]
-  }]
+  },
+    {
+      "id": "react-logic",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/logic",
+      "exportName": "useMenu",
+      "description": "Своя разметка меню: rootProps, rows, getItemProps для кнопок, getLinkProps для ссылок, getGroupProps, getGroupLabelProps и getSubmenuProps для вложенности. Сохраняйте ref и все обработчики.",
+      "examples": [
+        {
+          "id": "custom-markup",
+          "code": "import { useMenu } from '@dreadnought/react/logic';\nexport function Example() {\n  const menu = useMenu({ items: [{ value: 'save', label: 'Save' }], 'aria-label': 'Commands' });\n  return <div {...menu.rootProps}>{menu.rows.map(row => <button key={row.key} {...menu.getItemProps(row.key)}>{row.record.label}</button>)}</div>;\n}"
+        }
+      ]
+    }
+  ]
 }

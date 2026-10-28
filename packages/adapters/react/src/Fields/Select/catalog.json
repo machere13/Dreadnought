@@ -120,6 +120,20 @@
           "code": "import { SelectAdapter } from '@dreadnought/react/unstyled';\nconst example = <SelectAdapter aria-label='Исполнитель' options={[{ value: 'anna', label: 'Анна' }, { value: 'vera', label: 'Вера' }]} showSearch allowClear />;"
         }
       ]
+    },
+    {
+      "id": "react-logic",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/logic",
+      "exportName": "useSelect",
+      "description": "Собственная разметка: rootProps, controlProps, nativeProps, popupProps, clearProps и getOptionProps. Передавайте ref и обработчики целиком. SelectOptionsAdapter из unstyled переиспользует список, группы и виртуализацию; nativeProps нужны для FormData и reset.",
+      "examples": [
+        {
+          "id": "custom-markup",
+          "code": "import { useSelect } from '@dreadnought/react/logic';\nexport function Example() {\n  const select = useSelect({ options: [{ value: 'a', label: 'A' }] });\n  return <div {...select.rootProps}><input {...select.controlProps} /><div {...select.popupProps}>{select.state.filteredOptions.map(option => <div key={option.value} {...select.getOptionProps(option.value)}>{option.label}</div>)}</div></div>;\n}"
+        }
+      ]
     }
   ]
 }

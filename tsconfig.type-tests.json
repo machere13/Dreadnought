@@ -4,6 +4,11 @@
     "noEmit": true
   },
   "include": [
+    "packages/ui/src/css-modules.d.ts",
+    "packages/adapters/react/tests/collectionComposition.types.tsx",
+    "apps/docs/src/content/components/Fields/Select/SelectCompositionDemo.tsx",
+    "apps/docs/src/content/components/Navigation/Menu/MenuCompositionDemo.tsx",
+    "apps/docs/src/content/components/Navigation/Tree/TreeCompositionDemo.tsx",
     "packages/adapters/react/tests/Fields/TreeSelect/TreeSelectPublic.types.tsx",
     "packages/core/tests/behaviors/treeSearch.types.ts",
     "packages/ui/tests/timepicker.types.tsx",

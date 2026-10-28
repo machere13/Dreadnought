@@ -7,6 +7,8 @@ import { MenuGroupsDemo } from './MenuGroupsDemo.tsx';
 import groupsCode from './MenuGroupsDemo.tsx?raw';
 import { MenuNavigationDemo } from './MenuNavigationDemo.tsx';
 import navigationCode from './MenuNavigationDemo.tsx?raw';
+import { MenuCompositionDemo } from './MenuCompositionDemo.tsx';
+import compositionCode from './MenuCompositionDemo.tsx?raw';
 
 export const menuDoc: ComponentDoc = {
   ...getCatalogDoc('menu'),
@@ -42,6 +44,14 @@ export const menuDoc: ComponentDoc = {
         'Выберите «Использование примера»: ссылка ведёт к разделу ниже и меняет якорь страницы. mode="navigation" создаёт ссылки с href, выбранная получает aria-current="page". В этом примере selectedValue обновляет onAction; в приложении его обычно берут из текущего маршрута.',
       demo: <MenuNavigationDemo />,
       code: navigationCode,
+    },
+    {
+      id: 'composition',
+      title: 'Свои элементы с готовым поведением',
+      description:
+        'useMenu даёт rootProps и getItemProps для своих кнопок. Стрелки, поиск по буквам, пропуск disabled и onAction работают как в Menu. Для ссылок используйте getLinkProps; для вложенности — getSubmenuProps, getGroupProps и getGroupLabelProps.',
+      demo: <MenuCompositionDemo />,
+      code: compositionCode,
     },
   ],
   notes: [

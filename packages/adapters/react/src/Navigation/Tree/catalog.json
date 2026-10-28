@@ -1,6 +1,8 @@
 {
   "componentId": "component:tree",
-  "bindings": [{ "id": "react-adapter", "layer": 2, "framework": "react",
+  "bindings": [
+
+  { "id": "react-adapter", "layer": 2, "framework": "react",
     "importPath": "@dreadnought/react/unstyled", "exportName": "TreeAdapter",
     "propertyDescriptions": {
       "records": "Вложенные данные; readonly массив.", "getKey": "Уникальный строковый или числовой ключ.",
@@ -27,5 +29,20 @@
     }, "defaults": { "defaultExpandedKeys": [], "disabled": false, "selectable": false, "multiple": false,
       "checkable": false, "checkStrictly": false, "defaultSelectedKeys": [], "defaultCheckedKeys": [] },
     "examples": [{ "id": "adapter", "code": "import { TreeAdapter } from '@dreadnought/react/unstyled';\ntype Node = { id: string; label: string; children?: readonly Node[] };\nconst records: readonly Node[] = [{ id: 'root', label: 'Документация', children: [{ id: 'leaf', label: 'Начало' }] }];\nexport function Example() { return <TreeAdapter records={records} getKey={node => node.id} getChildren={node => node.children} getLabel={node => node.label} defaultExpandedKeys={['root']} />; }" }]
-  }]
+  },
+    {
+      "id": "react-logic",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/logic",
+      "exportName": "useTreeView",
+      "description": "Полное подключение дерева к собственной разметке: rootProps для ul, getItemProps для li, contentProps, groupProps и getCheckboxProps. Сохраняет клавиатуру, выбор, отметки и восстановление фокуса. useTree отдельно управляет только состоянием.",
+      "examples": [
+        {
+          "id": "custom-markup",
+          "code": "import { useTreeView } from '@dreadnought/react/logic';\nexport function Example() {\n  const tree = useTreeView({ records: [{ id: 'root' }], getKey: item => item.id, getChildren: () => undefined, getLabel: item => item.id });\n  return <ul {...tree.rootProps}>{tree.rows.map(row => <li key={row.key} {...tree.getItemProps(row.key)}><span {...tree.contentProps}>{row.record.id}</span></li>)}</ul>;\n}"
+        }
+      ]
+    }
+  ]
 }

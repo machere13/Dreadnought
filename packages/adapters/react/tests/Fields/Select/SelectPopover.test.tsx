@@ -85,6 +85,7 @@ afterEach(() => {
 });
 
 it('repositions a retained anchor after its geometry changes without a resize or scroll event', () => {
+  mockGeometry();
   function Sample({ position }: { position: number }) {
     const anchor = useRef<HTMLButtonElement>(null);
     const popup = useRef<HTMLDivElement>(null);
@@ -113,10 +114,11 @@ it('repositions a retained anchor after its geometry changes without a resize or
     );
   }
   const { rerender, getByTestId } = render(<Sample position={10} />);
+  expect(getByTestId('moving-popup').style.top).toBe('30px');
   rerender(<Sample position={20} />);
-  expect(getByTestId('moving-popup').style.top).toBe('20px');
+  expect(getByTestId('moving-popup').style.top).toBe('40px');
   rerender(<Sample position={100} />);
-  expect(getByTestId('moving-popup').style.top).toBe('100px');
+  expect(getByTestId('moving-popup').style.top).toBe('120px');
 });
 
 it('passes the real invoker to the native API when the popup is portaled outside its parent', () => {

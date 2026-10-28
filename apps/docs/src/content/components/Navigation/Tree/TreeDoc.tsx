@@ -5,6 +5,8 @@ import { TreeSelectionDemo } from './TreeSelectionDemo.tsx';
 import example0Code from './TreeSelectionDemo.tsx?raw';
 import { TreeCheckDemo } from './TreeCheckDemo.tsx';
 import example1Code from './TreeCheckDemo.tsx?raw';
+import { TreeCompositionDemo } from './TreeCompositionDemo.tsx';
+import compositionCode from './TreeCompositionDemo.tsx?raw';
 
 export const treeDoc: ComponentDoc = {
   ...getCatalogDoc('tree'),
@@ -46,6 +48,14 @@ export const treeDoc: ComponentDoc = {
         'Отметьте «Документация»: в обычном режиме отметятся её потомки. Снимите отметку «Начало», чтобы увидеть частично отмеченного родителя. Включите «Независимые отметки»: checkStrictly отключит связь родителя с потомками.',
       demo: <TreeCheckDemo />,
       code: example1Code,
+    },
+    {
+      id: 'composition',
+      title: 'Своя разметка дерева',
+      description:
+        'useTreeView объединяет состояние useTree с фокусом, клавиатурой и ARIA. Передайте rootProps, getItemProps, contentProps и groupProps своей разметке; getCheckboxProps подключает отметки. Низкоуровневый useTree остаётся для управления только состоянием.',
+      demo: <TreeCompositionDemo />,
+      code: compositionCode,
     },
   ],
 };

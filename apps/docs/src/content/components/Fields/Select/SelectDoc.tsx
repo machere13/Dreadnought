@@ -19,6 +19,8 @@ import { SelectPlacementDemo } from './SelectPlacementDemo.tsx';
 import placementCode from './SelectPlacementDemo.tsx?raw';
 import { SelectLargeDemo } from './SelectLargeDemo.tsx';
 import largeCode from './SelectLargeDemo.tsx?raw';
+import { SelectCompositionDemo } from './SelectCompositionDemo.tsx';
+import compositionCode from './SelectCompositionDemo.tsx?raw';
 
 export const selectDoc: ComponentDoc = {
   ...getCatalogDoc('select'),
@@ -115,6 +117,14 @@ export const selectDoc: ComponentDoc = {
         'Введите «Участник 9999» или прокрутите список. Поиск работает по всем 10 000 вариантам, а в разметке отображается только видимая часть.',
       demo: <SelectLargeDemo />,
       code: largeCode,
+    },
+    {
+      id: 'composition',
+      title: 'Свой компонент из публичного хука',
+      description:
+        'useSelect подключает поиск, клавиатуру, ARIA и форму к своей разметке. SelectOptionsAdapter сохраняет готовый список и виртуализацию. Передавайте props частей целиком, включая ref и обработчики; nativeProps нужны для отправки и сброса формы.',
+      demo: <SelectCompositionDemo />,
+      code: compositionCode,
     },
   ],
 };
