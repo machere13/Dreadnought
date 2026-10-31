@@ -4,6 +4,7 @@
     "noEmit": true
   },
   "include": [
+    "packages/adapters/react/tests/formComposition.types.tsx",
     "apps/docs/src/content/components/Overlays/Popover/PopoverComboboxDemo.tsx",
     "packages/adapters/react/tests/popupComposition.types.tsx",
     "packages/ui/src/css-modules.d.ts",
