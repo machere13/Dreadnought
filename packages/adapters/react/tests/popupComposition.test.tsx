@@ -129,3 +129,36 @@ it('preserves a parent while focus enters a portaled child Popover', () => {
   expect(screen.getAllByRole('dialog')).toHaveLength(1);
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Child' }));
 });
+
+it('keeps focus in a controlled panel when its owner refuses to close', () => {
+  const change = vi.fn();
+  render(
+    <PopoverAdapter open onOpenChange={change} content={<input aria-label="Controlled field" />}>
+      {(trigger) => <button {...trigger}>Controlled trigger</button>}
+    </PopoverAdapter>,
+  );
+  const field = screen.getByRole('textbox', { name: 'Controlled field' });
+  expect(document.activeElement).toBe(field);
+  fireEvent.keyDown(field, { key: 'Escape' });
+  expect(change).toHaveBeenCalledWith(false);
+  expect(screen.getByRole('dialog')).toBeTruthy();
+  expect(document.activeElement).toBe(field);
+});
+
+it('does not accumulate dismissal handlers after a panel reopens', () => {
+  const change = vi.fn();
+  render(
+    <PopoverAdapter onOpenChange={change} content={<input aria-label="Repeated field" />}>
+      {(trigger) => <button {...trigger}>Repeated trigger</button>}
+    </PopoverAdapter>,
+  );
+  const trigger = screen.getByRole('button', { name: 'Repeated trigger' });
+  fireEvent.click(trigger);
+  fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' });
+  fireEvent.click(trigger);
+  change.mockClear();
+  fireEvent.pointerDown(document.body);
+  expect(change).toHaveBeenCalledTimes(1);
+  expect(change).toHaveBeenCalledWith(false);
+  expect(screen.queryByRole('dialog')).toBeNull();
+});

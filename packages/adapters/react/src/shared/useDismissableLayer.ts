@@ -110,7 +110,8 @@ export function useDismissableLayer(options: UseDismissableLayerOptions) {
         )
           return;
       }
-      const target = event.target instanceof Element ? event.target : doc.activeElement;
+      const Element = doc.defaultView?.Element;
+      const target = Element && event.target instanceof Element ? event.target : doc.activeElement;
       const nearest = target?.closest('[popover]');
       if (nearest && nearest !== node) return;
       event.preventDefault();
