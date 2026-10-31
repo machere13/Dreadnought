@@ -1,0 +1,23 @@
+@layer dreadnought {
+  .root {
+    border: 1px solid var(--dreadnought-splitter-border);
+    border-radius: var(--dreadnought-splitter-radius);
+    background: var(--dreadnought-splitter-bg);
+    color: var(--dreadnought-splitter-text);
+    overflow: hidden;
+  }
+  .panel {
+    padding: var(--dreadnought-splitter-panel-padding);
+  }
+  .separator {
+    background: var(--dreadnought-splitter-divider);
+  }
+  .separator:hover:not([aria-disabled='true']),
+  .root[data-resizing] > .separator {
+    background: var(--dreadnought-splitter-active);
+  }
+  .separator:focus-visible {
+    outline: 2px solid var(--dreadnought-splitter-focus);
+    outline-offset: -2px;
+  }
+}

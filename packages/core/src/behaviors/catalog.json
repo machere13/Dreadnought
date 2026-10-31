@@ -459,5 +459,31 @@
     "constraints": ["Поиск меняет только видимые строки. Для связанных отметок используйте полные records, не поисковую проекцию.", "Ключи типизированы и уникальны; циклы, неверные подписи и результаты filterNode вызывают TypeError. Входы не мутируются. Нет DOM, состояния, async и виртуализации."],
     "bindings": [{ "id": "core", "layer": 1, "framework": null, "importPath": "@dreadnought/core", "exportName": "getTreeSearchRows",
       "examples": [{ "id": "search", "code": "import { getTreeSearchRows } from '@dreadnought/core';\ntype Node = { id: string; label: string; children?: readonly Node[] };\nconst records: readonly Node[] = [{ id: 'dev', label: 'Разработка', children: [{ id: 'front', label: 'Frontend' }] }];\nconst result = getTreeSearchRows(records, { getKey: node => node.id, getChildren: node => node.children, getLabel: node => node.label, searchValue: 'front' });" }] }]
+  },
+  {
+    "id": "behavior:get-resize-state",
+    "kind": "behavior",
+    "name": "getResizeState",
+    "family": "Behaviors",
+    "description": "Ограничивает размер основной панели с учётом доступного места и минимального размера соседней.",
+    "docsUrl": "/core/behaviors/#get-resize-state",
+    "constraints": [
+      "Размеры в пикселях; все числа конечны. При невозможных минимумах сначала резервируется место соседней панели. Функция не меняет входы и не зависит от DOM."
+    ],
+    "bindings": [
+      {
+        "id": "core",
+        "layer": 1,
+        "framework": null,
+        "importPath": "@dreadnought/core",
+        "exportName": "getResizeState",
+        "examples": [
+          {
+            "id": "basic",
+            "code": "import { getResizeState } from '@dreadnought/core';\nconst state = getResizeState(240, { available: 600, minSize: 120, minSecondarySize: 160 });"
+          }
+        ]
+      }
+    ]
   }
 ]

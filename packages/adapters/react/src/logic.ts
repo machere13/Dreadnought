@@ -1,4 +1,6 @@
 export { useButton } from './Controls/Button/useButton.ts';
+export { useSplitter } from './Layout/Splitter/useSplitter.ts';
+export type { UseSplitterOptions, UseSplitterResult, SplitterElementProps } from './Layout/Splitter/splitter.types.ts';
 export { useCollectionReorder } from './collections/useCollectionReorder.ts';
 export type { UseCollectionReorderResult } from './collections/useCollectionReorder.ts';
 export type { UseCollectionReorderOptions, ReorderTarget, ReorderElementProps } from './collections/collectionReorder.types.ts';

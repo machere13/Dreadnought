@@ -59,6 +59,7 @@ export const components = [
   { family: 'DataDisplay', name: 'CodeBlock', sources: [adapter, ui] },
   { family: 'Feedback', name: 'Alert', sources: [adapter, ui] },
   { family: 'Layout', name: 'Layout', sources: [adapter, ui] },
+  { family: 'Layout', name: 'Splitter', sources: [adapter, ui] },
   { family: 'Navigation', name: 'Breadcrumb', sources: [adapter, ui] },
   { family: 'DataDisplay', name: 'Icon', sources: [adapter, ui] },
   { family: 'DataDisplay', name: 'Mark', sources: [adapter, ui] },

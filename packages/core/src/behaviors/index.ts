@@ -67,6 +67,8 @@ export type { HistoryState, HistoryAction, HistoryOptions } from './getHistorySt
 export { getContentMountState } from './getContentMountState.ts';
 export type { ContentMountPolicy, ContentMountOptions } from './getContentMountState.ts';
 export { getVirtualWindow } from './getVirtualWindow.ts';
+export { getResizeState } from './getResizeState.ts';
+export type { ResizeStateOptions } from './getResizeState.ts';
 export { getCollectionMove } from './getCollectionMove.ts';
 export type {
   CollectionContainer,

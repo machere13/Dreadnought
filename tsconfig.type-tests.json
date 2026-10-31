@@ -4,6 +4,11 @@
     "noEmit": true
   },
   "include": [
+    "packages/adapters/react/tests/splitter.types.tsx",
+    "packages/ui/tests/splitter.types.tsx",
+    "apps/docs/src/content/components/Layout/Splitter/SplitterDemo.tsx",
+    "apps/docs/src/content/components/Layout/Splitter/SplitterVerticalDemo.tsx",
+    "apps/docs/src/content/components/Layout/Splitter/SplitterCompositionDemo.tsx",
     "packages/adapters/react/tests/collectionReorder.types.tsx",
     "apps/docs/src/content/guides/CollectionReorderDemo.tsx",
     "packages/core/tests/behaviors/collectionMove.types.ts",

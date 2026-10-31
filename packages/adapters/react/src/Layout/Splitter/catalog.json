@@ -1,0 +1,71 @@
+{
+  "id": "component:splitter",
+  "kind": "component",
+  "name": "Splitter",
+  "family": "Layout",
+  "description": "Две панели с изменяемой границей: мышь, сенсорный указатель и клавиатура.",
+  "docsUrl": "/components/splitter/#splitter-api",
+  "states": [
+    "resizing",
+    "disabled"
+  ],
+  "constraints": [
+    "Размеры задаются в пикселях. Высоту вертикального Splitter задаёт приложение.",
+    "Стрелки вдоль оси меняют размер на step; Home/End выбирают границы. Горизонтальный режим учитывает RTL.",
+    "Escape, уход фокуса и отмена указателя возвращают исходный размер в текущих границах. Изменение контейнера во время жеста отменяет жест.",
+    "При нехватке места минимум второй панели имеет приоритет; фактический минимум первой уменьшается.",
+    "onSizeChange и onResizeEnd сообщают запросы; controlled-владелец может их отклонить.",
+    "Для собственного оформления используйте useSplitter и все четыре getter: они сохраняют измерение, refs, обработчики, геометрию и ARIA."
+  ],
+  "bindings": [
+    {
+      "id": "react-logic",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/logic",
+      "exportName": "useSplitter",
+      "propertyDescriptions": {
+        "size": "Размер первой панели в пикселях; управляемое состояние.",
+        "defaultSize": "Начальный размер: 240 px.",
+        "minSize": "Минимум первой панели: 80 px.",
+        "maxSize": "Максимум первой панели.",
+        "minSecondarySize": "Минимум второй панели: 80 px.",
+        "step": "Шаг клавиатуры: 10 px.",
+        "orientation": "horizontal — панели рядом; vertical — друг под другом.",
+        "disabled": "Запрещает изменение размера.",
+        "onSizeChange": "Запрашиваемый размер; в controlled-режиме владелец обновляет size.",
+        "onResizeEnd": "Запрошенный конечный размер и причина commit или cancel.",
+        "dir": "Направление текста; по умолчанию наследуется."
+      }
+    },
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "SplitterAdapter",
+      "propertyDescriptions": {
+        "size": "Размер первой панели в пикселях; управляемое состояние.",
+        "defaultSize": "Начальный размер: 240 px.",
+        "minSize": "Минимум первой панели: 80 px.",
+        "maxSize": "Максимум первой панели.",
+        "minSecondarySize": "Минимум второй панели: 80 px.",
+        "step": "Шаг клавиатуры: 10 px.",
+        "orientation": "horizontal — панели рядом; vertical — друг под другом.",
+        "disabled": "Запрещает изменение размера.",
+        "onSizeChange": "Запрашиваемый размер; в controlled-режиме владелец обновляет size.",
+        "onResizeEnd": "Запрошенный конечный размер и причина commit или cancel.",
+        "primary": "Содержимое первой панели.",
+        "secondary": "Содержимое второй панели.",
+        "slotProps": "Свойства панелей и разделителя.",
+        "dir": "Направление текста; по умолчанию наследуется."
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { SplitterAdapter } from '@dreadnought/react/unstyled';\nexport function Example() {\n  return <SplitterAdapter style={{ height: 240 }} minSize={120} minSecondarySize={160} primary={<p>Папки</p>} secondary={<p>Документ</p>} />;\n}"
+        }
+      ]
+    }
+  ]
+}

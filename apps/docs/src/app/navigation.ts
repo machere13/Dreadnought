@@ -35,7 +35,7 @@ export const componentFamilies: readonly { name: string; sections: readonly Comp
         'slider',
       ],
     },
-    { name: 'Layout', sections: ['layout'] },
+    { name: 'Layout', sections: ['layout', 'splitter'] },
     {
       name: 'Navigation',
       sections: ['accordion', 'breadcrumb', 'tabs', 'menu', 'dropdown', 'pagination', 'tree'],
@@ -72,6 +72,7 @@ export const componentTitles = {
   treeselect: 'TreeSelect',
   slider: 'Slider',
   layout: 'Layout',
+  splitter: 'Splitter',
   accordion: 'Accordion',
   breadcrumb: 'Breadcrumb',
   tabs: 'Tabs',

@@ -1,0 +1,42 @@
+{
+  "componentId": "component:splitter",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Splitter",
+      "propertyDescriptions": {
+        "size": "Размер первой панели в пикселях; управляемое состояние.",
+        "defaultSize": "Начальный размер: 240 px.",
+        "minSize": "Минимум первой панели: 80 px.",
+        "maxSize": "Максимум первой панели.",
+        "minSecondarySize": "Минимум второй панели: 80 px.",
+        "step": "Шаг клавиатуры: 10 px.",
+        "orientation": "horizontal — панели рядом; vertical — друг под другом.",
+        "disabled": "Запрещает изменение размера.",
+        "onSizeChange": "Запрашиваемый размер; в controlled-режиме владелец обновляет size.",
+        "onResizeEnd": "Запрошенный конечный размер и причина commit или cancel.",
+        "primary": "Содержимое первой панели.",
+        "secondary": "Содержимое второй панели.",
+        "slotProps": "Свойства панелей и разделителя.",
+        "dir": "Направление текста; по умолчанию наследуется."
+      },
+      "defaults": {
+        "defaultSize": 240,
+        "minSize": 80,
+        "minSecondarySize": 80,
+        "step": 10,
+        "orientation": "horizontal",
+        "disabled": false
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { Splitter } from '@dreadnought/ui/react';\nexport function Example() {\n  return <Splitter style={{ height: 240 }} minSize={120} minSecondarySize={160} primary={<p>Папки</p>} secondary={<p>Документ</p>} />;\n}"
+        }
+      ]
+    }
+  ]
+}

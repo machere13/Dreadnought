@@ -30,6 +30,7 @@
 @import './components/Navigation/Pagination/index.css';
 @import './components/Navigation/Breadcrumb/index.css';
 @import './components/Layout/Layout/index.css';
+@import './components/Layout/Splitter/index.css';
 @import './components/Fields/Checkbox/index.css';
 @import './components/Fields/Switch/index.css';
 @import './components/Fields/Radio/index.css';
