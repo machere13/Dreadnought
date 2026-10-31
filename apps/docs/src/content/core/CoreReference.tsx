@@ -79,7 +79,7 @@ function CoreEntry({ entry }: { entry: Entry }) {
   const types = Object.assign({}, ...entry.contracts.map((contract) => contract.types));
   return (
     <section
-      id={entry.kind === 'pattern'
+      id={/[A-Z]/.test(entry.name)
         ? entry.name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
         : undefined}
       data-knowledge className={styles.section} aria-labelledby={entry.name}

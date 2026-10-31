@@ -1,5 +1,28 @@
 [
   {
+    "id": "behavior:get-collection-move",
+    "kind": "behavior",
+    "name": "getCollectionMove",
+    "family": "Behaviors",
+    "description": "Неизменяемая перестановка элемента внутри списка или перенос между контейнерами по стабильным ключам. Данные записей приложение хранит отдельно по ключу элемента.",
+    "docsUrl": "/core/behaviors/#get-collection-move",
+    "constraints": [
+      "collections — readonly массив {id, items}, где items — readonly массив ключей. Ключи контейнеров уникальны; ключи элементов уникальны во всём снимке. string и конечный number различаются; пространства ключей контейнеров и элементов независимы. Неверные/повторные ключи вызывают TypeError.",
+      "move={item,from,to,index}. index — неотрицательный safe integer, позиция в целевом списке ПОСЛЕ удаления элемента из source. Значение больше длины добавляет в конец; неверный index вызывает RangeError.",
+      "Нет source/target/item либо item уже не находится в source: исходная ссылка без изменения. disabled, disabledItems и disabledContainers запрещают перенос; отключённый контейнер не принимает и не отдаёт элементы.",
+      "При неизменном порядке возвращается исходный снимок. При переносе меняются только массив снимка и source/target контейнеры с их items; остальные ссылки сохранены. Входы не мутируются. Полная проверка ключей имеет линейную сложность от общего количества элементов.",
+      "Функция не управляет drag-сессией, DOM, фокусом, клавиатурой, pointer capture или controlled-состоянием. Применение результата и отмена — ответственность владельца состояния; для отмены храните исходный снимок."
+    ],
+    "bindings": [{
+      "id": "core", "layer": 1, "framework": null,
+      "importPath": "@dreadnought/core", "exportName": "getCollectionMove",
+      "examples": [{
+        "id": "move-between-lists",
+        "code": "import { getCollectionMove } from '@dreadnought/core';\nconst columns = [{ id: 'todo', items: ['task-1', 'task-2'] }, { id: 'done', items: [] }];\nconst next = getCollectionMove(columns, { item: 'task-1', from: 'todo', to: 'done', index: 0 });\nconst reordered = getCollectionMove(columns, { item: 'task-1', from: 'todo', to: 'todo', index: 1 });"
+      }]
+    }]
+  },
+  {
     "id": "behavior:get-upload-selection", "kind": "behavior", "name": "getUploadSelection", "family": "Behaviors",
     "description": "Проверяет метаданные файлов, MIME/расширения, размер и количество без DOM и React.",
     "docsUrl": "/components/upload/#upload-api",

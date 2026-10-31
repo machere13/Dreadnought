@@ -5,6 +5,12 @@ import { CoreReference } from '../src/content/core/CoreReference.tsx';
 
 afterEach(cleanup);
 
+it('publishes lowercase anchors compatible with machine-readable catalog URLs', () => {
+  render(<CoreReference kind="behaviors" />);
+  expect(screen.getByRole('region', { name: 'getNextEnabledValue', exact: true }).id)
+    .toBe('get-next-enabled-value');
+});
+
 it('documents draft transitions with their contract and a complete lifecycle example', () => {
   render(<CoreReference kind="patterns" />);
   const draft = within(screen.getByRole('region', { name: 'getDraftTransition', exact: true }));
@@ -26,6 +32,7 @@ it('documents collection navigation as a pattern with an executable example', ()
 it('shows action parameters, return values and complete examples without mixing in component state', () => {
   render(<CoreReference kind="actions" />);
   const copy = within(screen.getByRole('region', { name: 'copy', exact: true }));
+  expect(document.querySelectorAll('[id="copy"]')).toHaveLength(1);
   expect(copy.getByRole('rowheader', { name: 'text', exact: true })).toBeTruthy();
   expect(copy.getByText('Promise<void>', { exact: true })).toBeTruthy();
   expect(copy.getByText(/import \{ copy \}/).textContent).toContain('await copy(text)');

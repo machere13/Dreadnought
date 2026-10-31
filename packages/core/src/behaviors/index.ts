@@ -67,6 +67,12 @@ export type { HistoryState, HistoryAction, HistoryOptions } from './getHistorySt
 export { getContentMountState } from './getContentMountState.ts';
 export type { ContentMountPolicy, ContentMountOptions } from './getContentMountState.ts';
 export { getVirtualWindow } from './getVirtualWindow.ts';
+export { getCollectionMove } from './getCollectionMove.ts';
+export type {
+  CollectionContainer,
+  CollectionMove,
+  CollectionMoveOptions,
+} from './getCollectionMove.ts';
 export type { VirtualWindowOptions } from './getVirtualWindow.ts';
 export { getUploadSelection } from './getUploadSelection.ts';
 export { getUploadItemState } from './getUploadItemState.ts';
