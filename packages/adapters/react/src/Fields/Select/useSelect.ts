@@ -13,6 +13,7 @@ import {
   getNextEnabledValue,
   getSelectState,
   getSelectionValue,
+  getTypeaheadValue,
   getVirtualWindow,
 } from '@dreadnought/core';
 import type { SelectValue, SelectionAction } from '@dreadnought/core';
@@ -37,6 +38,7 @@ export function useSelect(props: SelectAdapterProps) {
   const [localQuery, setLocalQuery] = useState(search?.defaultSearchValue ?? '');
   const query = searchValue ?? localQuery;
   const [active, setActive] = useState('');
+  const typeahead = useRef({ query: '', time: 0 });
   const [validationInvalid, setValidationInvalid] = useState(false);
   const [value, setFieldValue] = useFieldValue<SelectValue>(
     props.value,
@@ -62,6 +64,9 @@ export function useSelect(props: SelectAdapterProps) {
     setFieldValue(next);
   }
   const open = (props.open ?? expanded) && !props.disabled;
+  useLayoutEffect(() => {
+    if (!open) typeahead.current.query = '';
+  }, [open]);
   const current = useRef({ open, query, props, searchValue, onSearch });
   useLayoutEffect(() => {
     current.current = { open, query, props, searchValue, onSearch };
@@ -143,6 +148,7 @@ export function useSelect(props: SelectAdapterProps) {
     snapshot.onSearch?.(next);
   }
   function close() {
+    typeahead.current.query = '';
     setExpanded(false);
     setQuery('');
   }
@@ -203,8 +209,33 @@ export function useSelect(props: SelectAdapterProps) {
         !event.altKey,
     });
     if (!action) {
+      if (
+        open &&
+        !searchable &&
+        event.key.length === 1 &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
+        const now = Date.now();
+        const letter = event.key.toLowerCase();
+        const previous = now - typeahead.current.time > 500 ? '' : typeahead.current.query;
+        const query = previous === letter ? letter : previous + letter;
+        typeahead.current = { query, time: now };
+        const next = getTypeaheadValue(
+          state.filteredOptions.map((option) => ({ ...option, text: option.label })),
+          activeValue ?? '',
+          query,
+          { includeCurrent: query.length > 1 },
+        );
+        if (next !== undefined) {
+          event.preventDefault();
+          setActive(next);
+        }
+      }
       return;
     }
+    typeahead.current.query = '';
     if (action.preventDefault) {
       event.preventDefault();
     }

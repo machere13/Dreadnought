@@ -8,20 +8,24 @@ const options = [
   { value: 'nina', label: 'Нина' },
 ];
 
-export function SelectCompositionDemo() {
+function SelectCollection({ multiple }: { multiple: boolean }) {
   const select = useSelect({
     options,
-    showSearch: true,
+    multiple,
+    showSearch: multiple,
     name: 'assignee',
-    slotProps: { root: { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } } },
-    'aria-label': 'Исполнитель',
+    'aria-label': multiple ? 'Участники команды' : 'Исполнитель',
+    slotProps: {
+      root: { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+      popup: { style: { position: 'fixed', inset: 'auto', margin: 0 } },
+    },
   });
   return (
     <div {...select.rootProps}>
       <Input {...select.controlProps} />
       <Button {...select.clearProps}>Очистить</Button>
       <select {...select.nativeProps}>
-        <option value="" />
+        {!multiple && <option value="" />}
         {options.map((option) => (
           <option key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}
@@ -34,6 +38,24 @@ export function SelectCompositionDemo() {
           optionRender={(option) => <strong>{option.label}</strong>}
         />
       </div>
+      <p role="status" style={{ width: '100%' }}>
+        Выбрано: {select.state.selectedOptions.map((option) => option.label).join(', ') || 'никого'}
+      </p>
+    </div>
+  );
+}
+
+export function SelectCompositionDemo() {
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      <section>
+        <h4>Один исполнитель</h4>
+        <SelectCollection multiple={false} />
+      </section>
+      <section>
+        <h4>Команда с поиском</h4>
+        <SelectCollection multiple />
+      </section>
     </div>
   );
 }
