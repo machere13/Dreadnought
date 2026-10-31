@@ -5,6 +5,8 @@ import { FormDemo } from './FormDemo.tsx';
 import advancedCode from './FormDemo.tsx?raw';
 import { FormBasicDemo } from './FormBasicDemo.tsx';
 import basicCode from './FormBasicDemo.tsx?raw';
+import { FormCompositionDemo } from './FormCompositionDemo.tsx';
+import compositionCode from './FormCompositionDemo.tsx?raw';
 
 export const formDoc: ComponentDoc = {
   ...getCatalogDoc('form'),
@@ -40,6 +42,14 @@ export const formDoc: ComponentDoc = {
         'Заполните имя, пароль от шести символов, совпадающее подтверждение, роль и согласие. Имя admin зарезервировано. «Сохранить» покажет результат без паролей; «Сбросить» очистит форму. Проверка имени имитируется локально.',
       demo: <FormDemo />,
       code: advancedCode,
+    },
+    {
+      id: 'composition',
+      title: 'Своя форма: команда и зависимый проект',
+      description:
+        'Выберите команду и проект. Смена команды очищает проект. Код admin занят, offline показывает ошибку сохранения; другой код позволяет отправить заявку. Сброс отменяет текущую проверку. ProjectField собран из публичных компонентов и form.field без внутреннего кода библиотеки. Запросы имитируются локально; результат показывает снимок отправленных значений.',
+      demo: <FormCompositionDemo />,
+      code: compositionCode,
     },
   ],
   notes: [

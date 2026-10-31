@@ -13,6 +13,7 @@
     "touched"
   ],
   "constraints": [
+    "Свои поля собираются через form.field(name) и FormFieldAdapter: value/checked, setValue и onBlur подключаются явно. Зависимости полей задаёт приложение: при смене родительского значения сбросьте несовместимое дочернее через setValue; валидатор получает весь снимок values.",
     "Явные value/checked и события; без клонирования children.",
     "Строковые собственные ключи initialValues, без вложенных путей. Dirty использует Object.is; объекты изменяются иммутабельно.",
     "reset() восстанавливает текущий baseline, reset(values) заменяет baseline с теми же ключами.",
