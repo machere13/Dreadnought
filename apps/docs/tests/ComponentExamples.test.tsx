@@ -17,7 +17,7 @@ import { ComponentDocumentation } from '../src/shared/ComponentDocumentation.tsx
 afterEach(cleanup);
 
 it.each([
-  ['Select', selectDoc, 'Fields/Select', 9],
+  ['Select', selectDoc, 'Fields/Select', 11],
   ['Table', tableDoc, 'DataDisplay/Table', 9],
 ] as const)('uses the exact runnable source for every %s example', (_title, doc, folder, count) => {
   expect(doc.examples).toHaveLength(count);

@@ -21,6 +21,8 @@ import { SelectLargeDemo } from './SelectLargeDemo.tsx';
 import largeCode from './SelectLargeDemo.tsx?raw';
 import { SelectCompositionDemo } from './SelectCompositionDemo.tsx';
 import compositionCode from './SelectCompositionDemo.tsx?raw';
+import { SelectVirtualCompositionDemo } from './SelectVirtualCompositionDemo.tsx';
+import virtualCompositionCode from './SelectVirtualCompositionDemo.tsx?raw';
 
 export const selectDoc: ComponentDoc = {
   ...getCatalogDoc('select'),
@@ -125,6 +127,14 @@ export const selectDoc: ComponentDoc = {
         'В первом поле откройте список и наберите «н», чтобы перейти к Нине; Enter подтвердит выбор. Во втором найдите и выберите нескольких участников: поиск сохраняет предыдущий выбор. useSelect даёт клавиатуру, ARIA и форму; SelectOptionsAdapter — готовый список. Передавайте props частей целиком, включая ref и обработчики; nativeProps нужны для отправки и сброса. В списке без поиска Home/End переходят к краям, набор букв ищет префикс с паузой 500 мс; повтор буквы перебирает совпадения. При поиске Home/End остаются клавишами редактирования текста. Удаление варианта из options не удаляет сохранённое значение: это решает владелец данных.',
       demo: <SelectCompositionDemo />,
       code: compositionCode,
+    },
+    {
+      id: 'virtual-composition',
+      title: 'Своя разметка и 10 000 вариантов',
+      description:
+        'Откройте список и нажмите End: активным станет участник 9999, поскольку последний недоступен. Enter подтвердит выбор. Home возвращает первый вариант. Прокрутите список вручную: активный пункт остаётся в DOM, но прокрутка не прыгает к нему. useSelect и SelectOptionsAdapter сохраняют это поведение при замене содержимого строк. Высота строки фиксирована — 32 px, окно 128 px, overscan 1. Для строк разной высоты отключите virtual. Скрытый select содержит только выбранные варианты; для нативного автозаполнения нужен virtual=false. Виртуализация сокращает DOM, но фильтрация и подготовка данных всё ещё проходят по всему массиву.',
+      demo: <SelectVirtualCompositionDemo />,
+      code: virtualCompositionCode,
     },
   ],
 };
