@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { packages } from '../config.mjs';
+import { packages, isCapabilityBinding } from '../config.mjs';
 import { CatalogQueryError } from './errors.mjs';
 
 const fail = (message, at) => { throw new CatalogQueryError('INVALID_CATALOG', message, {at}); };
@@ -91,7 +91,7 @@ export function validateCatalog(value) {
       const bat = `${at}.bindings[${bi}]`;
       object(binding, bat);
       if (![1, 2, 3].includes(binding.layer)) fail('Invalid layer', `${bat}.layer`);
-      if (entry.kind !== 'component' && (binding.layer !== 1 || binding.framework !== null)) fail('Core capability must use layer 1', bat);
+      if (entry.kind !== 'component' && !isCapabilityBinding(entry.kind, binding)) fail('Invalid capability binding layer', bat);
       if (binding.framework !== null) string(binding.framework, `${bat}.framework`);
       for (const field of ['id', 'importPath', 'exportName', 'description']) string(binding[field], `${bat}.${field}`);
       if (!publicImports.has(binding.importPath)) fail('Non-public import', `${bat}.importPath`);

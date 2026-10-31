@@ -1,4 +1,7 @@
 export { ButtonAdapter } from './Controls/Button/ButtonAdapter.tsx';
+export { useCollectionReorder } from './collections/useCollectionReorder.ts';
+export type { UseCollectionReorderResult } from './collections/useCollectionReorder.ts';
+export type { UseCollectionReorderOptions, ReorderTarget, ReorderElementProps } from './collections/collectionReorder.types.ts';
 export { useSelect } from './Fields/Select/useSelect.ts';
 export { SelectOptionsAdapter } from './Fields/Select/SelectOptionList.tsx';
 export type { SelectOptionsAdapterProps } from './Fields/Select/SelectOptionList.tsx';

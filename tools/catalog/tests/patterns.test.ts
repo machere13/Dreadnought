@@ -35,7 +35,7 @@ it('publishes the navigation contract and runnable example for a core pattern', 
   expect(JSON.stringify(result.result)).toContain('ArrowRight');
 });
 
-it('accepts the pattern filter through the MCP protocol', async () => {
+it('accepts core pattern filters and React pattern context through MCP', async () => {
   const client = new Client({ name: 'patterns-test', version: '1.0.0' });
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -59,6 +59,17 @@ it('accepts the pattern filter through the MCP protocol', async () => {
         expect.objectContaining({ id: 'pattern:collection-navigation' }),
         expect.objectContaining({ id: 'pattern:draft-transition' }),
       ] },
+    });
+    const react = await client.callTool({
+      name: 'dreadnought_context',
+      arguments: { components: ['useCollectionReorder'], layer: 2 },
+    });
+    expect(react.isError).not.toBe(true);
+    expect(react.structuredContent).toMatchObject({
+      result: { layer: 2, items: [{
+        name: 'useCollectionReorder', kind: 'pattern',
+        binding: { importPath: '@dreadnought/react/logic', exportName: 'useCollectionReorder' },
+      }] },
     });
   } finally {
     await client.close();

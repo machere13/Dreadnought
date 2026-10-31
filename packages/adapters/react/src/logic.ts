@@ -1,4 +1,7 @@
 export { useButton } from './Controls/Button/useButton.ts';
+export { useCollectionReorder } from './collections/useCollectionReorder.ts';
+export type { UseCollectionReorderResult } from './collections/useCollectionReorder.ts';
+export type { UseCollectionReorderOptions, ReorderTarget, ReorderElementProps } from './collections/collectionReorder.types.ts';
 export { useSelect } from './Fields/Select/useSelect.ts';
 export type { UseSelectOptions, UseSelectResult } from './Fields/Select/useSelect.ts';
 export { useMenu } from './Navigation/Menu/useMenu.ts';

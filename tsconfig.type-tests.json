@@ -4,6 +4,8 @@
     "noEmit": true
   },
   "include": [
+    "packages/adapters/react/tests/collectionReorder.types.tsx",
+    "apps/docs/src/content/guides/CollectionReorderDemo.tsx",
     "packages/core/tests/behaviors/collectionMove.types.ts",
     "apps/docs/src/content/components/Fields/Select/SelectVirtualCompositionDemo.tsx",
     "apps/docs/src/content/components/Fields/Form/FormCompositionDemo.tsx",

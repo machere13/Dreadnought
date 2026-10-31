@@ -5,6 +5,8 @@ import { Breadcrumb, Card, CodeBlock } from '@dreadnought/ui/react';
 import styles from '../../shared/Documentation.module.css';
 import { DisclosureDemo } from './DisclosureDemo.tsx';
 import { disclosureCode } from './disclosureCode.ts';
+import { CollectionReorderDemo } from './CollectionReorderDemo.tsx';
+import collectionReorderCode from './CollectionReorderDemo.tsx?raw';
 
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
 
@@ -215,6 +217,13 @@ export function Editor() {
         onClick={() => execute({ type: 'bold' })}>Bold</button>} />;
 }`} />
       <p className={styles.footnote}>onValueChange получает строки после ввода, команд и undo/redo; onChange вызывается только для реального ввода. В controlled-режиме синхронно обновляйте value для восстановления курсора и истории. CRLF/CR нормализуются в LF. Tab и Shift+Enter остаются нативными. История использует getHistoryState из core; undo/redo и режимы edit/live/preview доступны через controls. Во втором слое отображение передайте через renderPreview с MarkdownPreviewAdapter; третий слой подключает его оформление автоматически.</p>
+    </section>
+    <section id="collection-reorder" data-knowledge className={styles.section} aria-labelledby="collection-reorder-heading">
+      <h2 id="collection-reorder-heading" className={styles.sectionTitle}>Перенос между коллекциями</h2>
+      <p className={styles.bodyText}>Перетащите кнопку в соседний список или используйте Enter, стрелки и Enter ещё раз. Escape отменяет операцию. Пустой список тоже принимает элементы. Переключатель отказа показывает controlled-поведение: хук только запрашивает новый порядок; приложение решает, применять ли его.</p>
+      <CollectionReorderDemo />
+      <CodeBlock code={collectionReorderCode} language="tsx" copyLabels={copyLabels} />
+      <p className={styles.footnote}>useCollectionReorder использует getCollectionMove из core. Рендерите instructionsProps и statusProps, передавайте все refs и handlers. Контейнеры должны быть вертикальными, непересекающимися и находиться в одном document; все строки должны быть смонтированы. Виртуализированный drag пока не поддерживается. Изменение identity collections во время операции отменяет её. Автоскролл действует на зарегистрированный контейнер у его вертикальных краёв; для touch перетаскивайте кнопку, остальные области списка сохраняют обычную прокрутку.</p>
     </section>
   </article>;
 }

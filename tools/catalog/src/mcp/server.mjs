@@ -27,7 +27,7 @@ export function createCatalogMcpServer(config) {
     inputSchema: z.object({query: nonempty, ...listShape}).strict(),
   }, async (args) => invokeCatalog('search', args, config));
   server.registerTool('dreadnought_get', {
-    description: 'Read any catalog entry by name or id; component accepts component, action, behavior, pattern and domain names. Overview includes constraints and composition links. API/examples require an explicit binding (core for actions/behaviors/patterns/domains). Checks installed versions.',
+    description: 'Read any catalog entry by name or id; component accepts component, action, behavior, pattern and domain names. Overview includes constraints and composition links. API/examples require an explicit binding: core for core capabilities, react-logic for React patterns. Checks installed versions.',
     inputSchema: z.object({
       component: nonempty,
       binding: nonempty.optional(),

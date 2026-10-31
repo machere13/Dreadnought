@@ -1,0 +1,39 @@
+[
+  {
+    "id": "pattern:collection-reorder",
+    "kind": "pattern",
+    "name": "useCollectionReorder",
+    "family": "Patterns",
+    "description": "Controlled React-композиция переноса внутри вертикального списка и между списками: pointer capture, клавиатура, отмена, фокус и доступные объявления.",
+    "docsUrl": "/custom-components/#collection-reorder",
+    "composesWith": ["behavior:get-collection-move"],
+    "constraints": [
+      "collections — immutable snapshot {id,items}; onMove(next,move) запрашивает изменение. Примите его обновлением collections либо оставьте исходные данные. Смена identity snapshot во время активной сессии отменяет её. Данные не меняются до commit, Escape/pointercancel/lostcapture/drop outside отменяют перенос.",
+      "getContainerProps/getItemProps дают props для своих DOM элементов, getHandleProps — для native button. Передавайте refs и handlers полностью, рендерите instructionsProps и statusProps. Обработчики пользователя вызываются первыми; preventDefault отменяет действие. Кнопка имеет touch-action:none; остальные элементы списка можно прокручивать нативно.",
+      "Space/Enter начинают и подтверждают. Up/Down и Home/End выбирают позицию; Left/Right соседний доступный контейнер в порядке collections. Escape отменяет, Tab отменяет без перехвата фокуса. IME и Ctrl/Meta/Alt не запускают клавиатурную операцию.",
+      "После commit/cancel фокус возвращается на handle того же item; при удалении item — на source container. Фокус, явно переведённый владельцем наружу, не перехватывается. Live region сообщает запрос переноса, не утверждает, что controlled-владелец его принял.",
+      "Контейнеры должны быть непересекающимися, в одном document, с зарегистрированными DOM элементами всех строк; виртуализированный drag не поддерживается. Списки вертикальные, размеры drop targets берутся из DOM; auto-scroll действует только на зарегистрированный контейнер в пределах 24 px от его вертикальных краёв. Данные записей хранятся отдельно по ключам."
+    ],
+    "bindings": [
+      {
+        "id": "react-logic",
+        "layer": 2,
+        "framework": "react",
+        "importPath": "@dreadnought/react/logic",
+        "exportName": "useCollectionReorder",
+        "propertyDescriptions": {
+          "collections": "Актуальный immutable snapshot контейнеров и ключей items.",
+          "onMove": "Запрос нового порядка и описание move. Callback не вызывается для отмены или no-op.",
+          "getItemLabel": "Читаемое имя item в доступных объявлениях; по умолчанию String(item).",
+          "getContainerLabel": "Читаемое имя контейнера; по умолчанию String(id)."
+        },
+        "examples": [
+          {
+            "id": "keyboard-lists",
+            "code": "import { useState } from 'react';\nimport { useCollectionReorder } from '@dreadnought/react/logic';\nexport function Example() {\n  const [collections, setCollections] = useState([{ id: 'todo', items: ['a', 'b'] }, { id: 'done', items: [] as string[] }]);\n  const reorder = useCollectionReorder({ collections, onMove: next => setCollections(next.map(column => ({ ...column, items: [...column.items] }))) });\n  return <><p {...reorder.instructionsProps} />{collections.map(column => <div key={column.id} {...reorder.getContainerProps(column.id)}>{column.items.map(item => <div key={item} {...reorder.getItemProps(column.id, item)}><button {...reorder.getHandleProps(column.id, item)}>{item}</button></div>)}</div>)}<p {...reorder.statusProps} /></>;\n}"
+          }
+        ]
+      }
+    ]
+  }
+]

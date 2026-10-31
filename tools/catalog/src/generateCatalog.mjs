@@ -2,6 +2,7 @@ import { describeContract, getSignatures } from './contracts.mjs';
 import { checkExamples } from './examples.mjs';
 import { readComponentTokens } from './tokens.mjs';
 import { usageExamples } from './usageExamples.mjs';
+import { isCapabilityBinding } from './config.mjs';
 
 function nonempty(value, label) {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`Missing ${label}`);
@@ -32,7 +33,7 @@ export function generateCatalog(context, metadata) {
     unique(entry.bindings, 'binding');
     const bindings = entry.bindings.map((binding) => {
       if (![1, 2, 3].includes(binding.layer)) throw new Error(`Invalid layer: ${binding.id}`);
-      if (entry.kind !== 'component' && (binding.layer !== 1 || binding.framework !== null)) throw new Error(`Core capability must use layer 1: ${entry.id}`);
+      if (entry.kind !== 'component' && !isCapabilityBinding(entry.kind, binding)) throw new Error(`Invalid capability binding layer: ${entry.id}`);
       if (binding.framework !== null && binding.framework !== 'react') throw new Error(`Unsupported framework: ${binding.id}`);
       if (binding.propertyPath && (!Array.isArray(binding.propertyPath) || binding.propertyPath.some((member) => typeof member !== 'string' || !/^[A-Za-z][A-Za-z0-9]*$/.test(member)))) throw new Error(`Invalid property path: ${binding.id}`);
       const contracts = describeContract(context, binding);
