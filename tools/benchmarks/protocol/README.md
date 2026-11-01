@@ -39,6 +39,17 @@ The output directory must be new. Inputs are copied and SHA256 checked. The mani
 
 ## Pilot and existing stand integration
 
+### Dispatch prerequisites
+
+This protocol is not an executable P13 runner. Before requesting a real pilot, the existing supervised stand must have:
+
+- A counter-task pipeline with equivalent A/B starters, executable acceptance checks and a shared visual reference. A Project Desk pipeline is not a substitute.
+- Sequential A/B dispatch matching the frozen schedule, with the pinned MCP/catalog/skill available only to B and identical model settings and limits on both sides.
+- A reviewed receipt normalizer that retains all worker, repair, assessor and coordinator usage, actual timestamps and cleanup evidence.
+- A fresh successful native readiness proof for the exact packaged runner and dependencies. Passing unit tests, package compatibility or an old readiness signature do not grant dispatch.
+
+If any prerequisite is missing, record a pre-dispatch blocker and stop before model calls. Report model requests separately from tokens: no dispatched workers means there is no A/B token or elapsed-time result, not a measured zero-cost comparison. Preparing the missing runner integration is a separate development task; do not bypass the gate or relabel a legacy pair as this pilot. Reconnecting a long-running MCP server after updating its code is also separate from verifying the catalog with a fresh server process.
+
 First run only `pilot.r1.A` and `pilot.r1.B`, following the schedule and the existing stand's readiness/actor-budget/cleanup gates. Use the existing prepare/dispatch/usage collector; do not bypass a blocked readiness state or implement a second launcher here. The collaboration subagent API is appropriate for code review, **not** hard-capped benchmark workers. No command in this README authorizes a real model pair on its own.
 
 The pilot tests complete authoritative token capture, repair/assessment accounting, source-log retention, timestamps, process cleanup and the report path. Its simple counter task is excluded from all final medians. All pilot checks and accounting must pass before issuing final tasks. A failed pilot stops the study; diagnose outside it and create a new study when ready. Do not tune on final cases. If pilot results motivate optimization, keep that study as development data and define a genuinely unseen, separately reviewed final variant before freezing a new final study. Previously exposed P10–P12 screens cannot be claimed as an unseen holdout for the developing agent.
