@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@dreadnought/ui/react';
-import { CrudScreen, DependentFormScreen } from './scenarios/index.ts';
+import {
+  CrudScreen,
+  DependentFormScreen,
+  FileManagerScreen,
+  KanbanScreen,
+} from './scenarios/index.ts';
 import { Primitives } from './Primitives.tsx';
 import styles from './App.module.css';
 
@@ -11,7 +16,9 @@ export function App() {
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, []);
-  const active = ['dependent-form', 'primitives'].includes(screen) ? screen : 'crud';
+  const active = ['dependent-form', 'primitives', 'files', 'board'].includes(screen)
+    ? screen
+    : 'crud';
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -23,6 +30,8 @@ export function App() {
             [
               ['crud', 'Участники'],
               ['dependent-form', 'Заявка'],
+              ['files', 'Файлы'],
+              ['board', 'Доска'],
               ['primitives', 'Примитивы'],
             ] as const
           ).map(([key, label]) => (
@@ -39,7 +48,11 @@ export function App() {
         </nav>
       </header>
       <main className={styles.content}>
-        {active === 'dependent-form' ? (
+        {active === 'files' ? (
+          <FileManagerScreen />
+        ) : active === 'board' ? (
+          <KanbanScreen />
+        ) : active === 'dependent-form' ? (
           <DependentFormScreen />
         ) : active === 'primitives' ? (
           <Primitives />

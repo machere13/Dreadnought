@@ -179,10 +179,21 @@
     background: var(--dreadnought-table-row-bg-selected);
   }
   .root [data-slot='empty'] {
+    padding: 0;
+    color: var(--dreadnought-table-header-text);
+  }
+  .root [data-slot='empty-content'] {
+    box-sizing: border-box;
     padding: var(--dreadnought-table-cell-padding-block)
       var(--dreadnought-table-cell-padding-inline);
     text-align: center;
-    color: var(--dreadnought-table-header-text);
+  }
+  [data-slot='scroll-container'] > .root [data-slot='empty-content'] {
+    position: sticky;
+    inset-inline-start: 0;
+    width: max-content;
+    max-width: 100%;
+    text-align: start;
   }
   .root [data-fixed] {
     position: sticky;

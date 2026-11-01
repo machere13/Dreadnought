@@ -1,0 +1,31 @@
+.paneTitle {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.board > section {
+  min-width: 0;
+}
+.dropzone {
+  height: 440px;
+  overflow: auto;
+  padding: 6px;
+}
+.task {
+  margin-block: 12px;
+}
+.targetColumn {
+  outline: 2px dashed var(--dreadnought-color-focus-ring);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+@media (max-width: 48rem) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

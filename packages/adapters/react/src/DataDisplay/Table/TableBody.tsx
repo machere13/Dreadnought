@@ -169,7 +169,7 @@ export function TableBody<RecordType extends object>({
             data-slot="empty"
             colSpan={columns.length + (rowSelection ? 1 : 0) + (expandable ? 1 : 0)}
           >
-            {locale?.emptyText ?? 'Нет данных'}
+            <div data-slot="empty-content">{locale?.emptyText ?? 'Нет данных'}</div>
           </td>
         </tr>
       )}
