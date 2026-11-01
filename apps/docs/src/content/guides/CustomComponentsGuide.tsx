@@ -7,6 +7,10 @@ import { DisclosureDemo } from './DisclosureDemo.tsx';
 import { disclosureCode } from './disclosureCode.ts';
 import { CollectionReorderDemo } from './CollectionReorderDemo.tsx';
 import collectionReorderCode from './CollectionReorderDemo.tsx?raw';
+import { InlineEditTextDemo } from './InlineEditTextDemo.tsx';
+import inlineEditTextCode from './InlineEditTextDemo.tsx?raw';
+import { InlineEditSelectDemo } from './InlineEditSelectDemo.tsx';
+import inlineEditSelectCode from './InlineEditSelectDemo.tsx?raw';
 
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
 
@@ -224,6 +228,20 @@ export function Editor() {
       <CollectionReorderDemo />
       <CodeBlock code={collectionReorderCode} language="tsx" copyLabels={copyLabels} />
       <p className={styles.footnote}>useCollectionReorder использует getCollectionMove из core. Рендерите instructionsProps и statusProps, передавайте все refs и handlers. Контейнеры должны быть вертикальными, непересекающимися и находиться в одном document; все строки должны быть смонтированы. Виртуализированный drag пока не поддерживается. Изменение identity collections во время операции отменяет её. Автоскролл действует на зарегистрированный контейнер у его вертикальных краёв; для touch перетаскивайте кнопку, остальные области списка сохраняют обычную прокрутку.</p>
+    </section>
+    <section id="inline-editing" data-knowledge className={styles.section} aria-labelledby="inline-editing-heading">
+      <h2 id="inline-editing-heading" className={styles.sectionTitle}>Редактирование на месте</h2>
+      <p className={styles.bodyText}>useInlineEdit объединяет getDraftTransition из core с проверкой, отменой и фокусом. Значение остаётся у приложения; хук хранит только черновик. Подключите rootProps, previewProps и editorProps к своим элементам, а confirmProps и cancelProps — к кнопкам. Ввод передавайте через setDraft, ошибки выводите с errorProps.</p>
+      <h3 className={styles.subheading}>Название в ячейке таблицы</h3>
+      <p className={styles.bodyText}>Нажмите название и измените его. Enter сохраняет, Escape отменяет; пустое название и admin не проходят проверку. Кнопка внешнего изменения показывает, как устаревший черновик отменяется при обновлении данных.</p>
+      <InlineEditTextDemo />
+      <CodeBlock code={inlineEditTextCode} language="tsx" copyLabels={copyLabels} />
+      <h3 className={styles.subheading}>Выбор исполнителя</h3>
+      <p className={styles.bodyText}>Выбор в Select меняет только черновик. Enter в раскрытом списке выбирает пункт; кнопка «Подтвердить» сохраняет его. Первый Escape закрывает список, следующий отменяет редактирование. Уход фокуса в popup или за пределы редактора ничего не сохраняет.</p>
+      <InlineEditSelectDemo />
+      <CodeBlock code={inlineEditSelectCode} language="tsx" copyLabels={copyLabels} />
+      <p className={styles.footnote}>value и draft имеют один тип; объектные значения обновляйте неизменяемо и при необходимости задавайте isEqual. Внешнее изменение value отменяет черновик. onValueChange сообщает валидированный запрос — владелец может его отклонить. confirm() возвращает true после успешной проверки, а не подтверждает принятие владельцем. Непрошедшая или отклонённая проверка оставляет редактор открытым; новый ввод, отмена, отключение и unmount обезвреживают старые async-ответы через AbortSignal и проверку актуальности запроса.</p>
+      <p className={styles.footnote}>Клавиши обрабатываются на root после дочернего поля: не переносите обработчик на input. IME, модификаторы и preventDefault сохраняются. Shift+Enter не подтверждает. После завершения фокус возвращается к кнопке просмотра, если пользователь не перевёл его наружу. Правила валидации применяются к снимку черновика на момент confirm; сохранение на сервер и состояние ошибки сохранения принадлежат приложению.</p>
     </section>
   </article>;
 }

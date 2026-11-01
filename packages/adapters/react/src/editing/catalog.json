@@ -1,0 +1,42 @@
+[
+  {
+    "id": "pattern:inline-edit",
+    "kind": "pattern",
+    "name": "useInlineEdit",
+    "family": "Patterns",
+    "description": "Controlled-редактирование на месте: черновик, проверка, подтверждение, отмена и фокус для собственного поля или ячейки.",
+    "docsUrl": "/custom-components/#inline-editing",
+    "composesWith": [
+      "pattern:draft-transition"
+    ],
+    "constraints": [
+      "value и draft имеют один тип. onValueChange сообщает валидированный запрос; владелец может отказаться. confirm() возвращает true при успешной проверке, а не при принятии владельцем. Для объектов нужны неизменяемые значения и при необходимости isEqual.",
+      "Подключите rootProps, previewProps к кнопке, editorProps к фокусируемому полю, confirmProps/cancelProps к кнопкам. error отобразите с errorProps. Props содержат refs и handlers; при своих обработчиках объединяйте их. Ввод и отображение value подключает приложение.",
+      "Enter подтверждает, Escape отменяет только на зарегистрированном editor. Обработчик клавиш root должен выполняться после поля: дочерний preventDefault, IME и модификаторы сохраняются. Select сначала обрабатывает клавишу списка; для сохранения используйте кнопку подтверждения. Blur ничего не сохраняет.",
+      "Внешнее изменение value отменяет устаревший draft; disabled тоже отменяет editing. Новый ввод, cancel, внешнее изменение, disabled и unmount отменяют ожидание проверки. Устаревшие ответы игнорируются, даже если валидатор не соблюдает AbortSignal. Двойной confirm во время pending игнорируется.",
+      "validate проверяет снимок draft на момент confirm. Строка ошибки или rejection оставляет editing открытым. Ошибки сохранения на сервер и изменение правил проверки принадлежат приложению. Фокус восстанавливается только если не ушёл за пределы редактора."
+    ],
+    "bindings": [
+      {
+        "id": "react-logic",
+        "layer": 2,
+        "framework": "react",
+        "importPath": "@dreadnought/react/logic",
+        "exportName": "useInlineEdit",
+        "propertyDescriptions": {
+          "value": "Принятое значение; обязательное controlled-состояние.",
+          "onValueChange": "Запрос нового значения после успешной проверки.",
+          "validate": "Синхронная или async проверка: сообщение ошибки либо undefined; контекст содержит AbortSignal.",
+          "disabled": "Запрещает начало и отменяет активное редактирование.",
+          "isEqual": "Сравнение принятых значений; по умолчанию Object.is."
+        },
+        "examples": [
+          {
+            "id": "text-cell",
+            "code": "import { useState } from 'react';\nimport { useInlineEdit } from '@dreadnought/react/logic';\nimport { ButtonAdapter, InputAdapter } from '@dreadnought/react/unstyled';\nexport function Example() {\n  const [value, setValue] = useState('Название');\n  const edit = useInlineEdit({ value, onValueChange: setValue, validate: draft => draft.trim() ? undefined : 'Введите название' });\n  return <div {...edit.rootProps}>{edit.editing ? <>\n    <InputAdapter {...edit.editorProps} aria-label=\"Название\" value={edit.draft} onChange={event => edit.setDraft(event.target.value)} />\n    <ButtonAdapter {...edit.confirmProps}>Сохранить</ButtonAdapter>\n    <ButtonAdapter {...edit.cancelProps}>Отмена</ButtonAdapter>\n    {edit.error && <p {...edit.errorProps}>{edit.error}</p>}\n  </> : <ButtonAdapter {...edit.previewProps}>{value}</ButtonAdapter>}</div>;\n}"
+          }
+        ]
+      }
+    ]
+  }
+]

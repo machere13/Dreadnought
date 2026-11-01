@@ -65,7 +65,7 @@ export const components = [
   { family: 'DataDisplay', name: 'Mark', sources: [adapter, ui] },
 ];
 
-export const capabilitySources = ['packages/core/src/actions/catalog.json', 'packages/core/src/behaviors/catalog.json', 'packages/core/src/patterns/catalog.json', 'packages/core/src/domains/charts/catalog.json', 'packages/core/src/domains/markdown/catalog.json', 'packages/core/src/domains/calendar/catalog.json', 'packages/core/src/domains/time/catalog.json', 'packages/adapters/react/src/collections/catalog.json'];
+export const capabilitySources = ['packages/core/src/actions/catalog.json', 'packages/core/src/behaviors/catalog.json', 'packages/core/src/patterns/catalog.json', 'packages/core/src/domains/charts/catalog.json', 'packages/core/src/domains/markdown/catalog.json', 'packages/core/src/domains/calendar/catalog.json', 'packages/core/src/domains/time/catalog.json', 'packages/adapters/react/src/collections/catalog.json', 'packages/adapters/react/src/editing/catalog.json'];
 
 export function isCapabilityBinding(kind, binding) {
   return (binding.layer === 1 && binding.framework === null) ||

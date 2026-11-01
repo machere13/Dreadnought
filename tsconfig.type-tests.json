@@ -4,6 +4,9 @@
     "noEmit": true
   },
   "include": [
+    "packages/adapters/react/tests/inlineEdit.types.tsx",
+    "apps/docs/src/content/guides/InlineEditTextDemo.tsx",
+    "apps/docs/src/content/guides/InlineEditSelectDemo.tsx",
     "packages/adapters/react/tests/splitter.types.tsx",
     "packages/ui/tests/splitter.types.tsx",
     "apps/docs/src/content/components/Layout/Splitter/SplitterDemo.tsx",

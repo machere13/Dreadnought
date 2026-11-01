@@ -1,4 +1,6 @@
 export * from './Controls/Button/index.ts';
+export { useInlineEdit } from './editing/useInlineEdit.ts';
+export type { UseInlineEditOptions, UseInlineEditResult } from './editing/inlineEdit.types.ts';
 export { SplitterAdapter } from './Layout/Splitter/SplitterAdapter.tsx';
 export { useSplitter } from './Layout/Splitter/useSplitter.ts';
 export type { SplitterAdapterProps, UseSplitterOptions, UseSplitterResult, SplitterElementProps } from './Layout/Splitter/splitter.types.ts';
