@@ -5,6 +5,11 @@ export default defineConfig({
   test: {
     maxWorkers: 2,
     environment: 'jsdom',
-    include: ['packages/**/tests/**/*.test.{ts,tsx}', 'apps/**/tests/**/*.test.{ts,tsx}', 'tools/**/tests/**/*.test.{ts,tsx}'],
+    include: [
+      'packages/**/tests/**/*.test.{ts,tsx}',
+      'apps/**/tests/**/*.test.{ts,tsx}',
+      'tools/**/tests/**/*.test.{ts,tsx}',
+      'examples/**/tests/**/*.test.{ts,tsx}',
+    ],
   },
 });

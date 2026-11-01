@@ -1,0 +1,41 @@
+.shell {
+  min-height: 100vh;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 24px clamp(16px, 4vw, 72px);
+  border-bottom: 1px solid var(--dreadnought-color-border-subtle);
+}
+.brand {
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: inherit;
+}
+.navigation {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.content {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 4vw, 72px);
+}
+.footer {
+  padding: 24px;
+  color: var(--dreadnought-color-text-placeholder);
+  text-align: center;
+}
+@media (max-width: 48rem) {
+  .header {
+    padding: 20px 16px;
+  }
+  .content {
+    padding-top: 24px;
+  }
+}

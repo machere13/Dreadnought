@@ -128,7 +128,21 @@ export function DataTableAdapter<RecordType extends object>({
       {scroll ? (
         <div
           data-slot="scroll-container"
-          style={{ overflow: 'auto', maxHeight: scroll.y, maxWidth: '100%' }}
+          style={{ overflow: 'auto', maxHeight: scroll.y, maxWidth: '100%', scrollPadding: 8 }}
+          onFocus={(event) => {
+            const Element = event.currentTarget.ownerDocument.defaultView?.HTMLElement;
+            const target = event.target;
+            const overlay = target.closest('dialog, [popover]');
+            if (
+              !event.defaultPrevented &&
+              Element &&
+              target instanceof Element &&
+              event.currentTarget.contains(target) &&
+              (!overlay || !event.currentTarget.contains(overlay))
+            ) {
+              target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+            }
+          }}
         >
           {table}
         </div>
