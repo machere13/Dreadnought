@@ -1,6 +1,6 @@
 # Six-scenario comparative protocol (P13)
 
-This directory defines a study, freezes its inputs, prints worker prompts and validates reports. It **does not dispatch models**, install dependencies, rebuild the library or replace the existing supervised benchmark runner. Existing experiments and their STOP verdicts remain unchanged.
+This directory defines a study, freezes its inputs, prints worker prompts and validates reports. The optional sequential pilot adapter reuses the existing native supervisor, app-server driver and usage collector. It does not install dependencies or rebuild the library. Existing experiments and their STOP verdicts remain unchanged.
 
 ## Frozen design
 
@@ -38,6 +38,24 @@ node tools/benchmarks/protocol/cli.mjs prompt docs/experiments/p13/frozen crud.m
 The output directory must be new. Inputs are copied and SHA256 checked. The manifest binds protocol code/README, tasks, fixtures, check IDs, schedule, starters, dependency archives and conditions. Frozen output is immutable. A changed input, protocol, model or limit requires a new study; never rewrite a historical report. Checksums detect changed content, not authenticity: archive the manifest hash outside worker workspaces and retain its review receipt.
 
 ## Pilot and existing stand integration
+
+### Sequential counter pilot adapter
+
+`freeze` accepts `scope: "pilot"` to freeze only counter inputs and schedule A then B; omitted scope retains all 36 final pairs. Pilot-only studies cannot meet the final study target.
+
+Prepare an explicit local configuration for `sequential.mjs`: isolated A/B workspaces and Codex homes, pinned CLI/server arguments and model/effort, worker/check/preflight budgets, prompt files, complete input `files`, ready implementations, check script, canonical `readinessOutput` and `frozenDirectory`. Keep authentication outside the repository and evidence archives. The counter checker accepts only declared public imports, builds the browser artifact and checks pointer/keyboard 0→1→0 in DOM. It does not establish browser layout or blind visual quality.
+
+```powershell
+node tools/benchmarks/protocol/sequential.mjs ready <config.json> <new-readiness-output>
+node tools/benchmarks/protocol/cli.mjs freeze <study-config.json> <new-frozen-directory>
+node tools/benchmarks/protocol/sequential.mjs run <config.json> <new-run-output> <readiness.json>
+```
+
+Native readiness binds configuration, runtime, declared inputs and actual A/B check/preflight receipts. Preflight must not issue `turn/start`; it checks the model settings and shell→Node→child capability. It is a **transport/functional** gate, not full pilot acceptance. Dispatch verifies the frozen pilot conditions and consumes a canonical single-use claim beside the readiness proof. A worker and its checks finish before the next worker starts. Failures stop the pair; no automatic retry. All attempted actors remain in the ledger, including missing/incomplete usage.
+
+On Windows, the isolated Codex home needs the same supported sandbox backend as the host; do not omit that setting and assume the requested mode was granted. The pilot rejects an effective sandbox other than `workspaceWrite` before `turn/start`. It retains the returned policy in the receipt and does not fall back to unrestricted execution. A successful out-of-thread child-process probe does not establish the model thread's write permissions. Keep the CLI home outside the OS temporary directory when the CLI refuses to create its helper binaries there. A failed native probe remains a failed proof; do not increase limits or weaken permissions to convert it into success.
+
+`pilot-summary.json` deliberately reports worker-only accounting and `qualityAccepted: false`. This acquisition adapter alone cannot publish an accepted P13 pilot, savings, or a final study result: real-browser wide/narrow checks, blind assessor usage and any model coordinator usage must also be collected and normalized through the existing report contract. Missing usage stays unknown. Keep setup, execution and assessment time separate; do not present worker duration as end-to-end verified task time. Review the prepared configuration and its complete `files` list before use; a self-consistent hash is not an independent acceptance verdict.
 
 ### Dispatch prerequisites
 

@@ -42,6 +42,8 @@ export function template() {
 }
 export async function freeze(configFile, output) {
   const config = JSON.parse(await fs.readFile(configFile, 'utf8'));
+  requireValue(config.scope === undefined || ['pilot', 'full'].includes(config.scope), 'Invalid study scope');
+  const selectedCases = config.scope === 'pilot' ? [] : cases;
   requireValue(
     ['synthetic', 'development', 'holdout'].includes(config.studyKind),
     'Explicit studyKind required',
@@ -74,7 +76,7 @@ export async function freeze(configFile, output) {
     'Declare dependency difference',
   );
   for (const id of requiredAssets) requireValue(config.assets?.[id], `Missing frozen asset ${id}`);
-  for (const c of [...cases, pilot]) {
+  for (const c of [...selectedCases, pilot]) {
     for (const key of ['starterA', 'starterB', 'checks', 'reference'])
       requireValue(
         config.assets?.[config.inputs?.[c.id]?.[key]],
@@ -101,8 +103,9 @@ export async function freeze(configFile, output) {
       'dependencyDifference',
     ].map((key) => [key, config[key]]),
   );
+  conditions.scope = config.scope ?? 'full';
   const schedule = [];
-  for (const c of [pilot, ...cases]) {
+  for (const c of [pilot, ...selectedCases]) {
     for (let repeat = 1; repeat <= (c.id === 'pilot' ? 1 : 3); repeat++) {
       const index = c.id === 'pilot' ? 0 : cases.indexOf(c);
       for (const side of (index + repeat) % 2 ? ['A', 'B'] : ['B', 'A'])
@@ -114,7 +117,7 @@ export async function freeze(configFile, output) {
     sourceHash: await sourceHash(),
     conditions,
     conditionsHash: jsonHash(conditions),
-    cases,
+    cases: selectedCases,
     pilot,
     schedule,
     inputs: config.inputs,
