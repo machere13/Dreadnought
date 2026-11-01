@@ -25,8 +25,17 @@ afterEach(() => {
   delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).showModal;
   delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close;
 });
-async function ready() {
-  await screen.findByRole('button', { name: 'Изменить Анна Смирнова' });
+async function advance(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+async function directory() {
+  vi.useFakeTimers();
+  render(<screens.CrudScreen />);
+  expect(screen.getByRole('status', { name: 'Загрузка участников' })).toBeTruthy();
+  await advance(150);
+  expect(screen.getByRole('button', { name: 'Изменить Анна Смирнова' })).toBeTruthy();
 }
 function choose(label: string, option: string) {
   fireEvent.click(screen.getByRole('combobox', { name: label }));
@@ -42,10 +51,8 @@ async function click(name: string) {
   await act(async () => fireEvent.click(screen.getByRole('button', { name })));
 }
 
-it('CRUD searches, sorts and selects participants, then handles empty/error/retry', async () => {
-  render(<screens.CrudScreen />);
-  expect(screen.getByRole('status', { name: 'Загрузка участников' })).toBeTruthy();
-  await ready();
+it('CRUD searches, sorts and selects participants', async () => {
+  await directory();
   fill('Поиск участников', 'Казань');
   expect(screen.queryByRole('button', { name: 'Изменить Анна Смирнова' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Изменить Марк Петров' })).toBeTruthy();
@@ -56,73 +63,100 @@ it('CRUD searches, sorts and selects participants, then handles empty/error/retr
   expect(screen.getByRole('table').querySelectorAll('tbody tr')[0].textContent).toContain('Анна');
   fireEvent.click(screen.getByRole('button', { name: /Сортировать по имени/ }));
   expect(screen.getByRole('table').querySelectorAll('tbody tr')[0].textContent).toContain('Нина');
+});
+
+it('CRUD handles empty and failed loading and retries the directory', async () => {
+  await directory();
   choose('Набор данных', 'Пустой список');
-  await screen.findByText('Участников пока нет');
+  await advance(150);
+  expect(screen.getByText('Участников пока нет')).toBeTruthy();
   choose('Набор данных', 'Ошибка загрузки');
-  await screen.findByText('Не удалось загрузить участников');
+  await advance(150);
+  expect(screen.getByText('Не удалось загрузить участников')).toBeTruthy();
   await click('Повторить загрузку');
-  await ready();
+  await advance(150);
+  expect(screen.getByRole('button', { name: 'Изменить Анна Смирнова' })).toBeTruthy();
 });
 
 it('closing a submitting participant form cancels creation', async () => {
-  render(<screens.CrudScreen />);
-  await ready();
+  await directory();
   await click('Добавить участника');
   fill('Имя', 'Cancelled');
   fill('Email', 'cancelled@example.com');
   fill('Город', 'Тула');
-  vi.useFakeTimers();
   await click('Сохранить участника');
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(120);
-  });
+  await advance(120);
   await click('Отмена');
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(300);
-  });
+  await advance(300);
   expect(screen.queryByRole('button', { name: 'Изменить Cancelled' })).toBeNull();
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-it('CRUD validates, creates, edits and confirms deletion while leaving a surviving focus target', async () => {
-  render(<screens.CrudScreen />);
-  await ready();
+it('CRUD validates fields and creates a participant after the pending save', async () => {
+  await directory();
   await click('Добавить участника');
   await click('Сохранить участника');
-  await screen.findByText('Введите имя');
+  expect(screen.getByText('Введите имя')).toBeTruthy();
+  expect(screen.getByText('Введите корректный email')).toBeTruthy();
+  expect(screen.getByText('Введите город')).toBeTruthy();
   fill('Имя', 'Олег');
   fill('Email', 'oleg@example.com');
   fill('Город', 'Тула');
   await click('Сохранить участника');
-  await screen.findByRole('button', { name: 'Изменить Олег' });
-  await click('Изменить Олег');
-  fill('Имя', 'Олег Новый');
+  expect(screen.queryByRole('button', { name: 'Изменить Олег' })).toBeNull();
+  await advance(120);
+  expect(
+    screen.getByRole('button', { name: 'Сохранить участника' }).getAttribute('aria-busy'),
+  ).toBe('true');
+  await advance(150);
+  expect(screen.getByRole('button', { name: 'Изменить Олег' })).toBeTruthy();
+});
+
+it('CRUD edits and confirms deletion while leaving a surviving focus target', async () => {
+  await directory();
+  await click('Изменить Анна Смирнова');
+  fill('Имя', 'Анна Новая');
   await click('Сохранить участника');
-  await screen.findByRole('button', { name: 'Изменить Олег Новый' });
-  await click('Удалить Олег Новый');
+  await advance(270);
+  expect(screen.queryByRole('button', { name: 'Изменить Анна Смирнова' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Изменить Анна Новая' })).toBeTruthy();
+  await click('Удалить Анна Новая');
   await click('Отмена');
-  expect(screen.getByRole('button', { name: 'Изменить Олег Новый' })).toBeTruthy();
-  await click('Удалить Олег Новый');
+  expect(screen.getByRole('button', { name: 'Изменить Анна Новая' })).toBeTruthy();
+  await click('Удалить Анна Новая');
   await click('Подтвердить удаление');
-  expect(screen.queryByRole('button', { name: 'Изменить Олег Новый' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Изменить Анна Новая' })).toBeNull();
   expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Участники', level: 1 }));
 });
 
-it('CRUD reports occupied email and save errors, then accepts a corrected retry', async () => {
-  render(<screens.CrudScreen />);
-  await ready();
+it('CRUD reports an occupied email without creating a participant', async () => {
+  await directory();
   await click('Добавить участника');
-  fill('Имя', 'offline');
+  fill('Имя', 'Занятый email');
   fill('Email', 'occupied@example.com');
   fill('Город', 'Тула');
   await click('Сохранить участника');
-  await screen.findByText('Этот email занят');
+  await advance(120);
+  expect(screen.getByText('Этот email занят')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Изменить Занятый email' })).toBeNull();
+});
+
+it('CRUD preserves a failed save and accepts a corrected retry', async () => {
+  await directory();
+  await click('Добавить участника');
+  fill('Имя', 'offline');
   fill('Email', 'new@example.com');
+  fill('Город', 'Тула');
   await click('Сохранить участника');
-  await screen.findByText('Не удалось сохранить участника');
+  await advance(270);
+  expect(screen.getByText('Не удалось сохранить участника')).toBeTruthy();
+  expect((screen.getByRole('textbox', { name: 'Email' }) as HTMLInputElement).value).toBe(
+    'new@example.com',
+  );
   fill('Имя', 'Новый участник');
   await click('Сохранить участника');
-  await screen.findByRole('button', { name: 'Изменить Новый участник' });
+  await advance(270);
+  expect(screen.getByRole('button', { name: 'Изменить Новый участник' })).toBeTruthy();
 });
 
 it('an older directory request cannot replace a newer fixture', async () => {

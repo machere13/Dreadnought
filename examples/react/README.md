@@ -29,3 +29,20 @@ In Analytics, project/period changes replace the deterministic fixture. Legend t
 In Chat, every question receives the same recorded architecture explanation; no model, retrieval or network request is involved. Stop preserves the partial answer; Retry replaces it without adding another question. The error checkbox fails the next response once. Clear, loading the 40-message history and leaving the screen cancel pending chunks. The history follows new chunks only while at the bottom; reading older messages preserves the scroll position, with an explicit jump to the latest message. History stays mounted; virtualization is outside this fixture.
 
 P12 checks: `pnpm exec vitest run examples/react/tests/analytics-chat.test.tsx --maxWorkers=1`.
+
+The six screens are composition fixtures, not additional library components or a production application. Their coverage is bounded:
+
+| Screen         | Public mechanisms exercised                                           | Deliberate limit                                 |
+| -------------- | --------------------------------------------------------------------- | ------------------------------------------------ |
+| CRUD           | Table, useForm, FormField, Modal and retained/surviving focus targets | In-memory records and simulated requests         |
+| Dependent form | useForm, Select, dependent values and cancellation                    | Fixed teams/projects and local validation        |
+| Files          | Tree, Breadcrumb, Table, Dropdown and Splitter                        | Fixed folders, text preview and local copies     |
+| Board          | useCollectionReorder and all container/item/handle getters            | Mounted vertical drop lists; no virtualized drag |
+| Analytics      | LineChart range, legend, tooltip and source-data table                | Deterministic 1000-point series                  |
+| Chat           | Input, Alert and Modal with application-owned streaming state         | Recorded response; no actual model or retrieval  |
+
+Final integration check: `pnpm exec vitest run examples/react/tests/scenarios.test.tsx examples/react/tests/workspace.test.tsx examples/react/tests/analytics-chat.test.tsx packages/adapters/react/tests/publicExports.test.ts --maxWorkers=1`.
+
+For public contracts and documentation, run `pnpm exec tsc -p tsconfig.type-tests.json --noEmit`, then `pnpm docs:build` and `node --test tools/catalog/tests/scenario-public-contract.test.mjs`. The last command reads the generated catalog and built documentation/RAG: it checks imports, local MCP bindings, published anchors and snapshot consistency. It needs the docs build first; it does not test a different consumer project's installed catalog. Same package version does not imply the same catalog revision.
+
+Browser checks use 1920×1080 and 390×844 CSS viewports. Unit tests and these examples do not establish support for every possible component, actual assistive-technology/touch behavior, or token savings; those need their own evidence.
