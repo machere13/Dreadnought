@@ -1,0 +1,52 @@
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.metrics strong {
+  font-size: 1.7rem;
+}
+.history {
+  height: 420px;
+  overflow: auto;
+  overflow-anchor: none;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.history:focus-visible {
+  outline: 2px solid var(--dreadnought-color-focus-ring);
+  outline-offset: 3px;
+}
+.userMessage,
+.assistantMessage {
+  max-width: 85%;
+  padding: 16px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.userMessage {
+  align-self: flex-end;
+  background: var(--dreadnought-color-surface-canvas);
+  border: 1px solid var(--dreadnought-color-border-subtle);
+}
+.assistantMessage {
+  align-self: flex-start;
+  background: var(--dreadnought-color-surface-canvas);
+  border: 1px solid var(--dreadnought-color-border-subtle);
+}
+.author {
+  color: var(--dreadnought-color-text-placeholder);
+  font-size: 0.8rem;
+  margin-block: 0 8px;
+}
+@media (max-width: 48rem) {
+  .metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .userMessage,
+  .assistantMessage {
+    max-width: 100%;
+  }
+}
