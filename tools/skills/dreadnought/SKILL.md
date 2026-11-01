@@ -29,3 +29,24 @@ A reproducible defect in a ready component belongs in that component, not an app
 ## CLI fallback
 
 If MCP is unavailable, use `node <absolute-query.mjs> context --components Button,Input --format usage --catalog <absolute-catalog.json> --project <absolute-project>`. Pass arguments separately; quote paths containing spaces. Keep both paths on every query; use `--help` for flags. Ask for missing paths instead of scanning drives. MCP startup fixes these paths; they are not tool arguments. After library source changes, generate a fresh catalog with `pnpm catalog` before querying; generation validates the examples.
+
+## Public compositions
+
+For custom behavior, choose the matching public composition below. The binding in this table owns the example; it does not restrict the imports used inside its code. A custom Select recipe can live under `react-ui` while composing logic and unstyled exports.
+
+| Task | Component | Binding | Example |
+|---|---|---|---|
+| Combobox portaled inside a popup | Popover | react-ui | portaled-combobox |
+| Form with dependent fields and async validation | Form | react-ui | dependent-form |
+| Select with custom markup | Select | react-ui | select-composition |
+| Custom Select with 10,000 options | Select | react-ui | virtual-select-composition |
+| Reorder within/between collections | useCollectionReorder | react-logic | collection-reorder |
+| Splitter with custom markup | Splitter | react-ui | splitter-composition |
+| Inline text editing in a table cell | useInlineEdit | react-logic | inline-edit-text |
+| Inline Select editing with explicit confirmation | useInlineEdit | react-logic | inline-edit-select |
+
+Fetch exactly that example with `dreadnought_get` (`component`, `binding`, `section: "examples"`, `example`). It returns source code, `docsUrl`, responsibilities and `requiredPackages`; the catalog checks those library packages against the target project. Request only a missing API detail afterward. For ready UI, continue using layer-3 context; do not fetch this entire table's examples, core, or internal source.
+
+CLI equivalent: `get Select --binding react-ui --section examples --example virtual-select-composition --catalog <absolute-catalog.json> --project <absolute-project>`. If MCP and an explicitly supplied local catalog disagree on a published example, check their catalog/project identity once; use the supplied CLI paths rather than guessing a different binding or repeating a failed query.
+
+Reuse the returned code and public imports. For incomplete/truncated context obtain the missing binding/property or selected example; do not invent it. Docs and RAG use the same source and example URL. Physical browser checks listed as debt remain unverified; a runnable composition does not establish browser/AT coverage.

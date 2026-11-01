@@ -67,3 +67,9 @@ export function requireBindingPackage(report, binding) {
   if (!(name in report.installed)) fail('MISSING_BINDING_PACKAGE', 'Binding package is not installed', {name});
   if (report.mismatches.some((item) => item.name === name)) fail('VERSION_MISMATCH', 'Binding package version does not match catalog', {name});
 }
+
+export function requireExamplePackages(report, examples) {
+  for (const example of examples) {
+    for (const name of example.requiredPackages ?? []) requireBindingPackage(report, { importPath: name });
+  }
+}

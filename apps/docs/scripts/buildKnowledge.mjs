@@ -120,9 +120,15 @@ export function catalogChunks(catalog, pages) {
           }
         }
       }
-      for (const example of binding.examples || []) entries.push({ ...base, ...facts, id: `${prefix}:example:${example.id}`,
-        title: `${title} · ${example.id}`, text: `${context}\n${example.description || example.title || example.id}`,
-        code: [example.code], keywords: [entity.name, publicName, example.id] });
+      for (const example of binding.examples || []) {
+        const url = example.docsUrl ?? entity.docsUrl;
+        validateLink(url, pages);
+        entries.push({ ...base, ...facts, url, id: `${prefix}:example:${example.id}`,
+          title: `${title} · ${example.id}`,
+          text: [context, example.summary || example.description || example.title || example.id,
+            ...(example.guarantees || []), ...(example.responsibilities || [])].join('\n'),
+          code: [example.code], keywords: [entity.name, publicName, example.id] });
+      }
     }
     if (entity.constraints?.length) entries.push({ ...base, id: `${sourceId}:constraints`, title: `${entity.name} · ограничения`,
       text: entity.constraints.join('\n'), code: [], keywords: [entity.name, 'constraints', 'ограничения'] });

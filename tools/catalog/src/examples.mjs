@@ -8,7 +8,7 @@ export function checkExamples(context, examples) {
     const file = path.join(context.root, '__catalog_examples__', `example-${index}.tsx`);
     if (/@ts-(?:ignore|expect-error|nocheck)/.test(example.code)) throw new Error(`Suppressed type check in example: ${example.id}`);
     const source = ts.createSourceFile(file, example.code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-    const allowed = new Set([...context.entries.keys(), 'react']);
+    const allowed = new Set([...context.entries.keys(), 'react', 'react-dom']);
     function inspect(node) {
       if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
         if (node.moduleSpecifier && (!ts.isStringLiteral(node.moduleSpecifier) || !allowed.has(node.moduleSpecifier.text))) {

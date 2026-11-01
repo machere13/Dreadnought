@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { readJson } from './compiler.mjs';
 import { capabilitySources } from './config.mjs';
+import { addSourceExamples } from './sourceExamples.mjs';
 
 export function mergeMetadata(base, additions) {
   const entry = structuredClone(base);
@@ -21,5 +22,5 @@ export function readMetadata(root, components, capabilities = capabilitySources)
     const [base, ...additions] = sources.map((directory) => readJson(path.join(root, directory, family, name, 'catalog.json')));
     return mergeMetadata(base, additions);
   });
-  return [...entries, ...capabilities.flatMap(filename => readJson(path.join(root, filename)))];
+  return addSourceExamples(root, [...entries, ...capabilities.flatMap(filename => readJson(path.join(root, filename)))]);
 }

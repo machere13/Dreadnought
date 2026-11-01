@@ -1,0 +1,98 @@
+[
+  {
+    "entry": "component:popover",
+    "binding": "react-ui",
+    "id": "portaled-combobox",
+    "source": "apps/docs/src/content/components/Overlays/Popover/PopoverComboboxDemo.tsx",
+    "docsUrl": "/components/popover/#popover-popover-combobox",
+    "summary": "Combobox с порталом внутри Popover",
+    "responsibilities": [
+      "Сохраняйте refs и handlers триггера, поля и popup.",
+      "Физическая геометрия и iframe требуют проверки в целевом браузере."
+    ]
+  },
+  {
+    "entry": "component:form",
+    "binding": "react-ui",
+    "id": "dependent-form",
+    "source": "apps/docs/src/content/components/Fields/Form/FormCompositionDemo.tsx",
+    "docsUrl": "/components/form/#form-composition",
+    "summary": "Зависимая форма: команда, проект, async проверка и ошибка сохранения",
+    "responsibilities": [
+      "Зависимости и сброс дочернего поля задаёт приложение.",
+      "Запросы в примере локальные; подключите серверное сохранение явно."
+    ]
+  },
+  {
+    "entry": "component:select",
+    "binding": "react-ui",
+    "id": "select-composition",
+    "source": "apps/docs/src/content/components/Fields/Select/SelectCompositionDemo.tsx",
+    "docsUrl": "/components/select/#select-composition",
+    "summary": "Собственная разметка Select: один исполнитель и команда",
+    "responsibilities": [
+      "Передавайте полностью controlProps, nativeProps, popupProps и rootProps.",
+      "Native select сохраняет участие в форме."
+    ]
+  },
+  {
+    "entry": "component:select",
+    "binding": "react-ui",
+    "id": "virtual-select-composition",
+    "source": "apps/docs/src/content/components/Fields/Select/SelectVirtualCompositionDemo.tsx",
+    "docsUrl": "/components/select/#select-virtual-composition",
+    "summary": "Select на 10 000 вариантов с виртуализацией",
+    "responsibilities": [
+      "Высота строки должна совпадать с itemHeight.",
+      "Все options доступны модели; в DOM только окно и активный пункт."
+    ]
+  },
+  {
+    "entry": "pattern:collection-reorder",
+    "binding": "react-logic",
+    "id": "collection-reorder",
+    "source": "apps/docs/src/content/guides/CollectionReorderDemo.tsx",
+    "docsUrl": "/custom-components/#collection-reorder",
+    "summary": "Перенос между коллекциями с клавиатурой, отменой и отказом владельца",
+    "responsibilities": [
+      "Только вертикальные непересекающиеся контейнеры одного document; все drop-строки смонтированы.",
+      "Сохраняйте refs/handlers, instructionsProps и statusProps; onMove — запрос."
+    ]
+  },
+  {
+    "entry": "component:splitter",
+    "binding": "react-ui",
+    "id": "splitter-composition",
+    "source": "apps/docs/src/content/components/Layout/Splitter/SplitterCompositionDemo.tsx",
+    "docsUrl": "/components/splitter/#splitter-splitter-composition",
+    "summary": "Своя разметка Splitter с готовым resize поведением",
+    "responsibilities": [
+      "Две панели, размеры в пикселях; передавайте все четыре getter.",
+      "При нехватке места минимум второй панели имеет приоритет."
+    ]
+  },
+  {
+    "entry": "pattern:inline-edit",
+    "binding": "react-logic",
+    "id": "inline-edit-text",
+    "source": "apps/docs/src/content/guides/InlineEditTextDemo.tsx",
+    "docsUrl": "/custom-components/#inline-edit-text",
+    "summary": "Редактирование ячейки таблицы: текст, проверка, подтверждение и отмена",
+    "responsibilities": [
+      "Контролируемый владелец может отклонить onValueChange.",
+      "Внешнее value отменяет черновик; серверное сохранение принадлежит приложению."
+    ]
+  },
+  {
+    "entry": "pattern:inline-edit",
+    "binding": "react-logic",
+    "id": "inline-edit-select",
+    "source": "apps/docs/src/content/guides/InlineEditSelectDemo.tsx",
+    "docsUrl": "/custom-components/#inline-edit-select",
+    "summary": "Редактирование исполнителя: Select popup и явное подтверждение",
+    "responsibilities": [
+      "Select меняет только черновик; подтверждайте кнопкой. Blur ничего не сохраняет.",
+      "Сохраняйте rootProps для обработки клавиш после дочернего Select."
+    ]
+  }
+]

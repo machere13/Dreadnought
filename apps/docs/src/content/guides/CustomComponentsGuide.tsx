@@ -232,11 +232,11 @@ export function Editor() {
     <section id="inline-editing" data-knowledge className={styles.section} aria-labelledby="inline-editing-heading">
       <h2 id="inline-editing-heading" className={styles.sectionTitle}>Редактирование на месте</h2>
       <p className={styles.bodyText}>useInlineEdit объединяет getDraftTransition из core с проверкой, отменой и фокусом. Значение остаётся у приложения; хук хранит только черновик. Подключите rootProps, previewProps и editorProps к своим элементам, а confirmProps и cancelProps — к кнопкам. Ввод передавайте через setDraft, ошибки выводите с errorProps.</p>
-      <h3 className={styles.subheading}>Название в ячейке таблицы</h3>
+      <h3 id="inline-edit-text" className={styles.subheading}>Название в ячейке таблицы</h3>
       <p className={styles.bodyText}>Нажмите название и измените его. Enter сохраняет, Escape отменяет; пустое название и admin не проходят проверку. Кнопка внешнего изменения показывает, как устаревший черновик отменяется при обновлении данных.</p>
       <InlineEditTextDemo />
       <CodeBlock code={inlineEditTextCode} language="tsx" copyLabels={copyLabels} />
-      <h3 className={styles.subheading}>Выбор исполнителя</h3>
+      <h3 id="inline-edit-select" className={styles.subheading}>Выбор исполнителя</h3>
       <p className={styles.bodyText}>Выбор в Select меняет только черновик. Enter в раскрытом списке выбирает пункт; кнопка «Подтвердить» сохраняет его. Первый Escape закрывает список, следующий отменяет редактирование. Уход фокуса в popup или за пределы редактора ничего не сохраняет.</p>
       <InlineEditSelectDemo />
       <CodeBlock code={inlineEditSelectCode} language="tsx" copyLabels={copyLabels} />

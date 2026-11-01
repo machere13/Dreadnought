@@ -59,11 +59,11 @@ export function getContext(catalog, {components, layer = 3, framework, maxBytes 
     constraints: entry.kind !== 'component' ? entry.constraints : undefined,
     composesWith: entry.composesWith,
     contracts: entry.kind !== 'component' && format === 'contract' ? binding.contracts : undefined,
-    example: (() => {
+    preferredExample: (() => {
       const example = binding.examples.find(item => item.id === 'usage')
         || (bindings.some((item) => item.propertyPath) && binding.examples.find((item) => item.id === 'compound'))
         || binding.examples[0];
-      return example && {id: example.id, code: example.code};
+      return example && {...example};
     })(),
     props: format === 'usage' ? primitiveChoices(binding) : undefined,
     variants: format === 'contract' ? binding.contracts.map((contract) => contract.variants.map((variant) =>
@@ -72,7 +72,23 @@ export function getContext(catalog, {components, layer = 3, framework, maxBytes 
         })))) : undefined,
     tokens: includeTokens ? entry.tokens.map((token) => token.name) : undefined,
   }));
-  for (const key of ['example', 'description', 'constraints', 'composesWith', 'contracts', 'props', 'variants', 'tokens']) {
+  for (const [index, {binding}] of selected.entries()) {
+    if(result.items[index].example)continue;
+    const example = [...binding.examples].sort((a, b) => bytes(a) - bytes(b))[0];
+    if (!example) continue;
+    result.items[index].example = {...example};
+    if (bytes(result) > maxBytes) { delete result.items[index].example; result.truncated = true; }
+  }
+  for (const [index, detail] of details.entries()) {
+    if (!detail.preferredExample) continue;
+    const item = result.items[index], previous = item.example;
+    item.example = detail.preferredExample;
+    if (bytes(result) > maxBytes) {
+      if (previous) item.example = previous; else delete item.example;
+      result.truncated = true;
+    }
+  }
+  for (const key of ['description', 'constraints', 'composesWith', 'contracts', 'props', 'variants', 'tokens']) {
     for (const [index, detail] of details.entries()) {
       const item = result.items[index];
       const value = detail[key];

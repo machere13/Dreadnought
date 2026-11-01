@@ -104,7 +104,17 @@ export function validateCatalog(value) {
       Object.entries(binding.propertyDescriptions).forEach(([name, description]) => string(description, `${bat}.propertyDescriptions.${name}`));
       const examples = array(binding.examples, `${bat}.examples`);
       unique(examples, `${bat}.examples`);
-      examples.forEach((example, i) => string(example.code, `${bat}.examples[${i}].code`));
+      examples.forEach((example, i) => {
+        const eat=`${bat}.examples[${i}]`;
+        string(example.code, `${eat}.code`);
+        if (example.docsUrl !== undefined && (typeof example.docsUrl !== 'string' || !/^\/[a-z0-9/-]+\/#[-a-z0-9]+$/.test(example.docsUrl))) fail('Invalid example documentation URL', `${eat}.docsUrl`);
+        if (example.requiredPackages !== undefined) {
+          strings(example.requiredPackages, `${eat}.requiredPackages`);
+          if (example.requiredPackages.some(name => !packageNames.includes(name))) fail('Unknown example package', `${eat}.requiredPackages`);
+        }
+        if(example.summary!==undefined)string(example.summary,`${eat}.summary`);
+        for(const key of ['guarantees','responsibilities'])if(example[key]!==undefined)strings(example[key],`${eat}.${key}`);
+      });
       const contracts = array(binding.contracts, `${bat}.contracts`);
       if (!contracts.length) fail('Missing contracts', `${bat}.contracts`);
       contracts.forEach((contract, ci) => {

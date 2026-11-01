@@ -2,7 +2,7 @@ import { loadCatalog } from './loadCatalog.mjs';
 import { selectEntries } from './selectEntries.mjs';
 import { getEntry } from './getEntry.mjs';
 import { getContext } from './getContext.mjs';
-import { checkProject, requireBindingPackage } from './checkProject.mjs';
+import { checkProject, requireBindingPackage, requireExamplePackages } from './checkProject.mjs';
 import { CatalogQueryError } from './errors.mjs';
 
 export function executeQuery({operation, component, query, catalogPath, projectPath, options = {}}) {
@@ -34,5 +34,7 @@ export function executeQuery({operation, component, query, catalogPath, projectP
     result = getEntry(catalog, component, options);
     if (projectPath && result.binding) requireBindingPackage(compatibility, result.binding);
   } else throw new CatalogQueryError('INVALID_ARGUMENTS', 'Unknown operation', {operation});
+  if (projectPath) requireExamplePackages(compatibility,
+    result.examples ?? result.items?.flatMap(item => item.example ? [item.example] : []) ?? []);
   return {responseVersion: 1, operation, packageVersions: catalog.packageVersions, compatibility, result};
 }
