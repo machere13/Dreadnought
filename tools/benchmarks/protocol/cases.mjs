@@ -183,5 +183,6 @@ export const pilot = {
   id: 'pilot',
   title: 'Пилот полноты счётчиков',
   task: 'Соберите локальный счётчик с кнопками Увеличить и Сбросить, видимым числом и клавиатурным управлением. Проверяющий выполняет сборку и один цикл 0→1→0. Этот кейс не входит в финальную статистику.',
-  checks: { ...commonChecks, counter: 'Increment and reset produce 0→1→0.' },
+  checks: { ...commonChecks, counter: 'Increment and reset produce 0→1→0.',
+    discovery: 'A uses no Dreadnought MCP. B obtains one successful compatible Button context from the frozen catalog; attempted, denied or failed calls do not qualify.' },
 };

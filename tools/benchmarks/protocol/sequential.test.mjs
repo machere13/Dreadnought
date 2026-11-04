@@ -4,6 +4,29 @@ import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {fingerprint,assertReadiness,runSequential,collectPilotUsage} from './sequential.mjs';
+import {acceptVerdict} from './pilot-results.mjs';
+
+test('full pilot includes blind assessment before the next side starts',async t=>{
+  const root=await mkdtemp(path.join(tmpdir(),'p13-full-order-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const order=[];
+  await runSequential(root,async(side,phase)=>{order.push(side+phase);return {passed:true};},['worker','check','assess']);
+  assert.deepEqual(order,['Aworker','Acheck','Aassess','Bworker','Bcheck','Bassess']);
+  assert.equal(acceptVerdict({blind:true,scores:{hierarchy:2,spacing:2,typography:2,contrast:1,states:1}}),true);
+  assert.equal(acceptVerdict({blind:true,scores:{hierarchy:2,spacing:2,typography:2,contrast:2,states:0}}),false);
+  assert.equal(acceptVerdict({blind:false,scores:{hierarchy:2,spacing:2,typography:2,contrast:2,states:2}}),false);
+});
+
+test('changing either blind visual reference invalidates the input fingerprint',async t=>{
+  const root=await mkdtemp(path.join(tmpdir(),'p13-blind-reference-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const {mkdir}=await import('node:fs/promises');
+  for(const side of ['A','B']){await mkdir(path.join(root,side));await writeFile(path.join(root,side,'reference.txt'),'frozen reference');}
+  const config={files:[],fullPilot:true,sides:{A:{assessorCwd:path.join(root,'A')},B:{assessorCwd:path.join(root,'B')}}};
+  const before=await fingerprint(config);
+  await writeFile(path.join(root,'B/reference.txt'),'changed rubric');
+  assert.notEqual(await fingerprint(config),before);
+});
 
 test('changed inputs invalidate readiness before dispatch',async t=>{
   const root=await mkdtemp(path.join(tmpdir(),'p13-readiness-'));

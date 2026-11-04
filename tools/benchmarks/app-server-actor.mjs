@@ -40,13 +40,14 @@ export function analyzeActorProtocol(events,{threadId,turnId}) {
  return {turnStatus,pendingTools:[...pending.values()],completedTools:[...completed.values()],reconciledFileChanges:reconciled,protocolCompletionPassed:!!turnStatus&&pending.size===0};
 }
 
-export async function runAppServerActor({executable,serverArgs=['app-server','-c','mcp_servers={}','--disable','plugins','--disable','multi_agent'],cwd,prompt,output,deadline,interruptBeforeMs=6000,shutdownGraceMs=2000,probeFile,preflightOnly=false,checkChildProcesses=false,capabilityCommand,toolDiagnostic,requiredSandboxType}) {
+export async function runAppServerActor({executable,serverArgs=['app-server','-c','mcp_servers={}','--disable','plugins','--disable','multi_agent'],cwd,prompt,output,deadline,interruptBeforeMs=6000,shutdownGraceMs=2000,probeFile,preflightOnly=false,checkChildProcesses=false,capabilityCommand,toolDiagnostic,requiredSandboxType,mcpProbe}) {
  const started=Date.now(),end=Date.parse(deadline),events=[],pending=new Map(),tools=new Map(),errors=[],terminalTerminations=[];
  if(!Number.isFinite(end)||end-started<=interruptBeforeMs)throw Error('Actor driver deadline reached');
- let sequence=0,threadId,turnId,threadInfo,turnStatus,interruptRequests=0,interruptTimer,probeTimer,capabilityResult,toolDiagnosticResult,shutdown;
+ let sequence=0,threadId,turnId,threadInfo,turnStatus,interruptRequests=0,interruptTimer,probeTimer,capabilityResult,toolDiagnosticResult,shutdown,mcpProbeResult;
  const eventFile=path.join(output,'events.jsonl');await fs.writeFile(eventFile,'');
  const log=(direction,message)=>{const row={at:new Date().toISOString(),direction,message};events.push(row);appendFileSync(eventFile,JSON.stringify(row)+'\n');};
  const child=spawn(executable,serverArgs,{cwd,windowsHide:true,stdio:['pipe','pipe','pipe']});
+ child.on('error',error=>errors.push('App-server process: '+error));
  child.once('exit',(code,signal)=>log('lifecycle',{event:'process-exit',pid:child.pid,code,signal}));
  child.once('close',(code,signal)=>log('lifecycle',{event:'stdio-close',pid:child.pid,code,signal}));
  child.stdin.on('error',error=>errors.push('App-server stdin: '+error));
@@ -85,6 +86,7 @@ export async function runAppServerActor({executable,serverArgs=['app-server','-c
   try{await request('turn/interrupt',{threadId,turnId},1000);}catch(error){errors.push(String(error));}
  };
  try{
+  if(errors.length)throw Error(errors.join('; '));
   await request('initialize',{clientInfo:{name:'dreadnought_benchmark',title:'Bounded actor',version:'1'},capabilities:{experimentalApi:true}});
   send({method:'initialized',params:{}});
   const sandboxPolicy={type:'workspaceWrite',writableRoots:[cwd]};
@@ -107,13 +109,28 @@ export async function runAppServerActor({executable,serverArgs=['app-server','-c
    const code="const fs=require('node:fs'),file='.child-capability-'+process.pid,fd=fs.openSync(file,'w');const r=require('node:child_process').spawnSync(process.execPath,['-e','console.log(123)'],{stdio:['ignore',fd,fd]});fs.closeSync(fd);const log=fs.readFileSync(file,'utf8');fs.unlinkSync(file);if(r.error){console.error(r.error.code);process.exit(74);}if(r.status!==0||!log.includes('123'))process.exit(75);console.log('FILE_STDIO_CHILD_OK');";
    const quote=s=>"'"+s.replaceAll("'","''")+"'";
    const command=capabilityCommand??["powershell.exe","-NoProfile","-NonInteractive","-Command",'& '+quote(process.execPath)+' -e '+quote(code)];
-   capabilityResult=await request('command/exec',{command,cwd,sandboxPolicy,timeoutMs:5000});
+   capabilityResult=await request('command/exec',{command,cwd,sandboxPolicy,timeoutMs:5000},end-Date.now());
    if(capabilityResult.exitCode!==0)throw Error('Required shell → Node → child capability failed before model turn: '+capabilityResult.stderr);
   }
   threadInfo=await request('thread/start',{cwd,ephemeral:true,approvalPolicy:'never',sandbox:'workspace-write',serviceName:'dreadnought_benchmark'});
   threadId=threadInfo.thread.id;
   if(requiredSandboxType&&threadInfo.sandbox?.type!==requiredSandboxType)
     throw Error('Effective sandbox '+(threadInfo.sandbox?.type??'unknown')+' does not match '+requiredSandboxType+'; no model dispatch');
+  if(preflightOnly&&mcpProbe) {
+    let tool;
+    while(Date.now()<end-1000&&!tool) {
+      const inventory=await request('mcpServerStatus/list',{threadId,serverName:mcpProbe.server},end-Date.now());
+      const server=inventory.data?.find(item=>item.name===mcpProbe.server);
+      tool=Object.values(server?.tools??{}).find(item=>item.name===mcpProbe.tool);
+      if(server?.status==='failed')throw Error('Required MCP server failed to start');
+      if(!tool)await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    if(tool?.annotations?.readOnlyHint!==true||tool.annotations.destructiveHint!==false||tool.annotations.openWorldHint!==false)
+      throw Error('Required MCP tool must advertise actual local read-only behavior');
+    mcpProbeResult=await request('mcpServer/tool/call',{threadId,...mcpProbe},end-Date.now());
+    if(mcpProbeResult.isError||mcpProbeResult.structuredContent?.compatibility?.status!=='compatible')
+      throw Error('Required MCP context failed in the native client');
+  }
   if(preflightOnly){turnStatus='preflight';}
   else {
   if(end-Date.now()<=interruptBeforeMs)throw Error('Deadline reached before model turn');
@@ -157,7 +174,7 @@ export async function runAppServerActor({executable,serverArgs=['app-server','-c
  if(turnId&&!protocol.protocolCompletionPassed)errors.push('Incomplete actor protocol: '+(!protocol.turnStatus?'missing turn/completed; ':'')+protocol.pendingTools.length+' tool(s) without terminal item/completed');
  const result={backend:'app-server-job',threadId,turnId,model:threadInfo?.model,effort:threadInfo?.reasoningEffort??null,
   turnStatus:turnStatus??'unknown',interruptRequests,pendingTools:protocol.pendingTools,completedTools:protocol.completedTools,reconciledFileChanges:protocol.reconciledFileChanges,protocolCompletionPassed:protocol.protocolCompletionPassed,terminalTerminations,toolCleanupMode:tools.size?'transport-close-and-job-unacknowledged':protocol.reconciledFileChanges.length?'server-history-terminal-state':'terminal-events-observed',errors,usage,capabilityResult,toolDiagnosticResult,
-  sandbox:threadInfo?.sandbox,activePermissionProfile:threadInfo?.activePermissionProfile,
+  sandbox:threadInfo?.sandbox,activePermissionProfile:threadInfo?.activePermissionProfile,mcpProbeResult,
   shutdown,startedAt:new Date(started).toISOString(),finishedAt:new Date().toISOString(),eventFile};
  await fs.writeFile(path.join(output,'actor-result.json'),JSON.stringify(result,null,2));return result;
 }
