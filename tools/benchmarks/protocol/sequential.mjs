@@ -100,6 +100,7 @@ async function actor(config,side,output,preflightOnly,role='worker') {
   const budgetMs=preflightOnly?config.preflightMs:assessor?config.assessorMs:config.workerMs;
   const cwd=assessor?arm.assessorCwd:arm.cwd;
   const driver={executable:config.executable,cwd,codexHome:assessor?config.assessorHome:arm.codexHome,
+    capabilityCommand:config.capabilityCommand,
     serverArgs:assessor?config.assessorServerArgs:arm.serverArgs,
     promptFile:assessor?config.assessorPromptFile:arm.promptFile,output,preflightOnly,
     checkChildProcesses:true,deadline:new Date(Date.now()+budgetMs-2000).toISOString(),interruptBeforeMs:6000};

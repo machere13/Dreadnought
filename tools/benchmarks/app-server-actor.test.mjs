@@ -27,7 +27,7 @@ test('one turn is interrupted once; terminal state and usage are retained withou
 test('sandbox child capability failure stops dispatch before any model turn',{timeout:10000},async()=>{
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'app-preflight-'));
  try{
-  const fake=path.join(dir,'fake.mjs');await fs.writeFile(fake,`import readline from 'node:readline';readline.createInterface({input:process.stdin}).on('line',line=>{const m=JSON.parse(line);if(m.method==='initialize')console.log(JSON.stringify({id:m.id,result:{}}));if(m.method==='command/exec')console.log(JSON.stringify({id:m.id,result:{exitCode:74,stdout:'',stderr:'EPERM'}}));});`);
+  const fake=path.join(dir,'fake.mjs');await fs.writeFile(fake,`import readline from 'node:readline';readline.createInterface({input:process.stdin}).on('line',line=>{const m=JSON.parse(line);if(m.method==='initialize')console.log(JSON.stringify({id:m.id,result:{}}));if(m.method==='thread/start')console.log(JSON.stringify({id:m.id,result:{thread:{id:'fixture'},sandbox:{type:'workspaceWrite'}}}));if(m.method==='command/exec')console.log(JSON.stringify({id:m.id,result:{exitCode:74,stdout:'',stderr:'EPERM'}}));});`);
   const r=await runAppServerActor({executable:process.execPath,serverArgs:[fake],cwd:dir,prompt:'must not run',output:dir,deadline:new Date(Date.now()+5000).toISOString(),interruptBeforeMs:1000,checkChildProcesses:true});
   assert.match(r.errors.join(' '),/capability.*EPERM/);assert.equal(r.usage,null);
   const rows=(await fs.readFile(path.join(dir,'events.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);

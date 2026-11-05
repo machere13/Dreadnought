@@ -105,6 +105,10 @@ export async function runAppServerActor({executable,serverArgs=['app-server','-c
    }
    turnStatus='tool-diagnostic';
   }else{
+  threadInfo=await request('thread/start',{cwd,ephemeral:true,approvalPolicy:'never',sandbox:'workspace-write',serviceName:'dreadnought_benchmark'});
+  threadId=threadInfo.thread.id;
+  if(requiredSandboxType&&threadInfo.sandbox?.type!==requiredSandboxType)
+    throw Error('Effective sandbox '+(threadInfo.sandbox?.type??'unknown')+' does not match '+requiredSandboxType+'; no model dispatch');
   if(checkChildProcesses){
    const code="const fs=require('node:fs'),file='.child-capability-'+process.pid,fd=fs.openSync(file,'w');const r=require('node:child_process').spawnSync(process.execPath,['-e','console.log(123)'],{stdio:['ignore',fd,fd]});fs.closeSync(fd);const log=fs.readFileSync(file,'utf8');fs.unlinkSync(file);if(r.error){console.error(r.error.code);process.exit(74);}if(r.status!==0||!log.includes('123'))process.exit(75);console.log('FILE_STDIO_CHILD_OK');";
    const quote=s=>"'"+s.replaceAll("'","''")+"'";
@@ -112,10 +116,6 @@ export async function runAppServerActor({executable,serverArgs=['app-server','-c
    capabilityResult=await request('command/exec',{command,cwd,sandboxPolicy,timeoutMs:5000},end-Date.now());
    if(capabilityResult.exitCode!==0)throw Error('Required shell → Node → child capability failed before model turn: '+capabilityResult.stderr);
   }
-  threadInfo=await request('thread/start',{cwd,ephemeral:true,approvalPolicy:'never',sandbox:'workspace-write',serviceName:'dreadnought_benchmark'});
-  threadId=threadInfo.thread.id;
-  if(requiredSandboxType&&threadInfo.sandbox?.type!==requiredSandboxType)
-    throw Error('Effective sandbox '+(threadInfo.sandbox?.type??'unknown')+' does not match '+requiredSandboxType+'; no model dispatch');
   if(preflightOnly&&mcpProbe) {
     let tool;
     while(Date.now()<end-1000&&!tool) {

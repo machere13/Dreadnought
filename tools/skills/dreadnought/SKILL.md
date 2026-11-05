@@ -5,6 +5,12 @@ description: Use when building or modifying interfaces with Dreadnought and a lo
 
 # Dreadnought
 
+Batch independent reads of missing project snippets and the catalog request in one discovery round when tools support it. Reuse source already read, even when this skill was loaded separately.
+
+After the API arrives, edit from the source and contract already in context. Do not reopen unchanged files to refresh memory or confirm imports. Reread only a missing fragment, an externally changed file, or a fragment implicated by a concrete error. Your own patch is already known.
+
+Do not add an inspection-only round when context is sufficient. Keep all required validation and accessibility checks.
+
 Use the local catalog for public imports and verified examples; implement the requested interface with existing components.
 
 ## Read once, implement, verify
