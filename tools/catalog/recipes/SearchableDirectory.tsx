@@ -32,7 +32,7 @@ export function SearchableDirectory<R extends TextRow>({
     </div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       <Button type="button" onClick={() => setOrder(previous => previous === 'ascending' ? 'descending' : 'ascending')}>
-        {labels.sort}
+        {labels.sort} <span aria-hidden="true">{{ none: '↕', ascending: '↑', descending: '↓' }[order]}</span>
       </Button>
       <Button type="button" variant="outlined" onClick={() => { setQuery(''); setOrder('none'); }}>
         {labels.reset}

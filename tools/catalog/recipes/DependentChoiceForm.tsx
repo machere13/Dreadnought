@@ -12,11 +12,12 @@ export interface DependentChoiceFormProps {
   onSubmit?: (values: Choices) => void;
 }
 
-const layout: CSSProperties & Record<'--dreadnought-select-width', string> = {
+const layout: CSSProperties & Record<'--dreadnought-select-width' | '--dreadnought-select-disabled-opacity', string> = {
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr)',
   gap: '1rem',
   '--dreadnought-select-width': '100%',
+  '--dreadnought-select-disabled-opacity': '.75',
 };
 
 const options = (values: readonly string[]) => values.map(value => ({ value, label: value }));
