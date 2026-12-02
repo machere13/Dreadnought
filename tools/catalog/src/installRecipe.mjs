@@ -3,6 +3,7 @@ import { constants } from 'node:fs';
 import path from 'node:path';
 
 const recipes = new Map([
+  ['screen-panel', 'ScreenPanel'],
   ['searchable-directory', 'SearchableDirectory'],
   ['dependent-choice-form', 'DependentChoiceForm'],
 ]);
@@ -10,7 +11,7 @@ const recipes = new Map([
 const [id, directory] = process.argv.slice(2);
 const name = recipes.get(id);
 if (!name || !directory || process.argv.length !== 4) {
-  throw Error('Usage: installRecipe.mjs <searchable-directory|dependent-choice-form> <destination directory>');
+  throw Error('Usage: installRecipe.mjs <' + [...recipes.keys()].join('|') + '> <destination directory>');
 }
 const file = name + '.tsx';
 const source = new URL('../recipes/' + file, import.meta.url);
