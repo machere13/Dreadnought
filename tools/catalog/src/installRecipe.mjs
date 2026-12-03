@@ -6,6 +6,7 @@ const recipes = new Map([
   ['screen-panel', 'ScreenPanel'],
   ['filter-group', 'FilterGroup'],
   ['section-list', 'SectionList'],
+  ['table-status', 'useTableStatus'],
   ['searchable-directory', 'SearchableDirectory'],
   ['dependent-choice-form', 'DependentChoiceForm'],
 ]);
