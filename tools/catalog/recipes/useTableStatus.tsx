@@ -40,14 +40,13 @@ export function useTableStatus<Row>(
           ]}
           onValueChange={value => setFilter(value === 'active' || value === 'done' ? value : 'all')}
           controlSize="compact"
-          style={{ width: 'auto', minWidth: '7em' }}
+          style={{ width: '8.5rem', maxWidth: '100%' }}
         />
       </div>
     ),
     action: (row: Row) => status(row) === active && (
       <Button
         type="button"
-        size="compact"
         onClick={event => {
           if (event.detail === 0 && event.currentTarget === event.currentTarget.ownerDocument.activeElement) {
             filterContainer.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus();
