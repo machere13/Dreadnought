@@ -39,13 +39,19 @@ export function ActivityLog({ rows, categories, all, empty }: ActivityLogProps) 
         itemKey={entry => entry.id}
         empty={empty}
         renderItem={({ row: [name, category, timestamp, detail] }) => (
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto auto', alignItems: 'baseline', gap: 12 }}>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) minmax(5ch, 0.3fr) minmax(7ch, 0.3fr)',
+            alignItems: 'baseline',
+            gap: 12,
+            fontVariantNumeric: 'tabular-nums',
+          }}>
             <div>
               <strong>{name}</strong>
               <div style={{ color: 'var(--dreadnought-color-text-secondary, #bdbdbd)', fontSize: '0.875rem' }}>{category}</div>
             </div>
             <time dateTime={timestamp}>{timestamp.slice(11)}</time>
-            <strong style={{ textAlign: 'end', minWidth: '4ch' }}>{detail}</strong>
+            <strong style={{ textAlign: 'end' }}>{detail}</strong>
           </div>
         )}
       />

@@ -15,7 +15,7 @@ export function SectionList<Item>({ sections, itemKey, renderItem, empty }: Sect
     <div style={{ display: 'grid', gap: 20 }}>
       {visible.map(section => (
         <section key={section.id}>
-          <h2 style={{ margin: '0 0 8px', fontSize: '1rem' }}>{section.title}</h2>
+          <h2 style={{ margin: '0 0 8px', fontSize: '1.125rem', fontWeight: 700 }}>{section.title}</h2>
           <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
             {section.items.map(item => (
               <li key={itemKey(item)} style={{
