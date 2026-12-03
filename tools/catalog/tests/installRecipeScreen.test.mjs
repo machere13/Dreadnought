@@ -20,6 +20,29 @@ const fixtures = [
   } },
 ];
 
+test('installs an activity log and its local dependencies', async () => {
+  const temp = await mkdtemp(path.join(tmpdir(), 'activity-log-install-'));
+  try {
+    const file = path.join(temp, 'spec.json'), out = path.join(temp, 'screen');
+    const spec = { recipe: 'activity-log', title: 'Changes', props: {
+      all: 'All', empty: 'No entries', categories: ['Published'],
+      rows: [['Manual', ' Published ', '2026-02-14T09:30', 'Version 2']],
+    } };
+    await writeFile(file, JSON.stringify(spec));
+    await installRecipeScreen(file, out);
+    assert.deepEqual((await readdir(out)).sort(),
+      ['FilterGroup.tsx', 'ScreenPanel.tsx', 'SectionList.tsx', 'recipe.tsx', 'src.tsx', 'style.css']);
+    const source = await readFile(path.join(out, 'src.tsx'), 'utf8');
+    const literal = source.match(/^const screen = JSON.parse\((.*)\);$/m)[1];
+    assert.equal(JSON.parse(JSON.parse(literal)).props.rows[0][1], 'Published');
+    await build({ entryPoints: [path.join(out, 'src.tsx')], write: false, bundle: true, outdir: out,
+      jsx: 'automatic', packages: 'external' });
+    spec.props.rows[0][2] = '2026-02-30T09:30';
+    await writeFile(file, JSON.stringify(spec));
+    await assert.rejects(installRecipeScreen(file, out, true));
+  } finally { await rm(temp, { recursive: true, force: true }); }
+});
+
 test('reads UTF-8 BOM and accepts a single localized placeholder', async () => {
   const temp = await mkdtemp(path.join(tmpdir(), 'screen-localized-'));
   try {
