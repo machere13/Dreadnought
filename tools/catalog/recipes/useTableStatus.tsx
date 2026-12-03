@@ -25,8 +25,12 @@ export function useTableStatus<Row>(
   const filterContainer = useRef<HTMLDivElement>(null);
   const { key, status, complete, active, done, labels } = config;
   if (active === done) throw Error('Active and completed statuses must differ');
+  const visibleRows = filter === 'all' ? rows : rows.filter(row => status(row) === (filter === 'active' ? active : done));
+  const empty = (columns: number) => (
+    <tr><td colSpan={columns}><span role="status">{labels.empty}</span></td></tr>
+  );
   return {
-    rows: filter === 'all' ? rows : rows.filter(row => status(row) === (filter === 'active' ? active : done)),
+    rows: visibleRows,
     filter: (
       <div ref={filterContainer} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <span id={labelId}>{labels.filter}</span>
@@ -58,8 +62,7 @@ export function useTableStatus<Row>(
         {labels.action}
       </Button>
     ),
-    empty: (columns: number) => (
-      <tr><td colSpan={columns}><span role="status">{labels.empty}</span></td></tr>
-    ),
+    empty,
+    emptyIfNoRows: (columns: number) => visibleRows.length === 0 ? empty(columns) : null,
   };
 }
