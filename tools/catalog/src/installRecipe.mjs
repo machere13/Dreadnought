@@ -4,6 +4,8 @@ import path from 'node:path';
 
 const recipes = new Map([
   ['screen-panel', 'ScreenPanel'],
+  ['filter-group', 'FilterGroup'],
+  ['section-list', 'SectionList'],
   ['searchable-directory', 'SearchableDirectory'],
   ['dependent-choice-form', 'DependentChoiceForm'],
 ]);
