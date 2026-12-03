@@ -10,6 +10,7 @@
     "catalog": "node tools/catalog/src/cli.mjs",
     "catalog:query": "node tools/catalog/src/query.mjs",
     "catalog:recipe": "node tools/catalog/src/installRecipe.mjs",
+    "catalog:table-status": "node tools/catalog/src/previewTableStatus.mjs",
     "catalog:screen": "node tools/catalog/src/installRecipeScreen.mjs",
     "catalog:mcp": "node tools/catalog/src/mcp.mjs",
     "sync:consumer": "node tools/catalog/src/syncConsumer.mjs",
