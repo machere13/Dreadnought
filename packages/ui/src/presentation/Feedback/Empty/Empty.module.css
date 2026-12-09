@@ -1,0 +1,30 @@
+@layer dreadnought {
+  .root {
+    display: grid;
+    justify-items: center;
+    gap: var(--dreadnought-empty-gap);
+    padding: var(--dreadnought-empty-padding);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .root > [data-slot='icon'] {
+    --dreadnought-icon-size: var(--dreadnought-empty-icon-size);
+    color: var(--dreadnought-empty-description-color);
+    font-size: var(--dreadnought-empty-icon-size);
+  }
+
+  .root > [data-slot='message'] {
+    display: grid;
+    gap: var(--dreadnought-empty-gap);
+  }
+
+  .root > [data-slot='message'] > [data-slot='title'] {
+    color: var(--dreadnought-empty-title-color);
+    font-weight: var(--dreadnought-font-weight-label-1);
+  }
+
+  .root > [data-slot='message'] > [data-slot='description'] {
+    color: var(--dreadnought-empty-description-color);
+  }
+}

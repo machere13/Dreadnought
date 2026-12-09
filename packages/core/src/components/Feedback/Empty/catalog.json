@@ -1,0 +1,32 @@
+{
+  "id": "component:empty",
+  "kind": "component",
+  "name": "Empty",
+  "family": "Feedback",
+  "description": "Пустое состояние списка, таблицы или раздела с пояснением и действием.",
+  "docsUrl": "/components/empty/#empty-api",
+  "states": ["empty", "no-results"],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getEmptyState",
+      "propertyDescriptions": {
+        "reason": "Причина пустого состояния. Определяет стандартный заголовок.",
+        "announce": "Объявляет сообщение как статус."
+      },
+      "defaults": {
+        "reason": "empty",
+        "announce": false
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getEmptyState } from '@dreadnought/core';\nconst state = getEmptyState({ reason: 'no-results', announce: true });"
+        }
+      ]
+    }
+  ]
+}

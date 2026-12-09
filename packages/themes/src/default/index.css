@@ -26,6 +26,7 @@
 @import './components/Feedback/Alert/index.css';
 @import './components/Feedback/Toast/index.css';
 @import './components/Feedback/Loader/index.css';
+@import './components/Feedback/Empty/index.css';
 @import './components/Feedback/Progress/index.css';
 @import './components/Navigation/Pagination/index.css';
 @import './components/Navigation/Breadcrumb/index.css';

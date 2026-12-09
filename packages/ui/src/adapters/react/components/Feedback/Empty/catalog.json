@@ -1,0 +1,30 @@
+{
+  "componentId": "component:empty",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Empty",
+      "propertyDescriptions": {
+        "reason": "Причина пустого состояния. Определяет стандартный заголовок.",
+        "title": "Заголовок. Если не передан, используется сообщение для указанной причины.",
+        "description": "Пояснение или подсказка о следующем шаге.",
+        "icon": "Декоративная иконка.",
+        "action": "Действие, которое помогает выйти из пустого состояния.",
+        "announce": "Объявляет сообщение как статус."
+      },
+      "defaults": {
+        "reason": "empty",
+        "announce": false
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { Empty } from '@dreadnought/ui/react';\nexport function Example() {\n  return <Empty title=\"В папке пока нет файлов\" description=\"Здесь появятся материалы проекта.\" />;\n}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+:root {
+  --dreadnought-empty-padding: var(--dreadnought-spacing-x4);
+  --dreadnought-empty-gap: var(--dreadnought-spacing-x2);
+  --dreadnought-empty-icon-size: 1.5rem;
+  --dreadnought-empty-title-color: var(--dreadnought-color-text-primary);
+  --dreadnought-empty-description-color: var(--dreadnought-color-text-placeholder);
+}

@@ -1,0 +1,33 @@
+{
+  "componentId": "component:empty",
+  "constraints": [
+    "Если включён announce, сообщение объявляется отдельно от кнопки действия. Оставляйте announce выключенным внутри уже существующего live region."
+  ],
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "EmptyAdapter",
+      "propertyDescriptions": {
+        "reason": "Причина пустого состояния. Определяет стандартный заголовок.",
+        "title": "Заголовок. Если не передан, используется сообщение для указанной причины.",
+        "description": "Пояснение или подсказка о следующем шаге.",
+        "icon": "Декоративная иконка.",
+        "action": "Действие, которое помогает выйти из пустого состояния.",
+        "announce": "Объявляет сообщение как статус."
+      },
+      "defaults": {
+        "reason": "empty",
+        "announce": false
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { EmptyAdapter } from '@dreadnought/react/unstyled';\nexport function Example() {\n  return <EmptyAdapter reason=\"no-results\" description=\"Попробуйте изменить фильтры.\" />;\n}"
+        }
+      ]
+    }
+  ]
+}
