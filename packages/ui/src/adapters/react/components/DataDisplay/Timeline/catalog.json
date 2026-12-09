@@ -1,0 +1,27 @@
+{
+  "componentId": "component:timeline",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Timeline",
+      "propertyDescriptions": {
+        "items": "События с устойчивым id, заголовком и необязательными временем, описанием и декоративным маркером.",
+        "reverse": "Обращает порядок переданного массива.",
+        "aria-label": "Доступное имя ленты.",
+        "aria-labelledby": "ID внешнего заголовка ленты."
+      },
+      "defaults": {
+        "reverse": false
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { Timeline } from '@dreadnought/ui/react';\nconst items = [\n  { id: 'created', title: 'Заказ создан' },\n  {\n    id: 'paid',\n    title: 'Заказ оплачен',\n    timestamp: { dateTime: '2026-09-17T10:36:00+05:00', label: '17 сентября, 10:36' },\n  },\n];\nexport function Example() {\n  return <Timeline aria-label=\"Последние события заказа\" items={items} reverse />;\n}"
+        }
+      ]
+    }
+  ]
+}

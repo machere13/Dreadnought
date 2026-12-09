@@ -115,6 +115,17 @@
     ]
   },
   {
+    "entry": "component:timeline",
+    "binding": "react-ui",
+    "id": "order-history-drawer",
+    "source": "apps/docs/src/content/components/DataDisplay/Descriptions/DescriptionsOrderDrawerDemo.tsx",
+    "docsUrl": "/components/timeline/#timeline-order",
+    "summary": "Хронология заказа в Drawer под Descriptions",
+    "responsibilities": [
+      "Приложение передаёт события в нужном порядке и форматирует видимые даты."
+    ]
+  },
+  {
     "entry": "component:statistic",
     "binding": "react-ui",
     "id": "shop-dashboard",

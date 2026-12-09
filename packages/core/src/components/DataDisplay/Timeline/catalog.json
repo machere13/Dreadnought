@@ -1,0 +1,32 @@
+{
+  "id": "component:timeline",
+  "kind": "component",
+  "name": "Timeline",
+  "family": "DataDisplay",
+  "description": "Вертикальный список событий с временем, описаниями и декоративными маркерами.",
+  "docsUrl": "/components/timeline/#timeline-api",
+  "states": [],
+  "composesWith": ["component:drawer", "component:descriptions"],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getTimelineItems",
+      "propertyDescriptions": {
+        "items": "События в исходном порядке.",
+        "reverse": "Возвращает события в обратном порядке без изменения исходного массива."
+      },
+      "defaults": {
+        "reverse": false
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getTimelineItems } from '@dreadnought/core';\nconst latestFirst = getTimelineItems({ items: ['created', 'paid'], reverse: true });"
+        }
+      ]
+    }
+  ]
+}

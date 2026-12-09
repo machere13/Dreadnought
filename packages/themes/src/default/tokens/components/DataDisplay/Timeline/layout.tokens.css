@@ -1,0 +1,9 @@
+:root {
+  --dreadnought-timeline-marker-size: 1.25rem;
+  --dreadnought-timeline-dot-size: 0.625rem;
+  --dreadnought-timeline-column-gap: var(--dreadnought-spacing-x3);
+  --dreadnought-timeline-event-gap: var(--dreadnought-spacing-x4);
+  --dreadnought-timeline-line: var(--dreadnought-color-border-subtle);
+  --dreadnought-timeline-marker: var(--dreadnought-color-text-primary);
+  --dreadnought-timeline-muted-text: var(--dreadnought-color-text-placeholder);
+}
