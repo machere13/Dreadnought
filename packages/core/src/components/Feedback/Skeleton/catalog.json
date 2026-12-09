@@ -1,0 +1,32 @@
+{
+  "id": "component:skeleton",
+  "kind": "component",
+  "name": "Skeleton",
+  "family": "Feedback",
+  "description": "Декоративные заглушки на время загрузки данных с необязательной текстовой подписью.",
+  "docsUrl": "/components/skeleton/#skeleton-api",
+  "states": ["text", "block", "circle"],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getSkeletonState",
+      "propertyDescriptions": {
+        "variant": "Форма заглушки.",
+        "count": "Количество фигур от 1 до 100. Дробное значение округляется вниз."
+      },
+      "defaults": {
+        "variant": "text",
+        "count": 1
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getSkeletonState } from '@dreadnought/core';\nconst { variant, count, shapeProps } = getSkeletonState({ variant: 'block', count: 3 });"
+        }
+      ]
+    }
+  ]
+}

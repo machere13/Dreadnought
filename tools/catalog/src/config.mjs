@@ -19,6 +19,7 @@ export const components = [
   { family: 'Feedback', name: 'Toast', sources: [core, adapter, ui] },
   { family: 'Feedback', name: 'Loader', sources: [core, adapter, ui] },
   { family: 'Feedback', name: 'Empty', sources: [core, adapter, ui] },
+  { family: 'Feedback', name: 'Skeleton', sources: [core, adapter, ui] },
   { family: 'Feedback', name: 'Progress', sources: [core, adapter, ui] },
   { family: 'Navigation', name: 'Pagination', sources: [core, adapter, ui] },
   { family: 'Navigation', name: 'Tree', sources: [core, adapter, ui] },

@@ -1,0 +1,25 @@
+@layer dreadnought {
+  .root {
+    display: grid;
+    gap: var(--dreadnought-skeleton-gap);
+    min-inline-size: 0;
+  }
+
+  .root > [data-slot='shape'] {
+    max-inline-size: 100%;
+    block-size: var(--dreadnought-skeleton-line-height);
+    border-radius: var(--dreadnought-skeleton-radius);
+    background-color: var(--dreadnought-skeleton-fill);
+  }
+
+  .root[data-variant='block'] > [data-slot='shape'] {
+    block-size: var(--dreadnought-skeleton-block-height);
+  }
+
+  .root[data-variant='circle'] > [data-slot='shape'] {
+    inline-size: var(--dreadnought-skeleton-circle-size);
+    block-size: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+}

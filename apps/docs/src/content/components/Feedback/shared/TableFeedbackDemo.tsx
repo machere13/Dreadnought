@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, Empty, Icon, Table } from '@dreadnought/ui/react';
+import { Button, Empty, Icon, Skeleton, Table } from '@dreadnought/ui/react';
 
 type Status = 'loading' | 'empty' | 'ready';
 const statuses: { value: Status; label: string }[] = [
@@ -50,7 +50,7 @@ export function TableFeedbackDemo({ initialStatus = 'empty' }: { initialStatus?:
         locale={{
           emptyText:
             status === 'loading' ? (
-              'Загружаем заказы…'
+              <Skeleton count={3} variant="block" height={28} label="Загружаем заказы…" />
             ) : (
               <Empty
                 reason="no-results"

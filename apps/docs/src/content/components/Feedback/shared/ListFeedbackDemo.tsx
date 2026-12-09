@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Empty, Icon, List } from '@dreadnought/ui/react';
+import { Button, Empty, Icon, List, Skeleton } from '@dreadnought/ui/react';
 
 type Status = 'loading' | 'empty' | 'ready';
 const statuses: { value: Status; label: string }[] = [
@@ -41,7 +41,12 @@ export function ListFeedbackDemo({ initialStatus = 'empty' }: { initialStatus?: 
         getKey={(file) => file.id}
         renderItem={(file) => file.name}
         loading={status === 'loading'}
-        loadingContent="Загружаем файлы…"
+        loadingContent={
+          <div style={{ display: 'grid', gap: 12, textAlign: 'start' }}>
+            <span>Загружаем файлы…</span>
+            <Skeleton count={3} width="72%" />
+          </div>
+        }
         emptyContent={
           <Empty
             title="В папке пока нет файлов"

@@ -1,0 +1,32 @@
+{
+  "componentId": "component:skeleton",
+  "constraints": [
+    "Используйте label, если контейнер сам не объявляет загрузку. Отдельные фигуры скрыты от скринридеров."
+  ],
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "SkeletonAdapter",
+      "propertyDescriptions": {
+        "variant": "Форма заглушки.",
+        "count": "Количество фигур от 1 до 100. Дробное значение округляется вниз.",
+        "width": "Ширина каждой фигуры. Число задаёт пиксели, строка задаёт размер CSS.",
+        "height": "Высота каждой фигуры. Число задаёт пиксели, строка задаёт размер CSS.",
+        "label": "Видимая текстовая подпись, объявляемая как статус."
+      },
+      "defaults": {
+        "variant": "text",
+        "count": 1
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { SkeletonAdapter } from '@dreadnought/react/unstyled';\nexport function Example() {\n  return <SkeletonAdapter count={3} label=\"Загрузка файлов…\"  />;\n}"
+        }
+      ]
+    }
+  ]
+}

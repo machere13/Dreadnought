@@ -17,6 +17,7 @@ export * from './Overlays/FloatingPanel/index.ts';
 export * from './Feedback/Toast/index.ts';
 export * from './Feedback/Loader/index.ts';
 export * from './Feedback/Empty/index.ts';
+export * from './Feedback/Skeleton/index.ts';
 export * from './Feedback/Progress/index.ts';
 export * from './Overlays/CommandPalette/index.ts';
 export * from './DataDisplay/List/index.ts';
