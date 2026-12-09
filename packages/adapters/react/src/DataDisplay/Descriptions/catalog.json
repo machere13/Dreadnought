@@ -1,0 +1,33 @@
+{
+  "componentId": "component:descriptions",
+  "constraints": [
+    "Ключи id должны быть уникальными и устойчивыми.",
+    "span: 'full' занимает строку целиком. Числовой span ограничивается числом доступных колонок."
+  ],
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "DescriptionsAdapter",
+      "propertyDescriptions": {
+        "items": "Поля с уникальным id, подписью label, значением value и необязательной шириной span.",
+        "columns": "Максимальное число колонок от 1 до 4.",
+        "emptyText": "Заполнитель для значений null и undefined.",
+        "aria-label": "Доступное имя списка свойств.",
+        "aria-labelledby": "ID внешнего заголовка списка свойств."
+      },
+      "defaults": {
+        "columns": 2,
+        "emptyText": "—"
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { DescriptionsAdapter } from '@dreadnought/react/unstyled';\nconst items = [\n  { id: 'team', label: 'Команда', value: 'Дизайн' },\n  { id: 'project', label: 'Проект', value: 'Каталог' },\n  { id: 'goal', label: 'Цель', value: 'Обновить документацию', span: 'full' },\n] as const;\nexport function Example() {\n  return <DescriptionsAdapter aria-label=\"Заявка на проект\" items={items} />;\n}"
+        }
+      ]
+    }
+  ]
+}

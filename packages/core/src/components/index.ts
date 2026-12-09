@@ -22,4 +22,5 @@ export * from './Feedback/Skeleton/index.ts';
 export * from './Feedback/Progress/index.ts';
 export * from './Overlays/CommandPalette/index.ts';
 export * from './DataDisplay/List/index.ts';
+export * from './DataDisplay/Descriptions/index.ts';
 export * from './DataDisplay/Statistic/index.ts';

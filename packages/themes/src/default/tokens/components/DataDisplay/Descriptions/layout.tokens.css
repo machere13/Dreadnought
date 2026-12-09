@@ -1,0 +1,9 @@
+:root {
+  --dreadnought-descriptions-gap: var(--dreadnought-spacing-x3);
+  --dreadnought-descriptions-label-gap: var(--dreadnought-spacing-x2);
+  --dreadnought-descriptions-padding: var(--dreadnought-spacing-x3);
+  --dreadnought-descriptions-radius: var(--dreadnought-spacing-x2);
+  --dreadnought-descriptions-border: var(--dreadnought-color-border-muted);
+  --dreadnought-descriptions-label: var(--dreadnought-color-text-placeholder);
+  --dreadnought-descriptions-value: var(--dreadnought-color-text-primary);
+}

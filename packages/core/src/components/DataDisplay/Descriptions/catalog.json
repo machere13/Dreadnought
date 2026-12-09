@@ -1,0 +1,32 @@
+{
+  "id": "component:descriptions",
+  "kind": "component",
+  "name": "Descriptions",
+  "family": "DataDisplay",
+  "description": "Свойства одной записи в виде пар «поле — значение».",
+  "docsUrl": "/components/descriptions/#descriptions-api",
+  "states": [],
+  "composesWith": ["component:drawer", "component:steps"],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getDescriptionsLayout",
+      "propertyDescriptions": {
+        "items": "Поля с необязательной шириной span в колонках или значением full.",
+        "columns": "Максимальное число колонок от 1 до 4."
+      },
+      "defaults": {
+        "columns": 2
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getDescriptionsLayout } from '@dreadnought/core';\nconst layout = getDescriptionsLayout({ columns: 2, items: [{}, { span: 'full' }] });"
+        }
+      ]
+    }
+  ]
+}

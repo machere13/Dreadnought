@@ -96,6 +96,25 @@
     ]
   },
   {
+    "entry": "component:descriptions",
+    "binding": "react-ui",
+    "id": "drawer-order-details",
+    "source": "apps/docs/src/content/components/DataDisplay/Descriptions/DescriptionsOrderDrawerDemo.tsx",
+    "docsUrl": "/components/descriptions/#descriptions-order",
+    "summary": "Детали заказа в Drawer с Badge, пустым значением и полем на всю строку"
+  },
+  {
+    "entry": "component:descriptions",
+    "binding": "react-ui",
+    "id": "steps-project-review",
+    "source": "apps/docs/src/content/components/Navigation/Steps/StepsProjectDemo.tsx",
+    "docsUrl": "/components/descriptions/#descriptions-review",
+    "summary": "Проверка полей заявки перед отправкой на последнем этапе Steps",
+    "responsibilities": [
+      "Черновик и переходы принадлежат форме. Descriptions только отображает введённые значения."
+    ]
+  },
+  {
     "entry": "component:statistic",
     "binding": "react-ui",
     "id": "shop-dashboard",

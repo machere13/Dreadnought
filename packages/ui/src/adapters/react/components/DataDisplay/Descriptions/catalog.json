@@ -1,0 +1,33 @@
+{
+  "componentId": "component:descriptions",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Descriptions",
+      "propertyDescriptions": {
+        "items": "Поля с уникальным id, подписью label, значением value и необязательной шириной span.",
+        "columns": "Максимальное число колонок от 1 до 4.",
+        "emptyText": "Заполнитель для значений null и undefined.",
+        "aria-label": "Доступное имя списка свойств.",
+        "aria-labelledby": "ID внешнего заголовка списка свойств.",
+        "layout": "Расположение подписи рядом со значением или над ним. На узкой ширине подпись переносится вверх.",
+        "bordered": "Добавляет рамку каждому полю."
+      },
+      "defaults": {
+        "columns": 2,
+        "emptyText": "—",
+        "layout": "horizontal",
+        "bordered": false
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { Descriptions } from '@dreadnought/ui/react';\nconst items = [\n  { id: 'team', label: 'Команда', value: 'Дизайн' },\n  { id: 'project', label: 'Проект', value: 'Каталог' },\n  { id: 'goal', label: 'Цель', value: 'Обновить документацию', span: 'full' },\n] as const;\nexport function Example() {\n  return <Descriptions aria-label=\"Заявка на проект\" items={items} layout=\"vertical\" bordered />;\n}"
+        }
+      ]
+    }
+  ]
+}

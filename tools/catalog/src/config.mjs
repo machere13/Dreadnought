@@ -55,6 +55,7 @@ export const components = [
   { family: 'Fields', name: 'Select', sources: [core, adapter, ui] },
   { family: 'DataDisplay', name: 'Table', sources: [core, adapter, ui] },
   { family: 'DataDisplay', name: 'List', sources: [core, adapter, ui] },
+  { family: 'DataDisplay', name: 'Descriptions', sources: [core, adapter, ui] },
   { family: 'DataDisplay', name: 'Statistic', sources: [core, adapter, ui] },
   { family: 'DataDisplay', name: 'Badge', sources: [adapter, ui] },
   { family: 'Surfaces', name: 'Card', sources: [adapter, ui] },

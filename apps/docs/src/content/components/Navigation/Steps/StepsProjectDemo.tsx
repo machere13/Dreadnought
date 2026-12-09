@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Card, Form, FormField, Input, Steps } from '@dreadnought/ui/react';
+import { Button, Card, Descriptions, Form, FormField, Input, Steps } from '@dreadnought/ui/react';
 
 const steps = [
   { id: 'team', title: 'Команда и проект' },
@@ -77,14 +77,16 @@ export function StepsProjectDemo() {
             }}
           >
             {current === steps.length ? (
-              <dl style={{ display: 'grid', gap: 12, marginBlockStart: 0 }}>
-                {fields.map(({ name, label }) => (
-                  <div key={name}>
-                    <dt style={{ color: 'var(--dreadnought-color-text-placeholder)' }}>{label}</dt>
-                    <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{values[name].trim()}</dd>
-                  </div>
-                ))}
-              </dl>
+              <Descriptions
+                aria-label="Данные заявки"
+                columns={2}
+                items={fields.map(({ name, label }) => ({
+                  id: name,
+                  label,
+                  value: values[name].trim(),
+                  span: name === 'purpose' ? 'full' : 1,
+                }))}
+              />
             ) : (
               fields
                 .filter((field) => field.step === current)

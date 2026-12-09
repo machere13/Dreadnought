@@ -1,0 +1,87 @@
+@layer dreadnought {
+  .root {
+    container: dreadnought-descriptions / inline-size;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .root > [data-slot='list'] {
+    --descriptions-columns: 1;
+    --descriptions-visible-columns: var(--descriptions-columns);
+    display: grid;
+    grid-template-columns: repeat(var(--descriptions-visible-columns), minmax(0, 1fr));
+    gap: var(--dreadnought-descriptions-gap);
+    margin: 0;
+  }
+
+  .root > [data-columns='2'] {
+    --descriptions-columns: 2;
+  }
+  .root > [data-columns='3'] {
+    --descriptions-columns: 3;
+  }
+  .root > [data-columns='4'] {
+    --descriptions-columns: 4;
+  }
+
+  .root > [data-slot='list'] > [data-slot='item'] {
+    --descriptions-span: 1;
+    grid-column: span min(var(--descriptions-span), var(--descriptions-visible-columns));
+    display: grid;
+    grid-template-columns: minmax(0, min(40%, 9rem)) minmax(0, 1fr);
+    gap: var(--dreadnought-descriptions-label-gap);
+    align-content: start;
+    overflow-wrap: anywhere;
+  }
+
+  .root > [data-slot='list'] > [data-span='2'] {
+    --descriptions-span: 2;
+  }
+  .root > [data-slot='list'] > [data-span='3'] {
+    --descriptions-span: 3;
+  }
+  .root > [data-slot='list'] > [data-span='4'] {
+    --descriptions-span: 4;
+  }
+
+  .root > [data-slot='list'] > [data-span='full'] {
+    grid-column: 1 / -1;
+  }
+
+  .root[data-layout='vertical'] > [data-slot='list'] > [data-slot='item'] {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--dreadnought-spacing-x1);
+  }
+
+  .root[data-bordered] > [data-slot='list'] > [data-slot='item'] {
+    padding: var(--dreadnought-descriptions-padding);
+    border: 1px solid var(--dreadnought-descriptions-border);
+    border-radius: var(--dreadnought-descriptions-radius);
+  }
+
+  .root > [data-slot='list'] > [data-slot='item'] > [data-slot='label'] {
+    color: var(--dreadnought-descriptions-label);
+  }
+
+  .root > [data-slot='list'] > [data-slot='item'] > [data-slot='value'] {
+    margin: 0;
+    color: var(--dreadnought-descriptions-value);
+  }
+
+  @container dreadnought-descriptions (max-width: 44rem) {
+    .root > [data-slot='list'] {
+      --descriptions-visible-columns: min(2, var(--descriptions-columns));
+    }
+  }
+
+  @container dreadnought-descriptions (max-width: 28rem) {
+    .root > [data-slot='list'] {
+      --descriptions-visible-columns: 1;
+    }
+
+    .root[data-layout='horizontal'] > [data-slot='list'] > [data-slot='item'] {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--dreadnought-spacing-x1);
+    }
+  }
+}
