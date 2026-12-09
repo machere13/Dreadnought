@@ -1,0 +1,7 @@
+:root {
+  --dreadnought-list-border: var(--dreadnought-color-border-subtle);
+  --dreadnought-list-radius: var(--dreadnought-border-radius-x1);
+  --dreadnought-list-padding-inline: var(--dreadnought-spacing-x4);
+  --dreadnought-list-padding-block: var(--dreadnought-spacing-x3);
+  --dreadnought-list-compact-padding-block: var(--dreadnought-spacing-x2);
+}

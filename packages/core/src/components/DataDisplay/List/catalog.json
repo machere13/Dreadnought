@@ -1,0 +1,28 @@
+{
+  "id": "component:list",
+  "kind": "component",
+  "name": "List",
+  "family": "DataDisplay",
+  "description": "Вертикальный список с описаниями, группами и действиями в строках.",
+  "docsUrl": "/components/list/#list-api",
+  "states": ["ready", "loading", "empty"],
+  "constraints": [
+    "getKey должен возвращать устойчивый ключ, уникальный во всём списке. Число и строка с тем же представлением считаются одним ключом.",
+    "Порядок групп определяется их первым появлением. Внутри группы сохраняется порядок исходных элементов."
+  ],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getListState",
+      "examples": [
+        {
+          "id": "state",
+          "code": "import { getListState } from '@dreadnought/core';\nconst { groups, empty } = getListState({ items: [{ id: 'notes', folder: 'Проект' }], getKey: (file) => file.id, getGroup: (file) => file.folder });"
+        }
+      ]
+    }
+  ]
+}

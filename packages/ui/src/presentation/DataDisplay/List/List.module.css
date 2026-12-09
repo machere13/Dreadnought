@@ -1,0 +1,70 @@
+@layer dreadnought {
+  .root {
+    min-width: 0;
+    color: var(--dreadnought-color-text-primary);
+    font-family: var(--dreadnought-font-family-ui);
+  }
+
+  .root[data-bordered] {
+    border: 1px solid var(--dreadnought-list-border);
+    border-radius: var(--dreadnought-list-radius);
+  }
+
+  .root[data-size='compact'] {
+    --dreadnought-list-current-padding-block: var(--dreadnought-list-compact-padding-block);
+  }
+
+  .root > [data-slot='group'] + [data-slot='group'] {
+    border-block-start: 1px solid var(--dreadnought-list-border);
+  }
+
+  .root > [data-slot='group'] > [data-slot='group-label'] {
+    padding: var(--dreadnought-list-padding-block) var(--dreadnought-list-padding-inline) 0;
+    font-weight: var(--dreadnought-font-weight-label-1);
+  }
+
+  .root > [data-slot='group'] > [data-slot='items'] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .root > [data-slot='group'] > [data-slot='items'] > [data-slot='item'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dreadnought-spacing-x2);
+    padding: var(--dreadnought-list-current-padding-block, var(--dreadnought-list-padding-block))
+      var(--dreadnought-list-padding-inline);
+  }
+
+  .root > [data-slot='group'] > [data-slot='items'] > [data-slot='item'] + [data-slot='item'] {
+    border-block-start: 1px solid var(--dreadnought-list-border);
+  }
+
+  .root [data-slot='item'] > [data-slot='content'] {
+    display: grid;
+    gap: var(--dreadnought-spacing-x1);
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .root [data-slot='item'] > [data-slot='actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dreadnought-spacing-x2);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .root [data-slot='content'] > [data-slot='description'],
+  .root > [data-slot='status'] {
+    font-size: var(--dreadnought-font-size-caption-1);
+    color: var(--dreadnought-color-text-placeholder);
+  }
+
+  .root > [data-slot='status'] {
+    padding: var(--dreadnought-list-padding-block) var(--dreadnought-list-padding-inline);
+  }
+}

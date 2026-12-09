@@ -1,0 +1,38 @@
+{
+  "componentId": "component:list",
+  "constraints": [
+    "Все render-функции получают элемент и его индекс в исходном массиве.",
+    "Приложение хранит данные, меняет их при действиях и управляет фокусом, если удаляет активную строку."
+  ],
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "ListAdapter",
+      "defaults": {
+        "loading": false
+      },
+      "propertyDescriptions": {
+        "items": "Элементы списка.",
+        "getKey": "Устойчивый ключ строки, уникальный между группами.",
+        "getGroup": "Название раздела. undefined или пустая строка оставляет элемент без заголовка.",
+        "renderItem": "Основное содержимое строки.",
+        "renderDescription": "Подпись под основным содержимым.",
+        "renderActions": "Действия рядом с содержимым. Ссылки и кнопки сохраняют обычную навигацию по Tab.",
+        "loading": "Показывает статус загрузки и сохраняет видимые строки.",
+        "loadingContent": "Сообщение при загрузке.",
+        "emptyContent": "Содержимое пустого списка после загрузки.",
+        "aria-label": "Доступное имя списка или блока групп.",
+        "aria-labelledby": "ID внешнего заголовка."
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { ListAdapter } from '@dreadnought/react/unstyled';\nconst members = [{id: 'anna', name: 'Анна Волкова', role: 'Дизайнер'}];\nexport function Example() {\n  return <ListAdapter\n    aria-label=\"Участники\"\n    items={members}\n    getKey={(member) => member.id}\n    renderItem={(member) => member.name}\n    renderDescription={(member) => member.role}\n  />;\n}"
+        }
+      ]
+    }
+  ]
+}

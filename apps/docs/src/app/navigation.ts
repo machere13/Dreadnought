@@ -14,7 +14,7 @@ export const componentFamilies: readonly { name: string; sections: readonly Comp
     { name: 'Controls', sections: ['button', 'toolbar'] },
     {
       name: 'DataDisplay',
-      sections: ['badge', 'codeblock', 'icon', 'mark', 'table', 'statistic', 'markdownpreview'],
+      sections: ['badge', 'codeblock', 'icon', 'mark', 'table', 'list', 'statistic', 'markdownpreview'],
     },
     { name: 'Feedback', sections: ['alert', 'toast', 'loader', 'progress'] },
     {
@@ -53,6 +53,7 @@ export const componentTitles = {
   icon: 'Icon',
   mark: 'Mark',
   table: 'Table',
+  list: 'List',
   statistic: 'Statistic',
   markdownpreview: 'MarkdownPreview',
   alert: 'Alert',

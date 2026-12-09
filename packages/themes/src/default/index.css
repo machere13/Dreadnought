@@ -55,4 +55,5 @@
 @import './components/Overlays/FloatingPanel/index.css';
 @import './components/Overlays/CommandPalette/index.css';
 @import './components/DataDisplay/MarkdownPreview/index.css';
+@import './components/DataDisplay/List/index.css';
 @import './components/DataDisplay/Statistic/index.css';

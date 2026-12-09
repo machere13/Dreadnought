@@ -177,4 +177,5 @@ export type { AnchoredPopoverOptions } from './shared/useAnchoredPopover.ts';
 export { useDismissableLayer } from './shared/useDismissableLayer.ts';
 export type { UseDismissableLayerOptions, DismissReason } from './shared/useDismissableLayer.ts';
 export * from './Overlays/CommandPalette/index.ts';
+export * from './DataDisplay/List/index.ts';
 export * from './DataDisplay/Statistic/index.ts';
