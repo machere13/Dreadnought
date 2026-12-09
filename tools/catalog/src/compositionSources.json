@@ -126,6 +126,17 @@
     ]
   },
   {
+    "entry": "component:transfer",
+    "binding": "react-ui",
+    "id": "project-members",
+    "source": "apps/docs/src/content/components/Fields/Transfer/TransferProjectDemo.tsx",
+    "docsUrl": "/components/transfer/#transfer-project",
+    "summary": "Участники проекта: поиск, перенос в обе стороны и защищённая запись владельца",
+    "responsibilities": [
+      "Приложение хранит value и применяет изменения через onValueChange."
+    ]
+  },
+  {
     "entry": "component:statistic",
     "binding": "react-ui",
     "id": "shop-dashboard",

@@ -1,0 +1,31 @@
+{
+  "id": "component:transfer",
+  "kind": "component",
+  "name": "Transfer",
+  "family": "Fields",
+  "description": "Поиск, отметка и перенос записей между доступным и выбранным списками.",
+  "docsUrl": "/components/transfer/#transfer-api",
+  "states": ["ready", "empty", "no-results"],
+  "composesWith": ["component:input", "component:checkbox", "component:button"],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getTransferState",
+      "propertyDescriptions": {
+        "items": "Доступные записи. У каждой записи есть уникальный id, подпись, необязательное описание и флаг disabled.",
+        "value": "Идентификаторы записей в правой панели. Значение контролирует приложение.",
+        "query": "Строки поиска для каждой панели.",
+        "selected": "Отмеченные идентификаторы для каждой панели."
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getTransferState } from '@dreadnought/core';\nconst items = [\n  { id: 'm', label: 'Марк Соколов', description: 'Разработка' },\n  { id: 'a', label: 'Анна Волкова', disabled: true },\n];\nconst state = getTransferState({ items, value: ['a'], selected: { source: ['m'] } });\nconst change = state.getChange('add');"
+        }
+      ]
+    }
+  ]
+}

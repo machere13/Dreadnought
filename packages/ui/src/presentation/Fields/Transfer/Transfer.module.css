@@ -1,0 +1,87 @@
+@layer dreadnought {
+  .root {
+    container: dreadnought-transfer / inline-size;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .root > [data-slot='panels'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--dreadnought-transfer-panel-gap);
+  }
+
+  .root > [data-slot='panels'] > [data-slot='panel'] {
+    min-inline-size: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--dreadnought-spacing-x3);
+    padding: var(--dreadnought-transfer-padding);
+    border: 1px solid var(--dreadnought-transfer-border);
+    border-radius: var(--dreadnought-transfer-radius);
+    background-color: var(--dreadnought-transfer-background);
+  }
+
+  .root > [data-slot='panels'] > [data-slot='panel'] > [data-slot='title'] {
+    font-weight: var(--dreadnought-font-weight-label-1);
+  }
+
+  .root [data-slot='entries'] {
+    min-block-size: min(7rem, var(--dreadnought-transfer-list-height));
+    max-block-size: var(--dreadnought-transfer-list-height);
+    overflow: auto;
+  }
+
+  .root [data-slot='list'] {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .root [data-slot='entry'] > [data-ui='checkbox'] {
+    box-sizing: border-box;
+    display: flex;
+    inline-size: 100%;
+    padding: var(--dreadnought-spacing-x2);
+    border-radius: var(--dreadnought-spacing-x2);
+    overflow-wrap: anywhere;
+  }
+
+  .root [data-slot='entry']:has(input:enabled):is(:hover, :focus-within) {
+    border-radius: var(--dreadnought-spacing-x2);
+    background-color: var(--dreadnought-transfer-item-hover);
+  }
+
+  .root [data-slot='entry-label'],
+  .root [data-slot='entry-description'] {
+    display: block;
+  }
+
+  .root [data-slot='entry-description'],
+  .root [data-slot='count'],
+  .root [data-slot='empty'] {
+    color: var(--dreadnought-transfer-muted);
+    font-size: var(--dreadnought-font-size-caption-1);
+  }
+
+  .root [data-slot='empty'] {
+    padding: var(--dreadnought-spacing-x2);
+  }
+
+  .root [data-slot='footer'] {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--dreadnought-spacing-x2);
+    padding-block-start: var(--dreadnought-spacing-x3);
+    border-block-start: 1px solid var(--dreadnought-transfer-border);
+  }
+
+  @container dreadnought-transfer (max-width: 35rem) {
+    .root > [data-slot='panels'] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

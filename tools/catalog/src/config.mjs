@@ -53,6 +53,7 @@ export const components = [
   { family: 'Fields', name: 'Slider', sources: [adapter, ui] },
   { family: 'Fields', name: 'Radio', sources: [core, adapter, ui] },
   { family: 'Fields', name: 'Select', sources: [core, adapter, ui] },
+  { family: 'Fields', name: 'Transfer', sources: [core, adapter, ui] },
   { family: 'DataDisplay', name: 'Table', sources: [core, adapter, ui] },
   { family: 'DataDisplay', name: 'List', sources: [core, adapter, ui] },
   { family: 'DataDisplay', name: 'Descriptions', sources: [core, adapter, ui] },

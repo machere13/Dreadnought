@@ -1,0 +1,32 @@
+{
+  "componentId": "component:transfer",
+  "constraints": [
+    "Ключи id должны быть уникальными и устойчивыми.",
+    "Переносятся только отмеченные, видимые и доступные для переноса записи.",
+    "Неизвестные id в value сохраняются при переносе.",
+    "Передавайте новое value после onValueChange. Поиск и отметки остаются локальными для каждой панели."
+  ],
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "TransferAdapter",
+      "propertyDescriptions": {
+        "items": "Доступные записи. У каждой записи есть уникальный id, подпись, необязательное описание и флаг disabled.",
+        "value": "Идентификаторы записей в правой панели. Значение контролирует приложение.",
+        "onValueChange": "Получает новое значение, направление add или remove и ключи перенесённых записей.",
+        "labels": "Подписи панелей и действий, тексты поиска и формат счётчиков.",
+        "controls": "Замены для поля поиска, чекбокса и кнопки переноса.",
+        "aria-label": "Доступное имя группы панелей."
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { useState } from 'react';\nimport { TransferAdapter } from '@dreadnought/react/unstyled';\nconst items = [\n  { id: 'm', label: 'Марк Соколов', description: 'Разработка' },\n  { id: 'a', label: 'Анна Волкова', disabled: true },\n];\nexport function Example() {\n  const [value, setValue] = useState(['a']);\n  return <TransferAdapter aria-label=\"Участники\" items={items} value={value} onValueChange={setValue} />;\n}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "componentId": "component:transfer",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Transfer",
+      "propertyDescriptions": {
+        "items": "Доступные записи. У каждой записи есть уникальный id, подпись, необязательное описание и флаг disabled.",
+        "value": "Идентификаторы записей в правой панели. Значение контролирует приложение.",
+        "onValueChange": "Получает новое значение, направление add или remove и ключи перенесённых записей.",
+        "labels": "Подписи панелей и действий, тексты поиска и формат счётчиков.",
+        "controls": "Замены для поля поиска, чекбокса и кнопки переноса.",
+        "aria-label": "Доступное имя группы панелей."
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { useState } from 'react';\nimport { Transfer } from '@dreadnought/ui/react';\nconst items = [\n  { id: 'm', label: 'Марк Соколов', description: 'Разработка' },\n  { id: 'a', label: 'Анна Волкова', disabled: true },\n];\nexport function Example() {\n  const [value, setValue] = useState(['a']);\n  return <Transfer aria-label=\"Участники\" items={items} value={value} onValueChange={setValue} />;\n}"
+        }
+      ]
+    }
+  ]
+}

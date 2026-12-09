@@ -1,0 +1,10 @@
+:root {
+  --dreadnought-transfer-panel-gap: var(--dreadnought-spacing-x4);
+  --dreadnought-transfer-padding: var(--dreadnought-spacing-x4);
+  --dreadnought-transfer-radius: var(--dreadnought-spacing-x3);
+  --dreadnought-transfer-border: var(--dreadnought-color-border-muted);
+  --dreadnought-transfer-background: var(--dreadnought-color-surface-panel);
+  --dreadnought-transfer-muted: var(--dreadnought-color-text-placeholder);
+  --dreadnought-transfer-item-hover: var(--dreadnought-color-surface-hover);
+  --dreadnought-transfer-list-height: 15rem;
+}
