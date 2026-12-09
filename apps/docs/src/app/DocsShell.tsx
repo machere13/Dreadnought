@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Layout } from '@dreadnought/ui/react';
 import { useKnowledge } from '../data/knowledge/useKnowledge.ts';
 import { DocsAssistant } from '../features/assistant/ui/DocsAssistant.tsx';
+import { DocsSearch } from '../features/search/DocsSearch.tsx';
 import { Header } from './Header.tsx';
 import { Sidebar } from './Sidebar.tsx';
 import { Footer } from './Footer.tsx';
@@ -12,9 +13,11 @@ export function DocsShell({ section, children }: { section: DocsSection; childre
   const knowledge = useKnowledge();
   return (
     <Layout className={styles.shell}>
-      <Header />
+      <Header>
+        <DocsSearch knowledge={knowledge} />
+      </Header>
       <Layout direction="horizontal" className={styles.body}>
-        <Sidebar section={section} knowledge={knowledge} />
+        <Sidebar section={section} />
         <Layout className={styles.contentColumn}>
           <Layout.Content className={styles.main}>{children}</Layout.Content>
           <Footer />

@@ -1,10 +1,36 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { DocsSearch } from '../src/features/search/DocsSearch.tsx';
 import type { KnowledgeEntry } from '../src/data/knowledge/types.ts';
 
-afterEach(cleanup);
+beforeEach(() => {
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      value() {
+        this.open = true;
+      },
+    },
+    close: {
+      configurable: true,
+      value() {
+        this.open = false;
+      },
+    },
+  });
+});
+afterEach(() => {
+  cleanup();
+  delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).showModal;
+  delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>).close;
+  window.history.replaceState(null, '', '/');
+});
+
+function openSearch() {
+  fireEvent.click(screen.getByRole('button', { name: 'Поиск по документации' }));
+  return screen.getByRole('combobox', { name: 'Поиск по документации' });
+}
 
 const entries: KnowledgeEntry[] = [
   {
@@ -27,34 +53,50 @@ const entries: KnowledgeEntry[] = [
   },
 ];
 
-it('shows search results as named navigation links and restores regular navigation on clearing', async () => {
+it('shows ranked results in the palette and returns to regular navigation on Escape', async () => {
   const user = userEvent.setup();
   render(
-    <DocsSearch knowledge={{ entries, loading: false, error: null, retry: vi.fn() }}>
+    <>
+      <DocsSearch knowledge={{ entries, loading: false, error: null, retry: vi.fn() }} />
       <nav aria-label="Обычная навигация">Начало</nav>
-    </DocsSearch>,
+    </>,
   );
-  const search = screen.getByRole('searchbox', { name: 'Поиск по документации' });
+  const search = openSearch();
   await user.type(search, 'Input');
-  const results = screen.getByRole('navigation', { name: 'Результаты поиска' });
-  const links = within(results).getAllByRole('link');
-  expect(links).toHaveLength(2);
-  expect(links[0].getAttribute('href')).toBe('/components/input/');
-  expect(within(results).getByRole('link', { name: 'Input', exact: true })).toBeTruthy();
-  expect(within(results).getByRole('link', { name: 'TextArea', exact: true })).toBeTruthy();
-  expect(screen.queryByRole('navigation', { name: 'Обычная навигация' })).toBeNull();
-  await user.clear(search);
+  const results = screen.getByRole('listbox', { name: 'Результаты поиска' });
+  const options = within(results).getAllByRole('option');
+  expect(options).toHaveLength(2);
+  expect(options[0].textContent).toContain('Input');
+  expect(options[0].getAttribute('href')).toBe('/components/input/');
+  expect(options[1].textContent).toContain('TextArea');
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('navigation', { name: 'Обычная навигация' })).toBeTruthy();
+  expect((openSearch() as HTMLInputElement).value).toBe('');
+});
+
+it('navigates to the selected documentation anchor', () => {
+  render(
+    <DocsSearch
+      knowledge={{
+        entries: [{ ...entries[0]!, url: '#input-api' }],
+        loading: false,
+        error: null,
+        retry: vi.fn(),
+      }}
+    />,
+  );
+  const input = openSearch();
+  fireEvent.change(input, { target: { value: 'Input' } });
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(window.location.hash).toBe('#input-api');
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 it('labels loading without displaying an empty result message', () => {
-  render(
-    <DocsSearch knowledge={{ entries: [], loading: true, error: null, retry: vi.fn() }}>
-      Начало
-    </DocsSearch>,
-  );
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Input' } });
-  expect(screen.getByRole('status', { name: 'Загрузка поиска…' })).toBeTruthy();
+  render(<DocsSearch knowledge={{ entries: [], loading: true, error: null, retry: vi.fn() }} />);
+  fireEvent.change(openSearch(), { target: { value: 'Input' } });
+  expect(screen.getByRole('status').textContent).toContain('Загрузка поиска');
   expect(screen.queryByText('Ничего не найдено')).toBeNull();
 });
 
@@ -64,11 +106,9 @@ it('keeps the search error and retry action available', async () => {
   render(
     <DocsSearch
       knowledge={{ entries: [], loading: false, error: 'Не удалось загрузить индекс', retry }}
-    >
-      Начало
-    </DocsSearch>,
+    />,
   );
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Input' } });
+  fireEvent.change(openSearch(), { target: { value: 'Input' } });
   const alert = screen.getByRole('alert');
   expect(alert.textContent).toContain('Не удалось загрузить индекс');
   await user.click(within(alert).getByRole('button', { name: 'Повторить' }));

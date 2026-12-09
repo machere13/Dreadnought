@@ -1,0 +1,29 @@
+{
+  "id": "component:command-palette",
+  "kind": "component",
+  "name": "CommandPalette",
+  "family": "Overlays",
+  "description": "Поиск страниц и действий в модальной палитре команд.",
+  "docsUrl": "/components/commandpalette/#commandpalette-api",
+  "states": ["open", "loading", "empty", "disabled option"],
+  "composesWith": ["component:modal", "behavior:get-next-enabled-value"],
+  "constraints": [
+    "Значения value должны быть уникальными во всём списке.",
+    "Core вычисляет видимость, группы и активный пункт. Фокус, открытие и выполнение команды остаются адаптеру."
+  ],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getCommandPaletteState",
+      "examples": [
+        {
+          "id": "state",
+          "code": "import { getCommandPaletteState } from '@dreadnought/core';\nconst { activeItem, navigate } = getCommandPaletteState({ items: [{ value: 'files', label: 'Файлы', keywords: ['документы'] }], query: 'документы' });\nconst next = navigate('next');"
+        }
+      ]
+    }
+  ]
+}

@@ -227,10 +227,10 @@ describe('documentation pages', () => {
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull(); expect(document.activeElement).toBe(trigger);
   });
-  it('keeps only the wordmark in the header and footer', () => {
+  it('keeps the wordmark and documentation search in the header', () => {
     render(<DocsPage section="overview" />);
     const header = screen.getByRole('banner');
-    expect(header.textContent).toBe('Dreadnought');
+    expect(within(header).getByRole('button', { name: 'Поиск по документации' })).toBeTruthy();
     expect(within(header).getByRole('heading', { name: 'Dreadnought', level: 4 })).toBeTruthy();
     expect(within(header).getByRole('link').getAttribute('href')).toBe('/');
     expect(screen.getByRole('contentinfo').textContent?.toLowerCase()).toBe('dreadnought');
@@ -336,19 +336,32 @@ describe('documentation pages', () => {
     expect(navigation.getByRole('navigation', { name: 'Компоненты Controls', hidden: true })).toBeTruthy();
   });
 
-  it('searches page content and API properties without losing the regular navigation', () => {
-    render(<DocsPage section="overview" />);
-    const search = screen.getByRole('searchbox', { name: 'Поиск по документации' });
+  it('searches API properties in a modal and returns to regular navigation', () => {
+    const proto = HTMLDialogElement.prototype;
+    Object.defineProperties(proto, {
+      showModal: { configurable: true, value() { this.open = true; } },
+      close: { configurable: true, value() { this.open = false; } },
+    });
+    try {
+      render(<DocsPage section="overview" />);
+      fireEvent.click(screen.getByRole('button', { name: 'Поиск по документации' }));
+      const dialog = screen.getByRole('dialog', { name: 'Поиск по документации' });
+      const search = within(dialog).getByRole('combobox');
 
-    fireEvent.change(search, { target: { value: 'sticky' } });
-    expect(screen.getByRole('link', { name: /Table/ }).getAttribute('href')).toBe('/components/table/#table-api');
-    expect(screen.queryByRole('navigation', { name: 'Страницы документации' })).toBeNull();
+      fireEvent.change(search, { target: { value: 'sticky' } });
+      expect(within(dialog).getByRole('option', { name: /Table/ })).toBeTruthy();
 
-    fireEvent.change(search, { target: { value: 'несуществующийраздел' } });
-    expect(screen.getByText('Ничего не найдено')).toBeTruthy();
+      fireEvent.change(search, { target: { value: 'несуществующийраздел' } });
+      expect(within(dialog).getByText('Ничего не найдено')).toBeTruthy();
 
-    fireEvent.change(search, { target: { value: '' } });
-    expect(screen.getByRole('navigation', { name: 'Страницы документации' })).toBeTruthy();
+      fireEvent.keyDown(search, { key: 'Escape' });
+      expect(screen.queryByRole('dialog', { name: 'Поиск по документации' })).toBeNull();
+      expect(screen.getByRole('navigation', { name: 'Страницы документации' })).toBeTruthy();
+    } finally {
+      cleanup();
+      delete (proto as Partial<HTMLDialogElement>).showModal;
+      delete (proto as Partial<HTMLDialogElement>).close;
+    }
   });
 
   it('offers a real route from the overview to Button', () => {

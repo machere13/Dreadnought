@@ -1,0 +1,97 @@
+@layer dreadnought {
+  .root:where([data-ui='modal']) {
+    width: var(--dreadnought-command-palette-width, 38rem);
+    padding: var(--dreadnought-spacing-x4);
+  }
+
+  .root [data-slot='palette'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--dreadnought-spacing-x3);
+    min-height: 0;
+  }
+
+  .root [data-slot='title'] {
+    margin: 0;
+    font-size: var(--dreadnought-font-size-h6);
+    line-height: var(--dreadnought-line-height-h6);
+    font-weight: var(--dreadnought-font-weight-h6);
+  }
+
+  .root [data-slot='controls'] {
+    display: flex;
+    gap: var(--dreadnought-spacing-x2);
+  }
+
+  .root [data-slot='query'],
+  .root [data-slot='close'] {
+    padding: var(--dreadnought-spacing-x2);
+    border: 1px solid var(--dreadnought-color-border-subtle);
+    border-radius: var(--dreadnought-modal-radius);
+    background: var(--dreadnought-color-surface-canvas);
+    color: inherit;
+    font: inherit;
+  }
+
+  .root [data-slot='query'] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .root [data-slot='query']:focus-visible,
+  .root [data-slot='close']:focus-visible {
+    outline: 2px solid var(--dreadnought-color-focus-ring);
+    outline-offset: -2px;
+  }
+
+  .root [data-slot='close'] {
+    cursor: pointer;
+  }
+
+  .root [data-slot='results'] {
+    min-height: 0;
+    max-height: min(var(--dreadnought-command-palette-results-height, 25rem), 55dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .root [data-slot='description'],
+  .root [data-slot='group-label'],
+  .root [data-slot='status'] {
+    color: var(--dreadnought-color-text-placeholder);
+    font-size: var(--dreadnought-font-size-caption-1);
+  }
+
+  .root [data-slot='group-label'],
+  .root [data-slot='status'],
+  .root [data-slot='option'] {
+    padding: var(--dreadnought-spacing-x2);
+  }
+
+  .root [data-slot='option'] {
+    display: grid;
+    gap: var(--dreadnought-spacing-x1);
+    border-radius: var(--dreadnought-modal-radius);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .root [data-slot='option'][aria-selected='true'] {
+    background: var(--dreadnought-color-surface-selected);
+    color: var(--dreadnought-color-text-primary);
+  }
+
+  .root [data-slot='option'][aria-disabled='true'] {
+    color: var(--dreadnought-color-text-placeholder);
+    cursor: default;
+  }
+
+  @media (forced-colors: active) {
+    .root [data-slot='option'][aria-selected='true'] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+}

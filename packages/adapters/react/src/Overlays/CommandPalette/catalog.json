@@ -1,0 +1,51 @@
+{
+  "componentId": "component:command-palette",
+  "constraints": [
+    "Палитра использует нативный модальный dialog и восстанавливает фокус после закрытия.",
+    "Стрелки перемещают активный пункт, Enter выполняет команду, Escape закрывает палитру. Недоступные пункты пропускаются.",
+    "Для внешнего поиска передавайте query, onQueryChange и filter={false}."
+  ],
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "CommandPaletteAdapter",
+      "defaults": {
+        "defaultOpen": false,
+        "defaultQuery": "",
+        "shortcut": false,
+        "loading": false
+      },
+      "propertyDescriptions": {
+        "title": "Заголовок и доступное имя палитры.",
+        "inputLabel": "Доступное имя поля. По умолчанию совпадает с title.",
+        "placeholder": "Подсказка в пустом поле.",
+        "resultsLabel": "Доступное имя списка результатов.",
+        "closeLabel": "Текст кнопки закрытия.",
+        "items": "Команды с уникальными value. group, keywords, description и disabled задают раздел, поиск, подпись и доступность. href добавляет ссылку для открытия в новой вкладке; обычный выбор вызывает onSelect.",
+        "query": "Управляемый поисковый запрос.",
+        "defaultQuery": "Начальный запрос в неуправляемом режиме.",
+        "onQueryChange": "Вызывается при изменении текста. Для своего поиска обновляйте query и items.",
+        "filter": "По умолчанию поиск по названию, описанию и ключевым словам. Функция заменяет фильтр, false показывает переданные результаты.",
+        "open": "Управляемое состояние открытия.",
+        "defaultOpen": "Начальное открытие в неуправляемом режиме.",
+        "onOpenChange": "Запрос открытия или закрытия.",
+        "onSelect": "Получает выбранную команду при клике или Enter. Палитра запрашивает закрытие.",
+        "shortcut": "Включает Ctrl+K и ⌘K в документе триггера.",
+        "loading": "Сообщает о загрузке. Переданные результаты остаются доступны.",
+        "loadingContent": "Сообщение во время загрузки.",
+        "emptyContent": "Содержимое при пустом списке, например подсказка или кнопка повтора.",
+        "className": "Класс диалога.",
+        "children": "Функция получает свойства триггера. Передайте их одной кнопке целиком, включая ref."
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { CommandPaletteAdapter } from '@dreadnought/react/unstyled';\nexport function Example() {\n  return (\n    <CommandPaletteAdapter\n      title=\"Команды проекта\"\n      items={[{ value: 'files', label: 'Открыть файлы' }]}\n      onSelect={(item) => console.log(item.value)}\n    >\n      {(trigger) => <button {...trigger}>Открыть команды</button>}\n    </CommandPaletteAdapter>\n  );\n}"
+        }
+      ]
+    }
+  ]
+}

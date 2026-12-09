@@ -1,39 +1,35 @@
-import { useState, type ReactNode } from 'react';
-import { Alert, Button, Input, Loader, Menu } from '@dreadnought/ui/react';
+import { useState } from 'react';
+import { Alert, Button, CommandPalette, Icon } from '@dreadnought/ui/react';
 import { searchKnowledge } from '../../data/knowledge/search.ts';
 import type { useKnowledge } from '../../data/knowledge/useKnowledge.ts';
 import styles from './DocsSearch.module.css';
 
-export function DocsSearch({
-  knowledge,
-  children,
-}: {
-  knowledge: ReturnType<typeof useKnowledge>;
-  children: ReactNode;
-}) {
+export function DocsSearch({ knowledge }: { knowledge: ReturnType<typeof useKnowledge> }) {
   const [query, setQuery] = useState('');
-  const results = searchKnowledge(knowledge.entries, query);
+  const results = knowledge.error ? [] : searchKnowledge(knowledge.entries, query);
   return (
-    <>
-      <div role="search" className={styles.search}>
-        <Input
-          type="search"
-          aria-label="Поиск по документации"
-          placeholder="Поиск по документации"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
-      {query.trim() ? (
-        <div className={styles.searchResults}>
-          {knowledge.loading ? (
-            <Loader size="small" label="Загрузка поиска…" showLabel />
-          ) : (
-            <span className={styles.navigationGroup} role="status">
-              Результаты поиска: {results.length}
-            </span>
-          )}
-          {knowledge.error ? (
+    <div className={styles.search} role="search" aria-label="Документация">
+      <CommandPalette
+        title="Поиск по документации"
+        placeholder="Название компонента или свойства"
+        resultsLabel="Результаты поиска"
+        shortcut
+        filter={false}
+        query={query}
+        onQueryChange={setQuery}
+        onOpenChange={(open) => {
+          if (!open) setQuery('');
+        }}
+        items={results.map((result) => ({
+          value: result.id,
+          label: result.title,
+          href: result.url,
+          description: result.text.slice(0, 150),
+        }))}
+        loading={knowledge.loading}
+        loadingContent="Загрузка поиска…"
+        emptyContent={
+          knowledge.error ? (
             <Alert
               type="error"
               description={knowledge.error}
@@ -43,30 +39,28 @@ export function DocsSearch({
                 </Button>
               }
             />
-          ) : results.length ? (
-            <Menu
-              className={styles.resultsMenu}
-              mode="navigation"
-              aria-label="Результаты поиска"
-              items={results.map((result) => ({
-                value: result.id,
-                href: result.url,
-                ariaLabel: result.title,
-                label: (
-                  <div className={styles.resultText}>
-                    <strong>{result.title}</strong>
-                    <span>{result.text.slice(0, 150)}</span>
-                  </div>
-                ),
-              }))}
-            />
+          ) : query.trim() ? (
+            'Ничего не найдено'
           ) : (
-            !knowledge.loading && <p className={styles.searchEmpty}>Ничего не найдено</p>
-          )}
-        </div>
-      ) : (
-        children
-      )}
-    </>
+            'Введите название компонента или свойства.'
+          )
+        }
+        onSelect={({ href }) => {
+          if (href) window.location.assign(href);
+        }}
+      >
+        {(trigger) => (
+          <Button
+            {...trigger}
+            variant="outlined"
+            size="compact"
+            icon={<Icon name="search" />}
+            className={styles.trigger}
+          >
+            Поиск по документации
+          </Button>
+        )}
+      </CommandPalette>
+    </div>
   );
 }
