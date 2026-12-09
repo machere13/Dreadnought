@@ -52,3 +52,4 @@ export * from './Visualization/WaterfallChart/index.ts';
 export * from './Visualization/Sankey/index.ts';
 export * from './Visualization/Gauge/index.ts';
 export * from './Visualization/CandlestickChart/index.ts';
+export * from './DataDisplay/Statistic/index.ts';

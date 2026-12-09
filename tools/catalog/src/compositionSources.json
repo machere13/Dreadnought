@@ -94,5 +94,16 @@
       "Select меняет только черновик; подтверждайте кнопкой. Blur ничего не сохраняет.",
       "Сохраняйте rootProps для обработки клавиш после дочернего Select."
     ]
+  },
+  {
+    "entry": "component:statistic",
+    "binding": "react-ui",
+    "id": "shop-dashboard",
+    "source": "apps/docs/src/content/components/DataDisplay/Statistic/StatisticShopDemo.tsx",
+    "docsUrl": "/components/statistic/#statistic-shop",
+    "summary": "Выручка, заказы и средний чек над LineChart с данными двух недель",
+    "responsibilities": [
+      "Агрегация исходных данных и расчёт изменения между периодами принадлежат приложению."
+    ]
   }
 ]

@@ -1,0 +1,54 @@
+@layer dreadnought {
+  .root {
+    min-inline-size: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--dreadnought-statistic-gap);
+    margin: 0;
+    color: var(--dreadnought-statistic-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .root[data-variant='outlined'] {
+    padding: var(--dreadnought-statistic-padding);
+    border: 1px solid var(--dreadnought-statistic-border);
+    border-radius: var(--dreadnought-statistic-radius);
+    background-color: var(--dreadnought-statistic-background);
+  }
+
+  .root > [data-slot='label'],
+  .root > [data-slot='value'] > [data-slot='unit'],
+  .root > [data-slot='change'] > [data-slot='change-label'] {
+    color: var(--dreadnought-statistic-muted);
+    font-size: var(--dreadnought-font-size-caption-1);
+  }
+
+  .root > [data-slot='value'],
+  .root > [data-slot='change'] {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--dreadnought-statistic-gap);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .root > [data-slot='value'] > [data-slot='number'] {
+    font-size: var(--dreadnought-statistic-value-size);
+    font-weight: var(--dreadnought-font-weight-h4);
+    line-height: var(--dreadnought-line-height-h4);
+  }
+
+  .root > [data-slot='change'] > [data-slot='delta'] {
+    font-size: var(--dreadnought-font-size-caption-1);
+    font-weight: var(--dreadnought-font-weight-label-2);
+  }
+
+  .root > [data-tone='positive'] > [data-slot='delta'] {
+    color: var(--dreadnought-statistic-positive);
+  }
+
+  .root > [data-tone='negative'] > [data-slot='delta'] {
+    color: var(--dreadnought-statistic-negative);
+  }
+}

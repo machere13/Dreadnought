@@ -1,0 +1,12 @@
+:root {
+  --dreadnought-statistic-padding: var(--dreadnought-spacing-x4);
+  --dreadnought-statistic-gap: var(--dreadnought-spacing-x2);
+  --dreadnought-statistic-radius: var(--dreadnought-spacing-x3);
+  --dreadnought-statistic-border: var(--dreadnought-color-border-muted);
+  --dreadnought-statistic-background: var(--dreadnought-color-surface-panel);
+  --dreadnought-statistic-foreground: var(--dreadnought-color-text-primary);
+  --dreadnought-statistic-muted: var(--dreadnought-color-text-placeholder);
+  --dreadnought-statistic-positive: var(--dreadnought-color-status-success);
+  --dreadnought-statistic-negative: var(--dreadnought-color-status-error);
+  --dreadnought-statistic-value-size: var(--dreadnought-font-size-h4);
+}

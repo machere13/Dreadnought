@@ -1,0 +1,36 @@
+{
+  "componentId": "component:statistic",
+  "constraints": [
+    "Коэффициент 0.1 отображается как +10% при style: 'percent'.",
+    "При отсутствующем значении изменение и суффикс скрываются.",
+    "Для показателей, у которых уменьшение считается улучшением, передайте change.tone явно."
+  ],
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "StatisticAdapter",
+      "propertyDescriptions": {
+        "value": "Числовое значение. null и нечисловые значения отображаются как пропуск.",
+        "locale": "Локаль форматирования значения и изменения.",
+        "formatOptions": "Настройки Intl.NumberFormat для показателя.",
+        "change": "Изменение с настройками формата, подписью периода и необязательным тоном.",
+        "label": "Название показателя.",
+        "unit": "Единица измерения рядом со значением, например мс или шт.",
+        "emptyText": "Заполнитель при отсутствии значения."
+      },
+      "defaults": {
+        "locale": "ru-RU",
+        "emptyText": "—"
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { StatisticAdapter } from '@dreadnought/react/unstyled';\n\nexport function Example() {\n  return (\n    <StatisticAdapter\n      label=\"Выручка\"\n      value={365000}\n      formatOptions={{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }}\n      change={{ value: 0.1, formatOptions: { style: 'percent' }, label: 'к прошлой неделе' }}\n    />\n  );\n}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "componentId": "component:statistic",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Statistic",
+      "propertyDescriptions": {
+        "value": "Числовое значение. null и нечисловые значения отображаются как пропуск.",
+        "locale": "Локаль форматирования значения и изменения.",
+        "formatOptions": "Настройки Intl.NumberFormat для показателя.",
+        "change": "Изменение с настройками формата, подписью периода и необязательным тоном.",
+        "label": "Название показателя.",
+        "unit": "Единица измерения рядом со значением, например мс или шт.",
+        "emptyText": "Заполнитель при отсутствии значения.",
+        "variant": "Карточка с рамкой или отображение внутри другого контейнера без собственной рамки."
+      },
+      "defaults": {
+        "locale": "ru-RU",
+        "emptyText": "—",
+        "variant": "outlined"
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { Statistic } from '@dreadnought/ui/react';\n\nexport function Example() {\n  return (\n    <Statistic\n      label=\"Выручка\"\n      value={365000}\n      formatOptions={{ style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }}\n      change={{ value: 0.1, formatOptions: { style: 'percent' }, label: 'к прошлой неделе' }}\n    />\n  );\n}"
+        }
+      ]
+    }
+  ]
+}
