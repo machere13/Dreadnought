@@ -1,0 +1,9 @@
+:root {
+  --dreadnought-steps-gap: var(--dreadnought-spacing-x2);
+  --dreadnought-steps-number-size: 1.75rem;
+  --dreadnought-steps-track: var(--dreadnought-color-border-muted);
+  --dreadnought-steps-complete: var(--dreadnought-color-surface-selected);
+  --dreadnought-steps-current: var(--dreadnought-color-action-primary);
+  --dreadnought-steps-current-text: var(--dreadnought-color-text-on-action-primary);
+  --dreadnought-steps-muted-text: var(--dreadnought-color-text-placeholder);
+}

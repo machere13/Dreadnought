@@ -41,6 +41,7 @@ export * from './Feedback/Empty/index.ts';
 export * from './Feedback/Skeleton/index.ts';
 export * from './Feedback/Progress/index.ts';
 export * from './Navigation/Pagination/index.ts';
+export * from './Navigation/Steps/index.ts';
 export * from './DataDisplay/MarkdownPreview/index.ts';
 export * from './Overlays/FloatingPanel/index.ts';
 export * from './Fields/Upload/index.ts';

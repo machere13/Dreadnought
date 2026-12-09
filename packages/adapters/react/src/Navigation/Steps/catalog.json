@@ -1,0 +1,29 @@
+{
+  "componentId": "component:steps",
+  "constraints": [
+    "Ключи id должны быть уникальными и устойчивыми.",
+    "disabled блокирует активацию этапа. Приложение хранит текущий этап и управляет валидацией."
+  ],
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "StepsAdapter",
+      "propertyDescriptions": {
+        "items": "Этапы с устойчивыми id. Заголовок и описание содержат текст или неинтерактивную разметку.",
+        "current": "Номер активного этапа, начиная с 1.",
+        "onChange": "Вызывается с номером доступного этапа. Для перехода обновите current.",
+        "aria-label": "Доступное имя списка этапов.",
+        "aria-labelledby": "ID внешнего заголовка этапов."
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { StepsAdapter } from '@dreadnought/react/unstyled';\nconst items = [\n  { id: 'team', title: 'Команда' },\n  { id: 'details', title: 'Детали' },\n  { id: 'review', title: 'Проверка', disabled: true },\n];\nexport function Example() {\n  return <StepsAdapter items={items} current={2} />;\n}"
+        }
+      ]
+    }
+  ]
+}

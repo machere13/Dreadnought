@@ -114,6 +114,7 @@ export * from './Feedback/Empty/index.ts';
 export * from './Feedback/Skeleton/index.ts';
 export * from './Feedback/Progress/index.ts';
 export { PaginationAdapter } from './Navigation/Pagination/index.ts';
+export * from './Navigation/Steps/index.ts';
 export { FormAdapter, FormFieldAdapter } from './Fields/Form/index.ts';
 export type {
   FormAdapterProps,

@@ -1,0 +1,29 @@
+{
+  "id": "component:steps",
+  "kind": "component",
+  "name": "Steps",
+  "family": "Navigation",
+  "description": "Индикатор текущего этапа с возможностью перехода между доступными этапами.",
+  "docsUrl": "/components/steps/#steps-api",
+  "states": ["pending", "current", "complete"],
+  "composesWith": ["component:form"],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getStepsState",
+      "propertyDescriptions": {
+        "items": "Этапы с необязательным флагом disabled.",
+        "current": "Номер текущего этапа. Значение приводится к диапазону от 1 до длины списка."
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getStepsState } from '@dreadnought/core';\nconst steps = getStepsState({ current: 2, items: [{}, {}, { disabled: true }] });"
+        }
+      ]
+    }
+  ]
+}

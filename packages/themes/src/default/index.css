@@ -30,6 +30,7 @@
 @import './components/Feedback/Skeleton/index.css';
 @import './components/Feedback/Progress/index.css';
 @import './components/Navigation/Pagination/index.css';
+@import './components/Navigation/Steps/index.css';
 @import './components/Navigation/Breadcrumb/index.css';
 @import './components/Layout/Layout/index.css';
 @import './components/Layout/Splitter/index.css';

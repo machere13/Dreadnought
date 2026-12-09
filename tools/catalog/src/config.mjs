@@ -22,6 +22,7 @@ export const components = [
   { family: 'Feedback', name: 'Skeleton', sources: [core, adapter, ui] },
   { family: 'Feedback', name: 'Progress', sources: [core, adapter, ui] },
   { family: 'Navigation', name: 'Pagination', sources: [core, adapter, ui] },
+  { family: 'Navigation', name: 'Steps', sources: [core, adapter, ui] },
   { family: 'Navigation', name: 'Tree', sources: [core, adapter, ui] },
   { family: 'Overlays', name: 'Tooltip', sources: [core, adapter, ui] },
   { family: 'Overlays', name: 'Popover', sources: [core, adapter, ui] },

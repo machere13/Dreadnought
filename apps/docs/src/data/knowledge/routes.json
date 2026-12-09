@@ -15,7 +15,7 @@
   "/core/actions/", "/core/behaviors/", "/core/patterns/", "/core/domains/", "/core/components/",
   "/components/button/", "/components/input/", "/components/textarea/", "/components/markdowneditor/", "/components/markdownpreview/",
   "/components/badge/", "/components/alert/", "/components/toast/", "/components/loader/", "/components/progress/", "/components/empty/", "/components/skeleton/", "/components/card/",
-  "/components/accordion/", "/components/tabs/", "/components/menu/", "/components/dropdown/", "/components/table/", "/components/list/", "/components/statistic/", "/components/pagination/", "/components/tree/",
+  "/components/accordion/", "/components/tabs/", "/components/menu/", "/components/dropdown/", "/components/table/", "/components/list/", "/components/statistic/", "/components/pagination/", "/components/steps/", "/components/tree/",
   "/components/breadcrumb/", "/components/codeblock/", "/components/icon/",
   "/components/mark/", "/components/layout/", "/components/timepicker/", "/components/treeselect/",
   "/components/form/", "/components/upload/", "/components/datepicker/", "/components/checkbox/", "/components/switch/", "/components/radio/", "/components/select/", "/components/slider/", "/components/toolbar/",

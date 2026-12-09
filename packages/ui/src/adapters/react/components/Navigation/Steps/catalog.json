@@ -1,0 +1,29 @@
+{
+  "componentId": "component:steps",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Steps",
+      "propertyDescriptions": {
+        "items": "Этапы с устойчивыми id. Заголовок и описание содержат текст или неинтерактивную разметку.",
+        "current": "Номер активного этапа, начиная с 1.",
+        "onChange": "Вызывается с номером доступного этапа. Для перехода обновите current.",
+        "aria-label": "Доступное имя списка этапов.",
+        "aria-labelledby": "ID внешнего заголовка этапов.",
+        "orientation": "Направление списка. Горизонтальные этапы перестраиваются в столбик в узком контейнере."
+      },
+      "defaults": {
+        "orientation": "horizontal"
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { useState } from 'react';\nimport { Steps } from '@dreadnought/ui/react';\nconst items = [\n  { id: 'team', title: 'Команда' },\n  { id: 'details', title: 'Детали' },\n  { id: 'review', title: 'Проверка', disabled: true },\n];\nexport function Example() {\n  const [current, setCurrent] = useState(2);\n  return <Steps items={items} current={current} onChange={setCurrent} />;\n}"
+        }
+      ]
+    }
+  ]
+}

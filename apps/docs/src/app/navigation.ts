@@ -38,7 +38,7 @@ export const componentFamilies: readonly { name: string; sections: readonly Comp
     { name: 'Layout', sections: ['layout', 'splitter'] },
     {
       name: 'Navigation',
-      sections: ['accordion', 'breadcrumb', 'tabs', 'menu', 'dropdown', 'pagination', 'tree'],
+      sections: ['accordion', 'breadcrumb', 'tabs', 'menu', 'dropdown', 'pagination', 'steps', 'tree'],
     },
     { name: 'Surfaces', sections: ['card'] },
     { name: 'Visualization', sections: ['radarchart', 'linechart', 'barchart', 'piechart', 'scatterchart', 'heatmap', 'histogram', 'boxplot', 'funnelchart', 'treemap', 'waterfallchart', 'sankey', 'gauge', 'candlestickchart'] },
@@ -83,6 +83,7 @@ export const componentTitles = {
   menu: 'Menu',
   dropdown: 'Dropdown',
   pagination: 'Pagination',
+  steps: 'Steps',
   tree: 'Tree',
   card: 'Card',
   radarchart: 'RadarChart',
