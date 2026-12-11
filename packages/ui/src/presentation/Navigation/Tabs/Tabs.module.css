@@ -69,6 +69,10 @@
     border-radius: var(--dreadnought-tabs-tab-radius);
     background: var(--dreadnought-tabs-tab-bg);
     color: var(--dreadnought-tabs-tab-fg);
+    transition:
+      background-color var(--dreadnought-motion-duration-fast)
+        var(--dreadnought-motion-easing-state),
+      color var(--dreadnought-motion-duration-fast) var(--dreadnought-motion-easing-state);
     cursor: pointer;
   }
 

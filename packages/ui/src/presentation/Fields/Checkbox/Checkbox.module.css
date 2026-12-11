@@ -27,6 +27,10 @@
     border-radius: var(--dreadnought-checkbox-radius);
     background: var(--dreadnought-checkbox-bg);
     color: var(--dreadnought-checkbox-checked-text);
+    transition:
+      background-color var(--dreadnought-motion-duration-fast)
+        var(--dreadnought-motion-easing-state),
+      border-color var(--dreadnought-motion-duration-fast) var(--dreadnought-motion-easing-state);
   }
   .root:has(input:checked) [data-slot='indicator'],
   .root:has(input:indeterminate) [data-slot='indicator'] {
@@ -34,7 +38,9 @@
     border-color: var(--dreadnought-checkbox-checked-bg);
   }
   .root [data-slot='indicator'] > * {
-    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
   }
   .root [data-slot='mixed-mark'] {
     width: 50%;
@@ -43,7 +49,7 @@
   }
   .root:has(input:checked) [data-slot='indicator'] > *,
   .root:has(input:indeterminate) [data-slot='indicator'] > * {
-    visibility: visible;
+    opacity: 1;
   }
   .root:has(input:focus-visible) [data-slot='indicator'] {
     outline: var(--dreadnought-checkbox-focus-width) solid var(--dreadnought-checkbox-focus);

@@ -28,6 +28,10 @@
     border: var(--dreadnought-switch-border-width) solid var(--dreadnought-switch-border);
     border-radius: var(--dreadnought-switch-radius);
     background: var(--dreadnought-switch-bg);
+    transition:
+      background-color var(--dreadnought-motion-duration-fast)
+        var(--dreadnought-motion-easing-state),
+      border-color var(--dreadnought-motion-duration-fast) var(--dreadnought-motion-easing-state);
   }
   .root [data-slot='indicator']::before {
     content: '';
@@ -37,14 +41,25 @@
     height: var(--dreadnought-switch-thumb-size);
     border-radius: var(--dreadnought-switch-radius);
     background: var(--dreadnought-switch-thumb-bg);
+    transition:
+      translate var(--dreadnought-motion-duration-state) var(--dreadnought-motion-easing-state),
+      background-color var(--dreadnought-motion-duration-fast)
+        var(--dreadnought-motion-easing-state);
   }
   .root:has(input:checked) [data-slot='indicator'] {
-    justify-content: flex-end;
     background: var(--dreadnought-switch-checked-bg);
     border-color: var(--dreadnought-switch-checked-bg);
   }
   .root:has(input:checked) [data-slot='indicator']::before {
+    --dreadnought-switch-travel: calc(
+      var(--dreadnought-switch-width) - var(--dreadnought-switch-thumb-size) - 2 *
+        (var(--dreadnought-switch-padding) + var(--dreadnought-switch-border-width))
+    );
+    translate: var(--dreadnought-switch-travel);
     background: var(--dreadnought-switch-checked-thumb-bg);
+  }
+  .root:dir(rtl):has(input:checked) [data-slot='indicator']::before {
+    translate: calc(-1 * var(--dreadnought-switch-travel));
   }
   .root[data-loading] {
     cursor: wait;

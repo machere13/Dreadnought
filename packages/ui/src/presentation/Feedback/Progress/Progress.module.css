@@ -18,6 +18,10 @@
     height: 100%;
     border-radius: inherit;
     background: var(--dreadnought-progress-fill);
+    transition:
+      width var(--dreadnought-motion-duration-state) var(--dreadnought-motion-easing-state),
+      background-color var(--dreadnought-motion-duration-fast)
+        var(--dreadnought-motion-easing-state);
   }
   .label {
     flex-shrink: 0;

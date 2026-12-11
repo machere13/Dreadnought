@@ -11,6 +11,11 @@
     border-radius: var(--dreadnought-button-radius);
     text-decoration: none;
     box-shadow: var(--dreadnought-button-shadow);
+    transition:
+      background-color var(--dreadnought-motion-duration-fast)
+        var(--dreadnought-motion-easing-state),
+      color var(--dreadnought-motion-duration-fast) var(--dreadnought-motion-easing-state),
+      border-color var(--dreadnought-motion-duration-fast) var(--dreadnought-motion-easing-state);
     cursor: pointer;
   }
 

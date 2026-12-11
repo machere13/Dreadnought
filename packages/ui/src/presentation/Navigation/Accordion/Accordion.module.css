@@ -49,6 +49,8 @@
   .indicator {
     --dreadnought-icon-size: var(--dreadnought-accordion-indicator-size);
     transform: rotate(var(--dreadnought-accordion-indicator-rotation-closed));
+    transition: transform var(--dreadnought-motion-duration-state)
+      var(--dreadnought-motion-easing-state);
   }
 
   .trigger[data-state='open'] .indicator {

@@ -26,6 +26,20 @@
     flex-direction: column;
     gap: var(--dreadnought-spacing-x4);
   }
+  @keyframes modal-enter {
+    from {
+      opacity: 0.86;
+      translate: 0 8px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .root[open] {
+      animation: modal-enter var(--dreadnought-motion-duration-enter)
+        var(--dreadnought-motion-easing-enter);
+    }
+  }
+
   .header {
     display: flex;
     flex: none;

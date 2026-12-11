@@ -22,9 +22,11 @@
   }
   .right {
     margin: 0 0 0 auto;
+    --dreadnought-drawer-enter-offset: 16px 0;
   }
   .left {
     margin: 0 auto 0 0;
+    --dreadnought-drawer-enter-offset: -16px 0;
   }
   .top,
   .bottom {
@@ -33,10 +35,26 @@
   }
   .top {
     margin: 0 0 auto;
+    --dreadnought-drawer-enter-offset: 0 -16px;
   }
   .bottom {
     margin: auto 0 0;
+    --dreadnought-drawer-enter-offset: 0 16px;
   }
+  @keyframes drawer-enter {
+    from {
+      opacity: 0.86;
+      translate: var(--dreadnought-drawer-enter-offset, 0 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .root[open] {
+      animation: drawer-enter var(--dreadnought-motion-duration-enter)
+        var(--dreadnought-motion-easing-enter);
+    }
+  }
+
   .root::backdrop {
     background: var(--dreadnought-drawer-backdrop);
   }

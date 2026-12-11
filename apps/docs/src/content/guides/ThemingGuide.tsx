@@ -67,6 +67,20 @@ export function ThemingGuide() {
       <CodeBlock code={globalCode} language="css" copyLabels={copyLabels} />
     </section>
 
+    <section data-knowledge className={styles.section} aria-labelledby="motion-tokens">
+      <h2 id="motion-tokens" className={styles.sectionTitle}>Анимации состояний</h2>
+      <p className={styles.bodyText}>
+        Токены <code>--dreadnought-motion-duration-fast</code>,{' '}
+        <code>--dreadnought-motion-duration-state</code> и{' '}
+        <code>--dreadnought-motion-duration-enter</code> задают длительность смены цвета,
+        движения внутри компонента и открытия панели. Стандартные значения — 120, 180 и 220 мс.
+      </p>
+      <p className={styles.bodyText}>
+        При <code>prefers-reduced-motion: reduce</code> эти переходы отключаются. Открытие,
+        закрытие и перевод фокуса работают сразу. Tooltip появляется без анимации.
+      </p>
+    </section>
+
     <section data-knowledge className={styles.section} aria-labelledby="component-tokens">
       <h2 id="component-tokens" className={styles.sectionTitle}>Токены компонента</h2>
       <p className={styles.bodyText}>Если отступ нужен другим только у всех кнопок, меняйте токен Button, а не общий <code>spacing-x4</code>. Компоненты, использующие общий токен, сохранят прежнее значение.</p>

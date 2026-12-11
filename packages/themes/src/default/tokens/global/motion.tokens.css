@@ -1,4 +1,17 @@
 :root {
+  --dreadnought-motion-duration-fast: 120ms;
+  --dreadnought-motion-duration-state: 180ms;
+  --dreadnought-motion-duration-enter: 220ms;
   --dreadnought-motion-duration-standard: 0.75s;
+  --dreadnought-motion-easing-state: cubic-bezier(0.25, 0.8, 0.3, 1);
+  --dreadnought-motion-easing-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --dreadnought-motion-rotation-full: 360deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dreadnought-motion-duration-fast: 0ms;
+    --dreadnought-motion-duration-state: 0ms;
+    --dreadnought-motion-duration-enter: 0ms;
+  }
 }
