@@ -3,7 +3,7 @@
   "kind": "component",
   "name": "Avatar",
   "family": "DataDisplay",
-  "description": "Изображение пользователя или команды с инициалами при отсутствии фотографии.",
+  "description": "Изображение пользователя или команды с инициалами при отсутствии фотографии. Avatar.Group раскрывает остальных участников по счётчику.",
   "docsUrl": "/components/avatar/#avatar-api",
   "states": [
     "image",
@@ -11,7 +11,8 @@
   ],
   "composesWith": [
     "component:list",
-    "component:table"
+    "component:table",
+    "component:popover"
   ],
   "constraints": [
     "Для отдельного аватара укажите имя. При видимом имени рядом используйте decorative."
@@ -27,6 +28,19 @@
         {
           "id": "basic",
           "code": "import { getAvatarState } from '@dreadnought/core';\nconst avatar = getAvatarState({ name: 'Анна Волкова' });"
+        }
+      ]
+    },
+    {
+      "id": "core-group",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getAvatarGroupState",
+      "examples": [
+        {
+          "id": "group",
+          "code": "import { getAvatarGroupState } from '@dreadnought/core';\nconst items = [{ id: 1, name: 'Анна Волкова' }, { id: 2, name: 'Марк Соколов' }];\nconst group = getAvatarGroupState(items, 1);"
         }
       ]
     }

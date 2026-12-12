@@ -1,3 +1,5 @@
+import { AvatarGroupDemo } from './AvatarGroupDemo.tsx';
+import groupCode from './AvatarGroupDemo.tsx?raw';
 import { ComponentPage } from '../../../../shared/ComponentPage.tsx';
 import { getCatalogDoc } from '../../../../data/catalog/getCatalogDoc';
 import type { ComponentDoc } from '../../../../shared/types.ts';
@@ -18,6 +20,13 @@ const doc: ComponentDoc = {
     'Для инициалов берутся первые буквы первого и последнего слова. Своё сокращение можно передать в fallback.',
   ],
   examples: [
+    {
+      id: 'group',
+      title: 'Группа рецензентов',
+      description: 'Avatar.Group показывает первые три аватара. Нажмите +5 или откройте список клавишей Enter. Escape вернёт фокус на счётчик. При maxCount={0} виден только счётчик.',
+      demo: <AvatarGroupDemo />,
+      code: groupCode,
+    },
     {
       id: 'list',
       title: 'Участники без фотографии',

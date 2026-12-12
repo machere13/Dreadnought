@@ -22,6 +22,27 @@
       "defaults": {
         "decorative": false
       }
+    },
+    {
+      "id": "react-adapter-group",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "AvatarGroupAdapter",
+      "examples": [
+        {
+          "id": "group",
+          "code": "import { AvatarGroupAdapter } from '@dreadnought/react/unstyled';\nconst items = [{ id: 1, name: 'Анна Волкова' }, { id: 2, name: 'Марк Соколов' }];\nconst group = <AvatarGroupAdapter label=\"Команда\" items={items} maxCount={1} />;"
+        }
+      ],
+      "propertyDescriptions": {
+        "items": "Участники с уникальным id, именем name и необязательными src и fallback.",
+        "label": "Доступное имя группы и списка.",
+        "maxCount": "Сколько аватаров показать до счётчика. Ноль оставляет один счётчик."
+      },
+      "defaults": {
+        "maxCount": 3
+      }
     }
   ]
 }
