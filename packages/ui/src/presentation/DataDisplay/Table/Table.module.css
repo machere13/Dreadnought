@@ -45,6 +45,10 @@
     outline: var(--dreadnought-table-border-width) solid currentColor;
     outline-offset: var(--dreadnought-table-control-gap);
   }
+  .root[data-row-hoverable='true'] tbody tr > * {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
+  }
   .root[data-row-hoverable='true'] tbody tr:not([data-selected='true']):hover > * {
     background: var(--dreadnought-table-row-bg-hover);
   }

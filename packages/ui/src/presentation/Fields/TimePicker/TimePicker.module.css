@@ -5,6 +5,8 @@
     max-width: 100%;
   }
   .field {
+    transition: border-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: flex;
     box-sizing: border-box;
     gap: var(--dreadnought-timepicker-field-gap);

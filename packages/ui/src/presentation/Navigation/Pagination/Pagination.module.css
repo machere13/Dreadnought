@@ -7,6 +7,8 @@
     color: var(--dreadnought-pagination-fg);
   }
   .button {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     min-width: var(--dreadnought-pagination-size);
     height: var(--dreadnought-pagination-size);
     padding-inline: var(--dreadnought-pagination-padding);

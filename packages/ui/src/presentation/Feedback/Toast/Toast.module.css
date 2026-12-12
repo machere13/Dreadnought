@@ -42,6 +42,8 @@
     color: var(--dreadnought-toast-error);
   }
   .close {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: inline-flex;
     flex: none;
     align-items: center;

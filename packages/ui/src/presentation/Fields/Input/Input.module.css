@@ -1,5 +1,7 @@
 @layer dreadnought {
   .input {
+    transition: border-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: inline-flex;
     align-items: center;
     gap: var(--dreadnought-input-gap);
@@ -66,6 +68,8 @@
   }
 
   .input [data-slot='step-controls'] {
+    transition: opacity var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;

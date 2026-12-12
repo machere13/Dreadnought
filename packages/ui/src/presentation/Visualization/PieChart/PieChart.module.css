@@ -46,6 +46,8 @@
     gap: var(--dreadnought-pie-chart-small-gap);
   }
   .legendButton {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: inline-flex;
     align-items: center;
     gap: var(--dreadnought-pie-chart-small-gap);

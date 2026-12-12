@@ -6,6 +6,8 @@
     min-width: 0;
   }
   .field {
+    transition: border-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: flex;
     align-items: center;
     gap: var(--dreadnought-treeselect-gap);

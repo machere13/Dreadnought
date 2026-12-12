@@ -77,6 +77,8 @@
     stroke-dasharray: var(--line-series-dash);
   }
   .point {
+    transition: r var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     r: var(--dreadnought-line-chart-point-radius);
     fill: var(--line-series-color);
     stroke: var(--dreadnought-line-chart-point-border);
@@ -125,6 +127,8 @@
     gap: var(--dreadnought-line-chart-legend-gap);
   }
   .legendButton {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: inline-flex;
     align-items: center;
     gap: var(--dreadnought-line-chart-legend-gap);

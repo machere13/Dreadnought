@@ -71,6 +71,8 @@
 
   .root [data-slot='option'] {
     display: grid;
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     gap: var(--dreadnought-spacing-x1);
     border-radius: var(--dreadnought-modal-radius);
     color: inherit;

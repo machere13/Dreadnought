@@ -22,4 +22,17 @@
     aspect-ratio: 1;
     border-radius: 50%;
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .root > [data-slot='shape'] {
+      animation: skeleton-pulse calc(2 * var(--dreadnought-motion-duration-standard))
+        ease-in-out 2;
+    }
+  }
+
+  @keyframes skeleton-pulse {
+    50% {
+      opacity: 0.65;
+    }
+  }
 }

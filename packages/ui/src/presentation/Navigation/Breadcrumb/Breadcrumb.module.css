@@ -28,6 +28,8 @@
   }
 
   .link {
+    transition: color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     color: var(--dreadnought-breadcrumb-link-fg);
     text-decoration: none;
   }

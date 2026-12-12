@@ -10,6 +10,8 @@
     padding: var(--dreadnought-splitter-panel-padding);
   }
   .separator {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     background: var(--dreadnought-splitter-divider);
   }
   .separator:hover:not([aria-disabled='true']),

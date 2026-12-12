@@ -47,6 +47,8 @@
   }
 
   .root button[data-slot='step'] {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     cursor: pointer;
   }
 
@@ -60,6 +62,8 @@
   }
 
   .root [data-slot='number'] {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: grid;
     flex: none;
     place-items: center;

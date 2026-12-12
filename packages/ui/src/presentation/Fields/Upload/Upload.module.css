@@ -13,6 +13,8 @@
   }
 
   .upload[data-dropzone] [data-slot='dropzone'] {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     flex-direction: column;
     justify-content: center;
     padding: var(--dreadnought-upload-padding);

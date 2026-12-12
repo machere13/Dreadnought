@@ -51,6 +51,8 @@
     cursor: help;
   }
   .item[data-kind='link'] path {
+    transition: stroke-opacity var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     stroke-opacity: 0.4;
   }
   .item[data-kind='link']:is(:hover, :focus) path {

@@ -54,6 +54,8 @@
     margin-inline-start: var(--dreadnought-alert-gap);
   }
   .close {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     grid-column: 4;
     grid-row: 1 / span 2;
     align-self: start;

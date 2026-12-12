@@ -38,6 +38,8 @@
   }
 
   .textArea {
+    transition: border-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     box-sizing: border-box;
     min-height: var(--dreadnought-text-area-min-height);
     padding: var(--dreadnought-text-area-padding-y) var(--dreadnought-text-area-padding-x);

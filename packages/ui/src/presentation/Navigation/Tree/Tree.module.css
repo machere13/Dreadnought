@@ -20,6 +20,8 @@
   }
 
   .content {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: flex;
     align-items: center;
     position: relative;
@@ -89,6 +91,8 @@
     font-size: var(--dreadnought-tree-indicator-size);
   }
   .indicator > * {
+    transition: transform var(--dreadnought-motion-duration-state)
+      var(--dreadnought-motion-easing-state);
     transform: rotate(-90deg);
   }
   .item[aria-expanded='true'] > .content > .indicator > * {

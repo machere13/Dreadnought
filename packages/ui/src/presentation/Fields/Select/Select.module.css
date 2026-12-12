@@ -1,5 +1,7 @@
 @layer dreadnought {
   .root {
+    transition: border-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -103,6 +105,8 @@
     cursor: not-allowed;
   }
   .clear {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -158,6 +162,8 @@
     max-height: 100dvh;
   }
   .option {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     padding: var(--dreadnought-select-option-padding-y) var(--dreadnought-select-option-padding-x);
     border-radius: var(--dreadnought-select-option-radius);
     overflow-wrap: anywhere;

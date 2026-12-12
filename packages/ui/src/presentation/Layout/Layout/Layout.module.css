@@ -91,6 +91,8 @@
   }
 
   .trigger {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;

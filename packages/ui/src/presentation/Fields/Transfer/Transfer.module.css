@@ -48,6 +48,10 @@
     overflow-wrap: anywhere;
   }
 
+  .root [data-slot='entry'] {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
+  }
   .root [data-slot='entry']:has(input:enabled):is(:hover, :focus-within) {
     border-radius: var(--dreadnought-spacing-x2);
     background-color: var(--dreadnought-transfer-item-hover);

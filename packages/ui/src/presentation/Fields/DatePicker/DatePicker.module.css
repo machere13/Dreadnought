@@ -15,6 +15,8 @@
     opacity: var(--dreadnought-opacity-disabled);
   }
   .fields {
+    transition: border-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: flex;
     box-sizing: border-box;
     gap: var(--dreadnought-datepicker-field-gap);
