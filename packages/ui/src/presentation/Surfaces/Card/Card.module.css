@@ -77,6 +77,15 @@
     overflow-wrap: anywhere;
   }
 
+  .footer:has(+ .actions) {
+    padding-block-end: 0;
+  }
+
+  .footer + .actions {
+    padding-block-start: var(--dreadnought-card-header-gap);
+    border-block-start: 0;
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -87,10 +96,8 @@
   }
 
   .action {
-    flex: 1 1 auto;
     min-width: 0;
     max-width: 100%;
-    text-align: center;
     overflow-wrap: anywhere;
   }
 }

@@ -7,7 +7,8 @@
     align-items: center;
     gap: var(--dreadnought-select-gap);
     box-sizing: border-box;
-    width: var(--dreadnought-select-width);
+    width: min(100%, var(--dreadnought-select-width));
+    min-width: 0;
     max-width: 100%;
     min-height: var(--dreadnought-select-min-height);
     padding: var(--dreadnought-select-padding-y) var(--dreadnought-select-padding-x);

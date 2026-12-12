@@ -13,9 +13,9 @@ export function CardActionsDemo() {
           style={{ display: 'block', width: '100%' }}
         />
       }
-      footer={<span role="status">{updated ? 'Только что обновлено' : 'Обновлено сегодня'}</span>}
+      footer={<small role="status">{updated ? 'Только что обновлено' : 'Обновлено сегодня'}</small>}
       actions={[
-        <Button key="update" size="compact" variant="ghosted" onClick={() => setUpdated(true)}>
+        <Button key="update" size="compact" onClick={() => setUpdated(true)}>
           Обновить
         </Button>,
         <Button key="docs" size="compact" variant="ghosted" href="/getting-started/">

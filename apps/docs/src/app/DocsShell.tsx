@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import '@dreadnought/themes/default.css';
 import { Layout } from '@dreadnought/ui/react';
 import { useKnowledge } from '../data/knowledge/useKnowledge.ts';
 import { DocsAssistant } from '../features/assistant/ui/DocsAssistant.tsx';

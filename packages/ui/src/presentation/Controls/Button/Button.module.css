@@ -25,6 +25,18 @@
     --dreadnought-button-padding-x: var(--dreadnought-button-compact-padding-x);
   }
 
+  .button:has(> [data-slot='icon']:only-child) {
+    flex: none;
+    width: var(--dreadnought-button-min-height);
+    height: var(--dreadnought-button-min-height);
+    padding: 0;
+    border-radius: var(--dreadnought-border-radius-circle);
+  }
+
+  .button[data-loading]:has(> [data-slot='icon']:only-child) > [data-slot='icon'] {
+    display: none;
+  }
+
   .primary {
     --dreadnought-button-border-color: var(--dreadnought-button-primary-border-color);
     --dreadnought-button-focus-ring: var(--dreadnought-button-primary-focus-ring);

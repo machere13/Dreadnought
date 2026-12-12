@@ -182,7 +182,9 @@ export function DocsAssistant({
         </Form>
       }
     >
-      {(triggerProps) => <Button {...triggerProps}>Спросить документацию</Button>}
+      {(triggerProps) => (
+        <Button {...triggerProps} variant="secondary">Спросить документацию</Button>
+      )}
     </FloatingPanel>
   );
 }
