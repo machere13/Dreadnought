@@ -26,6 +26,26 @@ function fixture() {
 }
 
 describe('usage context', () => {
+  it('rejects unknown parts instead of silently returning the parent', () => {
+    expect(() => getContext(fixture(), {components: ['Button.Missing']}))
+      .toThrow(expect.objectContaining({code: 'UNKNOWN_COMPONENT'}));
+  });
+
+  it('grows only for a single mandatory contract within the full response limit', () => {
+    const catalog = fixture();
+    const entry = catalog.entries[0];
+    Object.assign(entry, {constraints: ['x'.repeat(17000)]});
+    const options = {components: ['Button']};
+    const result = getContext(catalog, options, 300);
+    expect(result.items[0].constraints).toEqual(entry.constraints);
+    expect(result.truncated).toBe(true);
+    expect(() => getContext(catalog, {...options, maxBytes: 16384}, 300))
+      .toThrow(expect.objectContaining({code: 'BUDGET_TOO_SMALL'}));
+    Object.assign(entry, {constraints: ['x'.repeat(32500)]});
+    expect(() => getContext(catalog, options, 300))
+      .toThrow(expect.objectContaining({code: 'BUDGET_TOO_SMALL'}));
+  });
+
   it('projects named inherited and library props while preserving union branches', () => {
     const catalog=fixture();
     const result=getContext(catalog,{components:['Button'],properties:{Button:['href','type']}});

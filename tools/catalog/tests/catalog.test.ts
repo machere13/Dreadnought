@@ -36,6 +36,16 @@ afterAll(() => {
 });
 
 describe('public catalog', () => {
+  it('keeps explicit recipes available outside the default binding', () => {
+    for (const [component, layer, recipe] of [
+      ['Button', 2, 'native'], ['Accordion', 2, 'custom'],
+      ['Toolbar', 2, 'custom-control'], ['Table', 1, 'multiple-sort'],
+    ] as const) {
+      const result = getContext(catalog, {components: [component], layer, recipe, maxBytes: 32768});
+      expect(result.items[0].example.id).toBe(recipe);
+    }
+  });
+
   it('keeps Table payload contracts complete without flattening inherited HTML attributes', () => {
     const result = getContext(catalog, {components:['Table'], maxBytes:32768});
     const api = result.items[0].api;
@@ -177,10 +187,10 @@ describe('public catalog', () => {
   it('publishes Tree with checked core, adapter and ready UI examples', () => {
     const entry = catalog.entries.find(entry => entry.id === 'component:tree');
     expect(entry).toMatchObject({ name: 'Tree', family: 'Navigation', docsUrl: '/components/tree/#tree-api' });
-    expect(entry!.bindings.map(binding => binding.layer)).toEqual([1, 2, 3]);
-    expect(entry!.bindings.map(binding => binding.exportName)).toEqual(['getVisibleTreeRows', 'TreeAdapter', 'Tree']);
+    expect(entry!.bindings.map(binding => binding.layer)).toEqual([1, 2, 2, 3]);
+    expect(entry!.bindings.map(binding => binding.exportName)).toEqual(['getVisibleTreeRows', 'TreeAdapter', 'useTreeView', 'Tree']);
     expect(entry!.bindings[1]).toMatchObject({ id: 'react-adapter', importPath: '@dreadnought/react/unstyled' });
-    expect(entry!.bindings[2]).toMatchObject({ id: 'react-ui', importPath: '@dreadnought/ui/react' });
+    expect(entry!.bindings[3]).toMatchObject({ id: 'react-ui', importPath: '@dreadnought/ui/react' });
     expect(entry!.tokens.some(token => token.name === '--dreadnought-tree-indent')).toBe(true);
     for (const binding of entry!.bindings) expect(() => checkExamples(context, binding.examples)).not.toThrow();
     const behavior = catalog.entries.find(entry => entry.id === 'behavior:get-tree-key-action');
@@ -300,12 +310,13 @@ describe('public catalog', () => {
   it('publishes Radar adapter and ready UI without a synthetic component core binding', () => {
     const entry = catalog.entries.find(entry => entry.id === 'component:radar-chart');
     expect(entry).toMatchObject({ family: 'Visualization', composesWith: ['domain:build-radar-layout'] });
-    expect(entry!.bindings.map(binding => binding.id)).toEqual(['react-adapter', 'react-ui']);
+    expect(entry!.bindings.every(binding => binding.layer !== 1)).toBe(true);
+    const ui = entry!.bindings.find(binding => binding.id === 'react-ui')!;
     expect(entry!.tokens.length).toBeGreaterThan(0);
     expect(entry!.bindings[0]).toMatchObject({ layer: 2, framework: 'react', importPath: '@dreadnought/react/unstyled', exportName: 'RadarChartAdapter' });
     expect(() => checkExamples(context, entry!.bindings[0].examples)).not.toThrow();
-    expect(entry!.bindings[1]).toMatchObject({ layer: 3, importPath: '@dreadnought/ui/react', exportName: 'RadarChart' });
-    expect(() => checkExamples(context, entry!.bindings[1].examples)).not.toThrow();
+    expect(ui).toMatchObject({ layer: 3, importPath: '@dreadnought/ui/react', exportName: 'RadarChart' });
+    expect(() => checkExamples(context, ui.examples)).not.toThrow();
   });
   it('publishes the pure Radar domain with a checked core example', () => {
     const entry = catalog.entries.find(entry => entry.id === 'domain:build-radar-layout');
@@ -455,7 +466,9 @@ describe('public catalog', () => {
 
   it('extracts theme tokens and only the explicitly listed components', () => {
     const componentEntries = catalog.entries.filter(entry => entry.kind === 'component');
-    expect(componentEntries.map((entry) => entry.name)).toEqual(components.map((component) => component.name).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
+    const ids = componentEntries.map(entry => entry.id);
+    expect(ids).toEqual([...ids].sort());
+    expect(componentEntries.map(entry => entry.name).sort()).toEqual(components.map(item => item.name).sort());
     expect(componentEntries).toHaveLength(components.length);
     expect(catalog.entries.find((entry) => entry.name === 'Button').tokens).toContainEqual({ name: '--dreadnought-button-primary-bg', value: 'var(--dreadnought-color-action-primary)' });
     expect(componentEntries.filter(entry => entry.bindings.some(binding => binding.layer === 3)).every(entry => entry.tokens.length > 0)).toBe(true);

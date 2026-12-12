@@ -243,6 +243,30 @@ describe('generated catalog over MCP', () => {
     mkdirSync(core, {recursive: true});
     writeFileSync(path.join(core, 'package.json'), JSON.stringify({name: '@dreadnought/core', version: '0.1.0'}));
   });
+  it('resolves compound exports and respects explicit response budgets', async () => {
+    install('@dreadnought/react', '0.1.0');
+    install('@dreadnought/ui', '0.1.0');
+    await withClient(generatedCatalogPath, projectPath, async client => {
+      const context = (args: Record<string, unknown>) =>
+        client.callTool({name: 'dreadnought_context', arguments: args});
+      const group = await context({components: ['Avatar.Group'], properties: {'Avatar.Group': ['maxCount']}});
+      expect(replyPayload(group).result.items[0]).toMatchObject({
+        name: 'Avatar.Group', binding: {exportName: 'Avatar', propertyPath: ['Group']},
+        api: {defaults: {maxCount: 3}},
+      });
+      const adapters = await context({components: ['Button', 'Avatar.Group', 'Table.Cell'], layer: 2});
+      const items = replyPayload(adapters).result.items;
+      expect(items.map((item: any) => item.binding.exportName))
+        .toEqual(['ButtonAdapter', 'AvatarGroupAdapter', 'TableAdapter']);
+      expect(items[1].binding).not.toHaveProperty('propertyPath');
+      expect(items[2].binding.propertyPath).toEqual(['Cell']);
+      expect(items[2].parts).toEqual([]);
+      const table = await context({components: ['Table']});
+      expect(replyPayload(table).result.items[0].parts.length).toBeGreaterThan(0);
+      expect(Buffer.byteLength(JSON.stringify(replyPayload(table)))).toBeLessThanOrEqual(32768);
+      expect((await context({components: ['Table'], maxBytes: 16384})).isError).toBe(true);
+    });
+  });
   it('serves Radar adapter and ready UI contracts through real MCP', async () => {
     install('@dreadnought/react', '0.1.0');
     await withClient(generatedCatalogPath, projectPath, async client => {

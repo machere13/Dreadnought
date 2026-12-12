@@ -23,13 +23,10 @@ export function executeQuery({operation, component, query, catalogPath, projectP
   let result;
   if (operation === 'list' || operation === 'search') result = selectEntries(catalog, {...options, query: operation === 'search' ? query : ''});
   else if (operation === 'context') {
-    const maxBytes = options.maxBytes ?? 16384;
     const envelope = {responseVersion: 1, operation, packageVersions: catalog.packageVersions, compatibility, result: null};
     const envelopeBytes = Buffer.byteLength(JSON.stringify(envelope), 'utf8') - 4;
-    const resultBudget = maxBytes - envelopeBytes;
-    if (resultBudget < 256) throw new CatalogQueryError('BUDGET_TOO_SMALL', 'Context reply exceeds maxBytes');
     try {
-      result = getContext(catalog, {...options, maxBytes: resultBudget});
+      result = getContext(catalog, options, envelopeBytes);
     } catch (error) {
       if (error instanceof CatalogQueryError && error.code === 'BUDGET_TOO_SMALL' && Number.isInteger(error.details?.requiredBytes)) {
         throw new CatalogQueryError(error.code, error.message, {...error.details, requiredBytes: envelopeBytes + error.details.requiredBytes});

@@ -63,7 +63,50 @@ function primitiveChoices(binding) {
     .map(([name, types]) => [name, [...types].join(' | ')]));
 }
 
-export function getContext(catalog, {components, layer = 3, framework, maxBytes = 16384, includeTokens = false, format = 'usage', recipe, properties} = {}) {
+const primaryIds = {1: 'core', 2: 'react-adapter', 3: 'react-ui'};
+
+function selectBinding(catalog, name, layer, framework, recipe) {
+  const find = key => catalog.entries.find(item =>
+    item.id === key || item.name.toLowerCase() === key.toLowerCase());
+  const exact = find(name);
+  const [parent, ...segments] = name.split('.');
+  const entry = exact ?? find(parent);
+  if (!entry) fail('UNKNOWN_COMPONENT', 'Unknown component', {component: name});
+  const bindings = entry.bindings.filter(item =>
+    item.layer === layer && item.framework === (framework === 'core' ? null : framework));
+  const primary = primaryIds[layer];
+  if (!exact) {
+    const path = segments.join('.').toLowerCase();
+    const matches = item => item.propertyPath?.join('.').toLowerCase() === path;
+    const part = entry.bindings.find(item => item.layer === 3 && matches(item));
+    const direct = bindings.find(matches);
+    if (!part && !direct) fail('UNKNOWN_COMPONENT', 'Unknown component part', {component: name});
+    const standalone = part?.id.startsWith('react-ui-')
+      ? bindings.find(item => !item.propertyPath && item.id === primary + part.id.slice('react-ui'.length))
+      : undefined;
+    const binding = direct ?? standalone;
+    if (binding) {
+      const qualified = [entry.name, ...(direct ?? part).propertyPath].join('.');
+      return {entry, name: qualified, binding, bindings: []};
+    }
+  } else {
+    const roots = bindings.filter(item => !item.propertyPath);
+    const candidates = recipe === undefined ? roots :
+      roots.filter(item => item.examples.some(example => example.id === recipe));
+    const pool = candidates.length ? candidates : roots;
+    const binding = pool.find(item => item.id === primary) ?? pool[0];
+    if (binding) return {entry, name: entry.name, binding, bindings};
+  }
+  fail('UNKNOWN_BINDING', 'No binding for layer and framework', {component: name, layer, framework});
+}
+
+function bindingInfo({id, importPath, exportName, propertyPath}) {
+  return {id, importPath, exportName, ...(propertyPath ? {propertyPath} : {})};
+}
+
+export function getContext(catalog, options = {}, envelopeBytes = 0) {
+  let {components, layer = 3, framework, maxBytes = 16384, includeTokens = false,
+    format = 'usage', recipe, properties} = options;
   framework ??= layer === 1 ? 'core' : 'react';
   if (!Array.isArray(components) || !components.length || components.length > 10 ||
       components.some((name) => typeof name !== 'string' || !name.trim()) ||
@@ -74,15 +117,9 @@ export function getContext(catalog, {components, layer = 3, framework, maxBytes 
     fail('INVALID_ARGUMENTS', 'Invalid context arguments');
   }
 
-  const selected = components.map((name) => {
-    const entry = catalog.entries.find((item) => item.id === name || item.name.toLowerCase() === name.toLowerCase());
-    if (!entry) fail('UNKNOWN_COMPONENT', 'Unknown component', {component: name});
-    const bindings = entry.bindings.filter((item) => item.layer === layer &&
-      item.framework === (framework === 'core' ? null : framework));
-    const binding = bindings.find((item) => !item.propertyPath);
-    if (!binding) fail('UNKNOWN_BINDING', 'No binding for layer and framework', {component: name, layer, framework});
-    return {entry, binding, bindings};
-  });
+  maxBytes -= envelopeBytes;
+  if (maxBytes < 256) fail('BUDGET_TOO_SMALL', 'Context reply exceeds maxBytes');
+  const selected = components.map(name => selectBinding(catalog, name, layer, framework, recipe));
 
   const requested = recipe===undefined ? [] : selected.filter(({binding})=>binding.examples.some(example=>example.id===recipe));
   if(recipe!==undefined && requested.length!==1)fail('UNKNOWN_EXAMPLE','Recipe must identify one example in the selected bindings',{recipe});
@@ -93,24 +130,24 @@ export function getContext(catalog, {components, layer = 3, framework, maxBytes 
         Object.keys(properties).length !== components.length || recipe !== undefined || includeTokens || format !== 'usage') {
       fail('INVALID_ARGUMENTS', 'Supply one property list per component in usage mode');
     }
-    const items = selected.map(({entry, binding}, index) => {
+    const items = selected.map(({name, binding}, index) => {
       const key = components[index];
       const names = Object.hasOwn(properties, key) && properties[key];
       if (!Array.isArray(names) || !names.length || names.length > 32 ||
           names.some(name => typeof name !== 'string' || !name.trim()) || new Set(names).size !== names.length) {
         fail('INVALID_ARGUMENTS', 'Invalid property selection', {component: key});
       }
-      return {name: entry.name, binding: {id: binding.id, importPath: binding.importPath, exportName: binding.exportName},
+      return {name, binding: bindingInfo(binding),
         api: compactApi(binding, new Set(names))};
     });
     const projection = {layer, framework, format, catalogRevision, apiCoverage: 'requested', items, truncated: false};
     if (bytes(projection) > maxBytes) fail('BUDGET_TOO_SMALL', 'Selected properties exceed maxBytes', {requiredBytes: bytes(projection)});
     return projection;
   }
-  const result = {layer, framework, format, catalogRevision, apiCoverage: 'library', items: selected.map(({entry, binding, bindings}) => ({
-    name: entry.name,
+  const result = {layer, framework, format, catalogRevision, apiCoverage: 'library', items: selected.map(({entry, name, binding, bindings}) => ({
+    name,
     ...(entry.kind !== 'component' ? {kind: entry.kind} : {}),
-    binding: {id: binding.id, importPath: binding.importPath, exportName: binding.exportName},
+    binding: bindingInfo(binding),
     api: compactApi(binding),
     constraints: entry.constraints,
     parts: bindings.filter((item) => item.propertyPath).map((item) => ({
@@ -118,7 +155,7 @@ export function getContext(catalog, {components, layer = 3, framework, maxBytes 
     })),
     ...(format === 'contract' ? {
       description: entry.description,
-      slots: entry.parts.map(part => part.name),
+      slots: name === entry.name ? entry.parts.map(part => part.name) : [],
       props: [...new Set(binding.contracts.flatMap(contract => contract.variants.flatMap(variant =>
         variant.properties.filter(property => property.origin === 'library').map(property => property.name))))],
     } : {}),
@@ -127,11 +164,16 @@ export function getContext(catalog, {components, layer = 3, framework, maxBytes 
     const example=binding.examples.find(example=>example.id===recipe);
     if(recipe!==undefined && example)result.items[index].example={...example};
   }
-  if (bytes(result) > maxBytes) fail('BUDGET_TOO_SMALL',
+  const requiredBytes = bytes(result);
+  if (options.maxBytes === undefined && components.length === 1 && recipe === undefined &&
+      requiredBytes > maxBytes && requiredBytes <= 32768 - envelopeBytes) {
+    maxBytes = requiredBytes;
+  }
+  if (requiredBytes > maxBytes) fail('BUDGET_TOO_SMALL',
     recipe!==undefined ? 'Complete API, constraints and selected recipe exceed maxBytes; increase the budget or request code alone with get section examples' : components.length === 1
       ? 'Complete API and constraints exceed maxBytes; increase the budget up to 32768 or use get for the required binding/property'
       : 'Complete API and constraints exceed maxBytes; increase the budget up to 32768 or request fewer components',
-    {requiredBytes: bytes(result), maximumBytes:32768, components,...(recipe===undefined?{}:{recipe})});
+    {requiredBytes, maximumBytes:32768, components,...(recipe===undefined?{}:{recipe})});
 
   const details = selected.map(({entry, binding, bindings}) => ({
     description: entry.kind !== 'component' && format === 'usage' ? entry.description : undefined,
