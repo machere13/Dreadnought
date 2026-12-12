@@ -220,3 +220,36 @@ it('restores the focused bar when the pointer leaves another bar into plot white
   );
   expect(screen.getByRole('tooltip').textContent).toContain('One');
 });
+
+it.each(['vertical', 'horizontal'] as const)(
+  'moves focus and tooltip across the %s virtual window and back',
+  (orientation) => {
+    const categories = Array.from({ length: 40 }, (_, index) => ({
+      id: String(index),
+      label: `Day ${index}`,
+    }));
+    const values = Object.fromEntries(categories.map(({ id }) => [id, 10]));
+    const { container } = render(
+      <adapters.BarChartAdapter
+        {...props}
+        orientation={orientation}
+        categories={categories}
+        series={[{ id: 'a', label: 'A', values }]}
+        minCategorySize={80}
+      />,
+    );
+    const viewport = container.querySelector('[data-ui="bar-scroll-container"]')!;
+    const axis = orientation === 'vertical' ? 'scrollLeft' : 'scrollTop';
+    const find = (index: number) => screen.queryByRole('img', { name: `A, Day ${index}: 10` });
+    expect(find(39)).toBeNull();
+    act(() => find(0)!.focus());
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(viewport[axis]).toBeGreaterThan(0);
+    expect(document.activeElement).toBe(find(39));
+    expect(screen.getByRole('tooltip').textContent).toContain('Day 39');
+    expect(find(0)).toBeNull();
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(document.activeElement).toBe(find(0));
+    expect(screen.getByRole('tooltip').textContent).toContain('Day 0');
+  },
+);
