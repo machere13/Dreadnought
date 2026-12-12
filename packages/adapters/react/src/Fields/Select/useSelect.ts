@@ -1,346 +1,29 @@
-import {
-  useEffect,
-  useImperativeHandle,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import {
-  getComboboxKeyAction,
-  getDisclosureOpen,
-  getNextEnabledValue,
-  getSelectState,
-  getSelectionValue,
-  getTypeaheadValue,
-  getVirtualWindow,
-} from '@dreadnought/core';
-import type { SelectValue, SelectionAction } from '@dreadnought/core';
-import type { KeyboardEvent, ChangeEvent, FocusEvent, FormEvent, MouseEvent } from 'react';
+import { useImperativeHandle, useMemo } from 'react';
+import type { ChangeEvent, FocusEvent, MouseEvent } from 'react';
 import type { SelectAdapterProps } from './SelectAdapter.types.ts';
-import { useFieldValue } from '../../shared/useFieldValue.ts';
-import { useAnchoredPopover } from '../../shared/useAnchoredPopover.ts';
-import { useDismissableLayer } from '../../shared/useDismissableLayer.ts';
+import { getSelectKeyDown } from './getSelectKeyDown.ts';
+import { useSelectController } from './useSelectController.ts';
+import { useSelectForm } from './useSelectForm.ts';
 
-const empty: string[] = [];
 export function useSelect(props: SelectAdapterProps) {
-  const search = typeof props.showSearch === 'object' ? props.showSearch : undefined;
-  const searchable = Boolean(props.showSearch);
-  const searchValue = search?.searchValue;
-  const onSearch = search?.onSearch;
-  const id = useId();
-  const control = useRef<HTMLInputElement>(null);
-  const native = useRef<HTMLSelectElement>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const popup = useRef<HTMLDivElement>(null);
-  const [expanded, setLocalExpanded] = useState(props.defaultOpen ?? false);
-  const [localQuery, setLocalQuery] = useState(search?.defaultSearchValue ?? '');
-  const query = searchValue ?? localQuery;
-  const [active, setActive] = useState('');
-  const typeahead = useRef({ query: '', time: 0 });
-  const [validationInvalid, setValidationInvalid] = useState(false);
-  const [value, setFieldValue] = useFieldValue<SelectValue>(
-    props.value,
-    props.defaultValue ?? (props.multiple ? empty : null),
-    (next) => {
-      if (props.multiple) {
-        props.onValueChange?.([...(next as string[])]);
-      } else {
-        props.onValueChange?.(next as string | null);
-      }
-    },
-    native,
-    props.form,
-  );
-  const pendingValue = useRef(value);
-  useLayoutEffect(() => {
-    pendingValue.current = value;
-  }, [value]);
-  function setValue(next: SelectValue) {
-    if (props.value === undefined) {
-      pendingValue.current = next;
-    }
-    setFieldValue(next);
-  }
-  const open = (props.open ?? expanded) && !props.disabled;
-  useLayoutEffect(() => {
-    if (!open) typeahead.current.query = '';
-  }, [open]);
-  const current = useRef({ open, query, props, searchValue, onSearch });
-  useLayoutEffect(() => {
-    current.current = { open, query, props, searchValue, onSearch };
-  });
-  const state = useMemo(
-    () =>
-      getSelectState({
-        ...props,
-        filterOption: search?.filterOption,
-        optionFilterProp: search?.optionFilterProp,
-        filterSort: search?.filterSort,
-        value,
-        query: open ? query : '',
-        invalid: props.invalid || validationInvalid,
-      }),
-    [
-      props.options,
-      props.multiple,
-      props.maxCount,
-      props.disabled,
-      props.required,
-      props.invalid,
-      validationInvalid,
-      value,
-      open,
-      query,
-      search?.filterOption,
-      search?.optionFilterProp,
-      search?.filterSort,
-    ],
-  );
-  const virtual = useMemo(() => {
-    const {
-      itemHeight = 40,
-      height = 256,
-      overscan = 3,
-    } = typeof props.virtual === 'object' ? props.virtual : {};
-    const settings = { itemHeight, height, overscan };
-    const count = state.groups.reduce(
-      (total, group) => total + group.options.length + Number(group.label !== undefined),
-      0,
-    );
-    const window = getVirtualWindow({ ...settings, count, scrollTop: 0 });
-    return {
-      ...settings,
-      enabled: props.virtual !== false && window.totalHeight > settings.height,
-    };
-  }, [props.virtual, state.groups]);
-  const activeValue =
-    state.filteredOptions.find((option) => option.value === active && !option.disabled)?.value ??
-    state.filteredOptions.find((option) => state.values.includes(option.value) && !option.disabled)
-      ?.value ??
-    state.filteredOptions.find((option) => !option.disabled)?.value;
-  const optionId = (v: string) => `${id}-option-${encodeURIComponent(v)}`;
-
-  function setExpanded(next: boolean) {
-    const snapshot = current.current;
-    next = getDisclosureOpen(snapshot.open, next ? 'open' : 'close', {
-      disabled: snapshot.props.disabled || control.current?.matches(':disabled'),
-    });
-    if (next === snapshot.open) {
-      return;
-    }
-    if (snapshot.props.open === undefined) {
-      snapshot.open = next;
-      setLocalExpanded(next);
-    }
-    snapshot.props.onOpenChange?.(next);
-  }
-  function setQuery(next: string) {
-    const snapshot = current.current;
-    if (next === snapshot.query) {
-      return;
-    }
-    if (snapshot.searchValue === undefined) {
-      snapshot.query = next;
-      setLocalQuery(next);
-    }
-    snapshot.onSearch?.(next);
-  }
-  function close() {
-    typeahead.current.query = '';
-    setExpanded(false);
-    setQuery('');
-  }
-  function changeSelection(action: SelectionAction<string>) {
-    const currentValue = props.value === undefined ? pendingValue.current : value;
-    setValue(
-      getSelectionValue(currentValue, action, {
-        disabled: props.disabled || control.current?.matches(':disabled'),
-        required: props.required,
-        maxCount: props.maxCount,
-        disabledValues: state.options
-          .filter((option) => option.disabled)
-          .map((option) => option.value),
-      }),
-    );
-  }
-  function choose(v: string) {
-    const option = state.options.find((option) => option.value === v);
-    if (props.disabled || !option || option.disabled || control.current?.matches(':disabled')) {
-      return;
-    }
-    changeSelection({ type: props.multiple ? 'toggle' : 'select', value: v });
-    setValidationInvalid(false);
-    if (props.multiple) {
-      setActive(v);
-      setQuery('');
-    } else {
-      close();
-    }
-    control.current?.focus();
-  }
-  function clear() {
-    changeSelection({ type: 'clear' });
-    setValidationInvalid(false);
-    close();
-    control.current?.focus();
-  }
-  function remove(value: string) {
-    changeSelection({ type: 'deselect', value });
-    setValidationInvalid(false);
-    control.current?.focus();
-  }
-  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    props.onKeyDown?.(event);
-    props.slotProps?.control?.onKeyDown?.(event);
-    if (event.defaultPrevented || event.nativeEvent.isComposing || props.disabled) {
-      return;
-    }
-    const action = getComboboxKeyAction(event.key, {
-      open,
-      searchable,
-      removeOnBackspace:
-        props.multiple &&
-        state.values.length > 0 &&
-        event.currentTarget.value === '' &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey,
-    });
-    if (!action) {
-      if (
-        open &&
-        !searchable &&
-        event.key.length === 1 &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.altKey
-      ) {
-        const now = Date.now();
-        const letter = event.key.toLowerCase();
-        const previous = now - typeahead.current.time > 500 ? '' : typeahead.current.query;
-        const query = previous === letter ? letter : previous + letter;
-        typeahead.current = { query, time: now };
-        const next = getTypeaheadValue(
-          state.filteredOptions.map((option) => ({ ...option, text: option.label })),
-          activeValue ?? '',
-          query,
-          { includeCurrent: query.length > 1 },
-        );
-        if (next !== undefined) {
-          event.preventDefault();
-          setActive(next);
-        }
-      }
-      return;
-    }
-    typeahead.current.query = '';
-    if (action.preventDefault) {
-      event.preventDefault();
-    }
-    if (action.type === 'remove-last') {
-      remove(state.values[state.values.length - 1]!);
-      return;
-    }
-    if (action.type === 'close') {
-      close();
-      return;
-    }
-    if (action.type === 'open') {
-      setExpanded(true);
-      return;
-    }
-    if (action.type === 'select') {
-      if (activeValue) {
-        choose(activeValue);
-      }
-      return;
-    }
-    const direction = action.direction;
-    if (!open) {
-      setExpanded(true);
-      setActive(
-        getNextEnabledValue(
-          state.filteredOptions,
-          '',
-          direction === 'previous' ? 'last' : 'first',
-        ) ?? '',
-      );
-    } else {
-      setActive(
-        getNextEnabledValue(state.filteredOptions, activeValue ?? '', direction, { loop: false }) ??
-          '',
-      );
-    }
-  }
-  useAnchoredPopover(open, root, popup, root.current, true, {
-    placement: props.placement ?? 'bottomLeft',
-    autoAdjustOverflow: props.autoAdjustOverflow ?? true,
-    pointAtCenter: false,
-    arrow: false,
-  });
-  useDismissableLayer({
-    open,
-    anchor: root,
-    popup,
-    onDismiss: close,
-    dismissOnEscape: false,
-    dismissOnFocusOutside: false,
-  });
-  useEffect(() => {
-    if (props.disabled) {
-      setLocalExpanded(false);
-      setQuery('');
-    }
-  }, [props.disabled]);
-  useEffect(() => {
-    if (native.current?.validity.valid) {
-      setValidationInvalid(false);
-    }
-  }, [value, props.required, props.disabled, props.multiple, props.options]);
-  useEffect(() => {
-    const form = native.current?.form;
-    let attached = true;
-    function reset(event: Event) {
-      queueMicrotask(() => {
-        if (attached && native.current?.form === form && !event.defaultPrevented) {
-          setActive('');
-          close();
-          setValidationInvalid(false);
-        }
-      });
-    }
-    form?.addEventListener('reset', reset);
-    return () => {
-      attached = false;
-      form?.removeEventListener('reset', reset);
-    };
-  }, [props.form]);
-  const select = {
+  const controller = useSelectController(props);
+  const { select } = controller;
+  const {
     id,
-    control,
-    native,
     root,
+    control,
     popup,
     state,
-    virtual,
-    open,
-    query,
     searchable,
+    open,
     activeValue,
     optionId,
+    query,
+    virtual,
     choose,
-    clear,
-    remove,
-    close,
-    setValue,
-    setExpanded,
-    setQuery,
-    setActive,
-    setValidationInvalid,
-    onKeyDown,
-  };
+  } = select;
+  const onKeyDown = getSelectKeyDown(props, controller);
+  const { nativeOptions, nativeProps, handleControlInvalid } = useSelectForm(props, controller);
   const {
     options,
     value: controlledValue,
@@ -389,15 +72,6 @@ export function useSelect(props: SelectAdapterProps) {
       : Math.max(0, Math.trunc(maxTagCount)),
   );
   const hiddenTagCount = select.state.selectedOptions.length - visibleTags.length;
-  const nativeOptions = useMemo(() => {
-    const known = new Set(select.state.options.map((option) => option.value));
-    const selected = new Set(select.state.values);
-    return {
-      selected: select.state.options.filter((option) => selected.has(option.value)),
-      additional: select.state.selectedOptions.filter((option) => !known.has(option.value)),
-    };
-  }, [select.state.options, select.state.values, select.state.selectedOptions]);
-
   function handleRootClick(event: MouseEvent<HTMLDivElement>) {
     slotProps.root?.onClick?.(event);
     if (
@@ -419,15 +93,6 @@ export function useSelect(props: SelectAdapterProps) {
       !popup.current?.contains(event.relatedTarget)
     ) {
       select.close();
-    }
-  }
-
-  function handleControlInvalid(event: FormEvent<HTMLInputElement>) {
-    props.onInvalid?.(event);
-    slotProps.control?.onInvalid?.(event);
-    select.setValidationInvalid(true);
-    if (!event.defaultPrevented) {
-      event.currentTarget.focus();
     }
   }
 
@@ -457,25 +122,6 @@ export function useSelect(props: SelectAdapterProps) {
     slotProps.clear?.onClick?.(event);
     if (!event.defaultPrevented) {
       select.clear();
-    }
-  }
-
-  function handleNativeChange(event: ChangeEvent<HTMLSelectElement>) {
-    select.setValue(
-      multiple
-        ? Array.from(event.currentTarget.selectedOptions, (option) => option.value)
-        : event.currentTarget.value || null,
-    );
-  }
-
-  function handleNativeInvalid(event: FormEvent<HTMLSelectElement>) {
-    event.preventDefault();
-    event.stopPropagation();
-    const control = select.control.current;
-    if (control) {
-      control.dispatchEvent(
-        new control.ownerDocument.defaultView!.Event('invalid', { cancelable: true }),
-      );
     }
   }
 
@@ -525,22 +171,7 @@ export function useSelect(props: SelectAdapterProps) {
     onChange: handleControlChange,
     onClick: handleControlClick,
     onBlur: handleControlBlur,
-    onKeyDown: select.onKeyDown,
-  };
-  const nativeProps = {
-    ref: native,
-    hidden: true,
-    'data-slot': 'native',
-    name,
-    form: props.form,
-    disabled,
-    required,
-    'aria-hidden': true as const,
-    tabIndex: -1,
-    multiple,
-    value: multiple ? [...state.values] : (state.values[0] ?? ''),
-    onChange: handleNativeChange,
-    onInvalid: handleNativeInvalid,
+    onKeyDown,
   };
   const popupProps = {
     ...slotProps.popup,
@@ -591,6 +222,7 @@ export function useSelect(props: SelectAdapterProps) {
   }
   return {
     ...select,
+    onKeyDown,
     rootProps,
     controlProps,
     nativeProps,

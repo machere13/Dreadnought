@@ -149,3 +149,42 @@ it('controlled values remain caller-owned and form reset restores default values
   fireEvent.reset(input.closest('form')!);
   await waitFor(() => expect((input as HTMLInputElement).value).toBe('Анна'));
 });
+
+it('validates and resets a multiple selection owned by an external form', async () => {
+  render(
+    <>
+      <form id="external" aria-label="External" />
+      <adapters.SelectAdapter
+        form="external"
+        name="people"
+        options={options}
+        multiple
+        required
+        showSearch
+      />
+    </>,
+  );
+  const form = screen.getByRole('form') as HTMLFormElement;
+  const input = screen.getByRole('combobox');
+  act(() => {
+    expect(form.checkValidity()).toBe(false);
+  });
+  expect(document.activeElement).toBe(input);
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+  await userEvent.click(input);
+  await userEvent.click(screen.getByRole('option', { name: 'Анна' }));
+  await userEvent.click(screen.getByRole('option', { name: 'Вера' }));
+  expect(form.checkValidity()).toBe(true);
+  expect(new FormData(form).getAll('people')).toEqual(['a', 'c']);
+  await userEvent.type(input, 'Ан');
+  form.addEventListener('reset', (event) => event.preventDefault(), { once: true });
+  await act(async () => form.reset());
+  expect((input as HTMLInputElement).value).toBe('Ан');
+  expect(input.getAttribute('aria-expanded')).toBe('true');
+  expect(new FormData(form).getAll('people')).toEqual(['a', 'c']);
+  await act(async () => form.reset());
+  expect(input.getAttribute('aria-expanded')).toBe('false');
+  expect(new FormData(form).getAll('people')).toEqual([]);
+  await userEvent.click(input);
+  expect(screen.getAllByRole('option')).toHaveLength(3);
+});
