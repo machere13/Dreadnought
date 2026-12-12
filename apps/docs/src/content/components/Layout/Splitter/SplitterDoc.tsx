@@ -12,6 +12,8 @@ export const splitterDoc: ComponentDoc = {
   ...getCatalogDoc('splitter'),
   title: 'Splitter',
   description: 'Две панели с изменяемой границей.',
+  adapterDescription:
+    'SplitterAdapter выводит две панели и разделитель между ними. Хук useSplitter обрабатывает перетаскивание и нажатия клавиш с учётом ограничений размера. Через slotProps можно задать классы и атрибуты каждой панели и разделителя.',
   usage:
     'Для редактора с предпросмотром или навигации рядом с документом. Обычный каркас страницы собирайте через Layout.',
   primaryProps: [
