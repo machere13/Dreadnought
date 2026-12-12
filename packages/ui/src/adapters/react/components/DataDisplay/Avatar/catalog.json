@@ -1,0 +1,26 @@
+{
+  "componentId": "component:avatar",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Avatar",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { Avatar } from '@dreadnought/ui/react';\nexport const member = <Avatar name=\"Анна Волкова\" />;"
+        }
+      ],
+      "propertyDescriptions": {
+        "size": "Размер аватара.",
+        "shape": "Круг или квадрат со скруглёнными углами."
+      },
+      "defaults": {
+        "size": "default",
+        "shape": "circle"
+      }
+    }
+  ]
+}

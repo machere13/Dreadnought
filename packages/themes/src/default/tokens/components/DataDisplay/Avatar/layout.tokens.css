@@ -1,0 +1,8 @@
+:root {
+  --dreadnought-avatar-size: 2.5rem;
+  --dreadnought-avatar-compact-size: 2rem;
+  --dreadnought-avatar-large-size: 4rem;
+  --dreadnought-avatar-radius: var(--dreadnought-spacing-x2);
+  --dreadnought-avatar-bg: var(--dreadnought-color-surface-subtle);
+  --dreadnought-avatar-fg: var(--dreadnought-color-text-primary);
+}

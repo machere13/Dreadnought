@@ -1,0 +1,34 @@
+{
+  "id": "component:avatar",
+  "kind": "component",
+  "name": "Avatar",
+  "family": "DataDisplay",
+  "description": "Изображение пользователя или команды с инициалами при отсутствии фотографии.",
+  "docsUrl": "/components/avatar/#avatar-api",
+  "states": [
+    "image",
+    "fallback"
+  ],
+  "composesWith": [
+    "component:list",
+    "component:table"
+  ],
+  "constraints": [
+    "Для отдельного аватара укажите имя. При видимом имени рядом используйте decorative."
+  ],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getAvatarState",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getAvatarState } from '@dreadnought/core';\nconst avatar = getAvatarState({ name: 'Анна Волкова' });"
+        }
+      ]
+    }
+  ]
+}

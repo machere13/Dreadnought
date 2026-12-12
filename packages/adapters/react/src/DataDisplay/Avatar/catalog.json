@@ -1,0 +1,27 @@
+{
+  "componentId": "component:avatar",
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "AvatarAdapter",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { AvatarAdapter } from '@dreadnought/react/unstyled';\nexport const member = <AvatarAdapter name=\"Анна Волкова\" />;"
+        }
+      ],
+      "propertyDescriptions": {
+        "name": "Имя для скринридера и автоматических инициалов.",
+        "src": "Адрес изображения. При ошибке загрузки появляется замена.",
+        "fallback": "Содержимое вместо изображения. По умолчанию — инициалы.",
+        "decorative": "Скрывает аватар от скринридера, если имя уже указано рядом."
+      },
+      "defaults": {
+        "decorative": false
+      }
+    }
+  ]
+}

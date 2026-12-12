@@ -14,7 +14,7 @@ export const componentFamilies: readonly { name: string; sections: readonly Comp
     { name: 'Controls', sections: ['button', 'toolbar'] },
     {
       name: 'DataDisplay',
-      sections: ['badge', 'codeblock', 'icon', 'mark', 'table', 'list', 'descriptions', 'timeline', 'statistic', 'markdownpreview'],
+      sections: ['avatar', 'badge', 'codeblock', 'icon', 'mark', 'table', 'list', 'descriptions', 'timeline', 'statistic', 'markdownpreview'],
     },
     { name: 'Feedback', sections: ['alert', 'toast', 'loader', 'progress', 'empty', 'skeleton'] },
     {
@@ -49,6 +49,7 @@ export const componentFamilies: readonly { name: string; sections: readonly Comp
 export const componentTitles = {
   button: 'Button',
   toolbar: 'Toolbar',
+  avatar: 'Avatar',
   badge: 'Badge',
   codeblock: 'CodeBlock',
   icon: 'Icon',
