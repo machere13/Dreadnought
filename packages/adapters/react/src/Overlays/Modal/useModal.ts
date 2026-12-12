@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, KeyboardEvent, PointerEvent } from 'react';
-import { getDisclosureOpen, getModalState, getNextEnabledValue } from '@dreadnought/core';
+import { getDisclosureOpen, getModalState, getNextEnabledValue, guardClosingClick } from '@dreadnought/core';
 import { getFocusableElements } from '../../shared/getFocusableElements.ts';
 
 export interface UseModalOptions {
@@ -31,6 +31,7 @@ export function useModal({
   const closing = useRef(false);
   const opener = useRef<Element | null>(null);
   const backdropPointer = useRef<number | undefined>(undefined);
+  const openingClick = useRef<MouseEvent | null>(null);
   const state = getModalState({
     triggerId: `${id}-trigger`,
     panelId: id,
@@ -62,6 +63,11 @@ export function useModal({
       return;
     }
     const document = node.ownerDocument;
+    let lastClick: MouseEvent | undefined;
+    const rememberClick = (event: MouseEvent) => {
+      if (event.target instanceof document.defaultView!.Node && node.contains(event.target)) lastClick = event;
+    };
+    document.addEventListener('click', rememberClick, true);
     opener.current = document.activeElement;
     const style = document.documentElement.style;
     let lock = scrollLocks.get(document);
@@ -76,12 +82,20 @@ export function useModal({
     if (!node.open) {
       node.showModal();
     }
+    // A second click can now target the backdrop instead of the opener.
+    const releaseOpeningClick = openingClick.current
+      ? guardClosingClick(openingClick.current)
+      : undefined;
+    openingClick.current = null;
     lock.count++;
     style.setProperty('overflow', 'hidden');
     if (!node.contains(document.activeElement)) {
       node.focus({ preventScroll: true });
     }
     return () => {
+      releaseOpeningClick?.();
+      document.removeEventListener('click', rememberClick, true);
+      if (lastClick) guardClosingClick(lastClick);
       closing.current = true;
       if (node.open) {
         node.close();
@@ -134,7 +148,10 @@ export function useModal({
   const triggerProps: ModalTriggerProps = {
     ...state.triggerProps,
     ref: attach,
-    onClick: () => request(true),
+    onClick: (event) => {
+      openingClick.current = event.nativeEvent;
+      request(true);
+    },
   };
   return {
     open: state.open,

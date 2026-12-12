@@ -340,6 +340,21 @@ it('dismisses only a backdrop-origin gesture and respects prevented events', () 
   pointer(node, 'pointerup', 0, 0);
   expect(screen.queryByRole('dialog')).toBeNull();
 });
+it('keeps a dialog open when the opener double-click continues on its backdrop', () => {
+  render(<Example />);
+  fireEvent.click(opener(), {detail:1,clientX:0,clientY:0});
+  const node=panel();
+  Object.defineProperty(node,'getBoundingClientRect',{value:()=>({left:20,right:120,top:20,bottom:120})});
+  pointer(node,'pointerdown',0,0);
+  fireEvent.mouseDown(node,{detail:2,clientX:0,clientY:0});
+  pointer(node,'pointerup',0,0);
+  fireEvent.click(node,{detail:2,clientX:0,clientY:0});
+  expect(panel().open).toBe(true);
+  pointer(node,'pointerdown',0,0);
+  fireEvent.mouseDown(node,{detail:1,clientX:0,clientY:0});
+  pointer(node,'pointerup',0,0);
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
 
 it('does not restore focus over a deliberate external focus transfer', async () => {
   const { rerender } = render(

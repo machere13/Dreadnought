@@ -1,5 +1,16 @@
 [
   {
+    "id": "action:guardClosingClick",
+    "kind": "action",
+    "name": "guardClosingClick",
+    "family": "Actions",
+    "docsUrl": "/custom-components/#other-actions",
+    "description": "При закрытии overlay поглощает продолжение того же мышиного жеста, чтобы второй клик не активировал элемент под исчезнувшим окном. Возвращает функцию очистки.",
+    "composesWith": ["component:modal", "component:drawer"],
+    "constraints": ["Передайте MouseEvent последнего клика внутри закрываемого окна. Для новых кликов и клавиатуры защита снимается; продолжение определяется по detail и позиции с допуском4px, действует не более500ms. Это эвристика мышиного жеста, не блокировка всех событий и не гарантия для произвольных задержек. Слушатели принадлежат ownerDocument, автоматически очищаются; можно вызвать возвращённый dispose. useModal уже применяет это действие, вручную дублировать его не нужно."],
+    "bindings": [{"id":"core","layer":1,"framework":null,"importPath":"@dreadnought/core","exportName":"guardClosingClick","examples":[{"id":"usage","code":"import { guardClosingClick } from '@dreadnought/core';\nfunction closeOverlay(event: MouseEvent) {\n  const dispose = guardClosingClick(event);\n  // Remove the overlay; dispose() cancels the guard if needed.\n  return dispose;\n}"}]}]
+  },
+  {
     "id": "action:copy",
     "kind": "action",
     "name": "copy",
