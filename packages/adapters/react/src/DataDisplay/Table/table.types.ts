@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ComponentType, ReactNode } from 'react';
 import type { TableSortOrder } from '@dreadnought/core';
 import type { TooltipAdapterProps } from '../../Overlays/Tooltip/TooltipAdapter.tsx';
 import type { LoaderAdapterProps } from '../../Feedback/Loader/LoaderAdapter.tsx';
@@ -6,6 +6,8 @@ import type {
   PaginationAdapterProps,
   PaginationDisplayOptions,
 } from '../../Navigation/Pagination/PaginationAdapter.tsx';
+
+import type { CheckboxAdapterProps } from '../../Fields/Checkbox/CheckboxAdapter.tsx';
 
 export type TableRowKey = string | number;
 export type TableFilterValue = string | number;
@@ -116,6 +118,7 @@ export type TableDataAdapterProps<RecordType extends object> = Omit<
   scroll?: { x?: number | string; y?: number | string };
   locale?: { emptyText?: ReactNode };
   slotProps?: {
+    selectionCheckbox?: ComponentType<CheckboxAdapterProps>;
     tooltip?: Omit<TooltipAdapterProps, 'children' | 'content'>;
     loader?: Omit<LoaderAdapterProps, 'children' | 'loading'>;
     filter?: TableFilterSlots;

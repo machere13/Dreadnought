@@ -40,6 +40,7 @@ export function TableHead<RecordType extends object>({
   layout,
   state,
 }: TableHeadProps<RecordType>) {
+  const SelectionCheckbox = slotProps?.selectionCheckbox ?? CheckboxAdapter;
   const {
     activeSorters,
     localFilters,
@@ -165,7 +166,7 @@ export function TableHead<RecordType extends object>({
               aria-label="Выбор строк"
             >
               {rowSelection.type !== 'radio' && (
-                <CheckboxAdapter
+                <SelectionCheckbox
                   aria-label="Выбрать все строки на странице"
                   checked={keysOnPage.length > 0 && selectedOnPage === keysOnPage.length}
                   indeterminate={selectedOnPage > 0 && selectedOnPage < keysOnPage.length}

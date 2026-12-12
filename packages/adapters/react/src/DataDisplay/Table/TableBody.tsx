@@ -1,3 +1,4 @@
+import { CheckboxAdapter } from '../../Fields/Checkbox/CheckboxAdapter.tsx';
 import { Fragment } from 'react';
 import { getDisclosureState, getSelectionValue } from '@dreadnought/core';
 import { ButtonAdapter } from '../../Controls/Button/ButtonAdapter.tsx';
@@ -40,6 +41,7 @@ export function TableBody<RecordType extends object>({
   layout,
   state,
 }: TableBodyProps<RecordType>) {
+  const SelectionCheckbox = slotProps?.selectionCheckbox ?? CheckboxAdapter;
   const {
     rows,
     currentPage,
@@ -110,23 +112,30 @@ export function TableBody<RecordType extends object>({
                     data-fixed="left"
                     style={{ position: 'sticky', left: 0, zIndex: 1 }}
                   >
-                    <input
-                      type={rowSelection.type === 'radio' ? 'radio' : 'checkbox'}
-                      name={rowSelection.type === 'radio' ? selectionName : undefined}
-                      aria-label={`Выбрать строку ${key}`}
-                      checked={selectedKeys.includes(key)}
-                      disabled={rowSelection.getCheckboxProps?.(record)?.disabled}
-                      onChange={(event) =>
-                        changeSelection(
-                          rowSelection.type === 'radio'
-                            ? [key]
-                            : getSelectionValue(selectedKeys, {
-                                type: event.target.checked ? 'select' : 'deselect',
-                                value: key,
-                              }),
-                        )
-                      }
-                    />
+                    {rowSelection.type === 'radio' ? (
+                      <input
+                        type="radio"
+                        name={selectionName}
+                        aria-label={`Выбрать строку ${key}`}
+                        checked={selectedKeys.includes(key)}
+                        disabled={rowSelection.getCheckboxProps?.(record)?.disabled}
+                        onChange={() => changeSelection([key])}
+                      />
+                    ) : (
+                      <SelectionCheckbox
+                        aria-label={`Выбрать строку ${key}`}
+                        checked={selectedKeys.includes(key)}
+                        disabled={rowSelection.getCheckboxProps?.(record)?.disabled}
+                        onChange={(event) =>
+                          changeSelection(
+                            getSelectionValue(selectedKeys, {
+                              type: event.target.checked ? 'select' : 'deselect',
+                              value: key,
+                            }),
+                          )
+                        }
+                      />
+                    )}
                   </td>
                 )}
                 {expandable && (

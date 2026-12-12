@@ -126,7 +126,7 @@ it('includes the expansion column in the empty row span', () => {
   render(
     <TableAdapter columns={columns} dataSource={[]} expandable={{ expandedRowRender: details }} />,
   );
-  expect(screen.getByText('Нет данных').getAttribute('colspan')).toBe('2');
+  expect(screen.getByRole('cell', { name: 'Нет данных' }).getAttribute('colspan')).toBe('2');
 });
 
 it('rejects missing or duplicate keys for expandable tables', () => {

@@ -18,6 +18,7 @@ import { tablePresentation } from '#presentation/DataDisplay/Table/tablePresenta
 import { tooltipPresentation } from '#presentation/Overlays/Tooltip/tooltipPresentation.ts';
 import { loaderPresentation } from '#presentation/Feedback/Loader/loaderPresentation.ts';
 import { Icon } from '../Icon/index.ts';
+import { Checkbox } from '../../Fields/Checkbox/index.ts';
 import { Input } from '../../Fields/Input/index.ts';
 import { Button } from '../../Controls/Button/index.ts';
 import { Pagination } from '../../Navigation/Pagination/index.ts';
@@ -95,6 +96,7 @@ function TableRoot<RecordType extends object>({
         {...appearance}
         slotProps={{
           ...props.slotProps,
+          selectionCheckbox: props.slotProps?.selectionCheckbox ?? Checkbox,
           filter: filterSlots,
           tooltip: tooltipSlots,
           loader: loaderSlots,

@@ -6,6 +6,32 @@ import { Table } from '@dreadnought/ui/react';
 afterEach(cleanup);
 
 describe('Table', () => {
+  it('uses the themed checkbox for row and page selection, including mixed state', () => {
+    render(
+      <Table
+        columns={[{ key: 'name', title: 'Name', dataIndex: 'name' }]}
+        dataSource={[
+          { key: 1, name: 'Anna' },
+          { key: 2, name: 'Nina' },
+        ]}
+        rowSelection={{}}
+      />,
+    );
+    const [page, first, second] = screen.getAllByRole('checkbox') as HTMLInputElement[];
+    for (const control of [page, first, second]) {
+      expect(
+        control.closest('[data-ui="checkbox"]')?.querySelector('[data-icon="check"]'),
+      ).toBeTruthy();
+    }
+    fireEvent.click(first);
+    expect(page.indeterminate).toBe(true);
+    expect(page.closest('label')?.querySelector('[data-slot="mixed-mark"]')).toBeTruthy();
+    fireEvent.click(page);
+    expect([page, first, second].every((control) => control.checked)).toBe(true);
+    expect(page.indeterminate).toBe(false);
+    fireEvent.click(page);
+    expect([page, first, second].every((control) => !control.checked)).toBe(true);
+  });
   it('uses themed Input, Buttons and the named filter icon inside the default panel', () => {
     render(
       <Table

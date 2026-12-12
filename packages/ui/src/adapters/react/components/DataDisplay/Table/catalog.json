@@ -1,5 +1,8 @@
 {
   "componentId": "component:table",
+  "constraints": [
+    "Application-owned overflow wrappers must reveal the focused row action: attach onFocusCapture and call target.scrollIntoView?.({block:'nearest',inline:'nearest'}) for a contained HTMLElement. This also applies to retained native tables; Table cannot control an external wrapper. Real Tab/Shift+Tab at narrow width must show the whole action label and focus indicator. See scrollable-table only if its example is not already supplied."
+  ],
   "bindings": [
     {
       "id": "react-ui",

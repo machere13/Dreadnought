@@ -189,7 +189,7 @@ it('spans every leaf column in an empty grouped table', () => {
       dataSource={[]}
     />,
   );
-  expect(screen.getByText('Нет данных').getAttribute('colspan')).toBe('2');
+  expect(screen.getByRole('cell', { name: 'Нет данных' }).getAttribute('colspan')).toBe('2');
 });
 
 it('keeps the selection header when there are no data columns', () => {
