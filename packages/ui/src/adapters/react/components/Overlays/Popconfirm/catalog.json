@@ -1,0 +1,18 @@
+{
+  "componentId": "component:popconfirm",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Popconfirm",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { Button, Popconfirm } from '@dreadnought/ui/react';\nexport function Archive({ archive }: { archive: () => Promise<void> }) {\n  return <Popconfirm title=\"Архивировать проект?\" onConfirm={archive}>{trigger => <Button {...trigger}>В архив</Button>}</Popconfirm>;\n}"
+        }
+      ]
+    }
+  ]
+}

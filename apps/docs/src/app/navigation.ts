@@ -43,7 +43,7 @@ export const componentFamilies: readonly { name: string; sections: readonly Comp
     },
     { name: 'Surfaces', sections: ['card'] },
     { name: 'Visualization', sections: ['radarchart', 'linechart', 'barchart', 'piechart', 'scatterchart', 'heatmap', 'histogram', 'boxplot', 'funnelchart', 'treemap', 'waterfallchart', 'sankey', 'gauge', 'candlestickchart'] },
-    { name: 'Overlays', sections: ['tooltip', 'popover', 'modal', 'drawer', 'floatingpanel', 'commandpalette'] },
+    { name: 'Overlays', sections: ['tooltip', 'popover', 'popconfirm', 'modal', 'drawer', 'floatingpanel', 'commandpalette'] },
   ];
 
 export const componentTitles = {
@@ -106,6 +106,7 @@ export const componentTitles = {
   candlestickchart: 'CandlestickChart',
   tooltip: 'Tooltip',
   popover: 'Popover',
+  popconfirm: 'Popconfirm',
   modal: 'Modal',
   drawer: 'Drawer',
   floatingpanel: 'FloatingPanel',

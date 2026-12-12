@@ -83,6 +83,8 @@ export * from './Visualization/LineChart/index.ts';
 export * from './Visualization/BarChart/index.ts';
 export { TooltipAdapter } from './Overlays/Tooltip/index.ts';
 export { PopoverAdapter } from './Overlays/Popover/index.ts';
+export { PopconfirmAdapter } from './Overlays/Popconfirm/index.ts';
+export type { PopconfirmAdapterProps } from './Overlays/Popconfirm/index.ts';
 export { ModalAdapter } from './Overlays/Modal/index.ts';
 export { DrawerAdapter } from './Overlays/Drawer/index.ts';
 export type {

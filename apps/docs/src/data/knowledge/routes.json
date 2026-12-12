@@ -19,5 +19,5 @@
   "/components/breadcrumb/", "/components/codeblock/", "/components/icon/",
   "/components/mark/", "/components/layout/", "/components/timepicker/", "/components/treeselect/", "/components/transfer/",
   "/components/form/", "/components/upload/", "/components/datepicker/", "/components/checkbox/", "/components/switch/", "/components/radio/", "/components/select/", "/components/slider/", "/components/toolbar/",
-  "/components/radarchart/", "/components/linechart/", "/components/barchart/", "/components/tooltip/", "/components/popover/", "/components/modal/", "/components/drawer/", "/components/floatingpanel/", "/components/commandpalette/"
+  "/components/radarchart/", "/components/linechart/", "/components/barchart/", "/components/tooltip/", "/components/popover/", "/components/popconfirm/", "/components/modal/", "/components/drawer/", "/components/floatingpanel/", "/components/commandpalette/"
 ]

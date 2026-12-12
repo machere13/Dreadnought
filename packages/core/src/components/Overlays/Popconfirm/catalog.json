@@ -1,0 +1,34 @@
+{
+  "id": "component:popconfirm",
+  "kind": "component",
+  "name": "Popconfirm",
+  "family": "Overlays",
+  "description": "Подтверждение действия рядом с кнопкой с ожиданием результата и повтором после ошибки.",
+  "docsUrl": "/components/popconfirm/#popconfirm-api",
+  "states": [
+    "open",
+    "pending",
+    "error"
+  ],
+  "composesWith": [
+    "component:popover"
+  ],
+  "constraints": [
+    "Первой фокусируется отмена. Если действие удаляет триггер, задайте следующий фокус в родительском экране."
+  ],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getPopconfirmState",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getPopconfirmState } from '@dreadnought/core';\nconst pending = getPopconfirmState({ open: true, status: 'idle' }, 'confirm');"
+        }
+      ]
+    }
+  ]
+}

@@ -25,6 +25,7 @@ export const components = [
   { family: 'Navigation', name: 'Steps', sources: [core, adapter, ui] },
   { family: 'Navigation', name: 'Tree', sources: [core, adapter, ui] },
   { family: 'Overlays', name: 'Tooltip', sources: [core, adapter, ui] },
+  { family: 'Overlays', name: 'Popconfirm', sources: [core, adapter, ui], tokenSource: 'Popover' },
   { family: 'Overlays', name: 'Popover', sources: [core, adapter, ui] },
   { family: 'Overlays', name: 'Modal', sources: [core, adapter, ui] },
   { family: 'Overlays', name: 'Drawer', sources: [core, adapter, ui] },

@@ -1,0 +1,15 @@
+@layer dreadnought {
+  .panel [data-ui='popconfirm'] {
+    display: grid;
+    gap: var(--dreadnought-popover-gap);
+  }
+  .panel [data-slot='actions'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--dreadnought-spacing-x2);
+  }
+  .panel [role='alert'] {
+    color: var(--dreadnought-color-status-error);
+  }
+}

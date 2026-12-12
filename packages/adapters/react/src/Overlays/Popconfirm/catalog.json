@@ -1,0 +1,39 @@
+{
+  "componentId": "component:popconfirm",
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "PopconfirmAdapter",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { PopconfirmAdapter } from '@dreadnought/react/unstyled';\nexport function Archive({ archive }: { archive: () => Promise<void> }) {\n  return <PopconfirmAdapter title=\"Архивировать проект?\" onConfirm={archive}>{trigger => <button {...trigger}>В архив</button>}</PopconfirmAdapter>;\n}"
+        }
+      ],
+      "propertyDescriptions": {
+        "title": "Вопрос, который служит доступным именем панели.",
+        "onConfirm": "Действие. Верните Promise, чтобы дождаться результата и разрешить повтор при ошибке.",
+        "errorMessage": "Сообщение при исключении или отклонённом Promise.",
+        "children": "Render-функция кнопки, открывающей подтверждение.",
+        "renderAction": "Отрисовка кнопок с готовыми обработчиками и состояниями.",
+        "pendingLabel": "Текст подтверждения на время выполнения запроса.",
+        "confirmLabel": "Подпись подтверждающей кнопки.",
+        "cancelLabel": "Подпись кнопки отмены.",
+        "description": "Дополнительное пояснение к действию."
+      },
+      "defaults": {
+        "disabled": false,
+        "placement": "bottom",
+        "arrow": true,
+        "autoAdjustOverflow": true,
+        "confirmLabel": "Подтвердить",
+        "cancelLabel": "Отмена",
+        "pendingLabel": "Выполняется…",
+        "errorMessage": "Не удалось выполнить действие. Попробуйте ещё раз."
+      }
+    }
+  ]
+}
