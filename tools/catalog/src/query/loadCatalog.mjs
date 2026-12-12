@@ -121,6 +121,13 @@ export function validateCatalog(value) {
         const cat = `${bat}.contracts[${ci}]`;
         object(contract, cat);
         string(contract.returnType, `${cat}.returnType`);
+        if (contract.types !== undefined) {
+          object(contract.types, `${cat}.types`);
+          Object.entries(contract.types).forEach(([name, type]) => {
+            string(name, `${cat}.types.key`);
+            string(type, `${cat}.types.${name}`);
+          });
+        }
         validateVariants(contract.variants, `${cat}.variants`);
         array(contract.parameters, `${cat}.parameters`).forEach((parameter, i) => {
           const pat = `${cat}.parameters[${i}]`;

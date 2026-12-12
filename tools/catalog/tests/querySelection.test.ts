@@ -143,6 +143,22 @@ describe('catalog selection', () => {
     expect(result.contracts[0].variants.map((variant: any) => variant.propertyPresent)).toEqual([true, false]);
   });
 
+  it('limits property metadata without losing branches or changing the full API', () => {
+    const catalog = withBranches();
+    const binding = catalog.entries[0].bindings[0];
+    binding.propertyDescriptions = {href: 'Link target', ref: 'Element ref'};
+    binding.defaults = {href: '', ref: null};
+    const before = structuredClone(catalog);
+    const result = getEntry(catalog, 'Button', {binding: 'react-ui', section: 'api', property: 'ref'});
+    expect(result.propertyDescriptions).toEqual({ref: 'Element ref'});
+    expect(result.defaults).toEqual({ref: null});
+    expect(result.contracts[0].variants.map((variant: any) => variant.properties[0].type))
+      .toEqual(['Ref<HTMLButtonElement>', 'Ref<HTMLAnchorElement>']);
+    expect(getEntry(catalog, 'Button', {binding: 'react-ui', section: 'api'}).propertyDescriptions)
+      .toEqual(binding.propertyDescriptions);
+    expect(catalog).toEqual(before);
+  });
+
   it('reads examples, tokens and compound exports without inventing bindings', () => {
     const catalog = withBranches();
     expect(getEntry(catalog, 'Layout', {binding: 'react-ui-sidebar', section: 'api'}).binding.propertyPath).toEqual(['Sidebar']);

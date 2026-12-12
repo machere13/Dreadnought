@@ -26,10 +26,89 @@ function fixture() {
 }
 
 describe('usage context', () => {
-  it('defaults to a partial usage guide, leaving complex contracts available through get', () => {
+  it('projects named inherited and library props while preserving union branches', () => {
+    const catalog=fixture();
+    const result=getContext(catalog,{components:['Button'],properties:{Button:['href','type']}});
+    expect(result.apiCoverage).toBe('requested');
+    expect(result.items[0].api.overloads[0].variants).toEqual([
+      {'href?':'undefined','type?':'"button" | "submit"'},
+      {href:'string','type?':'undefined'},
+    ]);
+    expect(result.items[0]).not.toHaveProperty('example');
+    expect(result.items[0].api.overloads[0].common).toEqual({});
+    expect(()=>getContext(catalog,{components:['Button'],properties:{Button:['typo']}}))
+      .toThrow(expect.objectContaining({code:'UNKNOWN_PROPERTY'}));
+  });
+  it('keeps only transitive types and defaults used by the projection', () => {
+    const catalog=fixture();
+    const binding=catalog.entries[0].bindings[0];
+    binding.defaults={value:'initial',variant:'primary'};
+    Object.assign(binding.contracts[0],{types:{Choice:'Entry | null',Entry:'{ id: number }',Unused:'boolean'}});
+    binding.contracts[0].variants[0].properties.push({name:'choice',type:'Choice',optional:true,origin:'library'} as any);
+    const result=getContext(catalog,{components:['Button'],properties:{Button:['choice','value']}});
+    expect(result.items[0].api.types).toEqual({Choice:'Entry | null',Entry:'{ id: number }'});
+    expect(result.items[0].api.defaults).toEqual({value:'initial'});
+    for (const properties of [{}, {Button:[]}, {Button:['value'],Other:['value']}]) {
+      expect(()=>getContext(catalog,{components:['Button'],properties})).toThrow(expect.objectContaining({code:'INVALID_ARGUMENTS'}));
+    }
+  });
+  it('returns a requested composition recipe with its guarantees without a second API request', () => {
+    const catalog=fixture();
+    const recipe={id:'controlled-select',code:'<Button />',summary:'Controlled ownership',guarantees:['Change is a request'],responsibilities:['Parent updates value']};
+    catalog.entries[0].bindings[0].examples.push(recipe as any);
+    const result=getContext(catalog,{components:['Button'],recipe:'controlled-select'});
+    expect(result.items[0].example).toEqual(recipe);
+    expect(result.items[0].api.overloads[0].variants).toHaveLength(2);
+    expect(result.items[0].recipes).toEqual([{id:recipe.id,summary:recipe.summary}]);
+    expect(()=>getContext(catalog,{components:['Button'],recipe:'missing'}))
+      .toThrow(expect.objectContaining({code:'UNKNOWN_EXAMPLE'}));
+  });
+  it('never silently replaces an explicitly requested recipe with a smaller unrelated example', () => {
+    const catalog=fixture();
+    catalog.entries[0].bindings[0].examples.push({id:'large-recipe',summary:'Recipe',code:'x'.repeat(2000)} as any);
+    expect(()=>getContext(catalog,{components:['Button'],recipe:'large-recipe',maxBytes:1000}))
+      .toThrow(expect.objectContaining({code:'BUDGET_TOO_SMALL'}));
+  });
+  it('identifies the exact catalog snapshot even when package versions stay the same', () => {
+    const catalog = fixture();
+    const first = getContext(catalog,{components:['Button']});
+    expect(first.catalogRevision).toMatch(/^[a-f0-9]{64}$/);
+    expect(getContext(catalog,{components:['Button']}).catalogRevision).toBe(first.catalogRevision);
+    catalog.entries[0].constraints.push('New composition constraint');
+    expect(getContext(catalog,{components:['Button']}).catalogRevision).not.toBe(first.catalogRevision);
+  });
+  it('supplies callbacks, required fields and distinct ref branches without a second API query', () => {
+    const catalog = fixture();
+    for (const variant of catalog.entries[0].bindings[0].contracts[0].variants) {
+      variant.properties.push({name:'onValueChange',type:'(value: string | null) => void',optional:true,origin:'library'} as any);
+    }
+    const result = getContext(catalog,{components:['Button']});
+    expect(result.apiCoverage).toBe('library');
+    expect(result.items[0].api.overloads[0]).toMatchObject({
+      common:{'onValueChange?':'(value: string | null) => void'},
+      variants:[{'ref?':'Ref<HTMLButtonElement>','href?':'undefined'}, {href:'string','ref?':'Ref<HTMLAnchorElement>'}],
+    });
+    expect(result.items[0].api.inherited).toBe('get --section api --include-inherited');
+  });
+
+  it('keeps composition constraints and compound contracts in the initial answer', () => {
+    const catalog = fixture();
+    catalog.entries[0].constraints = ['Do not nest this control in a label.'];
+    const binding = structuredClone(catalog.entries[0].bindings[0]);
+    binding.id = 'react-ui-part';
+    (binding as any).propertyPath = ['Part'];
+    catalog.entries[0].bindings.push(binding);
+    const result = getContext(catalog,{components:['Button']});
+    expect(result.items[0].constraints).toEqual(catalog.entries[0].constraints);
+    expect(result.items[0].parts[0].api.overloads).toHaveLength(1);
+    expect(() => getContext(catalog,{components:['Button'],maxBytes:500}))
+      .toThrow(expect.objectContaining({code:'BUDGET_TOO_SMALL'}));
+  });
+
+  it('defaults to a library contract and keeps the existing primitive hints', () => {
     const catalog = fixture();
     const result = getContext(catalog,{components:['Button']});
-    expect(result).toMatchObject({format:'usage',apiCoverage:'partial',truncated:false});
+    expect(result).toMatchObject({format:'usage',apiCoverage:'library',truncated:false});
     expect(result.items[0]).toMatchObject({binding:{importPath:'@dreadnought/ui/react'},
       props:{href:'undefined | string',variant:'"primary" | "secondary" | undefined'},
       example:{id:'usage',code:'<Button type="submit">Save</Button>'}});
@@ -53,13 +132,49 @@ describe('usage context', () => {
     expect(result.items[0].variants[0][1]).toContainEqual({name:'href',type:'string',required:true});
   });
 
+  it('does not repeat unrelated payload definitions in a targeted property answer', () => {
+    const catalog = fixture();
+    (catalog.entries[0].bindings[0].contracts[0] as any).types = {
+      UnrelatedOptions:'{ label: string; value: string }',
+    };
+    const result = getEntry(catalog,'Button',{binding:'react-ui',section:'api',property:'ref'});
+    expect(result.contracts[0].types).toEqual({});
+  });
+
   it('omits whole examples at a small byte limit and marks truncation', () => {
     const catalog = fixture();
-    catalog.entries[0].bindings[0].examples[1].code = 'я'.repeat(1000);
-    const result = getContext(catalog,{components:['Button'],maxBytes:500});
-    expect(Buffer.byteLength(JSON.stringify(result),'utf8')).toBeLessThanOrEqual(500);
+    for (const example of catalog.entries[0].bindings[0].examples) example.code = 'я'.repeat(1000);
+    const result = getContext(catalog,{components:['Button'],maxBytes:1000});
+    expect(Buffer.byteLength(JSON.stringify(result),'utf8')).toBeLessThanOrEqual(1000);
     expect(result.truncated).toBe(true);
     expect(result.items[0].example).toBeUndefined();
+  });
+
+  it('uses a shorter checked example instead of dropping all usage help', () => {
+    const catalog = fixture();
+    catalog.entries[0].bindings[0].examples[1].code = 'я'.repeat(1000);
+    const result = getContext(catalog,{components:['Button'],maxBytes:1000});
+    expect(result.items[0].example).toEqual({id:'basic',code:'<Button />'});
+    expect(result.truncated).toBe(true);
+    expect(result.items[0].api.overloads[0].variants).toHaveLength(2);
+    expect(Buffer.byteLength(JSON.stringify(result),'utf8')).toBeLessThanOrEqual(1000);
+  });
+
+  it('reserves examples for later components before expanding an earlier example', () => {
+    const catalog = fixture();
+    const second = structuredClone(catalog.entries[0]);
+    second.id = 'component:second';
+    second.name = 'Second';
+    second.bindings[0].examples = [{id:'usage',code:'x'.repeat(100)}];
+    catalog.entries.push(second);
+    catalog.entries[0].bindings[0].examples[1].code = 'x'.repeat(600);
+    const baseline = getContext(catalog,{components:['Button','Second'],maxBytes:32768});
+    for (const item of baseline.items) for (const key of ['example','props','composesWith']) delete item[key];
+    const budget = Buffer.byteLength(JSON.stringify(baseline),'utf8') + 650;
+    const result = getContext(catalog,{components:['Button','Second'],maxBytes:budget});
+    expect(result.items.map(item => item.example?.id)).toEqual(['basic','usage']);
+    expect(result.truncated).toBe(true);
+    expect(Buffer.byteLength(JSON.stringify(result),'utf8')).toBeLessThanOrEqual(budget);
   });
 
   it('rejects unknown formats instead of silently providing a different contract', () => {

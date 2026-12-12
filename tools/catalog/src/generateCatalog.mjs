@@ -2,6 +2,7 @@ import { describeContract, getSignatures } from './contracts.mjs';
 import { checkExamples } from './examples.mjs';
 import { readComponentTokens } from './tokens.mjs';
 import { usageExamples } from './usageExamples.mjs';
+import { compositionRecipes } from './compositionRecipes.mjs';
 import { isCapabilityBinding } from './config.mjs';
 
 function nonempty(value, label) {
@@ -74,6 +75,7 @@ export function generateCatalog(context, metadata) {
         }
       }
       const bindingExamples = [...(binding.examples ?? [])];
+      if(binding.id==='react-ui')bindingExamples.push(...(compositionRecipes[entry.name]??[]));
       if (binding.id === 'react-ui' && usageExamples[entry.name] && !bindingExamples.some(example => example.id === 'usage')) {
         bindingExamples.unshift({id: 'usage', code: usageExamples[entry.name]});
       }

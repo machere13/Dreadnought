@@ -10,7 +10,7 @@ export function executeQuery({operation, component, query, catalogPath, projectP
     list: 'list [--kind component|action|behavior|pattern|domain] [--family NAME] [--layer 1|2|3] [--framework NAME] [--limit 1..50] [--offset N]',
     search: 'search QUERY [list filters]',
     get: 'get COMPONENT [--binding ID] [--section overview|api|examples|tokens] [--property NAME] [--example ID] [--include-inherited]',
-    context: 'context --components Button,Input [--layer 1|2|3] [--framework NAME] [--format usage|contract] [--max-bytes 1024..32768] [--include-tokens]',
+    context: 'context --components Button,Input [--recipe ID] [--layer 1|2|3] [--framework NAME] [--format usage|contract] [--max-bytes 1024..32768] [--include-tokens]',
     check: 'check --project PATH',
   }, commonFlags: ['--catalog PATH', '--project PATH']};
   const catalog = loadCatalog(catalogPath);
@@ -23,11 +23,19 @@ export function executeQuery({operation, component, query, catalogPath, projectP
   let result;
   if (operation === 'list' || operation === 'search') result = selectEntries(catalog, {...options, query: operation === 'search' ? query : ''});
   else if (operation === 'context') {
-    const maxBytes = options.maxBytes ?? 8192;
+    const maxBytes = options.maxBytes ?? 16384;
     const envelope = {responseVersion: 1, operation, packageVersions: catalog.packageVersions, compatibility, result: null};
-    const resultBudget = maxBytes - Buffer.byteLength(JSON.stringify(envelope), 'utf8') + 4;
+    const envelopeBytes = Buffer.byteLength(JSON.stringify(envelope), 'utf8') - 4;
+    const resultBudget = maxBytes - envelopeBytes;
     if (resultBudget < 256) throw new CatalogQueryError('BUDGET_TOO_SMALL', 'Context reply exceeds maxBytes');
-    result = getContext(catalog, {...options, maxBytes: resultBudget});
+    try {
+      result = getContext(catalog, {...options, maxBytes: resultBudget});
+    } catch (error) {
+      if (error instanceof CatalogQueryError && error.code === 'BUDGET_TOO_SMALL' && Number.isInteger(error.details?.requiredBytes)) {
+        throw new CatalogQueryError(error.code, error.message, {...error.details, requiredBytes: envelopeBytes + error.details.requiredBytes});
+      }
+      throw error;
+    }
     if (projectPath) for (const item of result.items) requireBindingPackage(compatibility, item.binding);
   }
   else if (operation === 'get') {

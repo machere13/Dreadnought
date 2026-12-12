@@ -12,6 +12,7 @@ import { checkExamples } from '../src/examples.mjs';
 import { components, packages } from '../src/config.mjs';
 import { mergeMetadata, readMetadata } from '../src/metadata.mjs';
 import { invokeCatalog } from '../src/mcp/invoke.mjs';
+import { getContext } from '../src/query/getContext.mjs';
 import { disclosureCode } from '../../../apps/docs/src/content/guides/disclosureCode.ts';
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
@@ -35,6 +36,52 @@ afterAll(() => {
 });
 
 describe('public catalog', () => {
+  it('keeps Table payload contracts complete without flattening inherited HTML attributes', () => {
+    const result = getContext(catalog, {components:['Table'], maxBytes:32768});
+    const api = result.items[0].api;
+    expect(api.types.UseInputOptions).toContain('InputHTMLAttributes<HTMLInputElement>');
+    expect(api.types.UseInputOptions).toContain('invalid');
+    expect(api.types.UseInputOptions).not.toContain('"onCopy"');
+    expect(api.types.UseInputOptions).not.toContain('"aria-activedescendant"');
+    expect(api.types.FieldExtrasOptions).toContain('allowClear');
+    expect(Object.keys(api.types).some(name => name.startsWith('TableColumn'))).toBe(true);
+    expect(result.items[0].parts.map(part => part.propertyPath)).toContainEqual(['Cell']);
+    expect(Buffer.byteLength(JSON.stringify(result),'utf8')).toBeLessThanOrEqual(32768);
+  });
+
+  it('supplies checked examples for Button Select and Modal together at the default budget', () => {
+    const result = getContext(catalog, {components:['Button','Select','Modal']});
+    expect(result.items.every(item => item.example?.code)).toBe(true);
+    for (const item of result.items) expect(item.api.overloads.length).toBeGreaterThan(0);
+  });
+
+  it('resolves library payload types in compact Select and Modal contracts', () => {
+    for (const name of ['Select', 'Modal']) {
+      const api = getContext(catalog, {components:[name]}).items[0].api;
+      expect(api.types).toBeDefined();
+      expect(JSON.stringify(api.types)).not.toMatch(/node_modules|[A-Z]:\\\\/);
+      if (name === 'Select') {
+        expect(Object.keys(api.types).some(type => type.includes('SelectOption'))).toBe(true);
+        expect(JSON.stringify(api.types)).toContain('label');
+      } else {
+        expect(api.types.ModalControls).toContain('close');
+        expect(api.types.ModalTriggerProps).toContain('ButtonHTMLAttributes<HTMLButtonElement>');
+        expect(api.types.ModalTriggerProps).toContain('ref:');
+      }
+    }
+  });
+  it('publishes a checked Select usage example for both controlled modes', () => {
+    const binding = catalog.entries.find(entry => entry.name === 'Select')!.bindings.find(binding => binding.id === 'react-ui')!;
+    const example = binding.examples.find(example => example.id === 'usage');
+    expect(example).toBeDefined();
+    expect(example!.code).toContain('onValueChange');
+    expect(example!.code).toContain('multiple');
+    expect(example!.code).toContain('useId');
+    expect(example!.code).toContain('aria-labelledby');
+    const entry = catalog.entries.find(entry => entry.name === 'Select')!;
+    expect(entry.constraints.join(' ')).toContain('Не оборачивайте весь Select в HTML label');
+    checkExamples(context, [example!]);
+  });
   it('publishes checked TreeSelect UI, adapter and logic contracts', () => {
     const entry = catalog.entries.find(item => item.id === 'component:tree-select');
     expect(entry?.bindings.map(binding => binding.exportName)).toEqual([
@@ -335,13 +382,13 @@ describe('public catalog', () => {
   it('publishes standalone actions and behaviors with checked public contracts', () => {
     const capabilities = catalog.entries.filter(entry => entry.kind === 'action' || entry.kind === 'behavior');
     expect(capabilities.map(entry => entry.name).sort()).toEqual([
-      'copy', 'createFormState', 'download', 'getCheckableState', 'getComboboxKeyAction',
+      'copy', 'createFormState', 'download', 'getCheckableState', 'getCollectionMove', 'getComboboxKeyAction',
       'getContentMountState', 'getCountdownRemaining', 'getDisclosureOpen', 'getDisclosureState',
       'getFormState', 'getFormValidationState', 'getHistoryState', 'getNavigationDirection',
-      'getNextEnabledValue', 'getSelectionValue', 'getSteppedRange', 'getSteppedValue',
+      'getNextEnabledValue', 'getResizeState', 'getSelectionValue', 'getSteppedRange', 'getSteppedValue',
       'getTextFieldState', 'getTooltipPosition', 'getTreeCheckState', 'getTreeKeyAction', 'getTreeSearchRows',
       'getTypeaheadValue', 'getUploadItemState', 'getUploadSelection', 'getVirtualWindow', 'getVisibleMenuRows', 'getVisibleTreeRows',
-      'pickFiles', 'readClipboard', 'resetFormState', 'setFormError', 'setFormTouched', 'setFormValue',
+      'guardClosingClick', 'pickFiles', 'readClipboard', 'resetFormState', 'setFormError', 'setFormTouched', 'setFormValue',
     ]);
     expect(capabilities.every(entry => entry.tokens.length === 0 && entry.bindings.length === 1 && entry.bindings[0].layer === 1)).toBe(true);
     const selection = capabilities.find(entry => entry.name === 'getSelectionValue');

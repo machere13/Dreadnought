@@ -4,7 +4,7 @@ const allowed = {
   list: new Set(['catalog', 'project', 'kind', 'family', 'layer', 'framework', 'limit', 'offset']),
   search: new Set(['catalog', 'project', 'kind', 'family', 'layer', 'framework', 'limit', 'offset']),
   get: new Set(['catalog', 'project', 'binding', 'section', 'property', 'example', 'include-inherited']),
-  context: new Set(['catalog', 'project', 'components', 'layer', 'framework', 'max-bytes', 'include-tokens', 'format']),
+  context: new Set(['catalog', 'project', 'components', 'layer', 'framework', 'max-bytes', 'include-tokens', 'format','recipe']),
   check: new Set(['catalog', 'project']),
 };
 const fail = (message, details = {}) => { throw new CatalogQueryError('INVALID_ARGUMENTS', message, details); };
@@ -40,7 +40,7 @@ export function parseArgs(argv) {
   if (operation === 'context' && !fields.components) fail('context requires --components');
   if (fields.format !== undefined && !['usage', 'contract'].includes(fields.format)) fail('Unknown context format');
   if (fields.kind !== undefined && !['component', 'action', 'behavior', 'pattern', 'domain'].includes(fields.kind)) fail('Unknown catalog kind');
-  for (const flag of ['catalog', 'project', 'family', 'framework', 'binding', 'section', 'property', 'example', 'components']) {
+  for (const flag of ['catalog', 'project', 'family', 'framework', 'binding', 'section', 'property', 'example', 'components','recipe']) {
     if (fields[flag] !== undefined && !fields[flag].trim()) fail('Empty flag value', {flag});
   }
   for (const [flag, min, max] of [['layer', 1, 3], ['limit', 1, 50], ['offset', 0, Number.MAX_SAFE_INTEGER], ['max-bytes', 1024, 32768]]) {
@@ -70,6 +70,7 @@ export function parseArgs(argv) {
       ...(fields['max-bytes'] !== undefined ? {maxBytes: fields['max-bytes']} : {}),
       ...(fields['include-tokens'] ? {includeTokens: true} : {}),
       ...(fields.format !== undefined ? {format: fields.format} : {}),
+      ...(fields.recipe !== undefined ? {recipe:fields.recipe} : {}),
     },
   };
 }

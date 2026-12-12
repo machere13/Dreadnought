@@ -2,6 +2,23 @@ import { CatalogQueryError } from './errors.mjs';
 
 const error = (code, message, details = {}) => { throw new CatalogQueryError(code, message, details); };
 
+export function referencedTypes(types, signatures) {
+  const selected = {};
+  let text = signatures.join('\n');
+  let added;
+  do {
+    added = false;
+    for (const [name, definition] of Object.entries(types)) {
+      if (!Object.hasOwn(selected, name) && text.includes(name)) {
+        selected[name] = definition;
+        text += '\n' + definition;
+        added = true;
+      }
+    }
+  } while (added);
+  return selected;
+}
+
 export function getEntry(catalog, component, {binding, section = 'overview', property, includeInherited = false, example} = {}) {
   if (typeof component !== 'string' || !component.trim() || !['overview', 'api', 'examples', 'tokens'].includes(section) ||
       (property !== undefined && (section !== 'api' || typeof property !== 'string' || !property.trim())) ||
@@ -43,12 +60,16 @@ export function getEntry(catalog, component, {binding, section = 'overview', pro
   }
   const contracts = selected.contracts.map((contract, overloadIndex) => ({
     overloadIndex, parameters: contract.parameters, returnType: contract.returnType,
+    ...(contract.types ? {types: property === undefined ? contract.types : referencedTypes(contract.types,
+      contract.variants.flatMap(variant => variant.properties.filter(prop => prop.name === property).map(prop => prop.type)))} : {}),
     variants: contract.variants.map((variant, variantIndex) => {
       const properties = variant.properties.filter((prop) =>
         (includeInherited || prop.origin === 'library') && (property === undefined || prop.name === property));
       return {variantIndex, propertyPresent: property === undefined ? undefined : properties.length > 0, properties};
     }),
   }));
-  return {...common, binding: bindingInfo, propertyDescriptions: selected.propertyDescriptions,
-    defaults: selected.defaults, contracts};
+  const metadata = (values) => property === undefined ? values
+    : Object.fromEntries(Object.entries(values).filter(([name]) => name === property));
+  return {...common, binding: bindingInfo, propertyDescriptions: metadata(selected.propertyDescriptions),
+    defaults: metadata(selected.defaults), contracts};
 }

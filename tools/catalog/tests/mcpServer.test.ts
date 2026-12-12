@@ -55,6 +55,18 @@ function replyPayload(reply: any) {
 }
 
 describe('local MCP stdio server', () => {
+  it('selects a composition recipe through the real MCP schema',async()=>{
+    const catalog=makeCatalog();
+    catalog.entries[0].bindings[0].examples.push({id:'dialog-trigger',summary:'Retained trigger',code:'<Button />'} as any);
+    writeFileSync(catalogPath,JSON.stringify(catalog));
+    try {
+      await withClient(catalogPath,projectPath,async client=>{
+        const reply=await client.callTool({name:'dreadnought_context',arguments:{components:['Button'],recipe:'dialog-trigger'}});
+        expect(reply.isError).toBeUndefined();
+        expect(replyPayload(reply)).toMatchObject({compatibility:{status:'compatible'},result:{items:[{example:{id:'dialog-trigger'},api:{overloads:expect.any(Array)}}]}});
+      });
+    } finally {writeFileSync(catalogPath,JSON.stringify(makeCatalog()));}
+  });
   it('serves both context formats through real MCP without dropping compatibility', async () => {
     await withClient(catalogPath, projectPath, async client => {
       for (const format of ['usage', 'contract']) {
@@ -235,14 +247,19 @@ describe('generated catalog over MCP', () => {
     install('@dreadnought/react', '0.1.0');
     await withClient(generatedCatalogPath, projectPath, async client => {
       const overview = replyPayload(await client.callTool({ name: 'dreadnought_get', arguments: { component: 'RadarChart' } })).result;
-      expect(overview.bindings.map((binding: any) => binding.id)).toEqual(['react-adapter', 'react-ui']);
+      expect(overview.bindings.map((binding: any) => binding.id)).toEqual([
+        'react-adapter', 'react-adapter-plot', 'react-adapter-legend', 'react-adapter-table', 'react-adapter-context',
+        'react-ui', 'react-ui-plot', 'react-ui-legend', 'react-ui-table', 'react-ui-context',
+      ]);
       const api = await client.callTool({ name: 'dreadnought_get', arguments: { component: 'RadarChart', binding: 'react-adapter', section: 'api' } });
       expect(api.isError).toBeUndefined();
       for (const variant of replyPayload(api).result.contracts[0].variants) {
         expect(variant.properties).toContainEqual(expect.objectContaining({ name: 'label', optional: false }));
       }
-      const context = await client.callTool({ name: 'dreadnought_context', arguments: { components: ['RadarChart'], layer: 2, maxBytes: 8192 } });
+      const context = await client.callTool({ name: 'dreadnought_context', arguments: { components: ['RadarChart'], layer: 2, maxBytes: 16384 } });
       expect(context.isError).toBeUndefined();
+      expect(replyPayload(context).result.apiCoverage).toBe('library');
+      expect(Buffer.byteLength(JSON.stringify(replyPayload(context)), 'utf8')).toBeLessThanOrEqual(16384);
       expect(replyPayload(context).result.items[0]).toMatchObject({ binding: { importPath: '@dreadnought/react/unstyled', exportName: 'RadarChartAdapter' },
         example: { code: expect.stringContaining('RadarChartAdapter label=') } });
     });
@@ -280,6 +297,9 @@ describe('generated catalog over MCP', () => {
       expect(list.isError).toBeUndefined();
       expect(replyPayload(list).result.items.map((item: any) => item.name).sort()).toEqual([
         'applyMarkdownCommand', 'buildBarLayout', 'buildLineLayout', 'buildRadarLayout',
+        'buildBoxPlotLayout', 'buildCandlestickLayout', 'buildFunnelLayout', 'buildGaugeLayout',
+        'buildHeatmapLayout', 'buildHistogram', 'buildPieLayout', 'buildSankeyLayout',
+        'buildScatterLayout', 'buildTreemapLayout', 'buildWaterfallLayout',
         'getClosestLinePoint', 'getLinePointAtX', 'isContinuousMarkdownInput', 'sampleLineLayout',
         'parseCalendarDate', 'assertCalendarDate', 'addCalendarDays', 'addCalendarMonths',
         'getCalendarGrid', 'isCalendarDateAllowed', 'getNextCalendarDate', 'getCalendarRange',
@@ -318,7 +338,7 @@ describe('generated catalog over MCP', () => {
     await withClient(generatedCatalogPath, projectPath, async client => {
       const actions = await client.callTool({name: 'dreadnought_list', arguments: {kind: 'action', layer: 1}});
       expect(actions.isError).toBeUndefined();
-      expect(replyPayload(actions).result.items.map((item: any) => item.name).sort()).toEqual(['copy', 'download', 'pickFiles', 'readClipboard']);
+      expect(replyPayload(actions).result.items.map((item: any) => item.name).sort()).toEqual(['copy', 'download', 'guardClosingClick', 'pickFiles', 'readClipboard']);
       const search = await client.callTool({name: 'dreadnought_search', arguments: {query: 'getSelectionValue', kind: 'behavior'}});
       expect(search.isError).toBeUndefined();
       expect(replyPayload(search).result.items[0]).toMatchObject({kind: 'behavior', bindings: [{exportName: 'getSelectionValue', importPath: '@dreadnought/core'}]});

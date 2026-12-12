@@ -1,4 +1,30 @@
 export const usageExamples = {
+  Select: `import { useId, useState } from 'react';
+import { Select } from '@dreadnought/ui/react';
+const options = [{ value: 'anna', label: 'Анна' }, { value: 'mira', label: 'Мира' }];
+export function Example() {
+  const labelId = useId();
+  const [value, setValue] = useState<string | null>(null);
+  const [values, setValues] = useState<string[]>([]);
+  return <>
+    <div><span id={labelId}>Исполнитель</span>
+      <Select aria-labelledby={labelId} options={options} value={value} onValueChange={setValue} allowClear />
+    </div>
+    <Select aria-label="Исполнители" options={options} multiple value={values} onValueChange={setValues} />
+  </>;
+}`,
+  Modal: `import { useState } from 'react';
+import { Button, Modal, Select } from '@dreadnought/ui/react';
+export function Example() {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState<string | null>(null);
+  return <Modal title="Исполнитель" open={open} onOpenChange={setOpen}
+    content={<Select aria-label="Исполнитель" value={value} onValueChange={setValue}
+      options={[{ value: 'anna', label: 'Анна' }]} />}
+    footer={({ close }) => <Button type="button" onClick={close}>Закрыть</Button>}>
+    {trigger => <Button {...trigger}>Выбрать</Button>}
+  </Modal>;
+}`,
   DatePicker: `import { DatePicker } from '@dreadnought/ui/react';
 export function Example() {
   return <DatePicker mode="range" aria-label="Период" minDate="2026-01-01" />;

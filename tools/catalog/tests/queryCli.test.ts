@@ -27,6 +27,18 @@ beforeAll(() => {
 afterAll(() => rmSync(root, {recursive: true, force: true}));
 
 describe('JSON catalog CLI', () => {
+  it('selects one composition recipe alongside API through the CLI',()=>{
+    const catalog=makeCatalog();
+    catalog.entries[0].bindings[0].examples.push({id:'dialog-trigger',code:'<Button />',summary:'Retained trigger'} as any);
+    writeFileSync(catalogPath,JSON.stringify(catalog));
+    try {
+      const result=run('context','--components','Button','--recipe','dialog-trigger','--catalog',catalogPath,'--project',root);
+      expect(result.status).toBe(0);
+      expect(result.payload.result.items[0].example.id).toBe('dialog-trigger');
+      expect(result.payload.result.items[0].api.overloads).toHaveLength(1);
+      expect(run('context','--components','Button','--recipe','missing','--catalog',catalogPath).payload.error.code).toBe('UNKNOWN_EXAMPLE');
+    } finally {writeFileSync(catalogPath,JSON.stringify(makeCatalog()));}
+  });
   it('returns one JSON result from an external working directory and a path with spaces', () => {
     const result = run('list', '--catalog', catalogPath, '--limit', '1');
     expect(result).toMatchObject({status: 0, payload: {responseVersion: 1, operation: 'list',
@@ -39,6 +51,22 @@ describe('JSON catalog CLI', () => {
     expect(run('get', 'Button', '--catalog', catalogPath, '--binding', 'react-ui', '--section', 'api', '--project', root).payload.result.binding.importPath)
       .toBe('@dreadnought/ui/react');
     expect(run('check', '--catalog', catalogPath, '--project', root).payload.compatibility.status).toBe('compatible');
+  });
+
+  it('supports compact context and inherited property queries with relative paths', () => {
+    const catalog = makeCatalog();
+    catalog.entries[0].bindings[0].contracts[0].variants[0].properties = [
+      {name: 'formAction', type: 'string', optional: true, origin: 'dependency'},
+    ] as any;
+    const relative = 'inherited.json';
+    writeFileSync(path.join(root, relative), JSON.stringify(catalog));
+    const context = run('context', '--catalog', relative, '--project', '.', '--components', 'Button');
+    expect(context).toMatchObject({status: 0, payload: {compatibility: {status: 'compatible'}, result: {format: 'usage'}}});
+    const args = ['get', 'Button', '--catalog', relative, '--project', '.', '--binding', 'react-ui', '--section', 'api', '--property', 'formAction'];
+    expect(run(...args).payload.error.code).toBe('PROPERTY_FILTERED');
+    const result = run(...args, '--include-inherited');
+    expect(result.status).toBe(0);
+    expect(result.payload.result.contracts[0].variants[0].properties[0].name).toBe('formAction');
   });
 
   it('returns a bounded context reply with one public binding', () => {

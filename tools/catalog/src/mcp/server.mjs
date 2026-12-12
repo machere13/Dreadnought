@@ -43,14 +43,17 @@ export function createCatalogMcpServer(config) {
   }, async (args) => invokeCatalog('get', args, config));
   server.registerTool('dreadnought_context', {
     annotations: {readOnlyHint: true, destructiveHint: false, openWorldHint: false},
-    description: 'Get checked examples for selected entries; components accepts component, action, behavior, pattern and domain names. Use layer 1 for standalone core capabilities: examples, constraints and composition links. format contract adds signatures and API branches. Replies are byte-bounded and may be partial.',
+    description: 'Get version-checked component APIs. With properties, return just the requested library or inherited props. Otherwise return the library contract, defaults, composition constraints and examples within the byte budget. Common props apply to every union branch; ? means optional.',
     inputSchema: z.object({
       components: z.array(nonempty).min(1).max(10),
       layer: z.number().int().min(1).max(3).optional(),
       framework: nonempty.optional(),
       maxBytes: z.number().int().min(1024).max(32768).optional(),
       includeTokens: z.boolean().optional(),
+      properties: z.record(nonempty, z.array(nonempty).min(1).max(32)).optional()
+        .describe('Only the named props per component, including inherited props and referenced types. Usage mode without recipe or tokens.'),
       format: z.enum(['usage', 'contract']).optional(),
+      recipe: nonempty.describe('Optional example id, e.g. controlled-select, dialog-trigger or edit-form. Includes the full selected recipe with API; never silently substitutes a different example.').optional(),
     }).strict(),
   }, async (args) => invokeCatalog('context', args, config));
   return server;
