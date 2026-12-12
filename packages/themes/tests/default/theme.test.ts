@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -28,9 +28,9 @@ describe('default theme', () => {
   it('uses normal width by default and enables the wide axis only with the page setting', () => {
     const tokens = css('tokens/global/typography.tokens.css');
     expect(tokens).toContain(
-      "--dreadnought-font-family-ui: 'Roboto Flex Variable', system-ui, sans-serif",
+      "--dreadnought-font-family-ui: 'Inter Variable', system-ui, sans-serif",
     );
-    expect(css('index.css')).toContain("@import '@fontsource-variable/roboto-flex/wdth.css'");
+    expect(css('index.css')).toContain("@import '@fontsource-variable/inter'");
     expect(tokens.split('}')[0]).toMatch(/--dreadnought-font-variation-wide:\s*normal;/);
     expect(tokens).toMatch(
       /:root\[data-dreadnought-wide-typography='true'\]\s*\{\s*--dreadnought-font-variation-wide:\s*(['"])wdth\1 150;/,
@@ -271,53 +271,21 @@ describe('default theme', () => {
 
   it('exposes theme tokens and typography without global Button rules', () => {
     const entry = css('index.css');
-    expect(entry.trim().split(/\r?\n/)).toEqual([
-      "@import '@fontsource-variable/roboto-flex/wdth.css';",
+    const imports = entry.trim().split(/\r?\n/);
+    expect(imports.slice(0, 3)).toEqual([
+      "@import '@fontsource-variable/inter';",
       "@import './tokens/global/index.css';",
       "@import './typography.css';",
-      "@import './components/Controls/Button/index.css';",
-      "@import './components/Controls/Toolbar/index.css';",
-      "@import './components/Fields/Input/index.css';",
-      "@import './components/Fields/Form/index.css';",
-      "@import './components/Fields/Upload/index.css';",
-      "@import './components/Fields/DatePicker/index.css';",
-      "@import './components/Fields/TimePicker/index.css';",
-      "@import './components/Fields/TreeSelect/index.css';",
-      "@import './components/Fields/Slider/index.css';",
-      "@import './components/Fields/TextArea/index.css';",
-      "@import './components/Fields/MarkdownEditor/index.css';",
-      "@import './components/DataDisplay/Badge/index.css';",
-      "@import './components/DataDisplay/CodeBlock/index.css';",
-      "@import './components/DataDisplay/Table/index.css';",
-      "@import './components/DataDisplay/Mark/index.css';",
-      "@import './components/DataDisplay/Icon/index.css';",
-      "@import './components/Surfaces/Card/index.css';",
-      "@import './components/Navigation/Tabs/index.css';",
-      "@import './components/Navigation/Menu/index.css';",
-      "@import './components/Navigation/Tree/index.css';",
-      "@import './components/Navigation/Dropdown/index.css';",
-      "@import './components/Navigation/Accordion/index.css';",
-      "@import './components/Feedback/Alert/index.css';",
-      "@import './components/Feedback/Toast/index.css';",
-      "@import './components/Feedback/Loader/index.css';",
-      "@import './components/Feedback/Progress/index.css';",
-      "@import './components/Navigation/Pagination/index.css';",
-      "@import './components/Navigation/Breadcrumb/index.css';",
-      "@import './components/Layout/Layout/index.css';",
-      "@import './components/Fields/Checkbox/index.css';",
-      "@import './components/Fields/Switch/index.css';",
-      "@import './components/Fields/Radio/index.css';",
-      "@import './components/Fields/Select/index.css';",
-      "@import './components/Visualization/RadarChart/index.css';",
-      "@import './components/Visualization/LineChart/index.css';",
-      "@import './components/Visualization/BarChart/index.css';",
-      "@import './components/Overlays/Tooltip/index.css';",
-      "@import './components/Overlays/Popover/index.css';",
-      "@import './components/Overlays/Modal/index.css';",
-      "@import './components/Overlays/Drawer/index.css';",
-      "@import './components/Overlays/FloatingPanel/index.css';",
-      "@import './components/DataDisplay/MarkdownPreview/index.css';",
     ]);
+    const root = resolve('packages/themes/src/default/components');
+    const componentImports = readdirSync(root).flatMap((family) =>
+      readdirSync(resolve(root, family))
+        .filter((name) => existsSync(resolve(root, family, name, 'index.css')))
+        .map(
+          (component) => `@import './components/${family}/${component}/index.css';`,
+        ),
+    );
+    expect(imports.slice(3).sort()).toEqual(componentImports.sort());
     for (const file of ['colors', 'spacing', 'sizing', 'typography', 'effects', 'motion']) {
       expect(css('tokens/global/index.css')).toContain(`@import './${file}.tokens.css'`);
     }

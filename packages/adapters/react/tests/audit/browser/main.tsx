@@ -79,7 +79,7 @@ function Probe() {
           };
           const expectedVariation = wide ? '"wdth" 150' : 'normal';
           const failures = [
-            !values.fontFamily.includes('Roboto Flex Variable') && 'font family',
+            !values.fontFamily.includes('Inter Variable') && 'font family',
             values.fontSize !== '16px' && 'button font size',
             values.fontWeight !== '600' && 'button font weight',
             values.lineHeight !== '20px' && 'button line height',

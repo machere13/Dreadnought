@@ -1,4 +1,4 @@
-@import '@fontsource-variable/roboto-flex/wdth.css';
+@import '@fontsource-variable/inter';
 @import './tokens/global/index.css';
 @import './typography.css';
 @import './components/Controls/Button/index.css';
