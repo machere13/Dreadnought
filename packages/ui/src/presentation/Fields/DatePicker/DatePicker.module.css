@@ -114,6 +114,8 @@
     padding-block: var(--dreadnought-datepicker-gap);
   }
   .grid [role='gridcell'] {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     display: flex;
     align-items: center;
     justify-content: center;

@@ -170,6 +170,10 @@
     outline: var(--dreadnought-table-border-width) solid currentColor;
     outline-offset: var(--dreadnought-table-control-gap);
   }
+  .root [data-slot='expand-trigger'] [data-ui='icon'] {
+    transition: transform var(--dreadnought-motion-duration-state)
+      var(--dreadnought-motion-easing-state);
+  }
   .root [data-slot='expand-trigger'][aria-expanded='false'] [data-ui='icon'] {
     transform: rotate(-90deg);
   }

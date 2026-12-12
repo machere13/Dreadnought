@@ -11,6 +11,17 @@
     color: var(--dreadnought-toast-fg);
     pointer-events: auto;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .viewport .root {
+      animation: toast-enter var(--dreadnought-motion-duration-fast)
+        var(--dreadnought-motion-easing-enter);
+    }
+  }
+  @keyframes toast-enter {
+    from {
+      opacity: 0;
+    }
+  }
   .content {
     flex: 1;
     min-width: 0;

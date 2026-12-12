@@ -57,6 +57,8 @@
     margin-bottom: var(--dreadnought-slider-mark-space);
   }
   .root [data-slot='mark'] {
+    transition: color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     position: absolute;
     top: calc(50% + var(--dreadnought-slider-mark-offset));
     left: var(--dreadnought-slider-mark-progress);
@@ -71,6 +73,8 @@
     cursor: pointer;
   }
   .root [data-slot='mark']::before {
+    transition: background-color var(--dreadnought-motion-duration-fast)
+      var(--dreadnought-motion-easing-state);
     content: '';
     position: absolute;
     top: calc(0px - var(--dreadnought-slider-mark-offset));
