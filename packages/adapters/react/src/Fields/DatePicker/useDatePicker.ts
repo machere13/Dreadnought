@@ -1,14 +1,13 @@
+import { useDateNavigation } from './useDateNavigation.ts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   assertCalendarDate,
   getCalendarGrid,
   getCalendarRange,
   getDraftTransition,
-  searchCalendarDate,
   isCalendarDateAllowed,
-  parseCalendarDate,
 } from '@dreadnought/core';
-import type { CalendarDate, CalendarNavigation, DraftAction } from '@dreadnought/core';
+import type { CalendarDate, DraftAction } from '@dreadnought/core';
 import type {
   DatePickerValue,
   UseDatePickerOptions,
@@ -49,10 +48,6 @@ export function useDatePicker(options: UseDatePickerOptions = {}): UseDatePicker
   );
   const current = useRef(view);
   const mounted = useRef(true);
-  const navigation = useRef<{
-    iterator: Generator<void, CalendarDate>;
-    timer?: ReturnType<typeof setTimeout>;
-  } | null>(null);
   const previous = useRef({
     mode,
     value: JSON.stringify(options.value),
@@ -63,10 +58,15 @@ export function useDatePicker(options: UseDatePickerOptions = {}): UseDatePicker
   const blocked = Boolean(options.disabled || options.readOnly);
   const from = view.range.start !== null && view.range.end === null ? view.range.start : undefined;
 
-  function stopNavigation() {
-    if (navigation.current?.timer !== undefined) clearTimeout(navigation.current.timer);
-    navigation.current = null;
-  }
+  const { stopNavigation, move, setMonth } = useDateNavigation({
+    current,
+    mounted,
+    disabled: options.disabled,
+    limits,
+    weekStartsOn,
+    from,
+    update,
+  });
   function update(patch: Partial<DatePickerModel>) {
     if (!mounted.current) return;
     stopNavigation();
@@ -183,49 +183,6 @@ export function useDatePicker(options: UseDatePickerOptions = {}): UseDatePicker
     update(
       datePickerModel(next, clampDatePickerMonth(datePickerText(next)[0] || '2000-01-01', limits)),
     );
-  }
-  function setMonth(date: CalendarDate) {
-    if (!mounted.current || options.disabled) return;
-    const month = clampDatePickerMonth(date, limits);
-    const preferred = current.current.activeDate ?? month;
-    const candidate = `${month.slice(0, 7)}-${preferred.slice(8)}`;
-    update({
-      month,
-      activeDate: firstDatePickerDay(
-        month,
-        parseCalendarDate(candidate) ? candidate : month,
-        limits,
-        weekStartsOn,
-        from,
-      ),
-    });
-  }
-  function move(action: CalendarNavigation) {
-    stopNavigation();
-    if (options.disabled || current.current.activeDate === null) return;
-    const pending = {
-      iterator: searchCalendarDate(
-        current.current.activeDate,
-        action,
-        limits,
-        weekStartsOn,
-        current.current.range.start ?? undefined,
-      ),
-      timer: undefined as ReturnType<typeof setTimeout> | undefined,
-    };
-    navigation.current = pending;
-    function resume() {
-      if (!mounted.current || navigation.current !== pending) return;
-      for (let index = 0; index < 512; index++) {
-        const step = pending.iterator.next();
-        if (step.done) {
-          update({ activeDate: step.value, month: `${step.value.slice(0, 7)}-01` });
-          return;
-        }
-      }
-      pending.timer = setTimeout(resume, 0);
-    }
-    resume();
   }
   function hover(date: CalendarDate | null) {
     if (blocked) return;
