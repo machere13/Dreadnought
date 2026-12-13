@@ -1,12 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import {
-  sampleLineLayout,
-  getLinePointAtX,
-  getClosestLinePoint,
-  getCollectionNavigation,
-  type LineLayout,
-  type LinePoint,
-} from '@dreadnought/core';
+import { renderLineAxes } from './renderLineAxes.tsx';
+import { useLineGeometry } from './useLineGeometry.ts';
+import { useEffect, useId, useRef, useState } from 'react';
+import { getCollectionNavigation, type LineLayout, type LinePoint } from '@dreadnought/core';
 import { TooltipAdapter } from '../../Overlays/Tooltip/TooltipAdapter.tsx';
 import { MarkAdapter } from '../../DataDisplay/Mark/MarkAdapter.tsx';
 import { chartNativeProps as nativeProps } from '../../shared/chartNativeProps.ts';
@@ -43,51 +38,8 @@ export function LinePlot({
   children,
   tooltipContent,
 }: Props) {
-  const axes = useChartAxes(width, 48);
-  const left = axes.left;
-  const top = 16;
-  const layout = useMemo(
-    () =>
-      sampleLineLayout(
-        source,
-        Math.max(1, width - left - 16),
-        Math.max(1, height - top - 32),
-        xDomain,
-      ),
-    [source, width, height, left, xDomain[0], xDomain[1]],
-  );
-  const indexes = useMemo(
-    () => new Map(source.series.map((item) => [item.id, item.segments.flat()])),
-    [source],
-  );
-  const seriesById = useMemo(() => new Map(series.map((item) => [item.id, item])), [series]);
-  const key = (point: LinePoint) => JSON.stringify([point.seriesId, point.value.x]);
-  const originals = useMemo(
-    () =>
-      new Map(
-        source.series.flatMap((item) =>
-          item.segments.flat().map((point) => [key(point), point] as const),
-        ),
-      ),
-    [source],
-  );
-  const points = useMemo(
-    () =>
-      layout.series
-        .filter((item) => visible.includes(item.id))
-        .flatMap((item) => item.segments.flat())
-        .filter((point) => point.value.x >= xDomain[0] && point.value.x <= xDomain[1]),
-    [layout, visible, xDomain[0], xDomain[1]],
-  );
-  const navigation = useMemo(
-    () =>
-      source.series
-        .filter((item) => visible.includes(item.id))
-        .flatMap((item) => item.segments.flat())
-        .filter((point) => point.value.x >= xDomain[0] && point.value.x <= xDomain[1])
-        .map((point) => ({ value: key(point) })),
-    [source, visible, xDomain[0], xDomain[1]],
-  );
+  const { axes, left, top, layout, seriesById, key, points, navigation, project, closestPoint } =
+    useLineGeometry({ width, height, series, source, visible, xDomain });
   const [active, setActive] = useState<string>();
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const clipId = useId();
@@ -113,35 +65,8 @@ export function LinePlot({
       anchor.current(element);
     }
   }
-  const original = active ? originals.get(active) : undefined;
-  const point =
-    original &&
-    visible.includes(original.seriesId) &&
-    original.value.x >= xDomain[0] &&
-    original.value.x <= xDomain[1]
-      ? sampleLineLayout(
-          { ...source, series: [{ id: original.seriesId, label: '', segments: [[original]] }] },
-          layout.width,
-          layout.height,
-          xDomain,
-        ).series[0].segments[0]?.[0]
-      : undefined;
-  const focusedOriginal = focused.current ? originals.get(focused.current) : undefined;
-  const focusedPoint =
-    focusedOriginal &&
-    visible.includes(focusedOriginal.seriesId) &&
-    focusedOriginal.value.x >= xDomain[0] &&
-    focusedOriginal.value.x <= xDomain[1]
-      ? sampleLineLayout(
-          {
-            ...source,
-            series: [{ id: focusedOriginal.seriesId, label: '', segments: [[focusedOriginal]] }],
-          },
-          layout.width,
-          layout.height,
-          xDomain,
-        ).series[0].segments[0]?.[0]
-      : undefined;
+  const point = project(active);
+  const focusedPoint = project(focused.current);
   const extra = [point, focusedPoint].filter((item): item is LinePoint => !!item);
   const marks = [...new Map([...points, ...extra].map((item) => [key(item), item])).values()];
   const rows = point
@@ -219,26 +144,7 @@ export function LinePlot({
               if (px < 0 || px > layout.width || py < 0 || py > layout.height) {
                 return;
               }
-              const t = px / layout.width;
-              const x = xDomain[0] * (1 - t) + xDomain[1] * t;
-              const candidates = visible.flatMap((id) => {
-                const candidate = getLinePointAtX(indexes.get(id) ?? [], x);
-                return candidate &&
-                  candidate.value.x >= xDomain[0] &&
-                  candidate.value.x <= xDomain[1]
-                  ? [{ id, label: '', segments: [[candidate]] }]
-                  : [];
-              });
-              const closest = getClosestLinePoint(
-                sampleLineLayout(
-                  { ...source, series: candidates },
-                  layout.width,
-                  layout.height,
-                  xDomain,
-                ),
-                px,
-                py,
-              );
+              const closest = closestPoint(px, py);
               if (closest && hovered.current !== key(closest)) {
                 hovered.current = key(closest);
                 setActive(hovered.current);
@@ -268,70 +174,15 @@ export function LinePlot({
                   <rect width={layout.width} height={layout.height} />
                 </clipPath>
               </defs>
-              <g {...nativeProps(slotProps.grid)} data-ui="line-grid">
-                {layout.yTicks.map((tick) => (
-                  <line
-                    key={tick.value}
-                    x1={0}
-                    x2={layout.width}
-                    y1={tick.position}
-                    y2={tick.position}
-                  />
-                ))}
-                {layout.xTicks.map((tick) => (
-                  <line
-                    key={tick.value}
-                    x1={tick.position}
-                    x2={tick.position}
-                    y1={0}
-                    y2={layout.height}
-                  />
-                ))}
-              </g>
-              {layout.xTicks.map((tick, index) => (
-                <text
-                  {...nativeProps(slotProps.axisLabel?.('x', tick.value))}
-                  key={`x${tick.value}`}
-                  x={tick.position}
-                  y={layout.height + 16}
-                  textAnchor={
-                    tick.position === 0
-                      ? 'start'
-                      : tick.position === layout.width
-                        ? 'end'
-                        : 'middle'
-                  }
-                  data-ui="line-axis-label"
-                  data-chart-axis="x"
-                  {...(axes.hidden.includes(index) ? { visibility: 'hidden' } : {})}
-                >
-                  {formatX(tick.value)}
-                </text>
-              ))}
-              {layout.yTicks.map((tick) => (
-                <text
-                  {...nativeProps(slotProps.axisLabel?.('y', tick.value))}
-                  key={`y${tick.value}`}
-                  x={-8}
-                  y={tick.position}
-                  textAnchor="end"
-                  data-ui="line-axis-label"
-                  data-chart-axis="y"
-                >
-                  {formatY(tick.value)}
-                </text>
-              ))}
-              <text x={0} y={-4} data-ui="line-axis-label">
-                {yLabel}
-              </text>
-              <text
-                x={layout.width}
-                y={layout.height + 30}
-                textAnchor="end"
-                data-ui="line-axis-label"
-              >
-                {xLabel}
-              </text>
+              {renderLineAxes({
+                layout,
+                hidden: axes.hidden,
+                slotProps,
+                formatX,
+                formatY,
+                xLabel,
+                yLabel,
+              })}
               <g clipPath={`url(#${clipId})`}>
                 {layout.series
                   .filter((item) => visible.includes(item.id))
