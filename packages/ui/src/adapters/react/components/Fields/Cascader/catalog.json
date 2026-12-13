@@ -1,0 +1,18 @@
+{
+  "componentId": "component:cascader",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "Cascader",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { Cascader } from '@dreadnought/ui/react';\nconst options = [{ value: 'ru', label: 'Россия', children: [{ value: 'perm', label: 'Пермь' }] }];\nexport function Example() { return <Cascader options={options} aria-label=\"Город\" defaultValue={['ru', 'perm']} />; }"
+        }
+      ]
+    }
+  ]
+}

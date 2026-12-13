@@ -9,6 +9,7 @@ const core = 'packages/core/src/components';
 const adapter = 'packages/adapters/react/src';
 const ui = 'packages/ui/src/adapters/react/components';
 export const components = [
+  { family: 'Fields', name: 'Cascader', sources: [core, adapter, ui], tokenSource: 'Select' },
   { family: 'Fields', name: 'FilterBar', sources: [core, adapter, ui], tokenSource: 'Input' },
   { family: 'Fields', name: 'TreeSelect', sources: [adapter, ui] },
   { family: 'Fields', name: 'TimePicker', sources: [adapter, ui] },

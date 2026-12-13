@@ -1,3 +1,6 @@
+export { CascaderAdapter } from './Fields/Cascader/CascaderAdapter.tsx';
+export type { CascaderAdapterProps } from './Fields/Cascader/CascaderAdapter.tsx';
+export type { CascaderOption } from '@dreadnought/core';
 export {FilterBarAdapter} from './Fields/FilterBar/FilterBarAdapter.tsx';
 export type {FilterBarAdapterProps, FilterBarField} from './Fields/FilterBar/FilterBarAdapter.tsx';
 export type {FilterBarValue} from '@dreadnought/core';

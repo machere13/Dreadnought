@@ -1,0 +1,58 @@
+{
+  "componentId": "component:cascader",
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "CascaderAdapter",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { CascaderAdapter } from '@dreadnought/react/unstyled';\nconst options = [{ value: 'ru', label: 'Россия', children: [{ value: 'perm', label: 'Пермь' }] }];\nexport function Example() { return <CascaderAdapter options={options} aria-label=\"Город\" />; }"
+        }
+      ],
+      "propertyDescriptions": {
+        "options": "Пункты с value, label, необязательными children и disabled.",
+        "value": "Принятый путь из строковых ключей от корня до конечного пункта.",
+        "defaultValue": "Начальный путь и значение после сброса формы.",
+        "onValueChange": "Получает весь путь при выборе конечного пункта или [] при очистке.",
+        "allowClear": "Показывает кнопку очистки для заполненного поля.",
+        "optionRender": "Содержимое пункта по данным и номеру уровня.",
+        "displayRender": "Отображение принятого пути в поле.",
+        "name": "Имя для FormData.getAll. Каждое звено пути отправляется отдельно.",
+        "form": "Идентификатор внешней формы.",
+        "clearLabel": "Доступное имя кнопки очистки.",
+        "popupClassName": "Класс панели колонок.",
+        "emptyContent": "Текст при пустом списке.",
+        "indicator": "Значок раскрытия поля.",
+        "nextIndicator": "Значок вложенной ветки.",
+        "clearContent": "Содержимое кнопки очистки."
+      },
+      "defaults": {
+        "placeholder": "Выберите значение",
+        "allowClear": true,
+        "disabled": false,
+        "placement": "bottomLeft",
+        "autoAdjustOverflow": true,
+        "clearLabel": "Очистить выбор",
+        "emptyContent": "Нет вариантов"
+      }
+    },
+    {
+      "id": "react-logic",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/logic",
+      "exportName": "useCascader",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { useCascader } from '@dreadnought/react/logic';\nconst options = [{ value: 'ru', label: 'Россия', children: [{ value: 'perm', label: 'Пермь' }] }];\nexport function Example() {\n const model = useCascader({ options });\n return <div>{model.columns.map((column, level) => <div key={level}>{column.map(item => <button type=\"button\" key={item.value} disabled={item.disabled} onClick={() => model.choose(level, item.value)}>{item.label}</button>)}</div>)}</div>;\n}"
+        }
+      ],
+      "description": "columns и path отражают раскрытую ветку, selected и value — принятый путь. choose(level, key) открывает уровень или подтверждает выбор. cancel отменяет переход, clear очищает значение, reset восстанавливает начальное состояние."
+    }
+  ]
+}

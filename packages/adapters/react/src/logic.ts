@@ -1,3 +1,6 @@
+export { useCascader } from './Fields/Cascader/useCascader.ts';
+export type { UseCascaderOptions } from './Fields/Cascader/useCascader.ts';
+export type { CascaderOption } from '@dreadnought/core';
 export {useFilterBar} from './Fields/FilterBar/useFilterBar.ts';
 export type {UseFilterBarOptions} from './Fields/FilterBar/useFilterBar.ts';
 export type {FilterBarValue} from '@dreadnought/core';

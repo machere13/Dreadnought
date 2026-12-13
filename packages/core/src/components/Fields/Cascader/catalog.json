@@ -1,0 +1,36 @@
+{
+  "id": "component:cascader",
+  "kind": "component",
+  "name": "Cascader",
+  "family": "Fields",
+  "description": "Каскадный выбор пути по уровням в соседних колонках. Значение содержит ключи от корня до конечного пункта.",
+  "docsUrl": "/components/cascader/#cascader-api",
+  "states": [
+    "open",
+    "disabled",
+    "invalid",
+    "empty"
+  ],
+  "composesWith": [
+    "component:popover",
+    "pattern:collection-navigation"
+  ],
+  "constraints": [
+    "Задайте уникальные ключи внутри каждого уровня одной ветки. Выбор завершается на конечном узле. Очистка возвращает пустой массив."
+  ],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getCascaderState",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getCascaderState } from '@dreadnought/core';\nconst options = [{ value: 'ru', label: 'Россия', children: [{ value: 'perm', label: 'Пермь' }] }];\nconst { columns, path, complete } = getCascaderState(options, ['ru', 'perm']);"
+        }
+      ]
+    }
+  ]
+}

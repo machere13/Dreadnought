@@ -2,6 +2,7 @@ export * from './Controls/Button/index.ts';
 export * from './Controls/Toolbar/index.ts';
 export * from './Fields/Input/index.ts';
 export * from './Fields/FilterBar/index.ts';
+export * from './Fields/Cascader/index.ts';
 export * from './Fields/TextArea/index.ts';
 export * from './Navigation/Tabs/index.ts';
 export * from './Navigation/Pagination/index.ts';
