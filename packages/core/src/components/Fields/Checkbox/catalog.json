@@ -4,6 +4,7 @@
   "name": "Checkbox",
   "family": "Fields",
   "description": "Нативный флажок с неопределённым состоянием и группой множественного выбора.",
+  "composesWith": ["behavior:get-checkable-state", "behavior:get-selection-value"],
   "docsUrl": "/components/checkbox/#checkbox-api",
   "states": [
     "checked",

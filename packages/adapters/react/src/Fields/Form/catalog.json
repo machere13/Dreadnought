@@ -26,7 +26,12 @@
     "behavior:get-form-validation-state",
     "component:input",
     "component:select",
-    "component:checkbox"
+    "component:checkbox",
+    "behavior:get-form-state",
+    "behavior:reset-form-state",
+    "behavior:set-form-error",
+    "behavior:set-form-touched",
+    "behavior:set-form-value"
   ],
   "bindings": [
     {

@@ -4,6 +4,7 @@
   "name": "Input",
   "family": "Fields",
   "description": "Состояние текстового поля: доступность, обязательность и ошибка.",
+  "composesWith": ["behavior:get-navigation-direction", "behavior:get-text-field-state"],
   "docsUrl": "/components/input/#input-api",
   "states": [
     "disabled",

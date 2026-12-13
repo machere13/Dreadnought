@@ -13,7 +13,11 @@
     "domain:get-next-calendar-date",
     "domain:search-calendar-date",
     "component:input",
-    "component:select"
+    "component:select",
+    "domain:add-calendar-months",
+    "domain:assert-calendar-date",
+    "domain:is-calendar-date-allowed",
+    "domain:parse-calendar-date"
   ],
   "constraints": [
     "Значения и ручной ввод только YYYY-MM-DD, годы 0001–9999, без времени и часового пояса. Неполный диапазон не публикуется.",

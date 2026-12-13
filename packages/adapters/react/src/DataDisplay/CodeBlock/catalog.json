@@ -4,6 +4,7 @@
   "name": "CodeBlock",
   "family": "DataDisplay",
   "description": "Блок кода с необязательной кнопкой копирования. Сохраняет пробелы и переводы строк.",
+  "composesWith": ["action:copy"],
   "docsUrl": "/components/codeblock/#codeblock-api",
   "states": [],
   "constraints": ["Код выводится как текст без подсветки синтаксиса. Без language и при copyable=false заголовок не создаётся."],

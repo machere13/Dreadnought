@@ -4,6 +4,7 @@
   "name": "Table",
   "family": "DataDisplay",
   "description": "Таблица данных с сортировкой, фильтрацией, выбором строк и пагинацией; поддерживает также составную разметку.",
+  "composesWith": ["behavior:get-disclosure-state", "behavior:get-selection-value"],
   "docsUrl": "/components/table/#table-api",
   "states": [],
   "constraints": ["Задайте устойчивый rowKey. Режим columns/dataSource и составная разметка — альтернативные способы построения таблицы."],

@@ -4,6 +4,7 @@
   "name": "TextArea",
   "family": "Fields",
   "description": "Многострочное текстовое поле с автоматической высотой и ограничением числа строк.",
+  "composesWith": ["behavior:get-text-field-state"],
   "docsUrl": "/components/textarea/#textarea-api",
   "states": [],
   "constraints": ["rows, minRows и maxRows — положительные целые числа; minRows не превышает maxRows. Полю нужно доступное имя."],

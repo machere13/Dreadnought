@@ -6,7 +6,7 @@
   "description": "Каскадная диаграмма: положительные и отрицательные изменения, начальное значение и промежуточные итоги, соединители, Tooltip и таблица.",
   "docsUrl": "/components/waterfallchart/#waterfallchart-api",
   "states": [],
-  "composesWith": ["domain:build-waterfall-layout"],
+  "composesWith": ["domain:build-waterfall-layout", "pattern:collection-navigation"],
   "constraints": [
     "Порядок data сохраняется. Без start накопление начинается с нуля. start задаёт начальное значение и разрешён только первым; change прибавляет value; total отображает текущую накопленную сумму от нуля, не изменяя её.",
     "Для промежуточного и окончательного итога используется kind='total' без value. Отрицательные значения и переход через ноль допустимы. Уникальные непустые id/label; конечные value и суммы, неизвестные kind отклоняются.",

@@ -6,7 +6,7 @@
   "description": "Группированные вертикальные или горизонтальные столбцы с нулевой осью, Tooltip, легендой и полной таблицей.",
   "docsUrl": "/components/barchart/#barchart-api",
   "states": [],
-  "composesWith": ["domain:build-bar-layout"],
+  "composesWith": ["domain:build-bar-layout", "pattern:collection-navigation"],
   "constraints": [
     "Явный конечный domain [min,max], min < max, включает ноль. Уникальные ID категорий и серий. values — собственные конечные числа внутри domain или null; неизвестные категории запрещены. null и отсутствующее значение не создают столбец; ноль оставляет отметку на оси.",
     "Серии внутри категории располагаются рядом, не суммируются. orientation vertical или horizontal; gapRatio в [0,1). При скрытии серии свободное место перераспределяется; полный набор проверяется и сохраняется в таблице.",

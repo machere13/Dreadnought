@@ -6,7 +6,13 @@
   "description": "Редактирование Markdown: общая история ввода/команд и режимы edit/live/preview, независимый адаптер и готовая панель.",
   "docsUrl": "/components/markdowneditor/#markdowneditor-api",
   "states": ["disabled", "readOnly", "selecting", "uploading", "error"],
-  "composesWith": ["domain:apply-markdown-command", "behavior:get-history-state", "component:markdown-preview", "action:pick-files"],
+  "composesWith": [
+    "domain:apply-markdown-command",
+    "behavior:get-history-state",
+    "component:markdown-preview",
+    "action:pick-files",
+    "domain:continuous-markdown-input"
+  ],
   "constraints": [
     "Второй слой не подключает стили или панель; renderPreview задаёт отображение. Третий слой добавляет тему, 12 действий, историю и режимы, безопасный MarkdownPreview. renderToolbar заменяет панель; toolbar=false скрывает её. Задайте доступное имя поля через label или aria-label.",
     "value/defaultValue — строки; CRLF/CR нормализуются в LF. onValueChange вызывается для ввода, команд и undo/redo; onChange — только для реального ввода. Выделение использует UTF-16 offsets.",

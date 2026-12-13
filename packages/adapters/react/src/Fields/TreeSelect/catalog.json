@@ -11,7 +11,8 @@
     "component:tree",
     "behavior:get-tree-search-rows",
     "behavior:get-tree-check-state",
-    "behavior:get-selection-value"
+    "behavior:get-selection-value",
+    "behavior:get-tree-key-action"
   ],
   "constraints": [
     "multiple=false принимает один ключ или null; multiple=true массив ключей. checkStrictly делает отметки независимыми.",

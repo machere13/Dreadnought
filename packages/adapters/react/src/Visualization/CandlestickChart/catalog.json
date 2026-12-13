@@ -6,7 +6,7 @@
   "description": "Свечной график OHLC: открытие, закрытие, минимум и максимум периода, полые/заполненные свечи и doji, Tooltip, таблица и страницы длинного ряда.",
   "docsUrl": "/components/candlestickchart/#candlestickchart-api",
   "states": [],
-  "composesWith": ["domain:build-candlestick-layout"],
+  "composesWith": ["domain:build-candlestick-layout", "pattern:collection-navigation"],
   "constraints": [
     "Композиция: без children выводятся Plot, Table, Pagination, Empty; свои children заменяют набор и порядок частей, null оставляет подпись. Части и useCandlestickChart работают только внутри своего root. Хук возвращает layout полного ряда, candles текущей страницы, page:{page,count,change}, label, labels, formatValue, slotProps. При замене Table сохраните доступное представление всех OHLC-цен.",
     "Plot.children и tooltipContent получают {candle,height,labels,formatValue,defaultContent}. Рендер меняет содержимое, а не фокусируемую обёртку с событиями и доступным OHLC-описанием; не вкладывайте интерактивные элементы. null/undefined/false из tooltipContent отключают подсказку. height — положительное конечное число, по умолчанию 240.",

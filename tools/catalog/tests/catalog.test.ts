@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createContext, readJson } from '../src/compiler.mjs';
+import { assertCompositionCoverage } from '../src/compositionCoverage.mjs';
 import { generateCatalog } from '../src/generateCatalog.mjs';
 import { describeContract } from '../src/contracts.mjs';
 import { checkExamples } from '../src/examples.mjs';
@@ -36,6 +37,24 @@ afterAll(() => {
 });
 
 describe('public catalog', () => {
+  it('links component calls to public capabilities across all layers', () => {
+    assertCompositionCoverage(context, components, catalog.entries);
+    for (const [name, id] of [
+      ['Splitter', 'behavior:get-resize-state'],
+      ['Checkbox', 'behavior:get-checkable-state'],
+      ['BarChart', 'pattern:collection-navigation'],
+      ['DatePicker', 'domain:parse-calendar-date'],
+      ['CodeBlock', 'action:copy'],
+    ]) {
+      const component = components.find(item => item.name === name)!;
+      const entries = catalog.entries.map(entry => entry.name === name
+        ? {...entry, composesWith: entry.composesWith.filter(link => link !== id)}
+        : entry);
+      expect(() => assertCompositionCoverage(context, [component], entries))
+        .toThrow(`${name} → ${id}`);
+    }
+  });
+
   it('keeps explicit recipes available outside the default binding', () => {
     for (const [component, layer, recipe] of [
       ['Button', 2, 'native'], ['Accordion', 2, 'custom'],
@@ -283,7 +302,7 @@ describe('public catalog', () => {
   });
   it('publishes MarkdownEditor logic, adapter and ready UI with checked examples', () => {
     const entry = catalog.entries.find(entry => entry.id === 'component:markdown-editor');
-    expect(entry).toMatchObject({ family: 'Fields', composesWith: ['domain:apply-markdown-command', 'behavior:get-history-state', 'component:markdown-preview', 'action:pick-files'] });
+    expect(entry).toMatchObject({ family: 'Fields', composesWith: ['domain:apply-markdown-command', 'behavior:get-history-state', 'component:markdown-preview', 'action:pick-files', 'domain:continuous-markdown-input'] });
     expect(entry!.bindings.map(binding => binding.id)).toEqual(['react-logic', 'react-adapter', 'react-ui']);
     expect(entry!.bindings.map(binding => binding.layer)).toEqual([2, 2, 3]);
     expect(entry!.tokens.length).toBeGreaterThan(0);

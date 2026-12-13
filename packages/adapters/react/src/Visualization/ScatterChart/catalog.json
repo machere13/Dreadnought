@@ -6,7 +6,7 @@
   "description": "Точечная и пузырьковая диаграмма взаимосвязи числовых показателей с легендой, Tooltip и таблицей.",
   "docsUrl": "/components/scatterchart/#scatterchart-api",
   "states": [],
-  "composesWith": ["domain:build-scatter-layout"],
+  "composesWith": ["domain:build-scatter-layout", "pattern:collection-navigation"],
   "constraints": [
     "Без size рисуется точка фиксированного радиуса. С size площадь пропорциональна значению: radius=maxBubbleRadius*sqrt(size/maxSize). Общая шкала всех серий не меняется при скрытии. Ноль остаётся в таблице, но не рисуется.",
     "Явные конечные xDomain/yDomain, min < max. Координаты внутри диапазонов; отрицательные координаты допустимы. size конечный и неотрицательный. Совпадающие координаты допустимы; точки различаются ID.",

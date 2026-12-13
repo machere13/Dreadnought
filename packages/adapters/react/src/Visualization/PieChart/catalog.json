@@ -6,7 +6,7 @@
   "description": "Круговая и кольцевая диаграмма долей с переключаемой легендой, Tooltip и таблицей исходных данных.",
   "docsUrl": "/components/piechart/#piechart-api",
   "states": [],
-  "composesWith": ["domain:build-pie-layout"],
+  "composesWith": ["domain:build-pie-layout", "pattern:collection-navigation"],
   "constraints": [
     "innerRadius — доля внешнего радиуса в [0,1). 0 рисует круг, положительное значение — кольцо.",
     "Все данные проверяются, включая скрытые. Нулевые категории остаются в легенде и таблице, но не рисуются. Пустые данные или нулевая видимая сумма дают пустое состояние.",

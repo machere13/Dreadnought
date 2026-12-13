@@ -4,6 +4,7 @@
   "name": "Toast",
   "family": "Feedback",
   "description": "Временное всплывающее уведомление с паузой таймера при наведении и фокусе.",
+  "composesWith": ["behavior:get-countdown-remaining"],
   "docsUrl": "/components/toast/#toast-api",
   "states": [
     "open"

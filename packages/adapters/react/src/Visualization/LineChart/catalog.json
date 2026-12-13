@@ -10,7 +10,8 @@
     "domain:build-line-layout",
     "domain:closest-line-point",
     "domain:sample-line-layout",
-    "domain:line-point-at-x"
+    "domain:line-point-at-x",
+    "pattern:collection-navigation"
   ],
   "constraints": [
     "Явные конечные xDomain/yDomain с min < max; конечные точки внутри диапазонов. Уникальные ID серий и уникальный X внутри серии. null по Y разрывает линию, без подстановки нуля. Точки сортируются по X без изменения входа.",

@@ -4,6 +4,7 @@
   "name": "Radio",
   "family": "Fields",
   "description": "Нативная радиокнопка; группа выбирает одно значение и поддерживает стандартную клавиатуру.",
+  "composesWith": ["behavior:get-checkable-state"],
   "docsUrl": "/components/radio/#radio-api",
   "states": [
     "checked",

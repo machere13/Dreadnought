@@ -11,7 +11,10 @@
     "domain:get-time-options",
     "domain:get-time-selection",
     "domain:is-clock-time-allowed",
-    "behavior:get-next-enabled-value"
+    "behavior:get-next-enabled-value",
+    "domain:assert-clock-time",
+    "domain:format-clock-time",
+    "domain:parse-clock-time"
   ],
   "constraints": [
     "Значение HH:mm:ss или null без даты и зоны. showSeconds=false принимает текст HH:mm, секунды значения должны быть 00.",

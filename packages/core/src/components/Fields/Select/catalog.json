@@ -5,7 +5,15 @@
   "family": "Fields",
   "description": "Выбор одного или нескольких вариантов с группами, поиском, очисткой и клавиатурной навигацией.",
   "docsUrl": "/components/select/#select-api",
-  "composesWith": ["behavior:get-virtual-window", "behavior:get-tooltip-position"],
+  "composesWith": [
+    "behavior:get-virtual-window",
+    "behavior:get-tooltip-position",
+    "behavior:get-combobox-key-action",
+    "behavior:get-disclosure-open",
+    "behavior:get-next-enabled-value",
+    "behavior:get-selection-value",
+    "behavior:get-typeahead-value"
+  ],
   "states": [
     "disabled",
     "required",

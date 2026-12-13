@@ -6,7 +6,7 @@
   "description": "Матричная тепловая карта: категории по двум осям, значения по цвету, Tooltip и таблица.",
   "docsUrl": "/components/heatmap/#heatmap-api",
   "states": [],
-  "composesWith": ["domain:build-heatmap-layout"],
+  "composesWith": ["domain:build-heatmap-layout", "pattern:collection-navigation"],
   "constraints": [
     "Категории rows и columns имеют уникальные ID внутри оси. Порядок не сортируется. data содержит уникальные пары row/column, ссылающиеся на эти ID. Значения конечные или null.",
     "Ноль — измеренное значение. null и отсутствующая пара дают пропуск, исключённый из диапазона. Автодиапазон равен min/max; одинаковые числа получают интенсивность 0.5. Нет измерений — domain null и шкала скрыта.",

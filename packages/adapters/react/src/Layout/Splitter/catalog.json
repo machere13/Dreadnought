@@ -4,6 +4,7 @@
   "name": "Splitter",
   "family": "Layout",
   "description": "Две панели с изменяемой границей: мышь, сенсорный указатель и клавиатура.",
+  "composesWith": ["behavior:get-resize-state"],
   "docsUrl": "/components/splitter/#splitter-api",
   "states": [
     "resizing",
