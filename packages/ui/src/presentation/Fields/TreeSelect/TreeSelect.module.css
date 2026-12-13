@@ -1,7 +1,7 @@
 @layer dreadnought {
   .root {
     display: inline-block;
-    width: var(--dreadnought-treeselect-width);
+    width: min(100%, var(--dreadnought-treeselect-width));
     max-width: 100%;
     min-width: 0;
   }
