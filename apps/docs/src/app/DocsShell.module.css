@@ -10,6 +10,10 @@
   scrollbar-gutter: stable;
 }
 
+@media (max-width: 40rem) {
+  :global(html) { scrollbar-gutter: auto; }
+}
+
 .shell {
   --docs-header-height: max(var(--dreadnought-layout-header-min-height), calc(var(--dreadnought-font-size-h4) * var(--dreadnought-line-height-h4) + 2 * var(--dreadnought-spacing-x4) + var(--dreadnought-border-width-outline)));
   min-height: 100dvh;
