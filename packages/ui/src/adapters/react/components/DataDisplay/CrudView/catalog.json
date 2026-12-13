@@ -1,0 +1,41 @@
+{
+  "componentId": "component:crud-view",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "CrudView",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import {CrudView} from '@dreadnought/ui/react';\nconst contacts=[{id:'one',name:'Анна',email:'anna@example.org'},{id:'two',name:'Иван',email:'ivan@example.org'}];\nexport function CrudViewBasicDemo(){\n return <CrudView title=\"Контакты\" defaultRows={contacts} rowKey={person=>person.id}\n fields={[{key:'name',label:'Имя',required:true},{key:'email',label:'Почта',type:'email',required:true}]}\n onSave={({name='',email=''},person)=>({id:person?.id??crypto.randomUUID(),name:name.trim(),email})}/>\n}"
+        },
+        {
+          "id": "retry",
+          "code": "import {CrudView,Button} from '@dreadnought/ui/react';\nconst projects=[{id:'library',name:'Библиотека'}];\nexport function CrudViewRetryDemo(){\n return <CrudView title=\"Проекты\" rowKey={row=>row.id}\n load={async()=>projects} fields={[{key:'name',label:'Проект',required:true}]}\n actions={({reload})=><Button variant=\"outlined\" onClick={reload}>Вернуть исходные данные</Button>}\n onSave={async({name=''},record)=>{\n if(name.trim()==='Архив')throw Error('Это название занято');\n return {id:record?.id??crypto.randomUUID(),name:name.trim()};\n }}/>\n}"
+        }
+      ],
+      "defaults": {},
+      "propertyDescriptions": {
+        "title": "Название справочника.",
+        "fields": "Поля key, label, type, required и defaultSortOrder (ascend или descend). Типы text, email, tel и url.",
+        "rowKey": "Функция, возвращающая уникальный ключ записи.",
+        "onSave": "Верните сохранённую запись или Promise с ней.",
+        "onDelete": "Выполните удаление на сервере. Ошибка сохранит запись.",
+        "defaultRows": "Начальные строки до первой загрузки.",
+        "load": "Получает AbortSignal и возвращает Promise со строками.",
+        "getLabel": "Текст записи в подтверждении удаления и подписях действий.",
+        "columns": "Колонки данных вместо автоматически построенных по fields.",
+        "grid": "Настройки поиска, выбора строк и пагинации DataGrid.",
+        "actions": "Дополнительные действия с доступом к модели.",
+        "renderFields": "Собственные поля внутри формы.",
+        "renderGrid": "Отрисовка таблицы с готовыми параметрами.",
+        "renderDialog": "Отрисовка диалога с заголовком и содержимым.",
+        "controls": "Замена элементов формы и кнопок."
+      }
+    }
+  ],
+  "parts": []
+}

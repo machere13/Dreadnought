@@ -1,0 +1,25 @@
+@layer dreadnought {
+  .root {
+    min-width: 0;
+  }
+  .root h2 {
+    margin: 0 0 var(--dreadnought-spacing-x4);
+  }
+  .root [data-slot='commands'],
+  .editor [data-slot='commands'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dreadnought-spacing-x2);
+  }
+  .editor [data-slot='commands'] {
+    justify-content: flex-end;
+  }
+  .editor form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dreadnought-spacing-x4);
+  }
+  .editor input {
+    width: 100%;
+  }
+}

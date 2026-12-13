@@ -1,3 +1,4 @@
+export * from './DataDisplay/CrudView/index.ts';
 export * from './DataDisplay/DataGrid/index.ts';
 export * from './Controls/Button/index.ts';
 export * from './Controls/Toolbar/index.ts';

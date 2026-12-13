@@ -14,7 +14,7 @@ export const componentFamilies: readonly { name: string; sections: readonly Comp
     { name: 'Controls', sections: ['button', 'toolbar'] },
     {
       name: 'DataDisplay',
-      sections: ['avatar', 'badge', 'codeblock', 'icon', 'mark', 'table', 'datagrid', 'list', 'descriptions', 'timeline', 'statistic', 'markdownpreview'],
+      sections: ['avatar', 'badge', 'codeblock', 'icon', 'mark', 'table', 'crudview', 'datagrid', 'list', 'descriptions', 'timeline', 'statistic', 'markdownpreview'],
     },
     { name: 'Feedback', sections: ['alert', 'toast', 'loader', 'progress', 'empty', 'skeleton'] },
     {
@@ -80,6 +80,7 @@ export const componentTitles = {
   radio: 'Radio',
   select: 'Select',
   datagrid: 'DataGrid',
+  crudview: 'CrudView',
   filterbar: 'FilterBar',
   transfer: 'Transfer',
   treeselect: 'TreeSelect',

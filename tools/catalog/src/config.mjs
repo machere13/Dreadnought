@@ -9,6 +9,7 @@ const core = 'packages/core/src/components';
 const adapter = 'packages/adapters/react/src';
 const ui = 'packages/ui/src/adapters/react/components';
 export const components = [
+  { family: 'DataDisplay', name: 'CrudView', sources: [adapter, ui], tokenSource: 'Table' },
   { family: 'DataDisplay', name: 'DataGrid', sources: [adapter, ui], tokenSource: 'Table' },
   { family: 'Fields', name: 'Cascader', sources: [core, adapter, ui], tokenSource: 'Select' },
   { family: 'Fields', name: 'FilterBar', sources: [core, adapter, ui], tokenSource: 'Input' },

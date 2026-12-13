@@ -1,3 +1,5 @@
+export * from './DataDisplay/CrudView/CrudViewAdapter.tsx';
+export * from './DataDisplay/CrudView/useCrudView.ts';
 export * from './DataDisplay/DataGrid/DataGridAdapter.tsx';
 export * from './DataDisplay/DataGrid/useDataGrid.ts';
 export * from './Controls/Button/index.ts';
