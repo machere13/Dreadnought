@@ -1,0 +1,416 @@
+[
+  {
+    "pair": "radix-ui.crud.create.1",
+    "other": {
+      "id": "radix-ui.crud.create.1-radix-ui",
+      "library": "radix-ui",
+      "input": 15331,
+      "cache": 9600,
+      "output": 10853,
+      "tokens": 26184,
+      "generation": 241.254,
+      "checks": 45.126,
+      "seconds": 286.379,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "dn": {
+      "id": "radix-ui.crud.create.1-dreadnought",
+      "library": "dreadnought",
+      "input": 15401,
+      "cache": 9600,
+      "output": 10513,
+      "tokens": 25914,
+      "generation": 216.914,
+      "checks": 101.675,
+      "seconds": 318.589,
+      "auto": true,
+      "design": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "matched": true,
+    "quality": true,
+    "startup": true,
+    "eligible": false,
+    "excluded": [
+      "setup"
+    ],
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  {
+    "pair": "shadcn-ui.crud.create.1",
+    "other": {
+      "id": "shadcn-ui.crud.create.1-shadcn-ui",
+      "library": "shadcn-ui",
+      "input": 15390,
+      "cache": 9600,
+      "output": 10292,
+      "tokens": 25682,
+      "generation": 213.886,
+      "checks": 170.05,
+      "seconds": 383.936,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "dn": {
+      "id": "shadcn-ui.crud.create.1-dreadnought",
+      "library": "dreadnought",
+      "input": 15350,
+      "cache": 9600,
+      "output": 10245,
+      "tokens": 25595,
+      "generation": 213.653,
+      "checks": 104.787,
+      "seconds": 318.44,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "tokenSaving": 0.3,
+    "timeSaving": 17.1
+  },
+  {
+    "pair": "mui.crud.create.1",
+    "other": {
+      "id": "mui.crud.create.1-mui",
+      "library": "mui",
+      "input": 15369,
+      "cache": 9600,
+      "output": 9497,
+      "tokens": 24866,
+      "generation": 200.55,
+      "checks": 75.115,
+      "seconds": 275.665,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "dn": {
+      "id": "mui.crud.create.1-dreadnought",
+      "library": "dreadnought",
+      "input": 15397,
+      "cache": 9600,
+      "output": 9213,
+      "tokens": 24610,
+      "generation": 193.8,
+      "checks": 16.478,
+      "seconds": 210.278,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": false,
+    "excluded": [
+      "interrupted"
+    ],
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  {
+    "pair": "antd.crud.create.1",
+    "other": {
+      "id": "antd.crud.create.1-antd",
+      "library": "antd",
+      "input": 15320,
+      "cache": 9600,
+      "output": 10523,
+      "tokens": 25843,
+      "generation": 237.049,
+      "checks": 109.486,
+      "seconds": 346.535,
+      "auto": false,
+      "design": null,
+      "passed": false,
+      "errors": [
+        "390: AssertionError [ERR_ASSERTION]: false == true"
+      ]
+    },
+    "dn": {
+      "id": "antd.crud.create.1-dreadnought",
+      "library": "dreadnought",
+      "input": 15397,
+      "cache": 9600,
+      "output": 10258,
+      "tokens": 25655,
+      "generation": 214.396,
+      "checks": 32.257,
+      "seconds": 246.652,
+      "auto": false,
+      "design": null,
+      "passed": false,
+      "errors": [
+        "1920: locator.waitFor: Timeout 1100ms exceeded."
+      ]
+    },
+    "matched": true,
+    "quality": false,
+    "startup": false,
+    "eligible": false,
+    "excluded": [
+      "quality"
+    ],
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  {
+    "pair": "antd.dependent-form.modify.1",
+    "other": {
+      "id": "antd.dependent-form.modify.1-antd",
+      "library": "antd",
+      "input": 15845,
+      "cache": 9600,
+      "output": 4261,
+      "tokens": 20106,
+      "generation": 99.158,
+      "checks": 33.537,
+      "seconds": 132.696,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "dn": {
+      "id": "antd.dependent-form.modify.1-dreadnought",
+      "library": "dreadnought",
+      "input": 15853,
+      "cache": 9600,
+      "output": 4038,
+      "tokens": 19891,
+      "generation": 90.961,
+      "checks": 28.592,
+      "seconds": 119.553,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "tokenSaving": 1.1,
+    "timeSaving": 9.9
+  },
+  {
+    "pair": "radix-ui.dependent-form.modify.1",
+    "other": {
+      "id": "radix-ui.dependent-form.modify.1-radix-ui",
+      "library": "radix-ui",
+      "input": 15862,
+      "cache": 9600,
+      "output": 5894,
+      "tokens": 21756,
+      "generation": 125.127,
+      "checks": 58.559,
+      "seconds": 183.685,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "dn": {
+      "id": "radix-ui.dependent-form.modify.1-dreadnought",
+      "library": "dreadnought",
+      "input": 15910,
+      "cache": 9600,
+      "output": 4237,
+      "tokens": 20147,
+      "generation": 91.388,
+      "checks": 25.172,
+      "seconds": 116.56,
+      "auto": true,
+      "design": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "tokenSaving": 7.4,
+    "timeSaving": 36.5
+  },
+  {
+    "pair": "shadcn-ui.dependent-form.modify.1",
+    "other": {
+      "id": "shadcn-ui.dependent-form.modify.1-shadcn-ui",
+      "library": "shadcn-ui",
+      "input": 15855,
+      "cache": 9600,
+      "output": 5033,
+      "tokens": 20888,
+      "generation": 106.948,
+      "checks": 11.837,
+      "seconds": 118.785,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "dn": {
+      "id": "shadcn-ui.dependent-form.modify.1-dreadnought",
+      "library": "dreadnought",
+      "input": 15859,
+      "cache": 9600,
+      "output": 4642,
+      "tokens": 20501,
+      "generation": 99.31,
+      "checks": 11.03,
+      "seconds": 110.339,
+      "auto": true,
+      "design": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "tokenSaving": 1.9,
+    "timeSaving": 7.1
+  },
+  {
+    "pair": "mui.dependent-form.modify.1",
+    "other": {
+      "id": "mui.dependent-form.modify.1-mui",
+      "library": "mui",
+      "input": 15898,
+      "cache": 9600,
+      "output": 4183,
+      "tokens": 20081,
+      "generation": 90.536,
+      "checks": 9.793,
+      "seconds": 100.328,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "dn": {
+      "id": "mui.dependent-form.modify.1-dreadnought",
+      "library": "dreadnought",
+      "input": 15906,
+      "cache": 9600,
+      "output": 3951,
+      "tokens": 19857,
+      "generation": 84.879,
+      "checks": 36.76,
+      "seconds": 121.639,
+      "auto": true,
+      "design": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": []
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "tokenSaving": 1.1,
+    "timeSaving": -21.2
+  }
+]
