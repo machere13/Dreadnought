@@ -31,13 +31,18 @@ describe('usage context', () => {
       .toThrow(expect.objectContaining({code: 'UNKNOWN_COMPONENT'}));
   });
 
-  it('grows only for a single mandatory contract within the full response limit', () => {
+  it('keeps composition links on large single contracts within the full response limit', () => {
     const catalog = fixture();
     const entry = catalog.entries[0];
-    Object.assign(entry, {constraints: ['x'.repeat(17000)]});
+    Object.assign(entry, {constraints: ['x'.repeat(17000)], composesWith: ['action:copy']});
     const options = {components: ['Button']};
     const result = getContext(catalog, options, 300);
     expect(result.items[0].constraints).toEqual(entry.constraints);
+    expect(result.items[0].composesWith).toEqual(['action:copy']);
+    Object.assign(entry, {composesWith: ['x'.repeat(17000)]});
+    const limited = getContext(catalog, options, 300);
+    expect(limited.items[0]).not.toHaveProperty('composesWith');
+    expect(limited.truncated).toBe(true);
     expect(result.truncated).toBe(true);
     expect(() => getContext(catalog, {...options, maxBytes: 16384}, 300))
       .toThrow(expect.objectContaining({code: 'BUDGET_TOO_SMALL'}));

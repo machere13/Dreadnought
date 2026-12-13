@@ -167,7 +167,10 @@ export function getContext(catalog, options = {}, envelopeBytes = 0) {
   const requiredBytes = bytes(result);
   if (options.maxBytes === undefined && components.length === 1 && recipe === undefined &&
       requiredBytes > maxBytes && requiredBytes <= 32768 - envelopeBytes) {
-    maxBytes = requiredBytes;
+    const links = selected[0].entry.composesWith;
+    if (links?.length) result.items[0].composesWith = links;
+    if (bytes(result) > 32768 - envelopeBytes) delete result.items[0].composesWith;
+    maxBytes = bytes(result);
   }
   if (requiredBytes > maxBytes) fail('BUDGET_TOO_SMALL',
     recipe!==undefined ? 'Complete API, constraints and selected recipe exceed maxBytes; increase the budget or request code alone with get section examples' : components.length === 1
