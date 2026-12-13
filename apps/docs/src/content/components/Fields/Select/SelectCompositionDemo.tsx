@@ -16,29 +16,64 @@ function SelectCollection({ multiple }: { multiple: boolean }) {
     name: 'assignee',
     'aria-label': multiple ? 'Участники команды' : 'Исполнитель',
     slotProps: {
-      root: { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-      popup: { style: { position: 'fixed', inset: 'auto', margin: 0 } },
+      popup: {
+        style: {
+          position: 'fixed',
+          inset: 'auto',
+          margin: 0,
+          padding: 'var(--dreadnought-select-popup-padding)',
+          maxWidth: 'calc(100vw - 16px)',
+          border: '1px solid var(--dreadnought-select-border)',
+          borderRadius: 'var(--dreadnought-select-radius)',
+          background: 'var(--dreadnought-select-popup-bg)',
+          color: 'var(--dreadnought-select-text)',
+          backdropFilter: 'var(--dreadnought-popup-backdrop-filter)',
+        },
+      },
     },
   });
   return (
-    <div {...select.rootProps}>
-      <Input {...select.controlProps} />
-      <Button {...select.clearProps}>Очистить</Button>
-      <select {...select.nativeProps}>
-        {!multiple && <option value="" />}
-        {options.map((option) => (
-          <option key={option.value} value={option.value} disabled={option.disabled}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <div {...select.popupProps}>
-        <SelectOptionsAdapter
-          select={select}
-          optionRender={(option) => <strong>{option.label}</strong>}
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <div {...select.rootProps} style={{ width: 'min(100%, 16rem)' }}>
+        <Input
+          {...select.controlProps}
+          style={{ width: '100%' }}
+          placeholder={multiple ? 'Найти участника' : 'Выберите исполнителя'}
         />
+        <select {...select.nativeProps}>
+          {!multiple && <option value="" />}
+          {options.map((option) => (
+            <option key={option.value} value={option.value} disabled={option.disabled}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <div {...select.popupProps}>
+          {select.state.filteredOptions.length === 0 && <div role="status">Нет вариантов</div>}
+          <SelectOptionsAdapter
+            select={select}
+            optionRender={(option, { active, selected }) => (
+              <span
+                style={{
+                  display: 'block',
+                  padding: '8px 12px',
+                  borderRadius: 'var(--dreadnought-select-option-radius)',
+                  background: active ? 'var(--dreadnought-select-hover)' : undefined,
+                  opacity: option.disabled ? 0.4 : 1,
+                  cursor: option.disabled ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {selected ? '✓ ' : ''}
+                {option.label}
+              </span>
+            )}
+          />
+        </div>
       </div>
-      <p role="status" style={{ width: '100%' }}>
+      <Button {...select.clearProps} variant="secondary">
+        Очистить
+      </Button>
+      <p role="status" style={{ width: '100%', margin: 0 }}>
         Выбрано: {select.state.selectedOptions.map((option) => option.label).join(', ') || 'никого'}
       </p>
     </div>

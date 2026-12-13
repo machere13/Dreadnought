@@ -32,9 +32,16 @@ export function SelectVirtualCompositionDemo() {
     },
   });
   return (
-    <form onSubmit={(event) => event.preventDefault()} style={{ maxWidth: '32rem' }}>
+    <form
+      onSubmit={(event) => event.preventDefault()}
+      style={{ maxWidth: '32rem', display: 'grid', gap: 8, gridTemplateColumns: 'minmax(0, 1fr)' }}
+    >
       <div {...select.rootProps}>
-        <Input {...select.controlProps} placeholder="Откройте список, нажмите End" />
+        <Input
+          {...select.controlProps}
+          style={{ width: '100%' }}
+          placeholder="Выберите участника"
+        />
         <select {...select.nativeProps}>
           <option value="" />
           {[...select.nativeOptions.selected, ...select.nativeOptions.additional].map((option) => (
@@ -64,7 +71,7 @@ export function SelectVirtualCompositionDemo() {
           />
         </div>
       </div>
-      <Button {...select.clearProps} variant="secondary">
+      <Button {...select.clearProps} style={{ justifySelf: 'start' }} variant="secondary">
         Очистить выбор
       </Button>
       <p role="status">Выбрано: {select.state.selectedOptions[0]?.label ?? 'никого'}</p>
