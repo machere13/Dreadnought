@@ -1,24 +1,9 @@
 import { useId, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import type { FocusEvent, MouseEvent, KeyboardEvent } from 'react';
-import {
-  getNavigationDirection,
-  getCollectionNavigation,
-  getSelectionValue,
-  getTreeKeyAction,
-  getTypeaheadValue,
-  getVisibleMenuRows,
-} from '@dreadnought/core';
-
-import type { MenuAdapterProps, MenuItem } from './menu.types.ts';
+import type { FocusEvent, MouseEvent } from 'react';
+import { getSelectionValue } from '@dreadnought/core';
+import { menuRows, menuNavigation, menuKeyDown } from './menuNavigation.ts';
+import type { MenuAdapterProps } from './menu.types.ts';
 export type UseMenuOptions = MenuAdapterProps;
-
-const getKind = (item: MenuItem) => item.type ?? (item.children ? 'submenu' : 'item');
-const projection = {
-  getKey: (item: MenuItem) => item.value,
-  getChildren: (item: MenuItem) => item.children,
-  getKind,
-  getDisabled: (item: MenuItem) => Boolean(item.disabled),
-};
 
 export function useMenu({
   items,
@@ -42,26 +27,9 @@ export function useMenu({
   const pendingOpen = useRef(internalOpen);
   const [focusedValue, setFocusedValue] = useState(selectedValue);
   const search = useRef({ query: '', time: 0 });
-  const rows = getVisibleMenuRows(items, { ...projection, expandedKeys: openKeys ?? internalOpen });
-  const indexedRows = new Map(rows.map((row, index) => [row.key, { row, index }]));
-  const navigable = rows.filter((row) => row.kind === 'item' || row.kind === 'submenu');
+  const rows = menuRows(items, openKeys ?? internalOpen);
+  const { indexedRows, navigable, parents, keyRows } = menuNavigation(rows);
   const buttons = useRef(new Map<string, HTMLButtonElement | HTMLAnchorElement>());
-  const parents = new Map(rows.map((row) => [row.key, row.parentKey]));
-  const navigationParents = new Map<string, string | null>();
-  for (const row of rows) {
-    navigationParents.set(
-      row.key,
-      row.kind === 'group'
-        ? row.parentKey === null
-          ? null
-          : navigationParents.get(row.parentKey)!
-        : row.key,
-    );
-  }
-  const keyRows = navigable.map((row) => ({
-    ...row,
-    parentKey: row.parentKey === null ? null : navigationParents.get(row.parentKey)!,
-  }));
   const pendingFocus = useRef<{
     key: string;
     element: HTMLElement;
@@ -103,9 +71,7 @@ export function useMenu({
   function setExpanded(key: string, expanded: boolean) {
     const latest = current.current;
     const keys = latest.openKeys ?? pendingOpen.current;
-    const row = getVisibleMenuRows(latest.items, { ...projection, expandedKeys: keys }).find(
-      (row) => row.key === key,
-    );
+    const row = menuRows(latest.items, keys).find((row) => row.key === key);
     if (!row || row.kind !== 'submenu' || row.disabled || keys.includes(key) === expanded) {
       return;
     }
@@ -267,70 +233,7 @@ export function useMenu({
         search.current.query = '';
       }
     },
-    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
-      const target = event.target as HTMLElement;
-      const key = target.getAttribute('data-menu-value');
-      onKeyDown?.(event);
-      if (
-        event.defaultPrevented ||
-        event.nativeEvent.isComposing ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        !key ||
-        buttons.current.get(key) !== target
-      ) {
-        return;
-      }
-      const latest = current.current;
-      const direction = getNavigationDirection(event.key);
-      const action = getTreeKeyAction(
-        latest.keyRows.filter((row) => !row.disabled),
-        key,
-        event.key,
-      );
-      let next: string | undefined;
-      if (direction) {
-        search.current.query = '';
-        next = getCollectionNavigation(
-          latest.keyRows.map((row) => ({ value: row.key, disabled: row.disabled })),
-          key,
-          event.key,
-        );
-      } else if (action?.type === 'focus') {
-        next = action.key;
-      } else if (action?.type === 'expand') {
-        event.preventDefault();
-        setExpanded(action.key, action.expanded);
-        return;
-      } else if (event.key.length === 1 && event.key !== ' ') {
-        const now = Date.now();
-        const letter = event.key.toLowerCase();
-        const previous = now - search.current.time > 500 ? '' : search.current.query;
-        const query = previous === letter ? letter : previous + letter;
-        search.current = { query, time: now };
-        next = getTypeaheadValue(
-          latest.keyRows.map((row) => ({
-            value: row.key,
-            disabled: row.disabled,
-            text:
-              buttons.current.get(row.key)?.getAttribute('aria-label') ??
-              buttons.current.get(row.key)?.textContent ??
-              '',
-          })),
-          key,
-          query,
-          { includeCurrent: query.length > 1 },
-        );
-      } else {
-        return;
-      }
-      event.preventDefault();
-      if (next) {
-        buttons.current.get(next)?.focus();
-      }
-    },
+    onKeyDown: menuKeyDown({ buttons, search, current, onKeyDown, setExpanded }),
   };
   return {
     id,
