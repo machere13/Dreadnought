@@ -16,6 +16,8 @@ export function BarComparisonDemo() {
       label="Заказы по месяцам"
       description="План и факт показаны рядом для каждого месяца, не суммируются."
       categories={categories}
+      minCategorySize={30}
+      formatTick={String}
       series={series}
       domain={[0, 100]}
       categoryLabel="Месяц"

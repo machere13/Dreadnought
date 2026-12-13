@@ -35,6 +35,7 @@ export function BarCompositionDemo() {
     <BarChart
       label="Столбцы со своим рисунком"
       categories={categories}
+      minCategorySize={26}
       series={series}
       domain={[-10, 40]}
       categoryLabel="День"

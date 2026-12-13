@@ -176,6 +176,7 @@
   }
   .table {
     display: block;
+    container-type: inline-size;
     max-width: 100%;
     overflow-x: auto;
   }
@@ -187,6 +188,11 @@
     padding: var(--dreadnought-table-active-padding-block)
       var(--dreadnought-table-active-padding-inline);
     border-block-end: var(--dreadnought-table-border-width) solid var(--dreadnought-table-border);
+  }
+  @container (max-width: 20rem) {
+    .table :is(th, td) {
+      --dreadnought-table-active-padding-inline: var(--dreadnought-spacing-x2);
+    }
   }
   .table thead th {
     background: var(--dreadnought-table-header-bg);

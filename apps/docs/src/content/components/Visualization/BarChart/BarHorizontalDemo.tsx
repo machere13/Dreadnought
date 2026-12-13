@@ -9,20 +9,17 @@ const series = [{ id: 'hours', label: 'Трудозатраты', values: { dev:
 
 export function BarHorizontalDemo() {
   return (
-    <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
-      <BarChart
-        label="Часы по направлениям"
-        description="Время на разработку, дизайн и документацию."
-        categories={categories}
-        series={series}
-        domain={[0, 20]}
-        orientation="horizontal"
-        categoryLabel="Направление"
-        valueLabel="Время, ч"
-        formatValue={(value) => `${value} ч`}
-        width={560}
-        height={280}
-      />
-    </div>
+    <BarChart
+      label="Часы по направлениям"
+      description="Время на разработку, дизайн и документацию."
+      categories={categories}
+      minCategorySize={40}
+      series={series}
+      domain={[0, 20]}
+      orientation="horizontal"
+      categoryLabel="Направление"
+      valueLabel="Время, ч"
+      formatValue={(value) => `${value} ч`}
+    />
   );
 }

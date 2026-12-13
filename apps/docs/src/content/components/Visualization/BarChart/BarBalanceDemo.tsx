@@ -16,6 +16,7 @@ export function BarBalanceDemo() {
       label="Баланс по дням"
       description="Пополнение, расход, отсутствие изменения и отсутствие измерения — разные состояния."
       categories={categories}
+      minCategorySize={96}
       series={series}
       domain={[-10, 20]}
       categoryLabel="День"

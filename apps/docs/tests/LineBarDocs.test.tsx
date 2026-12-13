@@ -1,17 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { lineChartDoc } from '../src/content/components/Visualization/LineChart/LineChartDoc.tsx';
 import { barChartDoc } from '../src/content/components/Visualization/BarChart/BarChartDoc.tsx';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 it.each([
   ['LineChart', lineChartDoc],
   ['BarChart', barChartDoc],
 ] as const)('pairs each %s example with its complete source', (_name, doc) => {
-  expect(doc.examples).toHaveLength(3);
+  expect(doc.examples).toHaveLength(4);
   for (const example of doc.examples!) {
     const name = (example.demo as { type: { name: string } }).type.name;
     expect(example.code).toBe(
@@ -70,7 +73,20 @@ it('hides the planned bars without removing the full comparison table', () => {
 });
 
 it('navigates horizontal bars with ArrowDown and closes their tooltip', () => {
-  render(barChartDoc.examples![1].demo);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(
+        private callback: (entries: { target: Element; contentRect: { width: number } }[]) => void,
+      ) {}
+      observe(target: Element) {
+        this.callback([{ target, contentRect: { width: 250 } }]);
+      }
+      disconnect() {}
+    },
+  );
+  const { container } = render(barChartDoc.examples![1].demo);
+  expect(container.querySelector('[data-ui="bar-plot"]')?.getAttribute('width')).toBe('250');
   const first = screen.getByRole('img', { name: 'Трудозатраты, Разработка: 14 ч' });
   fireEvent.focus(first);
   expect(screen.getByRole('tooltip').textContent).toContain('14 ч');
