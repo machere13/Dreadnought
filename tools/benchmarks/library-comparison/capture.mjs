@@ -1,3 +1,4 @@
+import { control } from './composition.mjs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -45,7 +46,7 @@ try {
         });
       };
       await p.goto(pathToFileURL(path.join(dir, 'index.html')).href);
-      const id = (name) => p.getByTestId(name);
+      const id = (name) => control(p, name);
       if (form) {
         await shot('reset');
         await id('team').selectOption('dev');

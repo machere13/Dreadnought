@@ -1,8 +1,9 @@
+import { control, composition, participantRows } from './composition.mjs';
 import assert from 'node:assert/strict';
 
 export async function inspect(p, form, shot) {
   p.setDefaultTimeout(3000);
-  const t = (id) => p.getByTestId(id);
+  const t = (id) => control(p, id);
   const has = async (id) => t(id).waitFor({ state: 'visible' });
   const gone = async (id) => t(id).waitFor({ state: 'hidden', timeout: 1100 });
   async function key(id) {
@@ -112,7 +113,8 @@ export async function inspect(p, form, shot) {
     await layout('reset');
     return;
   }
-  const rows = () => p.locator('[data-testid^="row-"]').allTextContents();
+  const rows = () =>
+    (composition ? participantRows(p) : p.locator('[data-testid^="row-"]')).allTextContents();
   const search = (v) => t('search').fill(v);
   await has('row-1');
   await layout('list');

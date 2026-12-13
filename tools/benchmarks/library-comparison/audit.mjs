@@ -1,3 +1,4 @@
+import { composition } from './composition.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -5,7 +6,7 @@ import ts from 'typescript';
 
 export function fingerprint(dir) {
   const hash = createHash('sha256');
-  for (const name of ['evaluate.mjs', 'check.mjs', 'audit.mjs']) {
+  for (const name of ['evaluate.mjs', 'check.mjs', 'audit.mjs', 'composition.mjs']) {
     hash.update(fs.readFileSync(new URL(name, import.meta.url)));
   }
   for (const name of ['App.jsx', 'prompt.txt', 'usage.json']) {
@@ -23,7 +24,7 @@ export function usesDialog(code, lib, allowed) {
   );
   const expected = {
     antd: 'Modal',
-    dreadnought: 'Modal',
+    dreadnought: composition ? 'CrudView' : 'Modal',
     mui: 'Dialog',
     'radix-ui': 'Dialog.Root',
     'shadcn-ui': 'Dialog',

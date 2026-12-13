@@ -1,0 +1,90 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "low",
+  "originalCommit": "33fb642d",
+  "recheckCommit": "3b26c40d",
+  "first": {
+    "pair": "mui.crud.create.1",
+    "other": {
+      "id": "mui.crud.create.1-mui",
+      "library": "mui",
+      "input": 15364,
+      "cache": 9600,
+      "output": 4193,
+      "tokens": 19557,
+      "generation": 90.381,
+      "checks": 35.509,
+      "seconds": 125.89,
+      "auto": true,
+      "design": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "passed": true,
+      "errors": [],
+      "appSha256": "989636ed48a8ced628e803f4aa90a7f850016e0968a90fbba1887019812b71ee"
+    },
+    "dn": {
+      "id": "mui.crud.create.1-dreadnought",
+      "library": "dreadnought",
+      "input": 15467,
+      "cache": 9600,
+      "output": 1071,
+      "tokens": 16538,
+      "generation": 26.507,
+      "checks": 19.849,
+      "seconds": 46.356,
+      "auto": true,
+      "design": [
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "passed": false,
+      "errors": [],
+      "appSha256": "f6975704638c4b57c1ccb945cf12b0151154f95dad31b57dd39a8a2daf4944bb"
+    },
+    "matched": true,
+    "quality": false,
+    "startup": false,
+    "eligible": false,
+    "excluded": [
+      "quality"
+    ],
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  "sameSourceNoNewGeneration": {
+    "other": {
+      "id": "mui.crud.create.1-mui",
+      "checks": 21.924,
+      "auto": true,
+      "design": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "passed": true
+    },
+    "dn": {
+      "id": "mui.crud.create.1-dreadnought",
+      "checks": 16.785,
+      "auto": true,
+      "design": [
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "passed": true
+    }
+  }
+}

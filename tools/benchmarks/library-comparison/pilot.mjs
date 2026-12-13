@@ -1,3 +1,4 @@
+import { composition, compositionPrompt } from './composition.mjs';
 import { schedule } from './plan.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +19,7 @@ const kits = {
     'import {Button,Modal} from "@dreadnought/ui/react"; // <Modal open={open} onOpenChange={setOpen} title="..." content={body}>{()=>null}</Modal> Button type onClick',
 };
 export const jobs = schedule
+  .filter((x) => !composition || (x.library === 'mui' && x.caseId === 'crud.create'))
   .filter((x) => x.repeat === 1 && ['crud.create', 'dependent-form.modify'].includes(x.caseId))
   .flatMap((x) => x.order.map((lib) => ({ ...x, lib, id: x.pair + '-' + lib })));
 
@@ -37,6 +39,7 @@ export function base(lib) {
   );
 }
 export function prompt(job) {
+  if (composition) return compositionPrompt(job);
   const form = job.caseId.includes('form');
   return `Produce ONLY raw App.jsx with export default function App(), no fences, tools or explanation. React 19 JSX automatic runtime, local data only, no network. Use assigned UI kit for ${form ? 'the existing controls' : 'dialog(s)'} and React/native HTML/CSS for the rest. No other imports. Inline CSS in <style> if needed. Responsive, polished, readable light admin workspace in Russian, blue accent, white cards on pale background, visible focus. 1920x1080 and 390x844. Keyboard accessible, restore focus, no page overflow or console errors. Buttons must have visible text or accessible names.
 ${job.task}
@@ -51,9 +54,16 @@ ${
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (jobs.length !== 16) throw Error('schedule');
+  if (jobs.length !== (composition ? 2 : 16)) throw Error('schedule');
+  const profile = path.join(root, 'profile.json');
+  const mode = composition ? 'composition' : 'pilot';
+  if (fs.existsSync(profile) && JSON.parse(fs.readFileSync(profile, 'utf8')) !== mode)
+    throw Error('Use separate roots for each profile');
   const run = path.join(root, 'runs');
+  if (composition && fs.existsSync(run) && !fs.existsSync(profile))
+    throw Error('Expected fresh root');
   fs.mkdirSync(run, { recursive: true });
+  fs.writeFileSync(profile, JSON.stringify(mode));
   for (const job of jobs) {
     const dir = path.join(run, job.id);
     if (fs.existsSync(path.join(dir, 'usage.json'))) {
