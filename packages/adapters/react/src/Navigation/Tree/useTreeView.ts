@@ -1,7 +1,8 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef } from 'react';
 import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 import { getTreeKeyAction } from '@dreadnought/core';
 import type { TreeKey } from '@dreadnought/core';
+import { useTreeFocus } from './useTreeFocus.ts';
 import { useTree } from './useTree.ts';
 import type { CheckboxAdapterProps } from '../../Fields/Checkbox/CheckboxAdapter.tsx';
 
@@ -78,54 +79,10 @@ export function useTreeView<RecordType, Key extends TreeKey = TreeKey>({
   const current = useRef({ tree, disabled });
   const root = useRef<HTMLUListElement>(null);
   useImperativeHandle(ref, () => root.current!, []);
-  const elements = useRef(new Map<Key, HTMLLIElement>());
-  const [focusedKey, setFocusedKey] = useState<Key | undefined>();
-  const previousParents = useRef(new Map<Key, Key | null>());
-  const pendingFocus = useRef<{
-    key: Key;
-    element: HTMLLIElement;
-    parents: Map<Key, Key | null>;
-  } | null>(null);
-  const visible = new Set(rows.map((row) => row.key));
-
-  function fallback(key: Key | undefined, parents: Map<Key, Key | null>): Key | undefined {
-    while (key !== undefined && !visible.has(key)) {
-      const parent = parents.get(key);
-      key = parent === null ? undefined : parent;
-    }
-    return key ?? rows[0]?.key;
-  }
-  const tabKey = fallback(focusedKey, previousParents.current);
-  const parents = new Map(rows.map((row) => [row.key, row.parentKey]));
-
-  function focus(key: Key) {
-    elements.current.get(key)?.focus();
-  }
-
   useLayoutEffect(() => {
     current.current = { tree, disabled };
-    const pending = pendingFocus.current;
-    pendingFocus.current = null;
-    previousParents.current = parents;
-    if (focusedKey !== tabKey) {
-      setFocusedKey(tabKey);
-    }
-    if (!pending || pending.element.isConnected) {
-      return;
-    }
-    const doc = pending.element.ownerDocument;
-    const active = doc.activeElement;
-    if (active && active !== doc.body && active !== pending.element && active !== root.current) {
-      return;
-    }
-    const next = fallback(pending.key, pending.parents);
-    if (next === undefined) {
-      root.current?.focus();
-    } else {
-      focus(next);
-    }
   });
-
+  const { tabKey, focus, elements, itemRef, setFocusedKey } = useTreeFocus<Key>(rows, root);
   function ownItem(target: EventTarget | null): HTMLLIElement | undefined {
     const node = target as HTMLElement | null;
     const item = node?.closest?.('[data-slot="tree-item"]') as HTMLLIElement | null;
@@ -239,16 +196,7 @@ export function useTreeView<RecordType, Key extends TreeKey = TreeKey>({
         : undefined,
       'aria-expanded': row.expandable ? row.expanded : undefined,
       tabIndex: row.key === tabKey ? 0 : -1,
-      ref: (node: HTMLLIElement | null) => {
-        if (!node) return;
-        elements.current.set(row.key, node);
-        return () => {
-          if (node.ownerDocument.activeElement === node) {
-            pendingFocus.current = { key: row.key, element: node, parents };
-          }
-          if (elements.current.get(row.key) === node) elements.current.delete(row.key);
-        };
-      },
+      ref: itemRef(row.key),
     };
   }
   function getCheckboxProps(key: Key): CheckboxAdapterProps {
