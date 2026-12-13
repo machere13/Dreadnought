@@ -55,9 +55,10 @@ export function DocsSearch({ knowledge }: { knowledge: ReturnType<typeof useKnow
             variant="outlined"
             size="compact"
             icon={<Icon name="search" />}
+            aria-label="Поиск по документации"
             className={styles.trigger}
           >
-            Поиск по документации
+            <span>Поиск<span className={styles.scope}> по документации</span></span>
           </Button>
         )}
       </CommandPalette>
