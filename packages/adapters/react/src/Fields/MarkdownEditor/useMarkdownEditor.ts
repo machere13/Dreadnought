@@ -3,14 +3,11 @@ import {
   getHistoryState,
   isContinuousMarkdownInput,
 } from '@dreadnought/core';
-import type {
-  HistoryState,
-  MarkdownCommand,
-  MarkdownDocument,
-  MarkdownSelection,
-} from '@dreadnought/core';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { HistoryState, MarkdownCommand, MarkdownDocument } from '@dreadnought/core';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { handleMarkdownShortcut } from './markdownShortcuts.ts';
+import { useMarkdownNativeEvents } from './useMarkdownNativeEvents.ts';
+import { markdownTransfer } from './markdownTransfer.ts';
 import { useTextArea } from '../TextArea/useTextArea.ts';
 import type {
   MarkdownEditorPreview,
@@ -18,47 +15,10 @@ import type {
   UseMarkdownEditorResult,
 } from './markdownEditor.types.ts';
 import { baseline, recordDocument, sameSelection, snapshot } from './markdownHistory.ts';
-import { beforeInputEvent } from './beforeInputEvent.ts';
 import { useMarkdownImageUpload } from './useMarkdownImageUpload.ts';
 
-type PendingEdit = {
-  document: MarkdownDocument;
-  history: HistoryState<MarkdownDocument>;
-  element: HTMLTextAreaElement;
-  focus: boolean;
-  composition: boolean;
-};
-
+import { readSelection, useMarkdownHistory, useMarkdownHistorySync } from './useMarkdownHistory.ts';
 const normalize = (text: string) => text.replace(/\r\n?/g, '\n');
-const readSelection = (node: HTMLTextAreaElement): MarkdownSelection => ({
-  start: node.selectionStart,
-  end: node.selectionEnd,
-});
-
-function keyCommand(event: KeyboardEvent<HTMLTextAreaElement>): MarkdownCommand | undefined {
-  if (event.altKey || (event.ctrlKey && event.metaKey)) {
-    return;
-  }
-  if (!event.ctrlKey && !event.metaKey) {
-    return !event.shiftKey && event.key === 'Enter' ? { type: 'newLine' } : undefined;
-  }
-  const key = event.key.toLowerCase();
-  if (event.shiftKey) {
-    return key === 'x' ? { type: 'strikethrough' } : undefined;
-  }
-  switch (key) {
-    case 'b':
-      return { type: 'bold' };
-    case 'i':
-      return { type: 'italic' };
-    case 'e':
-      return { type: 'inlineCode' };
-    case ']':
-      return { type: 'indent' };
-    case '[':
-      return { type: 'outdent' };
-  }
-}
 
 export function useMarkdownEditor({
   value: controlledValue,
@@ -94,15 +54,19 @@ export function useMarkdownEditor({
     throw new TypeError('Invalid Markdown preview mode');
   }
   const [element, setElement] = useState<HTMLTextAreaElement | null>(null);
-  const node = useRef<HTMLTextAreaElement | null>(null);
-  const composing = useRef(false);
-  const history = useRef(baseline(snapshot(value, { start: 0, end: 0 })));
-  const group = useRef<{ type: string; time: number } | null>(null);
-  const compositionChanged = useRef(false);
-  const compositionEnding = useRef<object | null>(null);
-  const pendingEdit = useRef<PendingEdit | null>(null);
-  const [selection, setSelection] = useState<MarkdownSelection>({ start: 0, end: 0 });
-  const [, update] = useState(0);
+  const session = useMarkdownHistory(value);
+  const {
+    node,
+    composing,
+    history,
+    group,
+    compositionChanged,
+    compositionEnding,
+    pendingEdit,
+    selection,
+    setSelection,
+    update,
+  } = session;
 
   function canEdit(current = node.current) {
     return !!current && !current.matches(':disabled') && !options.disabled && !options.readOnly;
@@ -204,21 +168,7 @@ export function useMarkdownEditor({
 
   const acceptsImage = () =>
     !!uploadImage && canEdit() && !composing.current && preview !== 'preview';
-  function receiveImage(
-    event: { defaultPrevented: boolean; preventDefault(): void },
-    transfer: DataTransfer | null,
-  ) {
-    if (event.defaultPrevented || !acceptsImage() || !transfer) {
-      return;
-    }
-    const files = Array.from(transfer.files);
-    if (files.length !== 1 || !files[0].type.startsWith('image/')) {
-      return;
-    }
-    event.preventDefault();
-    void image.insertImage(files[0]);
-  }
-
+  const { receiveImage, dragOver } = markdownTransfer(acceptsImage, image.insertImage);
   const area = useTextArea({
     ...options,
     value,
@@ -232,15 +182,7 @@ export function useMarkdownEditor({
     },
     onDragOver(event) {
       onDragOver?.(event);
-      if (event.defaultPrevented || !acceptsImage() || !event.dataTransfer) {
-        return;
-      }
-      const files = Array.from(event.dataTransfer.items).filter((item) => item.kind === 'file');
-      if (files.length !== 1 || !files[0].type.startsWith('image/')) {
-        return;
-      }
-      event.preventDefault();
-      event.dataTransfer.dropEffect = 'copy';
+      dragOver(event);
     },
     onChange(event) {
       onChange?.(event);
@@ -312,31 +254,7 @@ export function useMarkdownEditor({
     },
     onKeyDown(event) {
       onKeyDown?.(event);
-      if (
-        event.defaultPrevented ||
-        event.nativeEvent.isComposing ||
-        event.keyCode === 229 ||
-        composing.current ||
-        !canEdit(event.currentTarget)
-      ) {
-        return;
-      }
-      const key = event.key.toLowerCase();
-      if (
-        !event.altKey &&
-        !(event.ctrlKey && event.metaKey) &&
-        (event.ctrlKey || event.metaKey) &&
-        (key === 'z' || (key === 'y' && event.ctrlKey && !event.shiftKey))
-      ) {
-        event.preventDefault();
-        travel(key === 'y' || event.shiftKey ? 'redo' : 'undo');
-        return;
-      }
-      const command = keyCommand(event);
-      if (command) {
-        event.preventDefault();
-        execute(command);
-      }
+      handleMarkdownShortcut(event, { composing: composing.current, canEdit, travel, execute });
     },
   });
   const textAreaRef = useCallback(
@@ -355,119 +273,36 @@ export function useMarkdownEditor({
     [area.textAreaRef, image.cancelImageUpload],
   );
 
-  function restoreSelection(edit: PendingEdit) {
-    if (
-      edit.element !== node.current ||
-      edit.document.text !== value ||
-      !edit.focus ||
-      !canEdit(edit.element) ||
-      composing.current
-    ) {
-      return;
-    }
-    edit.element.setSelectionRange(edit.document.selection.start, edit.document.selection.end);
-    if (preview !== 'preview') {
-      edit.element.focus();
-    }
-  }
-
-  useLayoutEffect(() => {
-    const edit = pendingEdit.current;
-    pendingEdit.current = null;
-    if (edit && edit.element === node.current && edit.document.text === value) {
-      if (edit.composition && history.current.present.text !== value) {
-        compositionChanged.current = true;
-      }
-      if (history.current !== edit.history) {
-        history.current = edit.history;
-        update((revision) => revision + 1);
-      }
-    } else if (history.current.present.text !== value) {
-      image.cancelImageUpload();
-      history.current = baseline(
-        snapshot(value, node.current ? readSelection(node.current) : { start: 0, end: 0 }),
-      );
-      group.current = null;
-      compositionChanged.current = false;
-      compositionEnding.current = null;
-      update((revision) => revision + 1);
-    } else if (edit) {
-      group.current = null;
-    }
-    if (edit) {
-      restoreSelection(edit);
-    }
-    if (node.current) {
-      const next = readSelection(node.current);
-      setSelection((current) =>
-        current.start === next.start && current.end === next.end ? current : next,
-      );
-    }
+  useMarkdownHistorySync(session, {
+    value,
+    preview,
+    canEdit,
+    cancelImageUpload: image.cancelImageUpload,
   });
-
-  useLayoutEffect(() => {
-    group.current = null;
-    if (preview === 'preview' && node.current === node.current?.ownerDocument.activeElement) {
-      node.current?.blur();
-    }
-  }, [preview]);
-
   useLayoutEffect(() => {
     if (options.disabled || options.readOnly || preview === 'preview' || !uploadImage) {
       image.cancelImageUpload();
     }
   }, [options.disabled, options.readOnly, preview, uploadImage, image.cancelImageUpload]);
 
-  useEffect(() => {
-    if (!element) {
-      return;
-    }
-    function beforeInput(raw: Event) {
-      const event = raw as InputEvent;
-      onBeforeInput?.(beforeInputEvent(event, element!));
-      if (
-        event.defaultPrevented ||
-        !event.cancelable ||
-        event.isComposing ||
-        composing.current ||
-        !canEdit(element)
-      ) {
-        return;
+  useMarkdownNativeEvents({
+    element,
+    controlled,
+    form: options.form,
+    onBeforeInput,
+    canHandleHistory: (target) => !composing.current && canEdit(target),
+    travel,
+    resetEditor() {
+      image.cancelImageUpload();
+      pendingEdit.current = null;
+      group.current = null;
+      if (!controlled) {
+        history.current = baseline(snapshot(initial.current, { start: 0, end: 0 }));
+        setInternal(initial.current);
+        update((revision) => revision + 1);
       }
-      if (event.inputType === 'historyUndo' || event.inputType === 'historyRedo') {
-        event.preventDefault();
-        travel(event.inputType === 'historyUndo' ? 'undo' : 'redo');
-      }
-    }
-    element.addEventListener('beforeinput', beforeInput);
-    return () => element.removeEventListener('beforeinput', beforeInput);
+    },
   });
-
-  useEffect(() => {
-    const form = element?.form;
-    let mounted = true;
-    function reset(event: Event) {
-      queueMicrotask(() => {
-        if (!mounted || event.defaultPrevented) {
-          return;
-        }
-        image.cancelImageUpload();
-        pendingEdit.current = null;
-        group.current = null;
-        if (!controlled) {
-          history.current = baseline(snapshot(initial.current, { start: 0, end: 0 }));
-          setInternal(initial.current);
-          update((revision) => revision + 1);
-        }
-      });
-    }
-    form?.addEventListener('reset', reset);
-    return () => {
-      mounted = false;
-      form?.removeEventListener('reset', reset);
-    };
-  }, [element, controlled, options.form]);
-
   return {
     value,
     selection,
