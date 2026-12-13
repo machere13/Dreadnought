@@ -1,5 +1,6 @@
 [
   "/components/cascader/",
+  "/components/datagrid/",
   "/components/filterbar/",
   "/components/splitter/",
   "/components/scatterchart/",

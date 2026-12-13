@@ -1,0 +1,33 @@
+{
+  "componentId": "component:data-grid",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "DataGrid",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import {DataGrid} from '@dreadnought/ui/react';\nconst rows=[{id:1,name:'Анна',city:'Пермь'},{id:2,name:'Борис',city:'Казань'},{id:3,name:'Ирина',city:'Пермь'}];\nexport function DataGridBasicDemo(){\n return <DataGrid aria-label=\"Участники\" dataSource={rows} rowKey=\"id\" searchBy={['name','city']}\n filterBar={{placeholder:'Имя или город'}} rowSelection={{}} pagination={{pageSize:2}}\n scroll={{x:360}} columns={[{key:'name',title:'Имя',dataIndex:'name',sorter:(a,b)=>a.name.localeCompare(b.name)},{key:'city',title:'Город',dataIndex:'city'}]}/>\n}"
+        },
+        {
+          "id": "filters",
+          "code": "import {DataGrid} from '@dreadnought/ui/react';\nconst orders=[{id:34,buyer:'Иван',paid:false},{id:35,buyer:'Иван',paid:true},{id:36,buyer:'Мария',paid:true}];\nexport function DataGridFiltersDemo(){\n return <DataGrid aria-label=\"Заказы\" dataSource={orders} rowKey=\"id\" searchBy={['buyer']} pagination={false}\n filters={[{key:'paid',label:'Статус',options:[{label:'Оплачен',value:'true'},{label:'Ожидает',value:'false'}]}]}\n columns={[{key:'id',title:'№',dataIndex:'id'},{key:'buyer',title:'Клиент',dataIndex:'buyer'},{key:'paid',title:'Статус',render:(_,row)=>row.paid?'Оплачен':'Ожидает'}]}/>\n}"
+        }
+      ],
+      "defaults": {},
+      "propertyDescriptions": {
+        "searchBy": "Названия полей или функция, которая возвращает текст строки.",
+        "filters": "Условия FilterBar. По умолчанию key соответствует полю строки, read позволяет вычислить значение.",
+        "filterBar": "Настройки поиска, начальные условия и обработчик onValueChange.",
+        "actions": "Действия рядом с поиском.",
+        "pagination": "Настройки страниц Table или false.",
+        "renderFilters": "Отрисовка панели с готовыми параметрами.",
+        "renderTable": "Отрисовка таблицы с отфильтрованными данными."
+      }
+    }
+  ],
+  "parts": []
+}

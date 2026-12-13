@@ -1,0 +1,19 @@
+@layer dreadnought {
+  .root,
+  .root > [data-ui='data-grid'] {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--dreadnought-spacing-x4);
+  }
+  .root > [data-ui='data-grid'] > [data-slot='toolbar'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dreadnought-spacing-x3);
+  }
+  .root > [data-ui='data-grid'] > [data-slot='toolbar'] > :first-child {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+}

@@ -1,3 +1,4 @@
+export {DataGridAdapter,type DataGridAdapterProps} from './DataDisplay/DataGrid/DataGridAdapter.tsx';
 export { CascaderAdapter } from './Fields/Cascader/CascaderAdapter.tsx';
 export type { CascaderAdapterProps } from './Fields/Cascader/CascaderAdapter.tsx';
 export type { CascaderOption } from '@dreadnought/core';

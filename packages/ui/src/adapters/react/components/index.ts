@@ -1,3 +1,4 @@
+export * from './DataDisplay/DataGrid/index.ts';
 export * from './Controls/Button/index.ts';
 export * from './Controls/Toolbar/index.ts';
 export * from './Fields/Input/index.ts';

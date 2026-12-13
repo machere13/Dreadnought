@@ -1,3 +1,5 @@
+export * from './DataDisplay/DataGrid/DataGridAdapter.tsx';
+export * from './DataDisplay/DataGrid/useDataGrid.ts';
 export * from './Controls/Button/index.ts';
 export { useInlineEdit } from './editing/useInlineEdit.ts';
 export type { UseInlineEditOptions, UseInlineEditResult } from './editing/inlineEdit.types.ts';

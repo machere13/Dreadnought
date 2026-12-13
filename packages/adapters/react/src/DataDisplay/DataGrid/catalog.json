@@ -1,0 +1,49 @@
+{
+  "id": "component:data-grid",
+  "kind": "component",
+  "name": "DataGrid",
+  "family": "DataDisplay",
+  "description": "Таблица с поиском, фильтрами и выбором строк.",
+  "docsUrl": "/components/datagrid/#datagrid-api",
+  "states": [],
+  "parts": [],
+  "composesWith": [
+    "component:table",
+    "component:filter-bar"
+  ],
+  "constraints": [
+    "Поиск проверяет только поля из searchBy. Фильтры и текст применяются вместе. При смене условий панель запрашивает первую страницу.",
+    "Для серверного поиска задайте processing=\"manual\", передайте filterBar.onValueChange и pagination.total либо pagination={false}. Загрузкой управляет приложение.",
+    "Для выбора строк задайте постоянный rowKey. Сортировку и выделение настраивайте так же, как в Table."
+  ],
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "DataGridAdapter",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import {DataGridAdapter} from '@dreadnought/react/unstyled';\nconst rows=[{id:1,name:'Анна',city:'Пермь'},{id:2,name:'Борис',city:'Казань'},{id:3,name:'Ирина',city:'Пермь'}];\nexport function DataGridAdapterBasicDemo(){\n return <DataGridAdapter aria-label=\"Участники\" dataSource={rows} rowKey=\"id\" searchBy={['name','city']}\n filterBar={{placeholder:'Имя или город'}} rowSelection={{}} pagination={{pageSize:2}}\n scroll={{x:360}} columns={[{key:'name',title:'Имя',dataIndex:'name',sorter:(a,b)=>a.name.localeCompare(b.name)},{key:'city',title:'Город',dataIndex:'city'}]}/>\n}"
+        }
+      ],
+      "defaults": {}
+    },
+    {
+      "id": "react-logic",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/logic",
+      "exportName": "useDataGrid",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import {useDataGrid} from '@dreadnought/react/logic';\nexport function usePeople(){return useDataGrid({dataSource:[{name:'Анна'}],searchBy:['name']});}"
+        }
+      ],
+      "defaults": {}
+    }
+  ]
+}
