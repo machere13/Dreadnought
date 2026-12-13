@@ -13,6 +13,12 @@ export interface AnchoredPopoverOptions {
   arrowPositionProperty?: string;
 }
 
+function showAnchoredPopover(node: HTMLElement, anchor: Element | null) {
+  if (!node.showPopover) return;
+  const source = anchor?.namespaceURI === 'http://www.w3.org/1999/xhtml' ? anchor : undefined;
+  Reflect.apply(node.showPopover, node, source ? [{ source }] : []);
+}
+
 export function useAnchoredPopover(
   open: boolean,
   anchor: RefObject<Element | null>,
@@ -20,6 +26,18 @@ export function useAnchoredPopover(
   anchorElement: Element | null = anchor.current,
   matchAnchorWidth = true,
   tooltip?: AnchoredPopoverOptions,
+) {
+  useAnchoredPopoverInternal(open, anchor, popup, anchorElement, matchAnchorWidth, tooltip);
+}
+
+export function useAnchoredPopoverInternal(
+  open: boolean,
+  anchor: RefObject<Element | null>,
+  popup: RefObject<HTMLElement | null>,
+  anchorElement: Element | null = anchor.current,
+  matchAnchorWidth = true,
+  tooltip?: AnchoredPopoverOptions,
+  onNativeReopen?: () => void,
 ) {
   open = useContext(OverlayVisibilityContext) && open;
   function position() {
@@ -79,15 +97,7 @@ export function useAnchoredPopover(
       return;
     }
     const view = node.ownerDocument.defaultView;
-    if (node.showPopover) {
-      Reflect.apply(
-        node.showPopover,
-        node,
-        anchor.current?.namespaceURI === 'http://www.w3.org/1999/xhtml'
-          ? [{ source: anchor.current }]
-          : [],
-      );
-    }
+    showAnchoredPopover(node, anchor.current);
     const observer = view?.ResizeObserver ? new view.ResizeObserver(position) : undefined;
     if (anchor.current) {
       observer?.observe(anchor.current);
@@ -116,5 +126,19 @@ export function useAnchoredPopover(
     tooltip?.arrowSelector,
     tooltip?.arrowPositionProperty,
   ]);
-  useLayoutEffect(position);
+  useLayoutEffect(() => {
+    const node = popup.current;
+    if (
+      open &&
+      onNativeReopen &&
+      node?.isConnected &&
+      typeof node.showPopover === 'function' &&
+      node.getAttribute('popover') === 'manual' &&
+      !node.matches(':popover-open')
+    ) {
+      showAnchoredPopover(node, anchor.current);
+      onNativeReopen();
+    }
+    position();
+  });
 }

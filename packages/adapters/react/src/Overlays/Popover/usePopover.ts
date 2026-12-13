@@ -2,7 +2,7 @@ import { useCallback, useContext, useId, useLayoutEffect, useRef, useState } fro
 import type { ButtonHTMLAttributes } from 'react';
 import { getDisclosureOpen, getPopoverState } from '@dreadnought/core';
 import type { TooltipPlacement } from '@dreadnought/core';
-import { useAnchoredPopover } from '../../shared/useAnchoredPopover.ts';
+import { useAnchoredPopoverInternal } from '../../shared/useAnchoredPopover.ts';
 import { useDismissableLayer } from '../../shared/useDismissableLayer.ts';
 import { getFocusableElements } from '../../shared/getFocusableElements.ts';
 import { OverlayVisibilityContext } from '../../shared/OverlayVisibilityContext.ts';
@@ -37,6 +37,7 @@ export function usePopover({
   const popup = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef<boolean | undefined>(undefined);
   const focusInside = useRef(false);
+  const lastFocused = useRef<Element | null>(null);
   const state = getPopoverState({
     triggerId: `${id}-trigger`,
     panelId: id,
@@ -51,14 +52,31 @@ export function usePopover({
     anchor.current = element;
     setAnchorElement(element);
   }, []);
-  useAnchoredPopover(state.open, anchor, popup, anchorElement, false, {
-    placement,
-    arrow: arrow !== false,
-    pointAtCenter: typeof arrow === 'object' && arrow.pointAtCenter,
-    autoAdjustOverflow,
-    arrowSelector: '[data-ui="popover-arrow"]',
-    arrowPositionProperty: '--dreadnought-popover-arrow-position',
-  });
+  useAnchoredPopoverInternal(
+    state.open,
+    anchor,
+    popup,
+    anchorElement,
+    false,
+    {
+      placement,
+      arrow: arrow !== false,
+      pointAtCenter: typeof arrow === 'object' && arrow.pointAtCenter,
+      autoAdjustOverflow,
+      arrowSelector: '[data-ui="popover-arrow"]',
+      arrowPositionProperty: '--dreadnought-popover-arrow-position',
+    },
+    recoverFocus,
+  );
+  function recoverFocus() {
+    const node = popup.current;
+    if (!node || !focusInside.current) return;
+    const doc = node.ownerDocument;
+    if (doc.activeElement !== doc.body) return;
+    const items = getFocusableElements(node);
+    const previous = items.find((item) => item === lastFocused.current);
+    (previous ?? items[0] ?? node).focus({ preventScroll: true });
+  }
   function request(next: boolean, returnFocus = false) {
     const options = current.current;
     next = getDisclosureOpen(options.open, next ? 'open' : 'close', { disabled: options.disabled });
@@ -79,6 +97,7 @@ export function usePopover({
     onDismiss: (reason) => request(false, reason === 'escape'),
     onFocusInsideChange: (inside) => {
       focusInside.current = inside;
+      lastFocused.current = inside ? (popup.current?.ownerDocument.activeElement ?? null) : null;
     },
   });
   useLayoutEffect(() => {
@@ -97,6 +116,7 @@ export function usePopover({
       }
       restoreFocus.current = undefined;
       focusInside.current = false;
+      lastFocused.current = null;
     }
   }, [state.open]);
   const triggerProps: PopoverTriggerProps = {

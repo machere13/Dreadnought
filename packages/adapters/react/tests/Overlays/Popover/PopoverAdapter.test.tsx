@@ -239,3 +239,44 @@ it('isolates sibling popovers and cleans up document listeners on unmount', () =
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(change).not.toHaveBeenCalled();
 });
+
+it('restores a native panel dropped by DOM reordering without stealing outside focus', () => {
+  function panel() {
+    return (
+      <>
+        <adapters.PopoverAdapter
+          open
+          content={
+            <>
+              <button>Start</button>
+              <input aria-label="Name" />
+            </>
+          }
+        >
+          {(trigger) => <button {...trigger}>Settings</button>}
+        </adapters.PopoverAdapter>
+        <button>Outside</button>
+      </>
+    );
+  }
+  const { rerender } = render(panel());
+  const dialog = screen.getByRole('dialog');
+  const input = screen.getByRole('textbox');
+  const show = vi.fn();
+  const matches = dialog.matches.bind(dialog);
+  vi.spyOn(dialog, 'matches').mockImplementation((selector) =>
+    selector === ':popover-open' ? false : matches(selector),
+  );
+  Object.defineProperty(dialog, 'showPopover', { value: show, configurable: true });
+
+  act(() => input.focus());
+  act(() => input.blur());
+  rerender(panel());
+  expect(show).toHaveBeenCalledWith({ source: screen.getByRole('button', { name: 'Settings' }) });
+  expect(document.activeElement).toBe(input);
+
+  const outside = screen.getByRole('button', { name: 'Outside' });
+  act(() => outside.focus());
+  rerender(panel());
+  expect(document.activeElement).toBe(outside);
+});
