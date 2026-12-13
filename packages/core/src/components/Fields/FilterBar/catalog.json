@@ -1,0 +1,51 @@
+{
+  "id": "component:filter-bar",
+  "kind": "component",
+  "name": "FilterBar",
+  "family": "Fields",
+  "description": "Панель фильтров с поиском, активными условиями и сбросом для Table и List.",
+  "docsUrl": "/components/filterbar/#filterbar-api",
+  "states": [
+    "active",
+    "disabled"
+  ],
+  "composesWith": [
+    "component:input",
+    "component:select",
+    "component:button",
+    "component:table",
+    "component:list"
+  ],
+  "constraints": [
+    "Задайте уникальные ключи filters. По одному значению на ключ. Поиск и все активные условия применяются одновременно."
+  ],
+  "bindings": [
+    {
+      "id": "core",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getFilterBarItems",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getFilterBarItems } from '@dreadnought/core';\nconst visible = getFilterBarItems(['Анна','Марк'], {query:'ан',filters:{}}, {getSearchText: name=>name});"
+        }
+      ]
+    },
+    {
+      "id": "core-value",
+      "layer": 1,
+      "framework": null,
+      "importPath": "@dreadnought/core",
+      "exportName": "getFilterBarValue",
+      "description": "Изменить строку поиска, выбрать значение, снять условие через null или очистить панель.",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { getFilterBarValue } from '@dreadnought/core';\nconst next = getFilterBarValue({query:'',filters:{}},{type:'filter',key:'city',value:'perm'});"
+        }
+      ]
+    }
+  ]
+}

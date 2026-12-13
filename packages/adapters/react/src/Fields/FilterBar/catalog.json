@@ -1,0 +1,49 @@
+{
+  "componentId": "component:filter-bar",
+  "bindings": [
+    {
+      "id": "react-adapter",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/unstyled",
+      "exportName": "FilterBarAdapter",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { FilterBarAdapter } from '@dreadnought/react/unstyled';\nexport function Example(){return <FilterBarAdapter searchLabel=\"Имя\" filters={[{key:'city',label:'Город',options:[{label:'Пермь',value:'perm'}]}]} />;}"
+        }
+      ],
+      "propertyDescriptions": {
+        "value": "Принятые query и filters. В управляемом режиме обновляйте через onValueChange.",
+        "defaultValue": "Начальные условия для неуправляемой панели.",
+        "onValueChange": "Получает весь следующий набор условий при поиске, выборе и сбросе.",
+        "filters": "Поля с уникальным key, подписью label и списком options из пар value и label.",
+        "searchLabel": "Доступное имя поиска.",
+        "placeholder": "Подсказка в строке поиска.",
+        "resetLabel": "Подпись кнопки очистки всех условий.",
+        "renderAction": "Отрисовка кнопки удаления условия или сброса.",
+        "renderFilter": "Отрисовка списка с готовыми параметрами выбора.",
+        "renderSearch": "Отрисовка поиска. Передайте ref и обработчики полю."
+      },
+      "defaults": {
+        "searchLabel": "Поиск",
+        "resetLabel": "Сбросить",
+        "disabled": false
+      }
+    },
+    {
+      "id": "react-logic",
+      "layer": 2,
+      "framework": "react",
+      "importPath": "@dreadnought/react/logic",
+      "exportName": "useFilterBar",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { useFilterBar } from '@dreadnought/react/logic';\nexport function Example(){const bar=useFilterBar(); return <input aria-label=\"Поиск\" value={bar.value.query} onChange={event=>bar.setQuery(event.currentTarget.value)} />;}"
+        }
+      ],
+      "description": "Возвращает value, active, setQuery, setFilter и reset. Для снятия условия передайте null в setFilter."
+    }
+  ]
+}

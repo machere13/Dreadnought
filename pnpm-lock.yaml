@@ -130,6 +130,9 @@ importers:
 
   examples/react:
     dependencies:
+      '@dreadnought/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@dreadnought/react':
         specifier: workspace:*
         version: link:../../packages/adapters/react

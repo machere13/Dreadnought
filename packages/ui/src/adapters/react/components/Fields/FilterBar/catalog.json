@@ -1,0 +1,18 @@
+{
+  "componentId": "component:filter-bar",
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "FilterBar",
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { useState } from 'react';\nimport { getFilterBarItems } from '@dreadnought/core';\nimport { FilterBar, List, type FilterBarValue } from '@dreadnought/ui/react';\n\nconst files = [\n  { name: 'Макет.fig', kind: 'Дизайн' },\n  { name: 'Макет.pdf', kind: 'Документы' },\n  { name: 'Отчёт.pdf', kind: 'Документы' },\n];\n\nexport function FilterBarListDemo() {\n  const [value, setValue] = useState<FilterBarValue>({ query: '', filters: { kind: 'Документы' } });\n  const visible = getFilterBarItems(files, value, {\n    getSearchText: (file) => file.name,\n    filters: { kind: (file) => file.kind },\n  });\n  return (\n    <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'minmax(0, 1fr)' }}>\n      <FilterBar\n        value={value}\n        onValueChange={setValue}\n        searchLabel=\"Имя файла\"\n        filters={[\n          {\n            key: 'kind',\n            label: 'Тип',\n            options: ['Дизайн', 'Документы'].map((kind) => ({ value: kind, label: kind })),\n          },\n        ]}\n      />\n      <List\n        aria-label=\"Файлы\"\n        items={visible}\n        bordered\n        getKey={(file) => file.name}\n        renderItem={(file) => file.name}\n        renderDescription={(file) => file.kind}\n        emptyContent=\"Нет подходящих файлов\"\n      />\n    </div>\n  );\n}"
+        }
+      ]
+    }
+  ]
+}

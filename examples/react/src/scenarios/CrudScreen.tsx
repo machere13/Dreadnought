@@ -1,5 +1,6 @@
+import { getFilterBarItems, type FilterBarValue } from '@dreadnought/core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Alert, Button, Card, FormField, Input, Select, Table } from '@dreadnought/ui/react';
+import { Alert, Button, Card, FormField, FilterBar, Select, Table } from '@dreadnought/ui/react';
 import { loadParticipants } from './fixtures.ts';
 import type { Dataset, Participant } from './fixtures.ts';
 import { ParticipantActions, ParticipantEditor } from './ParticipantActions.tsx';
@@ -11,7 +12,7 @@ export function CrudScreen({ load = loadParticipants }: { load?: typeof loadPart
   const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<FilterBarValue>({ query: '', filters: {} });
   const [selected, setSelected] = useState<(string | number)[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusAfterDelete = useRef(false);
@@ -40,11 +41,11 @@ export function CrudScreen({ load = loadParticipants }: { load?: typeof loadPart
       heading.current?.focus();
     }
   }, [people]);
-  const filtered = people.filter((person) =>
-    `${person.name} ${person.email} ${person.city}`
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
-  );
+  const filtered = getFilterBarItems(people, filters, {
+    getSearchText: (person) => `${person.name} ${person.email} ${person.city}`,
+    filters: { city: (person) => person.city },
+  });
+  const cities = Array.from(new Set(people.map((person) => person.city)));
   return (
     <div className={styles.screen}>
       <header className={styles.heading}>
@@ -65,17 +66,19 @@ export function CrudScreen({ load = loadParticipants }: { load?: typeof loadPart
       </header>
       <Card>
         <div className={styles.filters}>
-          <FormField label="Поиск участников">
-            {(control) => (
-              <Input
-                {...control}
-                type="search"
-                value={query}
-                placeholder="Имя, email или город"
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            )}
-          </FormField>
+          <FilterBar
+            searchLabel="Поиск участников"
+            placeholder="Имя, email или город"
+            value={filters}
+            onValueChange={setFilters}
+            filters={[
+              {
+                key: 'city',
+                label: 'Город участника',
+                options: cities.map((city) => ({ label: city, value: city })),
+              },
+            ]}
+          />
           <FormField label="Набор данных">
             {(control) => (
               <Select

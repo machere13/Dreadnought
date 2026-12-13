@@ -1,0 +1,35 @@
+@layer dreadnought {
+  .root {
+    min-width: 0;
+  }
+  .root > [data-slot='controls'],
+  .root > [data-slot='active'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dreadnought-spacing-x2);
+    align-items: center;
+  }
+  .root > [data-slot='active'] {
+    margin-block-start: var(--dreadnought-spacing-x2);
+  }
+  .root > [data-slot='controls'] > [data-slot='search'] {
+    flex: 2 1 14rem;
+    min-width: 0;
+  }
+  .root > [data-slot='controls'] > [data-slot='filter'] {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+  .root > [data-slot='controls'] > div > :is([data-ui='input'], [data-ui='select']) {
+    width: 100%;
+  }
+  .root > [data-slot='active'] > div {
+    max-width: 100%;
+  }
+  .root > div > button,
+  .root > [data-slot='active'] button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,11 +1,11 @@
+import { getFilterBarItems, type FilterBarValue } from '@dreadnought/core';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Breadcrumb,
   Button,
   Card,
   Dropdown,
-  FormField,
-  Input,
+  FilterBar,
   Splitter,
   Table,
   Tree,
@@ -19,7 +19,7 @@ export function FileManagerScreen() {
   const [folder, setFolder] = useState('root');
   const [files, setFiles] = useState(initialFiles);
   const [expanded, setExpanded] = useState(['root', 'docs']);
-  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<FilterBarValue>({ query: '', filters: {} });
   const [selected, setSelected] = useState<string | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const [message, setMessage] = useState('');
@@ -47,7 +47,7 @@ export function FileManagerScreen() {
     focusContent.current = focus;
     setFolder(id);
     setSelected(null);
-    setQuery('');
+    setFilters({ query: '', filters: {} });
     setMenu(null);
     setMessage('');
   }
@@ -62,7 +62,7 @@ export function FileManagerScreen() {
     const id = `copy-${sequence.current++}`;
     setFiles((current) => [...current, { ...entry, id, name: copyName(entry, current) }]);
     setSelected(id);
-    setQuery('');
+    setFilters({ query: '', filters: {} });
     setMessage('Копия файла создана');
   }
   const path = folderPath(folder);
@@ -70,9 +70,10 @@ export function FileManagerScreen() {
     ...folderChildren(path[path.length - 1]),
     ...files.filter((file) => file.parent === folder),
   ];
-  const filtered = entries.filter((entry) =>
-    entry.name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const filtered = getFilterBarItems(entries, filters, {
+    getSearchText: (entry) => entry.name,
+    filters: { kind: (entry) => entry.kind },
+  });
   const preview = files.find((file) => file.id === selected);
   return (
     <div className={common.screen}>
@@ -127,17 +128,22 @@ export function FileManagerScreen() {
             <h2 ref={heading} tabIndex={-1} className={styles.paneTitle}>
               {path[path.length - 1].name}
             </h2>
-            <FormField label="Поиск файлов">
-              {(control) => (
-                <Input
-                  {...control}
-                  type="search"
-                  value={query}
-                  placeholder="Имя в текущей папке"
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-              )}
-            </FormField>
+            <FilterBar
+              searchLabel="Поиск файлов"
+              placeholder="Имя в текущей папке"
+              value={filters}
+              onValueChange={setFilters}
+              filters={[
+                {
+                  key: 'kind',
+                  label: 'Тип объекта',
+                  options: [
+                    { value: 'file', label: 'Файлы' },
+                    { value: 'folder', label: 'Папки' },
+                  ],
+                },
+              ]}
+            />
             <Table
               aria-label="Список файлов"
               bordered

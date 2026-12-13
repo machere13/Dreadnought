@@ -8,6 +8,7 @@ export { useCollectionReorder } from './collections/useCollectionReorder.ts';
 export type { UseCollectionReorderResult } from './collections/useCollectionReorder.ts';
 export type { UseCollectionReorderOptions, ReorderTarget, ReorderElementProps } from './collections/collectionReorder.types.ts';
 export * from './Fields/Input/index.ts';
+export * from './Fields/FilterBar/index.ts';
 export * from './Fields/TextArea/index.ts';
 export * from './Fields/MarkdownEditor/index.ts';
 export * from './DataDisplay/Badge/index.ts';

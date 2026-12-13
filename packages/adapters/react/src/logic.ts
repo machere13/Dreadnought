@@ -1,3 +1,6 @@
+export {useFilterBar} from './Fields/FilterBar/useFilterBar.ts';
+export type {UseFilterBarOptions} from './Fields/FilterBar/useFilterBar.ts';
+export type {FilterBarValue} from '@dreadnought/core';
 export { useButton } from './Controls/Button/useButton.ts';
 export { useInlineEdit } from './editing/useInlineEdit.ts';
 export type { UseInlineEditOptions, UseInlineEditResult } from './editing/inlineEdit.types.ts';

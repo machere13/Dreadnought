@@ -8,6 +8,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@dreadnought/core": "workspace:*",
     "@dreadnought/react": "workspace:*",
     "@dreadnought/themes": "workspace:*",
     "@dreadnought/ui": "workspace:*",
