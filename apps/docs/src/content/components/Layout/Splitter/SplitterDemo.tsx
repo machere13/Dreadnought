@@ -3,21 +3,27 @@ import { Splitter } from '@dreadnought/ui/react';
 export function SplitterDemo() {
   return (
     <Splitter
-      style={{ height: 240 }}
-      defaultSize={200}
-      minSize={120}
-      minSecondarySize={140}
+      style={{ height: 200 }}
+      slotProps={{
+        primary: { style: { padding: 8 } },
+        secondary: { style: { padding: 8 } },
+      }}
+      defaultSize={104}
+      minSize={72}
+      minSecondarySize={88}
       maxSize={360}
       primary={
         <>
-          <h3>Папки</h3>
-          <p>Проекты, документы и архив.</p>
+          <strong>Папки</strong>
+          <p>Планы</p>
+          <p>Архив</p>
         </>
       }
       secondary={
         <>
-          <h3>Документ</h3>
-          <p>Потяните границу или выделите её клавишей Tab и используйте стрелки.</p>
+          <strong>Планы</strong>
+          <p>План на май</p>
+          <p>План на июнь</p>
         </>
       }
     />

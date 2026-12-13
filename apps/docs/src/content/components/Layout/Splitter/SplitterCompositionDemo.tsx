@@ -1,18 +1,18 @@
 import { useSplitter } from '@dreadnought/react/logic';
 
 export function SplitterCompositionDemo() {
-  const splitter = useSplitter({ defaultSize: 180, minSize: 100, minSecondarySize: 100 });
+  const splitter = useSplitter({ defaultSize: 104, minSize: 72, minSecondarySize: 88 });
   return (
     <div {...splitter.getRootProps({ style: { height: 200 } })}>
-      <section {...splitter.getPrimaryProps({ style: { padding: 16 } })}>Навигация</section>
+      <section {...splitter.getPrimaryProps({ style: { padding: 8 } })}>Меню</section>
       <div
         {...splitter.getSeparatorProps({
           'aria-label': 'Ширина навигации',
           style: { background: '#666' },
         })}
       />
-      <article {...splitter.getSecondaryProps({ style: { padding: 16 } })}>
-        Свой контент с готовым поведением границы.
+      <article {...splitter.getSecondaryProps({ style: { padding: 8 } })}>
+        Текст статьи
       </article>
     </div>
   );
