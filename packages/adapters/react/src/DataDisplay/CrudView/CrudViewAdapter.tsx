@@ -23,6 +23,8 @@ export type CrudViewAdapterProps<T extends object> = UseCrudViewOptions<T> & {
   renderDialog?: (props: { title: string; content: ReactNode; onClose: () => void }) => ReactNode;
   controls?: {
     Button?: typeof ButtonAdapter;
+    RowButton?: typeof ButtonAdapter;
+    CancelButton?: typeof ButtonAdapter;
     Field?: typeof FormFieldAdapter;
     Input?: ComponentType<InputAdapterProps>;
     Form?: typeof FormAdapter;
@@ -34,6 +36,8 @@ export function CrudViewAdapter<T extends object>(props: CrudViewAdapterProps<T>
     props;
   const {
     Button = ButtonAdapter,
+    RowButton = Button,
+    CancelButton = Button,
     Field = FormFieldAdapter,
     Input = InputAdapter,
     Form = FormAdapter,
@@ -64,20 +68,20 @@ export function CrudViewAdapter<T extends object>(props: CrudViewAdapterProps<T>
     title: 'Действия',
     render: (_, record) => (
       <div data-slot="commands">
-        <Button
+        <RowButton
           type="button"
           aria-label={'Изменить ' + getLabel(record)}
           onClick={() => model.edit(record)}
         >
           Изменить
-        </Button>
-        <Button
+        </RowButton>
+        <RowButton
           type="button"
           aria-label={'Удалить ' + getLabel(record)}
           onClick={() => model.remove(record)}
         >
           Удалить
-        </Button>
+        </RowButton>
       </div>
     ),
   };
@@ -136,9 +140,9 @@ export function CrudViewAdapter<T extends object>(props: CrudViewAdapterProps<T>
       )}
       {model.error && <div role="alert">{model.error}</div>}
       <div data-slot="commands">
-        <Button type="button" onClick={model.cancel}>
+        <CancelButton type="button" onClick={model.cancel}>
           Отмена
-        </Button>
+        </CancelButton>
         <Button type="submit" disabled={saving}>
           {deleting ? 'Удалить' : 'Сохранить'}
         </Button>

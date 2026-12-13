@@ -11,6 +11,10 @@
     flex-wrap: wrap;
     gap: var(--dreadnought-spacing-x2);
   }
+  .root [data-ui='data-grid'] [data-slot='commands'] {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
   .editor [data-slot='commands'] {
     justify-content: flex-end;
   }
