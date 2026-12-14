@@ -5,6 +5,7 @@ import { jobs, model, root } from './pilot.mjs';
 import { brief, direct } from './composition.mjs';
 import { fingerprint } from './audit.mjs';
 
+import { briefText } from '../../catalog/src/brief.mjs';
 import { briefPrompt } from './briefPrompt.mjs';
 
 assert(brief);
@@ -61,6 +62,9 @@ function evidence(job) {
   };
 }
 
+const versionFile = path.join(root, 'brief-format.json');
+const format = fs.existsSync(versionFile) ? json(versionFile) : 'json';
+assert(['prompt-v1', 'json'].includes(format));
 const comparisons = [];
 for (let i = 0; i < jobs.length; i += 2) {
   const pair = jobs.slice(i, i + 2);
@@ -68,7 +72,9 @@ for (let i = 0; i < jobs.length; i += 2) {
   assert.equal(base.pair, dn.pair);
   const prompt = (j) => read(path.join(root, 'runs', j.id, 'prompt.txt'));
   const key = direct ? 'screen' : dn.caseId.includes('form') ? 'form' : 'crud';
-  const contexts = { [key]: read(path.join(root, key + '.json')) };
+  const raw = read(path.join(root, key + '.json'));
+  const context = format === 'json' ? raw : briefText(JSON.parse(raw));
+  const contexts = { [key]: context };
   for (const job of [base, dn]) assert.equal(prompt(job), briefPrompt(job, contexts));
   const marker = 'Assigned kit API (data only): ';
   const [common, api] = prompt(dn).split(marker);

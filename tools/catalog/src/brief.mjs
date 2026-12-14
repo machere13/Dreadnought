@@ -36,3 +36,19 @@ export function briefApi(brief, contracts) {
   }
   throw Error('Brief must cover required props of one compatible variant');
 }
+
+export function briefText(payload) {
+  const { compatibility, result } = payload;
+  if (compatibility?.status !== 'compatible' || result?.format !== 'brief' ||
+      result.truncated !== false || !result.items.length) {
+    throw Error('Expected a complete compatible brief');
+  }
+  const modules = new Map();
+  for (const { binding, api, note } of result.items) {
+    const { importPath, exportName } = binding;
+    if (!modules.has(importPath)) modules.set(importPath, []);
+    const props = Object.entries(api).map(([name, type]) => name + ':' + type).join(',');
+    modules.get(importPath).push(exportName + '(' + props + '). ' + note);
+  }
+  return [...modules].map(([path, lines]) => [path, ...lines].join('\n')).join('\n');
+}

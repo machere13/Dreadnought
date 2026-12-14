@@ -250,6 +250,16 @@ describe('generated catalog over MCP', () => {
       expect(compatibility.status).toBe('compatible');
       expect(result.apiCoverage).toBe('brief');
       expect(result.truncated).toBe(false);
+      const prompt = await client.callTool({name:'dreadnought_context', arguments:{...args, format:'prompt'}});
+      expect(prompt.isError).toBeFalsy();
+      expect(prompt.structuredContent).toBeUndefined();
+      const text = (prompt.content[0] as {text:string}).text;
+      expect(text.split('@dreadnought/ui/react')).toHaveLength(2);
+      expect(text).toContain('CrudView(');
+      expect(text).toContain('Button(');
+      expect(text).toContain('AbortSignal');
+      expect(text).not.toContain('catalogRevision');
+      expect(Buffer.byteLength(text)).toBeLessThan(Buffer.byteLength(JSON.stringify(reply.structuredContent)));
       expect(result.items[0].api.onSave).toContain('AbortSignal');
       expect(result.items[0].api['actions?']).toContain('reload');
       expect(result.items[1].api['type?']).toContain('submit');

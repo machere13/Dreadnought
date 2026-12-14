@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { jobs, root, model, minimalFlags, compactFlags } from './pilot.mjs';
 import { brief, direct } from './composition.mjs';
 
+import { briefText } from '../../catalog/src/brief.mjs';
 import { briefPrompt } from './briefPrompt.mjs';
 
 async function contexts(project) {
@@ -38,8 +39,8 @@ async function contexts(project) {
         result.result.truncated
       )
         throw Error(reply.content[0].text);
-      data[key] = reply.content[0].text;
-      fs.writeFileSync(path.join(root, key + '.json'), data[key]);
+      data[key] = briefText(result);
+      fs.writeFileSync(path.join(root, key + '.json'), reply.content[0].text);
     }
     return data;
   } finally {
@@ -114,6 +115,7 @@ if (!process.argv[2]) throw Error('Expected consumer project path');
 fs.writeFileSync(path.join(root, 'profile.json'), JSON.stringify(process.env.P13_PROFILE), {
   flag: 'wx',
 });
+fs.writeFileSync(path.join(root, 'brief-format.json'), JSON.stringify('prompt-v1'), { flag: 'wx' });
 const contextsByTask = await contexts(path.resolve(process.argv[2]));
 const file = path.join(root, 'generation.txt');
 fs.writeFileSync(
