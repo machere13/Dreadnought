@@ -64,3 +64,11 @@
   input[data-slot='control']:not([type='search']) {
   padding: 0;
 }
+
+[data-dreadnought-surface='light'] [data-ui='filter-bar'] [data-ui='select'] {
+  flex-wrap: nowrap;
+}
+
+[data-dreadnought-surface='light'] [data-ui='crud-view'] [data-slot='commands'] {
+  --dreadnought-button-ghosted-fg: #345681;
+}

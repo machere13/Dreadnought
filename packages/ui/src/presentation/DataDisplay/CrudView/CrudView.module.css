@@ -18,6 +18,13 @@
     flex-wrap: nowrap;
     width: max-content;
   }
+  .root [data-ui='data-grid'] [data-slot='commands'] > [data-ui='button'] {
+    font-weight: 500;
+    padding-inline: var(--dreadnought-spacing-x2);
+  }
+  .root [data-ui='data-grid'] > [data-slot='toolbar'] > [data-ui='button'] ~ [data-ui='button'] {
+    font-weight: 500;
+  }
   .editor [data-slot='commands'] {
     justify-content: flex-end;
   }
@@ -33,6 +40,15 @@
       flex-basis: 100%;
     }
     .root [data-ui='filter-bar'] [data-slot='controls'] > [data-slot='search'] {
+      flex-basis: 8rem;
+    }
+    .root
+      [data-ui='filter-bar']
+      [data-slot='controls']:has(> [data-slot='filter'])
+      > [data-slot='search'] {
+      flex-basis: 100%;
+    }
+    .root [data-ui='filter-bar'] [data-slot='controls'] > [data-slot='filter'] {
       flex-basis: 8rem;
     }
     .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] [data-ui='button'] {

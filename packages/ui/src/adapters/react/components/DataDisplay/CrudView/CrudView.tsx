@@ -8,7 +8,7 @@ import { DataGrid } from '../DataGrid/index.ts';
 import styles from '#presentation/DataDisplay/CrudView/CrudView.module.css';
 
 function RowButton(props: ButtonProps) {
-  return <Button {...props} variant="secondary" size="compact" />;
+  return <Button {...props} variant="ghosted" size="compact" />;
 }
 function CancelButton(props: ButtonProps) {
   return <Button {...props} variant="outlined" />;
