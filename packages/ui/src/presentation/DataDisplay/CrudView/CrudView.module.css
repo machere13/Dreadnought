@@ -1,8 +1,11 @@
 @layer dreadnought {
   .root {
     min-width: 0;
+    container-type: inline-size;
+    font-family: var(--dreadnought-font-family-ui);
   }
   .root h2 {
+    font: 650 var(--dreadnought-font-size-h4) / 1.25 var(--dreadnought-font-family-ui);
     margin: 0 0 var(--dreadnought-spacing-x4);
   }
   .root [data-slot='commands'],
@@ -17,6 +20,28 @@
   }
   .editor [data-slot='commands'] {
     justify-content: flex-end;
+  }
+  @container (max-width: 32rem) {
+    .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] {
+      gap: var(--dreadnought-spacing-x2);
+    }
+    .root
+      [data-ui='crud-view']
+      [data-ui='data-grid']
+      > [data-slot='toolbar']
+      > [data-ui='filter-bar'] {
+      flex-basis: 100%;
+    }
+    .root [data-ui='filter-bar'] [data-slot='controls'] > [data-slot='search'] {
+      flex-basis: 8rem;
+    }
+    .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] [data-ui='button'] {
+      padding-inline: var(--dreadnought-spacing-x3);
+      font-size: 0.875rem;
+    }
+    .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] > [data-ui='button'] {
+      flex: 1 1 auto;
+    }
   }
   .editor form {
     display: grid;

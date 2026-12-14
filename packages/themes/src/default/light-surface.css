@@ -1,0 +1,60 @@
+[data-dreadnought-surface='light'] {
+  color-scheme: light;
+  --dreadnought-control-filled-bg: #f1f5fb;
+  --dreadnought-input-bg: #fff;
+  --dreadnought-input-text: #192941;
+  --dreadnought-input-placeholder-text: #58677e;
+  --dreadnought-input-border-default: #79889e;
+  --dreadnought-input-border-focus: #1759cf;
+  --dreadnought-input-border-invalid: #b42318;
+  --dreadnought-input-border-invalid-focus: #921d15;
+  --dreadnought-checkbox-bg: var(--dreadnought-input-bg);
+  --dreadnought-checkbox-border: var(--dreadnought-input-border-default);
+  --dreadnought-checkbox-text: var(--dreadnought-input-text);
+  --dreadnought-checkbox-checked-bg: #1759cf;
+  --dreadnought-checkbox-checked-text: #fff;
+  --dreadnought-checkbox-focus: var(--dreadnought-input-border-focus);
+  --dreadnought-checkbox-invalid: var(--dreadnought-input-border-invalid);
+  --dreadnought-form-help-color: #495c76;
+  --dreadnought-form-error-color: #b42318;
+  --dreadnought-select-bg: var(--dreadnought-input-bg);
+  --dreadnought-select-text: var(--dreadnought-input-text);
+  --dreadnought-select-placeholder: var(--dreadnought-input-placeholder-text);
+  --dreadnought-select-border: var(--dreadnought-input-border-default);
+  --dreadnought-select-focus: var(--dreadnought-input-border-focus);
+  --dreadnought-select-invalid: var(--dreadnought-input-border-invalid);
+  --dreadnought-select-popup-bg: rgb(255 255 255 / 96%);
+  --dreadnought-select-group-text: #495c76;
+  --dreadnought-select-tag-bg: #e4ecfa;
+  --dreadnought-select-hover: #f0f5ff;
+  --dreadnought-select-selected: #dce9ff;
+  --dreadnought-card-bg: #fff;
+  --dreadnought-card-border: #d4ddeb;
+  --dreadnought-card-text: #192941;
+  --dreadnought-modal-bg: var(--dreadnought-card-bg);
+  --dreadnought-modal-border: var(--dreadnought-card-border);
+  --dreadnought-modal-text: var(--dreadnought-card-text);
+  --dreadnought-table-bg: #fff;
+  --dreadnought-table-text: #192941;
+  --dreadnought-table-header-text: #344969;
+  --dreadnought-table-header-bg: #f1f5fb;
+  --dreadnought-table-border: #d4ddeb;
+  --dreadnought-table-row-bg-hover: #f6f9ff;
+  --dreadnought-table-row-bg-selected: #eaf1ff;
+  --dreadnought-table-row-bg-selected-hover: #dce9ff;
+  --dreadnought-table-control-bg: #fff;
+  --dreadnought-table-control-text: #192941;
+}
+
+[data-dreadnought-surface='light']
+  :is([data-ui='input'], [data-ui='select'])
+  input[data-slot='control'] {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  outline: none;
+}

@@ -20,7 +20,7 @@ Use dreadnought_context with layer 3 and framework react. Check compatibility.st
 
 Patch existing screens locally. Keep working controls, styles, state ownership and unrelated code. Return only edits when the caller provides a patch format. For new screens use ready components and avoid duplicating their state, validation or focus logic. Persist server changes explicitly. A controlled callback requests a parent update.
 
-Use public tokens. On light surfaces check primary and secondary action contrast, including disabled states. Verify the installed themes package exports buttons-on-light.css before importing it. Keep styling scoped to the container.
+Use public tokens. On light surfaces check primary and secondary action contrast, including disabled states. With a supporting default theme, set data-dreadnought-surface="light" on the container for light tables, dialogs, forms and buttons. Keep global form styles off nested controls. Check the installed theme before relying on this scope.
 
 Verify behavior, errors, focus, keyboard and narrow layout. For Select alignment, scrolling tables and dialog edge cases see [interaction checks](references/interaction.md). Reuse completed checks for unchanged inputs. Read only failing log fragments. Do not start benchmarks during ordinary UI work.
 

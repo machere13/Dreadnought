@@ -285,7 +285,11 @@ describe('default theme', () => {
           (component) => `@import './components/${family}/${component}/index.css';`,
         ),
     );
-    expect(imports.slice(3).sort()).toEqual(componentImports.sort());
+    expect(imports.slice(3, -2).sort()).toEqual(componentImports.sort());
+    expect(imports.slice(-2)).toEqual([
+      "@import './buttons-on-light.css';",
+      "@import './light-surface.css';",
+    ]);
     for (const file of ['colors', 'spacing', 'sizing', 'typography', 'effects', 'motion']) {
       expect(css('tokens/global/index.css')).toContain(`@import './${file}.tokens.css'`);
     }

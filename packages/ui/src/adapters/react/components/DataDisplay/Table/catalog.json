@@ -19,7 +19,7 @@
           "rowSelection",
           "loading"
         ],
-        "note": "Columns: {key,title,dataIndex,render?:(value,record,index)=>ReactNode}. Use a stable rowKey, pagination:false to show all rows and rowSelection:{} for checkboxes."
+        "note": "Columns: {key,title,dataIndex,render?:(value,record,index)=>ReactNode}. Stable rowKey, pagination:false, rowSelection:{} enables checkboxes. On light pages set data-dreadnought-surface=\"light\" on container."
       },
       "description": "Таблица данных с сортировкой, фильтрацией, выбором строк и пагинацией; поддерживает также составную разметку.",
       "propertyDescriptions": {

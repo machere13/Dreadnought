@@ -1,5 +1,7 @@
 @layer dreadnought {
   .input {
+    min-width: 0;
+    max-width: 100%;
     transition: border-color var(--dreadnought-motion-duration-fast)
       var(--dreadnought-motion-easing-state);
     display: inline-flex;
@@ -22,7 +24,10 @@
   }
 
   .input.filled {
-    --dreadnought-input-bg: var(--dreadnought-color-surface-subtle);
+    --dreadnought-input-bg: var(
+      --dreadnought-control-filled-bg,
+      var(--dreadnought-color-surface-subtle)
+    );
     border-color: transparent;
   }
 
@@ -36,13 +41,13 @@
   }
 
   .input [data-slot='control'] {
-    flex: 1;
     min-width: 0;
     padding: 0;
     border: none;
     outline: none;
     background: transparent;
     color: inherit;
+    flex: 1;
     font: inherit;
     letter-spacing: inherit;
     text-transform: inherit;
@@ -150,6 +155,8 @@
 
   .input:focus-within:not([data-invalid]) {
     border-color: var(--dreadnought-input-border-focus);
+    outline: 2px solid var(--dreadnought-input-border-focus);
+    outline-offset: 2px;
   }
 
   .input[data-invalid] {
@@ -158,6 +165,8 @@
 
   .input[data-invalid]:focus-within:not([data-disabled]) {
     border-color: var(--dreadnought-input-border-invalid-focus);
+    outline: 2px solid var(--dreadnought-input-border-invalid-focus);
+    outline-offset: 2px;
   }
 
   .input[data-disabled] {

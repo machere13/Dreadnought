@@ -173,16 +173,50 @@ describe('default dark theme contrast', () => {
   });
 });
 
+function lightColor(palette: Map<string, string>, name: string, depth = 0): number[] {
+  const value = palette.get('--dreadnought-' + name);
+  if (!value || depth > palette.size) throw Error('Invalid override ' + name);
+  const reference = value.match(/^var\(--dreadnought-([\w-]+)\)$/);
+  if (reference) return lightColor(palette, reference[1], depth + 1);
+  if (!/^#([\da-f]{3}|[\da-f]{6})$/i.test(value)) throw Error('Invalid hex ' + name);
+  const hex = value.length === 4 ? value.slice(1).replace(/./g, '$&$&') : value.slice(1);
+  return [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+}
+
+describe('light surfaces', () => {
+  const palette = declarations('../light-surface.css');
+  it.each([
+    ['input-text', 'input-bg'],
+    ['checkbox-checked-text', 'checkbox-checked-bg'],
+    ['input-text', 'control-filled-bg'],
+    ['select-text', 'control-filled-bg'],
+    ['input-placeholder-text', 'input-bg'],
+    ['select-placeholder', 'select-bg'],
+    ['select-text', 'select-selected'],
+    ['table-text', 'table-row-bg-selected'],
+    ['table-header-text', 'table-header-bg'],
+    ['modal-text', 'modal-bg'],
+    ['form-error-color', 'card-bg'],
+  ])('keeps %s readable on %s', (text, background) => {
+    expect(
+      ratio(lightColor(palette, text), lightColor(palette, background)),
+    ).toBeGreaterThanOrEqual(4.5);
+  });
+  it('distinguishes the field boundary and focus ring', () => {
+    for (const token of ['input-border-default', 'input-border-focus']) {
+      expect(
+        ratio(lightColor(palette, token), lightColor(palette, 'input-bg')),
+      ).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
 describe('buttons on light surfaces', () => {
   const palette = declarations('../buttons-on-light.css');
   const white = [255, 255, 255];
   function rgb(key: string) {
-    const token = '--dreadnought-button-' + key;
-    const value = palette.get(token);
-    if (!value || !tokens.has(token) || !/^#([\da-f]{3}|[\da-f]{6})$/i.test(value))
-      throw Error('Invalid override ' + token);
-    const hex = value.length === 4 ? value.slice(1).replace(/./g, '$&$&') : value.slice(1);
-    return [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+    expect(tokens.has('--dreadnought-button-' + key)).toBe(true);
+    return lightColor(palette, 'button-' + key);
   }
   it.each(['primary', 'secondary', 'outlined', 'ghosted'])(
     'keeps %s labels readable',

@@ -29,7 +29,7 @@
     );
   }
   .root.filled {
-    background: var(--dreadnought-color-surface-subtle);
+    background: var(--dreadnought-control-filled-bg, var(--dreadnought-color-surface-subtle));
     border-color: transparent;
   }
   .root.borderless {
@@ -37,13 +37,13 @@
     border-color: transparent;
   }
   .root [data-slot='control'] {
-    width: 100%;
     min-width: 0;
     padding: 0;
     border: none;
     outline: none;
     background: transparent;
     color: inherit;
+    width: 100%;
     font: inherit;
     cursor: inherit;
     text-overflow: ellipsis;
@@ -97,6 +97,10 @@
   }
   .root:not([data-disabled]):where(:hover, :focus-within, [data-open]) {
     border-color: var(--dreadnought-select-focus);
+  }
+  .root:focus-within:not([data-disabled]) {
+    outline: 2px solid var(--dreadnought-select-focus);
+    outline-offset: 2px;
   }
   .root[data-invalid] {
     border-color: var(--dreadnought-select-invalid);

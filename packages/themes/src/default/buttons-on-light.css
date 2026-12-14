@@ -1,4 +1,5 @@
-[data-dreadnought-buttons='light'] {
+[data-dreadnought-buttons='light'],
+[data-dreadnought-surface='light'] {
   --dreadnought-button-primary-bg: #1759cf;
   --dreadnought-button-primary-fg: #fff;
   --dreadnought-button-primary-bg-hover: #1147ac;
