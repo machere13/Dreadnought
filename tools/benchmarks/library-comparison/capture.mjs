@@ -46,7 +46,7 @@ try {
         });
       };
       await p.goto(pathToFileURL(path.join(dir, 'index.html')).href);
-      const id = (name) => control(p, name);
+      const id = (name) => (form ? p.getByTestId(name) : control(p, name));
       if (form) {
         await shot('reset');
         await id('team').selectOption('dev');

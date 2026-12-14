@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
-import { composition } from './composition.mjs';
+import { batch, composition } from './composition.mjs';
 import { usesDialog } from './audit.mjs';
 process.env.P13_ROOT ??= os.tmpdir();
 const { jobs, prompt } = await import('./pilot.mjs');
@@ -41,7 +41,7 @@ test('a button import alone does not qualify as a library dialog', () => {
 
 test(
   'composition pair gets identical requirements, fixtures and one assigned API',
-  { skip: !composition },
+  { skip: !composition || batch },
   () => {
     assert.equal(jobs.length, 2);
     const [first, second] = jobs;
@@ -61,5 +61,77 @@ test(
         ['@dreadnought/ui/react'],
       ),
     );
+  },
+);
+
+test(
+  'batch generates one response per kit for the same two independent modules',
+  { skip: !batch },
+  async () => {
+    const { batches, splitBatch, batchPrompt, separator } = await import('./pilot.mjs');
+    const pair = batches();
+    assert.equal(pair.length, 2);
+    for (const { items } of pair) {
+      assert.deepEqual(
+        items.map((x) => x.caseId),
+        ['crud.create', 'dependent-form.modify'],
+      );
+      for (const item of items) assert(batchPrompt(items).includes(item.task));
+    }
+    assert.deepEqual(splitBatch('one\n' + separator + '\ntwo'), ['one', 'two']);
+    assert.throws(() => splitBatch('one'));
+    assert.throws(() => splitBatch('one\n' + separator + '\n'));
+  },
+);
+
+test(
+  'batch evidence binds both modules and token counts to one response',
+  { skip: !batch },
+  async (t) => {
+    const { batches, verifyBatch, batchPrompt, model, separator } = await import('./pilot.mjs');
+    const { createHash } = await import('node:crypto');
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'p13-evidence-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const job = batches()[0];
+    const dir = path.join(root, job.id);
+    const input = batchPrompt(job.items);
+    const usage = { input_tokens: 100, output_tokens: 10 };
+    const data = {
+      id: job.id,
+      model,
+      usage,
+      valid: true,
+      ms: 500,
+      sha: createHash('sha256').update(input).digest('hex'),
+    };
+    fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(dir, 'prompt.txt'), input);
+    const events = [
+      {
+        type: 'item.completed',
+        item: { type: 'agent_message', text: ['crud', separator, 'form'].join('\n') },
+      },
+      { type: 'turn.completed', usage },
+    ];
+    fs.writeFileSync(
+      path.join(dir, 'events.jsonl'),
+      events.map((x) => JSON.stringify(x)).join('\n'),
+    );
+    job.items.forEach((item, i) => {
+      const child = path.join(root, item.id);
+      fs.mkdirSync(child);
+      fs.writeFileSync(path.join(child, 'App.jsx'), i ? 'form' : 'crud');
+      fs.writeFileSync(path.join(child, 'prompt.txt'), input);
+      fs.writeFileSync(
+        path.join(child, 'usage.json'),
+        JSON.stringify({ parent: job.id, valid: true }),
+      );
+    });
+    verifyBatch(dir, job, data);
+    assert.throws(() => verifyBatch(dir, job, { ...data, usage: { ...usage, input_tokens: 0 } }));
+    fs.writeFileSync(path.join(root, job.items[1].id, 'App.jsx'), 'changed');
+    assert.throws(() => verifyBatch(dir, job, data));
   },
 );

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 export async function inspect(p, form, shot) {
   p.setDefaultTimeout(3000);
-  const t = (id) => control(p, id);
+  const t = (id) => (form ? p.getByTestId(id) : control(p, id));
   const has = async (id) => t(id).waitFor({ state: 'visible' });
   const gone = async (id) => t(id).waitFor({ state: 'hidden', timeout: 1100 });
   async function key(id) {

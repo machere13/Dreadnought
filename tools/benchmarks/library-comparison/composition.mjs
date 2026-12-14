@@ -1,4 +1,5 @@
-export const composition = process.env.P13_PROFILE === 'composition';
+export const batch = process.env.P13_PROFILE === 'batch';
+export const composition = batch || process.env.P13_PROFILE === 'composition';
 
 const api = {
   mui: '@mui/material: Table, TableHead, TableBody, TableRow, TableCell, TableSortLabel(active,direction,onClick), TableContainer, Checkbox, TextField(name,required,type,value,onChange,slotProps), Dialog(open,onClose), DialogTitle, DialogContent, DialogActions, Button(type,onClick,disabled), Alert, Paper, Stack. All public exports available. No icons package.',

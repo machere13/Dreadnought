@@ -1,0 +1,96 @@
+[
+  {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "library": "mui",
+      "input": 12277,
+      "cache": 8832,
+      "output": 4722,
+      "tokens": 16999,
+      "generation": 119.894,
+      "checks": 167.224,
+      "seconds": 287.118,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 95.81,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 71.414,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "library": "dreadnought",
+      "input": 12331,
+      "cache": 8832,
+      "output": 3113,
+      "tokens": 15444,
+      "generation": 75.549,
+      "checks": 86.134,
+      "seconds": 161.683,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 72.57,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 13.564,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "tokenSaving": 9.1,
+    "timeSaving": 43.7
+  }
+]
