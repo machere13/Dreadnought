@@ -1,0 +1,127 @@
+import { Client } from '@modelcontextprotocol/client';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { jobs, root, model, minimalFlags, compactFlags } from './pilot.mjs';
+import { brief, direct } from './composition.mjs';
+
+import { briefPrompt } from './briefPrompt.mjs';
+
+async function contexts(project) {
+  const client = new Client({ name: 'brief-comparison', version: '1' });
+  const server = fileURLToPath(new URL('../../catalog/src/mcp.mjs', import.meta.url));
+  const args = [
+    server,
+    '--catalog',
+    path.join(project, '.dreadnought/catalog.json'),
+    '--project',
+    project,
+  ];
+  try {
+    await client.connect(new StdioClientTransport({ command: process.execPath, args }));
+    const data = {};
+    for (const [key, components] of Object.entries({
+      crud: ['CrudView', 'Button'],
+      form: ['Form', 'Input', 'Button'],
+      screen: ['Table', 'Form', 'Select', 'Input', 'Modal'],
+    })) {
+      const reply = await client.callTool({
+        name: 'dreadnought_context',
+        arguments: { components, format: 'brief' },
+      });
+      const result = reply.structuredContent;
+      if (
+        reply.isError ||
+        result?.compatibility?.status !== 'compatible' ||
+        result.result.truncated
+      )
+        throw Error(reply.content[0].text);
+      data[key] = reply.content[0].text;
+      fs.writeFileSync(path.join(root, key + '.json'), data[key]);
+    }
+    return data;
+  } finally {
+    await client.close();
+  }
+}
+
+async function generate(job, input, file) {
+  const cwd = path.join(root, 'runs', job.id);
+  fs.mkdirSync(cwd, { recursive: true });
+  const save = (name, data) => fs.writeFileSync(path.join(cwd, name), data, { flag: 'wx' });
+  save('prompt.txt', input);
+  const started = performance.now();
+  const child = spawn(
+    'codex',
+    [
+      'exec',
+      '--ephemeral',
+      '--ignore-user-config',
+      '--skip-git-repo-check',
+      '-s',
+      'read-only',
+      '--json',
+      '-m',
+      model,
+      '-c',
+      'model_reasoning_effort="low"',
+      ...minimalFlags,
+      ...compactFlags,
+      '-c',
+      'model_instructions_file=' + JSON.stringify(file.replaceAll('\\', '/')),
+      '-',
+    ],
+    { cwd, timeout: 360000 },
+  );
+  let raw = '';
+  child.stdout.setEncoding('utf8').on('data', (s) => (raw += s));
+  child.stderr.pipe(fs.createWriteStream(path.join(cwd, 'stderr.log')));
+  child.stdin.on('error', () => {});
+  child.stdin.end(input);
+  const status = await new Promise((ok, fail) => {
+    child.on('close', ok);
+    child.on('error', fail);
+  });
+  const ms = performance.now() - started;
+  save('events.jsonl', raw);
+  const events = raw.trim().split('\n').filter(Boolean).map(JSON.parse);
+  const usage = events.find((e) => e.type === 'turn.completed')?.usage;
+  const code = events
+    .filter((e) => e.type === 'item.completed' && e.item?.type === 'agent_message')
+    .at(-1)?.item.text;
+  const valid = !!(
+    usage &&
+    code &&
+    status === 0 &&
+    !events.some((e) => e.item && !['agent_message', 'reasoning'].includes(e.item.type))
+  );
+  save('usage.json', JSON.stringify({ model, usage, ms, valid }));
+  console.log(
+    job.id,
+    ms,
+    usage?.input_tokens,
+    usage?.cached_input_tokens,
+    usage?.output_tokens,
+    valid,
+  );
+  if (!valid) throw Error('Invalid run ' + job.id);
+  save('App.jsx', code.trim());
+}
+if (!brief || jobs.length !== (direct ? 8 : 16)) throw Error('Set P13_PROFILE=brief');
+if (!process.argv[2]) throw Error('Expected consumer project path');
+fs.writeFileSync(path.join(root, 'profile.json'), JSON.stringify(process.env.P13_PROFILE), {
+  flag: 'wx',
+});
+const contextsByTask = await contexts(path.resolve(process.argv[2]));
+const file = path.join(root, 'generation.txt');
+fs.writeFileSync(
+  file,
+  'Generate code only for the supplied fixture. No tools, network or filesystem access. Follow the requested output format.',
+);
+for (let i = 0; i < jobs.length; i += 2) {
+  await Promise.all(
+    jobs.slice(i, i + 2).map((j) => generate(j, briefPrompt(j, contextsByTask), file)),
+  );
+}

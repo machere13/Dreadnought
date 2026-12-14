@@ -1,6 +1,8 @@
 export const patch = process.env.P13_PROFILE === 'patch';
 export const batch = patch || process.env.P13_PROFILE === 'batch';
-export const composition = batch || process.env.P13_PROFILE === 'composition';
+export const direct = process.env.P13_PROFILE === 'brief-screen';
+export const brief = direct || process.env.P13_PROFILE === 'brief';
+export const composition = brief || batch || process.env.P13_PROFILE === 'composition';
 
 const api = {
   mui: '@mui/material: Table, TableHead, TableBody, TableRow, TableCell, TableSortLabel(active,direction,onClick), TableContainer, Checkbox, TextField(name,required,type,value,onChange,slotProps), Dialog(open,onClose), DialogTitle, DialogContent, DialogActions, Button(type,onClick,disabled), Alert, Paper, Stack. All public exports available. No icons package.',
@@ -56,7 +58,7 @@ export function control(page, id) {
     case 'error':
       return page.getByRole('alert').first();
     case 'empty':
-      return page.getByText('Нет записей', { exact: true });
+      return page.locator('xpath=//*[text()[normalize-space(.)="Нет записей"]]').first();
     case 'loading':
       return page.getByText(/^Загрузка/).first();
     default:

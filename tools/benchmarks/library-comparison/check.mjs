@@ -1,4 +1,4 @@
-import { control, composition, participantRows } from './composition.mjs';
+import { control, composition, participantRows, direct } from './composition.mjs';
 import assert from 'node:assert/strict';
 
 export async function inspect(p, form, shot) {
@@ -118,6 +118,23 @@ export async function inspect(p, form, shot) {
   const search = (v) => t('search').fill(v);
   await has('row-1');
   await layout('list');
+  if (direct) {
+    const city = p.getByRole('combobox', { name: 'Фильтр по городу' });
+    async function choose(label) {
+      if (await city.evaluate((el) => el.tagName === 'SELECT')) {
+        await city.selectOption({ label });
+      } else {
+        await city.click();
+        await p.getByRole('option', { name: label, exact: true }).click();
+      }
+    }
+    await choose('Казань');
+    await has('row-2');
+    assert.equal((await rows()).length, 1);
+    await choose('Все города');
+    await has('row-1');
+    assert.equal((await rows()).length, 3);
+  }
   for (const [term, n] of [
     ['Марк', 1],
     ['anna@', 1],

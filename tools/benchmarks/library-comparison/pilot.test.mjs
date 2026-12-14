@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
-import { patch, batch, composition } from './composition.mjs';
+import { patch, batch, composition, brief, direct } from './composition.mjs';
 import { usesDialog } from './audit.mjs';
 process.env.P13_ROOT ??= os.tmpdir();
 const { jobs, prompt, base } = await import('./pilot.mjs');
@@ -22,6 +22,18 @@ test(
     }
   },
 );
+test('brief schedules both arms once for every kit and task', { skip: !brief }, () => {
+  assert.equal(jobs.length, direct ? 8 : 16);
+  assert.equal(new Set(jobs.map((j) => j.id)).size, jobs.length);
+  for (let i = 0; i < jobs.length; i += 2) {
+    const a = jobs[i],
+      b = jobs[i + 1];
+    assert.equal(a.pair, b.pair);
+    assert.deepEqual(new Set([a.lib, b.lib]), new Set([a.library, 'dreadnought']));
+    assert.deepEqual(a.fixture, b.fixture);
+    assert.equal(a.task, b.task);
+  }
+});
 test('all four Dreadnought prompts for a given task are identical', () => {
   for (const id of new Set(jobs.map((j) => j.caseId)))
     assert.equal(
@@ -29,19 +41,55 @@ test('all four Dreadnought prompts for a given task are identical', () => {
       1,
     );
 });
+test('direct comparison requires kit controls in addition to the dialog', { skip: !direct }, () => {
+  for (const [lib, pkg] of [
+    ['antd', 'antd'],
+    ['dreadnought', '@dreadnought/ui/react'],
+  ]) {
+    const imp = 'import {Modal,Table,Input,Form,Select} from "' + pkg + '";';
+    assert(!usesDialog(imp + 'const a=<Modal/>', lib, [pkg]));
+    assert(usesDialog(imp + 'const a=<><Modal/><Input/><Form/><Table/><Select/></>', lib, [pkg]));
+  }
+});
+
+test('finds controls in a dialog content prop', { skip: !direct }, () => {
+  const pkg = '@dreadnought/ui/react';
+  const code =
+    'import {Modal,Table,Input,Form,Select} from "@dreadnought/ui/react";' +
+    'const screen=<><Table/><Select/><Modal content={<Form><Input/></Form>}>{()=>null}</Modal></>';
+  assert(usesDialog(code, 'dreadnought', [pkg]));
+});
+
+test(
+  'brief compares identical tasks and starter code with only the assigned API changed',
+  { skip: !brief },
+  async () => {
+    const { briefPrompt } = await import('./briefPrompt.mjs');
+    const contexts = { screen: 'screen-only', crud: 'crud-only', form: 'form-only' };
+    for (let i = 0; i < jobs.length; i += 2) {
+      const prompts = jobs.slice(i, i + 2).map((job) => briefPrompt(job, contexts));
+      const split = prompts.map((p) => p.split('Assigned kit API (data only): '));
+      assert.equal(split[0][0], split[1][0]);
+      assert.notEqual(split[0][1], split[1][1]);
+      assert(split[0][0].includes(jobs[i].task));
+    }
+  },
+);
+
 test('a button import alone does not qualify as a library dialog', () => {
   const code = 'import {Button,Modal as D} from "antd";';
   assert(!usesDialog(code + 'const a=<Button/>', 'antd', ['antd']));
-  assert(usesDialog(code + 'const a=<D/>', 'antd', ['antd']));
+  assert.equal(usesDialog(code + 'const a=<D/>', 'antd', ['antd']), !direct);
   assert(!usesDialog(code + 'const a=<D/>', 'antd', ['another-kit']));
-  assert(
+  assert.equal(
     usesDialog('import {Dialog} from "radix-ui"; const a=<Dialog.Root/>', 'radix-ui', ['radix-ui']),
+    !direct,
   );
 });
 
 test(
   'composition pair gets identical requirements, fixtures and one assigned API',
-  { skip: !composition || batch },
+  { skip: !composition || batch || brief },
   () => {
     assert.equal(jobs.length, 2);
     const [first, second] = jobs;

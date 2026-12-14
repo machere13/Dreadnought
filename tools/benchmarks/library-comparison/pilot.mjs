@@ -1,5 +1,5 @@
 import { applyEdits, numbered, instructions } from './patch.mjs';
-import { patch, batch, composition, compositionPrompt } from './composition.mjs';
+import { patch, batch, composition, compositionPrompt, brief, direct } from './composition.mjs';
 import { schedule } from './plan.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +13,7 @@ const contrast = native || (patch && process.env.P13_COMPACT === 'contrast');
 const lean = contrast || (patch && process.env.P13_COMPACT === 'lean');
 const compact = lean || (patch && process.env.P13_COMPACT === '1');
 function profile() {
+  if (brief) return process.env.P13_PROFILE;
   if (native) return 'native';
   if (contrast) return 'contrast';
   if (lean) return 'lean';
@@ -23,7 +24,7 @@ function profile() {
 }
 export const mode = profile();
 export const model = 'gpt-6.3-astra';
-const kits = {
+export const kits = {
   'radix-ui':
     'import {Dialog, Label} from "radix-ui"; // Dialog.Root open onOpenChange, Portal Overlay Content Title Description; Label.Root',
   'shadcn-ui':
@@ -34,7 +35,10 @@ const kits = {
     'import {Button,Modal} from "@dreadnought/ui/react"; // <Modal open={open} onOpenChange={setOpen} title="..." content={body}>{()=>null}</Modal> Button type onClick',
 };
 export const jobs = schedule
-  .filter((x) => !composition || (x.library === 'mui' && (batch || x.caseId === 'crud.create')))
+  .filter((x) => !direct || x.caseId === 'crud.create')
+  .filter(
+    (x) => !composition || brief || (x.library === 'mui' && (batch || x.caseId === 'crud.create')),
+  )
   .filter((x) => x.repeat === 1 && ['crud.create', 'dependent-form.modify'].includes(x.caseId))
   .flatMap((x) => x.order.map((lib) => ({ ...x, lib, id: x.pair + '-' + lib })));
 
@@ -81,7 +85,7 @@ export const minimalFlags = [
   '--disable',
   'multi_agent',
 ];
-const compactFlags = [
+export const compactFlags = [
   ...[
     'browser_use',
     'computer_use',
@@ -237,6 +241,7 @@ export function verifyBatch(dir, job, data) {
 }
 
 export function run() {
+  if (brief) throw Error('Use brief.mjs for this profile');
   if (jobs.length !== (batch ? 4 : composition ? 2 : 16)) throw Error('schedule');
   const profile = path.join(root, 'profile.json');
   if (fs.existsSync(profile) && JSON.parse(fs.readFileSync(profile, 'utf8')) !== mode)

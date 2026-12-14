@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
-import { jobs, root, base } from './pilot.mjs';
+import { jobs, root, base, mode } from './pilot.mjs';
 import { inspect } from './check.mjs';
 import { pathToFileURL } from 'node:url';
+const profileFile = path.join(root, 'profile.json');
+if (fs.existsSync(profileFile) && JSON.parse(fs.readFileSync(profileFile, 'utf8')) !== mode)
+  throw Error('Profile mismatch');
 const runtime = path.join(root, 'runtime');
 const require = createRequire(path.join(runtime, 'package.json'));
 const { chromium } = require('playwright');
@@ -119,7 +122,8 @@ try {
         define: { 'process.env.NODE_ENV': '"production"' },
       });
       assert(used, 'missing kit');
-      if (!form && !usesDialog(code, j.lib, deps)) record.errors.push('No assigned dialog in JSX');
+      if (!form && !usesDialog(code, j.lib, deps))
+        record.errors.push('Missing assigned kit component in JSX');
       const pageFile = path.join(dir, 'index.html');
       const style = fs.existsSync(path.join(dir, 'out.css'))
         ? '<link rel="stylesheet" href="out.css">'

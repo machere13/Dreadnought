@@ -1,0 +1,497 @@
+[
+  {
+    "case": "crud",
+    "library": "radix-ui",
+    "base": {
+      "id": "radix-ui.crud.create.1-radix-ui",
+      "input": 5746,
+      "cached": 3200,
+      "output": 4833,
+      "total": 10579,
+      "ms": 101749.455,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "radix-ui.crud.create.1-dreadnought",
+      "input": 6294,
+      "cached": 3200,
+      "output": 1608,
+      "total": 7902,
+      "ms": 38130.4242,
+      "scores": [
+        1,
+        1,
+        1,
+        2,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "crud",
+    "library": "shadcn-ui",
+    "base": {
+      "id": "shadcn-ui.crud.create.1-shadcn-ui",
+      "input": 5752,
+      "cached": 3200,
+      "output": 4876,
+      "total": 10628,
+      "ms": 154643.10439999998,
+      "scores": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "shadcn-ui.crud.create.1-dreadnought",
+      "input": 6296,
+      "cached": 3200,
+      "output": 1572,
+      "total": 7868,
+      "ms": 78102.25709999999,
+      "scores": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "crud",
+    "library": "mui",
+    "base": {
+      "id": "mui.crud.create.1-mui",
+      "input": 5731,
+      "cached": 3200,
+      "output": 3711,
+      "total": 9442,
+      "ms": 81729.76449999996,
+      "scores": null,
+      "failures": [
+        "1920: AssertionError [ERR_ASSERTION]: Lost focus after Escape",
+        "390: AssertionError [ERR_ASSERTION]: Lost focus after Escape"
+      ],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "mui.crud.create.1-dreadnought",
+      "input": 6290,
+      "cached": 3200,
+      "output": 1279,
+      "total": 7569,
+      "ms": 33829.69450000001,
+      "scores": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "crud",
+    "library": "antd",
+    "base": {
+      "id": "antd.crud.create.1-antd",
+      "input": 5735,
+      "cached": 3200,
+      "output": 4845,
+      "total": 10580,
+      "ms": 102648.7464,
+      "scores": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "antd.crud.create.1-dreadnought",
+      "input": 6290,
+      "cached": 3200,
+      "output": 1554,
+      "total": 7844,
+      "ms": 40941.164499999955,
+      "scores": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "form",
+    "library": "antd",
+    "base": {
+      "id": "antd.dependent-form.modify.1-antd",
+      "input": 6261,
+      "cached": 3200,
+      "output": 1039,
+      "total": 7300,
+      "ms": 25697.06209999998,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "antd.dependent-form.modify.1-dreadnought",
+      "input": 6798,
+      "cached": 0,
+      "output": 1132,
+      "total": 7930,
+      "ms": 27454.895699999994,
+      "scores": [
+        1,
+        1,
+        2,
+        0,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "form",
+    "library": "radix-ui",
+    "base": {
+      "id": "radix-ui.dependent-form.modify.1-radix-ui",
+      "input": 6272,
+      "cached": 3200,
+      "output": 998,
+      "total": 7270,
+      "ms": 27374.198600000003,
+      "scores": [
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "radix-ui.dependent-form.modify.1-dreadnought",
+      "input": 6802,
+      "cached": 3200,
+      "output": 1062,
+      "total": 7864,
+      "ms": 28596.958800000022,
+      "scores": [
+        0,
+        1,
+        2,
+        0,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "form",
+    "library": "shadcn-ui",
+    "base": {
+      "id": "shadcn-ui.dependent-form.modify.1-shadcn-ui",
+      "input": 6278,
+      "cached": 3200,
+      "output": 1141,
+      "total": 7419,
+      "ms": 28077.41029999999,
+      "scores": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "shadcn-ui.dependent-form.modify.1-dreadnought",
+      "input": 6804,
+      "cached": 3200,
+      "output": 1197,
+      "total": 8001,
+      "ms": 29514.09480000002,
+      "scores": [
+        0,
+        1,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "form",
+    "library": "mui",
+    "base": {
+      "id": "mui.dependent-form.modify.1-mui",
+      "input": 6257,
+      "cached": 3200,
+      "output": 1033,
+      "total": 7290,
+      "ms": 25652.2892,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "mui.dependent-form.modify.1-dreadnought",
+      "input": 6798,
+      "cached": 3200,
+      "output": 1069,
+      "total": 7867,
+      "ms": 26400.199599999934,
+      "scores": [
+        0,
+        1,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "screen",
+    "library": "radix-ui",
+    "base": {
+      "id": "radix-ui.crud.create.1-radix-ui",
+      "input": 5823,
+      "cached": 3200,
+      "output": 4309,
+      "total": 10132,
+      "ms": 105080.1404,
+      "scores": null,
+      "failures": [
+        "Missing assigned kit component in JSX"
+      ],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "radix-ui.crud.create.1-dreadnought",
+      "input": 6599,
+      "cached": 3200,
+      "output": 4916,
+      "total": 11515,
+      "ms": 106456.5658,
+      "scores": [
+        2,
+        1,
+        2,
+        0,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "screen",
+    "library": "shadcn-ui",
+    "base": {
+      "id": "shadcn-ui.crud.create.1-shadcn-ui",
+      "input": 5829,
+      "cached": 3200,
+      "output": 4892,
+      "total": 10721,
+      "ms": 116951.97469999999,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "shadcn-ui.crud.create.1-dreadnought",
+      "input": 6601,
+      "cached": 3200,
+      "output": 5180,
+      "total": 11781,
+      "ms": 117219.00190000002,
+      "scores": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": true,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": {
+      "tokens": -9.89,
+      "time": -0.23
+    }
+  },
+  {
+    "case": "screen",
+    "library": "mui",
+    "base": {
+      "id": "mui.crud.create.1-mui",
+      "input": 5808,
+      "cached": 3200,
+      "output": 4949,
+      "total": 10757,
+      "ms": 133993.89090000003,
+      "scores": null,
+      "failures": [
+        "1920: AssertionError [ERR_ASSERTION]: false == true",
+        "390: AssertionError [ERR_ASSERTION]: false == true"
+      ],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "mui.crud.create.1-dreadnought",
+      "input": 6595,
+      "cached": 3200,
+      "output": 4809,
+      "total": 11404,
+      "ms": 134920.89980000004,
+      "scores": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "screen",
+    "library": "antd",
+    "base": {
+      "id": "antd.crud.create.1-antd",
+      "input": 5812,
+      "cached": 3200,
+      "output": 5407,
+      "total": 11219,
+      "ms": 123866.05090000003,
+      "scores": null,
+      "failures": [
+        "Missing assigned kit component in JSX",
+        "1920: locator.fill: Timeout 3000ms exceeded.",
+        "390: locator.fill: Timeout 3000ms exceeded."
+      ],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "antd.crud.create.1-dreadnought",
+      "input": 6595,
+      "cached": 3200,
+      "output": 3380,
+      "total": 9975,
+      "ms": 84558.48489999998,
+      "scores": [
+        2,
+        1,
+        2,
+        0,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  }
+]

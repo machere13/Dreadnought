@@ -1,4 +1,4 @@
-import { composition } from './composition.mjs';
+import { composition, direct, brief } from './composition.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -6,6 +6,7 @@ import ts from 'typescript';
 
 export function fingerprint(dir) {
   const hash = createHash('sha256');
+  if (brief) hash.update(process.env.P13_PROFILE);
   for (const name of ['evaluate.mjs', 'check.mjs', 'audit.mjs', 'composition.mjs']) {
     hash.update(fs.readFileSync(new URL(name, import.meta.url)));
   }
@@ -24,11 +25,33 @@ export function usesDialog(code, lib, allowed) {
   );
   const expected = {
     antd: 'Modal',
-    dreadnought: composition ? 'CrudView' : 'Modal',
+    dreadnought: composition && !direct ? 'CrudView' : 'Modal',
     mui: 'Dialog',
     'radix-ui': 'Dialog.Root',
     'shadcn-ui': 'Dialog',
   }[lib];
+  if (direct) {
+    const required = {
+      dreadnought: [['Table'], ['Form'], ['Input'], ['Select']],
+      antd: [['Table'], ['Form'], ['Input', 'Input.Search'], ['Select']],
+      mui: [
+        ['Table'],
+        ['TextField', 'Input', 'OutlinedInput', 'InputBase'],
+        ['Select', 'NativeSelect', 'TextField'],
+      ],
+      'radix-ui': [['Form.Root'], ['Select.Root']],
+      'shadcn-ui': [],
+    };
+    return (
+      usesComponent(source, allowed, expected) &&
+      required[lib].every((group) => group.some((name) => usesComponent(source, allowed, name)))
+    );
+  }
+  if (brief && lib === 'dreadnought' && usesComponent(source, allowed, 'Modal')) return true;
+  return usesComponent(source, allowed, expected);
+}
+
+function usesComponent(source, allowed, expected) {
   const names = new Set();
   for (const statement of source.statements) {
     if (!ts.isImportDeclaration(statement) || !allowed.includes(statement.moduleSpecifier.text))
@@ -44,8 +67,11 @@ export function usesDialog(code, lib, allowed) {
       }
   }
   function contains(n) {
-    if (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n))
-      return names.has(n.tagName.getText(source));
+    if (
+      (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) &&
+      names.has(n.tagName.getText(source))
+    )
+      return true;
     return ts.forEachChild(n, contains) || undefined;
   }
   return !!contains(source);
