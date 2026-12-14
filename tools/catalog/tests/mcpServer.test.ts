@@ -255,6 +255,11 @@ describe('generated catalog over MCP', () => {
       expect(prompt.structuredContent).toBeUndefined();
       const text = (prompt.content[0] as {text:string}).text;
       expect(text.split('@dreadnought/ui/react')).toHaveLength(2);
+      const view = await client.callTool({name:'dreadnought_context', arguments:{components:['FormView'],format:'prompt'}});
+      expect(view.isError).toBeFalsy();
+      const contract = (view.content[0] as {text:string}).text;
+      for (const part of ['FormView(', 'resetOnChange', 'AbortSignal', 'visible?', 'renderResult', 'testIds'])
+        expect(contract).toContain(part);
       expect(text).toContain('CrudView(');
       expect(text).toContain('Button(');
       expect(text).toContain('AbortSignal');

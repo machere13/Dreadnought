@@ -17,6 +17,7 @@ export const components = [
   { family: 'Fields', name: 'TimePicker', sources: [adapter, ui] },
   { family: 'Fields', name: 'DatePicker', sources: [adapter, ui] },
   { family: 'Fields', name: 'Upload', sources: [adapter, ui] },
+  { family: 'Fields', name: 'FormView', sources: [ui], tokenSource: 'Form' },
   { family: 'Fields', name: 'Form', sources: [adapter, ui] },
   { family: 'DataDisplay', name: 'MarkdownPreview', sources: [adapter, ui] },
   { family: 'Fields', name: 'MarkdownEditor', sources: [adapter, ui] },

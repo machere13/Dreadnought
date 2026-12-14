@@ -1,0 +1,54 @@
+{
+  "id": "component:form-view",
+  "kind": "component",
+  "name": "FormView",
+  "family": "Fields",
+  "description": "Зависимая форма с нативными полями, проверкой URL и отменяемой отправкой.",
+  "docsUrl": "/components/form/#form-api",
+  "states": [],
+  "parts": [],
+  "composesWith": [
+    "component:form",
+    "component:button"
+  ],
+  "constraints": [
+    "Состав полей задаётся в fields. Меняйте видимость через visible, чтобы сохранить значения при скрытии. Смена набора ключей или типа поля сбрасывает форму.",
+    "resetOnChange перечисляет поля, очищаемые при изменении родительского значения. Скрытые поля не входят в результат.",
+    "onSubmit получает видимые значения и AbortSignal. При ошибке выбросите Error. При изменении, сбросе или размонтировании запрос отменяется."
+  ],
+  "bindings": [
+    {
+      "id": "react-ui",
+      "layer": 3,
+      "framework": "react",
+      "importPath": "@dreadnought/ui/react",
+      "exportName": "FormView",
+      "brief": {
+        "props": [
+          "title",
+          "fields",
+          "resetOnChange",
+          "onSubmit",
+          "renderResult",
+          "testIds"
+        ],
+        "hints": {
+          "fields": "{key,label,type?:\"text\"|\"select\"|\"textarea\"|\"url\"|\"checkbox\",required?,options?:string[]|values=>string[],visible?:values=>boolean}[]",
+          "resetOnChange": "{parentKey:[childKeys]}",
+          "onSubmit": "(values,signal:AbortSignal)=>result|Promise<result>",
+          "renderResult": "result=>ReactNode"
+        },
+        "note": "Standalone responsive light form. Native controls, trim required, http(s) URL, hidden fields omitted. Abort on edit/reset/unmount. Throw Error on failure. testIds=true sets field keys and submit/reset/error/result."
+      },
+      "examples": [
+        {
+          "id": "basic",
+          "code": "import { FormView } from '@dreadnought/ui/react';\nexport function Delivery() {\n  return <FormView title=\"Доставка\"\n    fields={[\n      { key: 'mode', label: 'Способ', type: 'select', required: true, options: ['Курьер', 'Самовывоз'] },\n      { key: 'address', label: 'Адрес', required: true, visible: v => v.mode === 'Курьер' },\n    ]}\n    resetOnChange={{ mode: ['address'] }}\n    onSubmit={values => values}\n    renderResult={values => JSON.stringify(values)}\n  />;\n}"
+        }
+      ],
+      "defaults": {
+        "testIds": false
+      }
+    }
+  ]
+}

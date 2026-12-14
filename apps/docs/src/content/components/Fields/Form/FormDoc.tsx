@@ -1,3 +1,5 @@
+import { FormViewDemo } from './FormViewDemo.tsx';
+import viewCode from './FormViewDemo.tsx?raw';
 import { ComponentPage } from '../../../../shared/ComponentPage.tsx';
 import { getCatalogDoc } from '../../../../data/catalog/getCatalogDoc.ts';
 import type { ComponentDoc } from '../../../../shared/types.ts';
@@ -34,6 +36,14 @@ export const formDoc: ComponentDoc = {
         'Нажмите «Сохранить имя» с пустым полем — появится «Введите имя». Введите имя и сохраните: результат появится под кнопками, без запроса к серверу. «Очистить форму» вернёт начальное пустое значение и уберёт результат. value, onChange и onBlur подключаются к полю явно.',
       demo: <FormBasicDemo />,
       code: basicCode,
+    },
+    {
+      id: 'view',
+      title: 'FormView и зависимые поля',
+      description:
+        'Выберите доставку курьером и введите адрес. При переходе на самовывоз FormView скроет поле и очистит адрес. Нажмите «Отправить», чтобы увидеть, какие значения попадут в заявку. Пример работает локально.',
+      demo: <FormViewDemo />,
+      code: viewCode,
     },
     {
       id: 'fields',
