@@ -57,9 +57,22 @@ const guidance = {
   antd: 'antd: Table(columns,dataSource,rowKey,rowSelection,pagination=false), Modal(open,onCancel,footer), Button(htmlType,type), Input, Checkbox, Form(onFinish), Form.Item(name,dependencies), Form.useWatch, form.setFieldsValue for dependent values. Native controls allowed.',
 };
 
-export function pairedPrompt([table, form], contexts) {
-  const api =
+function viewGuide(kit, contexts) {
+  if (kit === 'shadcn-ui')
+    return guidance[kit] + ' Exact imports "ui/button" and "ui/dialog", no @ alias.';
+  if (kit === 'antd')
+    return guidance[kit] + ' Use explicit aria-label on sort buttons including measurement copies.';
+  if (kit !== 'dreadnought') return guidance[kit];
+  if (!contexts.crud.includes('CrudView')) throw Error('Missing CRUD context');
+  return `@dreadnought/ui/react:
+CrudView(title,rowKey:r=>r.id,fields:[{key,label,type?,required?,filter?:boolean,defaultSortOrder?:"ascend"}],load:async signal=>rows,onSave:async(draft,record,signal)=>completeRow,actions:({reload})=>JSX,grid:{rowSelection:{},pagination:false}). Built-in local delete, search, validation, dialogs, retry. Button(onClick).
+Use standalone FormView(title,fields:[{key,label,type?:"select"|"textarea"|"url"|"checkbox",required?,options?:string[]|values=>string[],visible?:values=>boolean}],resetOnChange:{parentKey:[childKeys]},onSubmit:async(values,signal)=>result,renderResult:result=>ReactNode,testIds:true). Built-in responsive light card, native controls, validation (trim required, http/s), hidden values omitted, abort on edit/reset/unmount, throw Error for failures. testIds sets field keys and submit/reset/error/result. No extra markup or CSS needed.`;
+}
+
+export function pairedPrompt([table, form], contexts, view = false) {
+  const legacy = () =>
     table.lib === 'dreadnought' ? assignedApi(table, contexts, true) : guidance[table.lib];
+  const api = view ? viewGuide(table.lib, contexts) : legacy();
   if (!api || table.lib !== form.lib || table.library !== form.library) throw Error('Invalid pair');
   return [
     'Return exactly two independent complete App.jsx modules, each with its own default export. No Markdown. Separate them with exactly one line:',

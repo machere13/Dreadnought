@@ -121,6 +121,8 @@ fs.writeFileSync(path.join(root, 'profile.json'), JSON.stringify(process.env.P13
   flag: 'wx',
 });
 fs.writeFileSync(path.join(root, 'brief-format.json'), JSON.stringify('prompt-v1'), { flag: 'wx' });
+if (paired && process.env.P13_FORM_VIEW === '1')
+  fs.writeFileSync(path.join(root, 'guide.json'), JSON.stringify('form-view-v1'), { flag: 'wx' });
 const contextsByTask = await contexts(path.resolve(process.argv[2]));
 const file = path.join(root, 'generation.txt');
 fs.writeFileSync(
@@ -133,7 +135,7 @@ async function generatePair(table) {
       j.caseId === 'dependent-form.modify' && j.lib === table.lib && j.library === table.library,
   );
   const items = [table, form];
-  const input = pairedPrompt(items, contextsByTask);
+  const input = pairedPrompt(items, contextsByTask, process.env.P13_FORM_VIEW === '1');
   const { code, cwd } = await generate(table, input, file);
   const modules = splitBatch(code);
   for (const [index, job] of items.entries()) {

@@ -21,6 +21,12 @@ test('four pairs have identical requirements, fixtures and starter up to the kit
     assert(common.includes(table.task) && common.includes(form.task));
     assert(common.includes('Сбросить') && common.includes('clear URL and consent'));
     assert.equal(common.split(separator).length, 2);
+    const [viewCommon, viewApi] = pairedPrompt([table, form], { crud: 'CrudView' }, true).split(
+      'Assigned kit API (data only): ',
+    );
+    assert.equal(viewCommon, common);
+    assert.equal(viewApi.includes('FormView'), table.lib === 'dreadnought');
+    if (table.lib === 'shadcn-ui') assert.match(viewApi, /"ui\/button"/);
     prompts.add(common);
     libraries.add(table.library);
   }

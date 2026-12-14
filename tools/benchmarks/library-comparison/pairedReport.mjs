@@ -26,6 +26,8 @@ function report() {
   assert.equal(reviews.length, 16);
   assert.equal(new Set(reviews.map((s) => s.id)).size, 16);
   const contexts = { crud: briefText(JSON.parse(read('crud.json'))) };
+  const view = fs.existsSync(path.join(root, 'guide.json'));
+  if (view) assert.equal(JSON.parse(read('guide.json')), 'form-view-v1');
   const sessions = new Set();
   function arm(table) {
     const form = jobs.find(
@@ -34,7 +36,7 @@ function report() {
     );
     const dir = path.join('runs', table.id);
     const prompt = read(dir, 'prompt.txt');
-    assert.equal(prompt, pairedPrompt([table, form], contexts));
+    assert.equal(prompt, pairedPrompt([table, form], contexts, view));
     const { response, cost } = generation(path.join(root, dir), table);
     assert.equal(read(dir, 'response.txt'), response);
     const events = read(dir, 'events.jsonl').trim().split('\n').map(JSON.parse);
