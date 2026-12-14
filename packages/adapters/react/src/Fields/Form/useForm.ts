@@ -14,6 +14,7 @@ import { runFormValidation } from './runFormValidation.ts';
 
 export function useForm<V extends object>({
   initialValues,
+  resetOnChange,
   validators = {},
   validateOn = 'blur',
 }: UseFormOptions<V>): UseFormResult<V> {
@@ -31,6 +32,7 @@ export function useForm<V extends object>({
   const generation = useRef(0);
   const rules = useRef<FormValidators<V>>({ ...validators });
   const mode = useRef(validateOn);
+  const dependencies = useRef(resetOnChange);
 
   function publish(next: typeof view) {
     current.current = next;
@@ -53,6 +55,7 @@ export function useForm<V extends object>({
 
   useLayoutEffect(() => {
     mode.current = validateOn;
+    dependencies.current = resetOnChange;
     const keys = Object.keys(validators) as FormKey<V>[];
     const previous = rules.current;
     if (
@@ -96,7 +99,7 @@ export function useForm<V extends object>({
 
   function setValue<K extends FormKey<V>>(name: K, value: V[K]) {
     const latest = current.current;
-    const next = setFormValue(latest.state, name, value);
+    const next = setFormValue(latest.state, name, value, dependencies.current);
     if (next === latest.state) return;
     cancelValidation();
     publish({ ...latest, state: next, failures: {}, validating: false });

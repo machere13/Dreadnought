@@ -26,7 +26,12 @@ const validators = {
 };
 
 export function DependentFormScreen() {
-  const form = useForm({ initialValues: initial, validators, validateOn: 'submit' });
+  const form = useForm({
+    initialValues: initial,
+    resetOnChange: { team: ['project'] },
+    validators,
+    validateOn: 'submit',
+  });
   const [saved, setSaved] = useState<RequestValues | null>(null);
   const saving = useRef<AbortController | null>(null);
   useEffect(() => () => saving.current?.abort(), []);
@@ -75,7 +80,6 @@ export function DependentFormScreen() {
                     onBlur={team.onBlur}
                     onValueChange={(value) => {
                       team.setValue(value as Team | null);
-                      project.setValue(null);
                       setSaved(null);
                     }}
                   />

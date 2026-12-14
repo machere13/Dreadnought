@@ -35,6 +35,7 @@ export type FormFieldAdapterProps = Omit<ComponentPropsWithRef<'div'>, 'children
 export interface UseFormOptions<V extends object> {
   initialValues: V;
   validators?: FormValidators<V>;
+  resetOnChange?: Partial<Record<FormKey<V>, readonly FormKey<V>[]>>;
   validateOn?: 'blur' | 'change' | 'submit';
 }
 

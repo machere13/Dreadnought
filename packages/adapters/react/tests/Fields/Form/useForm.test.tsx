@@ -334,3 +334,25 @@ it('does not accept results after unmount or trigger checks in submit-only mode'
   check.resolve('Old');
   expect(await pending).toBe('stale');
 });
+
+it('validates a dependent change once and cancels the previous snapshot', async () => {
+  const pending = deferred<string | undefined>();
+  const check = vi.fn(
+    (_value: string, _values: object, _context: { signal: AbortSignal }) => pending.promise,
+  );
+  const { result } = renderHook(() =>
+    useForm({
+      initialValues: { team: '', project: '' },
+      resetOnChange: { team: ['project'] },
+      validators: { project: check },
+      validateOn: 'change',
+    }),
+  );
+  act(() => result.current.setValue('project', 'old'));
+  act(() => result.current.field('team').setValue('new'));
+  expect(check).toHaveBeenCalledTimes(2);
+  expect(check.mock.calls[0]![2].signal.aborted).toBe(true);
+  expect(check.mock.calls[1]![1]).toEqual({ team: 'new', project: '' });
+  await act(async () => pending.resolve(undefined));
+  expect(result.current.validating).toBe(false);
+});

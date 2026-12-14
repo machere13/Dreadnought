@@ -96,3 +96,17 @@ it('supports empty records and special own field names without prototype mutatio
   expect(next.values.__proto__).toBe('second');
   expect(setFormError(next, '__proto__', 'Error').errors.__proto__).toBe('Error');
 });
+
+it('resets descendants once, preserves the root in cycles and leaves unrelated edits intact', () => {
+  const initial = createFormState({ team: '', project: '', consent: false, note: '' });
+  const edited = setFormTouched(
+    setFormValue(setFormValue(initial, 'note', 'keep'), 'consent', true),
+  );
+  const links = { team: ['project'], project: ['consent'], consent: ['team'] } as const;
+  expect(setFormValue(edited, 'team', '', links)).toBe(edited);
+  const next = setFormValue(edited, 'team', 'dev', links);
+  expect(next.values).toEqual({ team: 'dev', project: '', consent: false, note: 'keep' });
+  expect(next.touched).toEqual({ team: true, note: true });
+  expect(next.revision).toBe(edited.revision + 1);
+  expect(edited.values.consent).toBe(true);
+});

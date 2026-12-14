@@ -23,12 +23,27 @@ export function setFormValue<V extends object, K extends FormKey<V>>(
   state: FormState<V>,
   name: K,
   value: V[K],
+  resetOnChange?: Partial<Record<FormKey<V>, readonly FormKey<V>[]>>,
 ): FormState<V> {
   assertField(state, name);
   if (Object.is(state.values[name], value)) return state;
+  const values: V = { ...state.values, [name]: value };
+  const touched = { ...state.touched };
+  const pending = new Set<FormKey<V>>([name]);
+  for (const parent of pending) {
+    if (!resetOnChange || !Object.hasOwn(resetOnChange, parent)) continue;
+    for (const child of resetOnChange[parent] ?? []) {
+      if (pending.has(child)) continue;
+      assertField(state, child);
+      pending.add(child);
+      values[child] = state.initialValues[child];
+      delete touched[child];
+    }
+  }
   return {
     ...state,
-    values: { ...state.values, [name]: value },
+    values,
+    touched,
     errors: {},
     revision: state.revision + 1,
   };

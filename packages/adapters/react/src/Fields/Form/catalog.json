@@ -13,7 +13,7 @@
     "touched"
   ],
   "constraints": [
-    "Свои поля собираются через form.field(name) и FormFieldAdapter: value/checked, setValue и onBlur подключаются явно. Зависимости полей задаёт приложение: при смене родительского значения сбросьте несовместимое дочернее через setValue; валидатор получает весь снимок values.",
+    "Свои поля собираются через form.field(name) и FormFieldAdapter: value/checked, setValue и onBlur подключаются явно. В useForm параметр resetOnChange задаёт зависимые поля. При изменении родителя они каскадно возвращаются к начальным значениям и теряют touched; валидатор получает весь снимок values.",
     "Явные value/checked и события; без клонирования children.",
     "Строковые собственные ключи initialValues, без вложенных путей. Dirty использует Object.is; объекты изменяются иммутабельно.",
     "reset() восстанавливает текущий baseline, reset(values) заменяет baseline с теми же ключами.",
@@ -45,10 +45,15 @@
       },
       "propertyDescriptions": {
         "initialValues": "Полный начальный снимок значений.",
+        "resetOnChange": "Зависимости по именам полей. Например, { team: ['project'] } сбрасывает проект при смене команды.",
         "validators": "Правила полей: значение, все значения, {signal}.",
         "validateOn": "blur, change или submit; проверка перед отправкой обязательна."
       },
       "examples": [
+        {
+          "id": "dependent",
+          "code": "import { useForm } from '@dreadnought/react/logic';\nexport function useLocationForm() {\n  return useForm({ initialValues: { country: '', city: '', street: '' }, resetOnChange: { country: ['city'], city: ['street'] } });\n}"
+        },
         {
           "id": "basic",
           "code": "import { useForm } from '@dreadnought/react/logic';\nexport function Example() {\n  const form = useForm({ initialValues: { name: '' } });\n  const name = form.field('name');\n  return <input value={name.value}\n    onChange={event => name.setValue(event.target.value)}\n    onBlur={name.onBlur} />;\n}"

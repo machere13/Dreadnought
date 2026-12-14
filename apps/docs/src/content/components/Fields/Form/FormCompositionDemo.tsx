@@ -64,6 +64,7 @@ export function FormCompositionDemo({ checkCode = checkLocalCode }: { checkCode?
   );
   const form = useForm<Values>({
     initialValues: { team: null, project: null, code: '' },
+    resetOnChange: { team: ['project'] },
     validators,
   });
   const team = form.field('team');
@@ -90,7 +91,6 @@ export function FormCompositionDemo({ checkCode = checkLocalCode }: { checkCode?
             invalid={team.error !== undefined}
             onValueChange={(value) => {
               team.setValue(value);
-              project.setValue(null);
               setSaved('');
             }}
             options={[
