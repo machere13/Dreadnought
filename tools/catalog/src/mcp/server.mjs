@@ -43,7 +43,7 @@ export function createCatalogMcpServer(config) {
   }, async (args) => invokeCatalog('get', args, config));
   server.registerTool('dreadnought_context', {
     annotations: {readOnlyHint: true, destructiveHint: false, openWorldHint: false},
-    description: 'Get version-checked component APIs by name or qualified part (Avatar.Group, Table.Cell). With properties, return just the requested library or inherited props. Otherwise return the library contract, defaults, composition constraints and examples within the byte budget. Common props apply to every union branch; ? means optional.',
+    description: 'Get version-checked component APIs by name or qualified part (Avatar.Group, Table.Cell). Use format brief for common CrudView and Button props, without examples or tokens. With properties, return just the requested library or inherited props. Otherwise return the library contract, defaults, composition constraints and examples within the byte budget. Common props apply to every union branch; ? means optional.',
     inputSchema: z.object({
       components: z.array(nonempty).min(1).max(10),
       layer: z.number().int().min(1).max(3).optional(),
@@ -52,7 +52,7 @@ export function createCatalogMcpServer(config) {
       includeTokens: z.boolean().optional(),
       properties: z.record(nonempty, z.array(nonempty).min(1).max(32)).optional()
         .describe('Only the named props per component, including inherited props and referenced types. Usage mode without recipe or tokens.'),
-      format: z.enum(['usage', 'contract']).optional(),
+      format: z.enum(['usage', 'contract', 'brief']).optional(),
       recipe: nonempty.describe('Optional example id, e.g. controlled-select, dialog-trigger or edit-form. Includes the full selected recipe with API; never silently substitutes a different example.').optional(),
     }).strict(),
   }, async (args) => invokeCatalog('context', args, config));

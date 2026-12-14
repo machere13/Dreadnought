@@ -38,7 +38,7 @@ export function parseArgs(argv) {
   if (positionals.length !== needed || (needed && !positionals[0].trim())) fail('Wrong number of positional arguments');
   if (operation === 'check' && !fields.project) fail('check requires --project');
   if (operation === 'context' && !fields.components) fail('context requires --components');
-  if (fields.format !== undefined && !['usage', 'contract'].includes(fields.format)) fail('Unknown context format');
+  if (fields.format !== undefined && !['usage', 'contract', 'brief'].includes(fields.format)) fail('Unknown context format');
   if (fields.kind !== undefined && !['component', 'action', 'behavior', 'pattern', 'domain'].includes(fields.kind)) fail('Unknown catalog kind');
   for (const flag of ['catalog', 'project', 'family', 'framework', 'binding', 'section', 'property', 'example', 'components','recipe']) {
     if (fields[flag] !== undefined && !fields[flag].trim()) fail('Empty flag value', {flag});

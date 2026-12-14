@@ -213,6 +213,26 @@ describe('local MCP stdio server', () => {
 
 describe('generated catalog over MCP', () => {
   let generatedCatalogPath: string;
+  it('fits a version-checked directory brief in 2 KiB without expanding grid types', async () => {
+    install('@dreadnought/ui', '0.1.0');
+    install('@dreadnought/react', '0.1.0');
+    install('@dreadnought/themes', '0.1.0');
+    await withClient(generatedCatalogPath, projectPath, async client => {
+      const args = {components:['CrudView','Button'], format:'brief', maxBytes:2048};
+      const reply = await client.callTool({name:'dreadnought_context', arguments:args});
+      const {compatibility,result} = replyPayload(reply);
+      expect(compatibility.status).toBe('compatible');
+      expect(result.apiCoverage).toBe('brief');
+      expect(result.truncated).toBe(false);
+      expect(result.items[0].api.onSave).toContain('AbortSignal');
+      expect(result.items[0].api['actions?']).toContain('reload');
+      expect(result.items[1].api['type?']).toContain('submit');
+      expect(result.items[0]).not.toHaveProperty('example');
+      expect(Buffer.byteLength(JSON.stringify(reply.structuredContent))).toBeLessThanOrEqual(2048);
+      const small = await client.callTool({name:'dreadnought_context', arguments:{...args,maxBytes:1024}});
+      expect(replyPayload(small).error.code).toBe('BUDGET_TOO_SMALL');
+    });
+  });
   it('serves all TreeSelect layers, search behavior and compatible Form context', async () => {
     install('@dreadnought/react', '0.1.0');
     await withClient(generatedCatalogPath, projectPath, async client => {

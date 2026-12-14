@@ -1,3 +1,4 @@
+import { briefApi } from './brief.mjs';
 import { describeContract, getSignatures } from './contracts.mjs';
 import { checkExamples } from './examples.mjs';
 import { readComponentTokens } from './tokens.mjs';
@@ -38,6 +39,7 @@ export function generateCatalog(context, metadata) {
       if (binding.framework !== null && binding.framework !== 'react') throw new Error(`Unsupported framework: ${binding.id}`);
       if (binding.propertyPath && (!Array.isArray(binding.propertyPath) || binding.propertyPath.some((member) => typeof member !== 'string' || !/^[A-Za-z][A-Za-z0-9]*$/.test(member)))) throw new Error(`Invalid property path: ${binding.id}`);
       const contracts = describeContract(context, binding);
+      if (binding.brief !== undefined) briefApi(binding.brief, contracts);
       const propertyNames = new Set(contracts.flatMap((contract) => contract.variants.flatMap((variant) => variant.properties.map((prop) => prop.name))));
       for (const [name, description] of Object.entries(binding.propertyDescriptions ?? {})) {
         if (!propertyNames.has(name)) throw new Error(`Unknown property metadata: ${binding.exportName}.${name}`);
@@ -90,6 +92,7 @@ export function generateCatalog(context, metadata) {
         ...(binding.propertyPath ? { propertyPath: binding.propertyPath } : {}),
         description: binding.description ?? entry.description,
         propertyDescriptions: binding.propertyDescriptions ?? {}, defaults: binding.defaults ?? {},
+        ...(binding.brief === undefined ? {} : {brief: binding.brief}),
         examples: bindingExamples, contracts,
       };
     });

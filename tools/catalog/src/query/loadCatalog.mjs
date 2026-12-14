@@ -1,3 +1,4 @@
+import { briefApi } from '../brief.mjs';
 import { readFileSync } from 'node:fs';
 import { packages, isCapabilityBinding } from '../config.mjs';
 import { CatalogQueryError } from './errors.mjs';
@@ -148,6 +149,10 @@ export function validateCatalog(value) {
           }
         });
       });
+      if (binding.brief !== undefined) {
+        try { briefApi(binding.brief, contracts); }
+        catch { fail('Invalid brief', `${bat}.brief`); }
+      }
     });
   });
   return value;

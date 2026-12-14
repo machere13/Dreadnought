@@ -10,7 +10,7 @@ export function executeQuery({operation, component, query, catalogPath, projectP
     list: 'list [--kind component|action|behavior|pattern|domain] [--family NAME] [--layer 1|2|3] [--framework NAME] [--limit 1..50] [--offset N]',
     search: 'search QUERY [list filters]',
     get: 'get COMPONENT [--binding ID] [--section overview|api|examples|tokens] [--property NAME] [--example ID] [--include-inherited]',
-    context: 'context --components Button,Input [--recipe ID] [--layer 1|2|3] [--framework NAME] [--format usage|contract] [--max-bytes 1024..32768] [--include-tokens]',
+    context: 'context --components Button,Input [--recipe ID] [--layer 1|2|3] [--framework NAME] [--format usage|contract|brief] [--max-bytes 1024..32768] [--include-tokens]',
     check: 'check --project PATH',
   }, commonFlags: ['--catalog PATH', '--project PATH']};
   const catalog = loadCatalog(catalogPath);

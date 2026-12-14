@@ -1,3 +1,4 @@
+import { briefApi } from '../brief.mjs';
 import { CatalogQueryError } from './errors.mjs';
 import { referencedTypes } from './getEntry.mjs';
 import { createHash } from 'node:crypto';
@@ -113,10 +114,12 @@ export function getContext(catalog, options = {}, envelopeBytes = 0) {
       new Set(components.map((name) => name.toLowerCase())).size !== components.length ||
       ![1, 2, 3].includes(layer) || typeof framework !== 'string' || !framework.trim() ||
       !Number.isInteger(maxBytes) || maxBytes < 256 || maxBytes > 32768 || typeof includeTokens !== 'boolean' ||
-      !['usage', 'contract'].includes(format) || (recipe!==undefined && (typeof recipe!=='string' || !recipe.trim()))) {
+      !['usage', 'contract', 'brief'].includes(format) || (recipe!==undefined && (typeof recipe!=='string' || !recipe.trim()))) {
     fail('INVALID_ARGUMENTS', 'Invalid context arguments');
   }
 
+  if (format === 'brief' && (recipe !== undefined || includeTokens || properties !== undefined))
+    fail('INVALID_ARGUMENTS', 'Brief context cannot include recipes, property selections or tokens');
   maxBytes -= envelopeBytes;
   if (maxBytes < 256) fail('BUDGET_TOO_SMALL', 'Context reply exceeds maxBytes');
   const selected = components.map(name => selectBinding(catalog, name, layer, framework, recipe));
@@ -125,6 +128,16 @@ export function getContext(catalog, options = {}, envelopeBytes = 0) {
   if(recipe!==undefined && requested.length!==1)fail('UNKNOWN_EXAMPLE','Recipe must identify one example in the selected bindings',{recipe});
 
   const catalogRevision = createHash('sha256').update(JSON.stringify(catalog)).digest('hex');
+  if (format === 'brief') {
+    const items = selected.map(({name,binding}) => {
+      if (!binding.brief) fail('BRIEF_UNAVAILABLE', 'Use usage format for this binding', {component:name});
+      return {name, binding:bindingInfo(binding), ...briefApi(binding.brief,binding.contracts)};
+    });
+    const result = {layer,framework,format,catalogRevision,apiCoverage:'brief',items,truncated:false};
+    if (bytes(result) > maxBytes)
+      fail('BUDGET_TOO_SMALL', 'Brief exceeds maxBytes', {requiredBytes:bytes(result)});
+    return result;
+  }
   if (properties !== undefined) {
     if (!properties || Array.isArray(properties) || typeof properties !== 'object' ||
         Object.keys(properties).length !== components.length || recipe !== undefined || includeTokens || format !== 'usage') {

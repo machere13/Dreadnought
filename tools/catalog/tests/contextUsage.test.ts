@@ -207,3 +207,35 @@ describe('usage context', () => {
       .toThrow(expect.objectContaining({code:'INVALID_ARGUMENTS'}));
   });
 });
+
+describe('brief context', () => {
+  it('rejects unknown props and incomplete branches in the catalog', async () => {
+    const {validateCatalog}=await import('../src/query/loadCatalog.mjs');
+    const catalog=makeCatalog();
+    const binding=catalog.entries[0].bindings[0];
+    Object.assign(binding.contracts[0].variants[0],{properties:[
+      {name:'title',type:'string',origin:'library',optional:false},
+      {name:'value',type:'string',origin:'library',optional:true},
+    ]});
+    for(const props of [['value'],['title','unknown'],['title','title']]){
+      Object.assign(binding,{brief:{props,note:'Example'}});
+      expect(()=>validateCatalog(catalog)).toThrow(expect.objectContaining({code:'INVALID_CATALOG'}));
+    }
+    Object.assign(binding,{brief:{props:['title'],note:'Example'}});
+    expect(validateCatalog(catalog)).toBe(catalog);
+  });
+  const request = {components:['Button'], format:'brief'};
+  it('keeps variant and budget boundaries explicit', () => {
+    const catalog=fixture();
+    const binding=catalog.entries[0].bindings[0];
+    expect(()=>getContext(catalog,request)).toThrow(expect.objectContaining({code:'BRIEF_UNAVAILABLE'}));
+    Object.assign(binding,{brief:{props:['type'],note:'Button mode'}});
+    const result=getContext(catalog,request);
+    expect(result.items[0].api).toEqual({'type?':'"button" | "submit"'});
+    const bytes=Buffer.byteLength(JSON.stringify(result));
+    expect(()=>getContext(catalog,{...request,maxBytes:bytes-1})).toThrow(expect.objectContaining({code:'BUDGET_TOO_SMALL'}));
+    for(const option of [{properties:{Button:['type']}},{recipe:'basic'},{includeTokens:true}]){
+      expect(()=>getContext(catalog,{...request,...option})).toThrow(expect.objectContaining({code:'INVALID_ARGUMENTS'}));
+    }
+  });
+});

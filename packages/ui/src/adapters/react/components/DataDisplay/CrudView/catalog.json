@@ -7,6 +7,21 @@
       "framework": "react",
       "importPath": "@dreadnought/ui/react",
       "exportName": "CrudView",
+      "brief": {
+        "props": [
+          "title",
+          "fields",
+          "rowKey",
+          "defaultRows",
+          "load",
+          "onSave",
+          "onDelete",
+          "actions",
+          "grid"
+        ],
+        "hints": { "actions": "({reload}) => ReactNode" },
+        "note": "fields: {key,label,type?,required?,defaultSortOrder?}[], sort ascend/descend. grid: {rowSelection:{},pagination:false} enables selection without paging. Owns rows, search, validation of required fields, dialogs, retry and pending requests. Return a complete saved row. Without onDelete deletion is local only."
+      },
       "examples": [
         {
           "id": "basic",

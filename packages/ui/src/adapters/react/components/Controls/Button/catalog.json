@@ -7,6 +7,16 @@
       "framework": "react",
       "importPath": "@dreadnought/ui/react",
       "exportName": "Button",
+      "brief": {
+        "props": [
+          "variant",
+          "size",
+          "type",
+          "disabled",
+          "onClick"
+        ],
+        "note": "Button mode without href. Default type button. With a matching themes package, on light surfaces import @dreadnought/themes/buttons-on-light.css and set data-dreadnought-buttons=\"light\" on the container."
+      },
       "propertyDescriptions": {
         "variant": "Вариант оформления.",
         "size": "Размер готовой кнопки.",

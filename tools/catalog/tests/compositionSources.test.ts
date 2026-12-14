@@ -12,9 +12,9 @@ import { makeCatalog } from './queryFixtures';
 import { searchKnowledge } from '../../../apps/docs/src/data/knowledge/search';
 
 const root = process.cwd();
+const entries = readMetadata(root, components);
 
 it('keeps skill routing and the published RAG index aligned with every source composition', () => {
-  const entries = readMetadata(root, components);
   const skill = readFileSync(path.join(root, 'tools/skills/dreadnought/SKILL.md'), 'utf8');
   const knowledge = JSON.parse(
     readFileSync(path.join(root, 'apps/docs/dist/rag-index.json'), 'utf8'),
@@ -116,7 +116,6 @@ it('validates example links and package declarations at the catalog boundary', (
 it.each(cases)(
   'publishes %s/%s/%s from the exact verified docs source',
   (name, binding, id, source) => {
-    const entries = readMetadata(root, components);
     const entry = entries.find((item) => item.name === name);
     const example = entry.bindings
       .find((item) => item.id === binding)
