@@ -2,6 +2,17 @@
   "componentId": "component:modal",
   "constraints": ["Оформление меняется через --dreadnought-modal-*; прокручивается только body, шапка и footer остаются видны.", "title задаёт заголовок шапки, а не нативную подсказку. Без aria-label и aria-labelledby окно получает доступное имя из title; без title — из триггера.", "mountPolicy управляет всем содержимым окна, включая header/body/footer. eager по умолчанию сохраняет содержимое; lazy создаёт при первом открытии и сохраняет; unmount удаляет при закрытии. footer необязателен и не добавляет автоматические кнопки. closable скрывает только крестик, не отключая Escape и закрытие по фону.", "children — функция триггера: передайте её props целиком в Button, включая ref и обработчики. Содержимое окна задаётся через content, не children. При open в controlled-режиме onOpenChange только запрашивает изменение: владелец должен обновить open."],
   "bindings": [{ "id": "react-ui", "layer": 3, "framework": "react", "importPath": "@dreadnought/ui/react", "exportName": "Modal",
+      "brief": {
+        "props": [
+          "open",
+          "onOpenChange",
+          "title",
+          "children",
+          "content",
+          "footer"
+        ],
+        "note": "children is the trigger render function. Use {()=>null} with an external trigger in controlled mode. Put dialog body in content."
+      },
     "propertyDescriptions": {
       "title": "Заголовок шапки; это не нативная подсказка title.",
       "content": "Содержимое прокручиваемой области или функция с close().",

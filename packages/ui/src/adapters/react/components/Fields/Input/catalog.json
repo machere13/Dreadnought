@@ -7,6 +7,20 @@
       "framework": "react",
       "importPath": "@dreadnought/ui/react",
       "exportName": "Input",
+      "brief": {
+        "props": [
+          "type",
+          "name",
+          "value",
+          "defaultValue",
+          "onChange",
+          "required",
+          "disabled",
+          "placeholder",
+          "invalid"
+        ],
+        "note": "Native input events. Read event.target.value. Types: text, email, password, search, tel, url, number."
+      },
       "propertyDescriptions": {
         "controlSize": "Визуальный размер: default или compact. Не меняет нативный size.",
         "variant": "Оформление: outlined, filled или borderless.",

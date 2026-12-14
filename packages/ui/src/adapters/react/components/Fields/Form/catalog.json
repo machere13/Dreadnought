@@ -7,6 +7,15 @@
       "framework": "react",
       "importPath": "@dreadnought/ui/react",
       "exportName": "Form",
+      "brief": {
+        "props": [
+          "name",
+          "onSubmit",
+          "noValidate",
+          "children"
+        ],
+        "note": "Native form mode. Call event.preventDefault() on submit. For useForm with onFinish request usage."
+      },
       "propertyDescriptions": {
         "form": "Состояние и операции useForm.",
         "onFinish": "Обработчик проверенных значений; Promise блокирует повторную отправку."

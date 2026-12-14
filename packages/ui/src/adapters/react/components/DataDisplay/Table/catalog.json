@@ -10,6 +10,17 @@
       "framework": "react",
       "importPath": "@dreadnought/ui/react",
       "exportName": "Table",
+      "brief": {
+        "props": [
+          "columns",
+          "dataSource",
+          "rowKey",
+          "pagination",
+          "rowSelection",
+          "loading"
+        ],
+        "note": "Columns: {key,title,dataIndex,render?:(value,record,index)=>ReactNode}. Use a stable rowKey, pagination:false to show all rows and rowSelection:{} for checkboxes."
+      },
       "description": "Таблица данных с сортировкой, фильтрацией, выбором строк и пагинацией; поддерживает также составную разметку.",
       "propertyDescriptions": {
         "processing": "local (по умолчанию) обрабатывает полный dataSource; manual показывает переданную страницу без локальных фильтров, сортировки и обрезки. В manual sorter:true или {multiple} сообщает серверную сортировку без compare. В manual summary и extra.currentDataSource получают переданные строки, индекс относится к переданной странице. Запросы, ошибки и отмена устаревших ответов — ответственность приложения.",

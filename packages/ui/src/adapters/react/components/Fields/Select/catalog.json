@@ -7,6 +7,18 @@
       "framework": "react",
       "importPath": "@dreadnought/ui/react",
       "exportName": "Select",
+      "brief": {
+        "props": [
+          "options",
+          "value",
+          "defaultValue",
+          "onValueChange",
+          "placeholder",
+          "disabled",
+          "allowClear"
+        ],
+        "note": "Single choice. Options: {value:string,label:string}[], null clears selection. Supply an accessible name. For multiple selection request usage."
+      },
       "propertyDescriptions": {
         "controlSize": "Визуальный размер: default или compact.",
         "variant": "Оформление поля: outlined, filled или borderless. Не меняет фон списка.",

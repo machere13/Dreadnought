@@ -213,6 +213,32 @@ describe('local MCP stdio server', () => {
 
 describe('generated catalog over MCP', () => {
   let generatedCatalogPath: string;
+  it('serves a table and edit dialog brief within 3 KiB', async () => {
+    install('@dreadnought/ui', '0.1.0');
+    install('@dreadnought/react', '0.1.0');
+    install('@dreadnought/themes', '0.1.0');
+    await withClient(generatedCatalogPath, projectPath, async client => {
+      const components = ['Table', 'Form', 'Select', 'Input', 'Modal'];
+      const args = {components, format: 'brief', maxBytes: 3072};
+      const response = await client.callTool({name: 'dreadnought_context', arguments: args});
+      const {result, compatibility} = replyPayload(response);
+      expect(compatibility.status).toBe('compatible');
+      expect(result.truncated).toBe(false);
+      expect(result.items.map(item => item.name)).toEqual(components);
+      const [table, form, select, input, modal] = result.items.map(item => item.api);
+      expect(table.columns).toContain('TableColumn');
+      expect(table.dataSource).toContain('RecordType');
+      expect(form['onSubmit?']).toContain('HTMLFormElement');
+      expect(form).not.toHaveProperty('onFinish');
+      expect(select['value?']).toBe('string | null');
+      expect(select['onValueChange?']).toContain('string | null');
+      expect(input['onChange?']).toContain('HTMLInputElement');
+      expect(modal.children).toContain('ModalTriggerProps');
+      expect(modal.content).toContain('ReactNode');
+      expect(Buffer.byteLength(JSON.stringify(response.structuredContent))).toBeLessThanOrEqual(3072);
+    });
+  });
+
   it('fits a version-checked directory brief in 2 KiB without expanding grid types', async () => {
     install('@dreadnought/ui', '0.1.0');
     install('@dreadnought/react', '0.1.0');
