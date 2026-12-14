@@ -4,6 +4,15 @@
     container-type: inline-size;
     font-family: var(--dreadnought-font-family-ui);
   }
+  .root.narrow {
+    max-inline-size: var(--dreadnought-crud-max-width, 70rem);
+    margin-inline: auto;
+  }
+  @container (min-width: 48rem) {
+    .narrow [data-ui='crud-view'] {
+      padding: var(--dreadnought-spacing-x4);
+    }
+  }
   .root h2 {
     font: 650 var(--dreadnought-font-size-h4) / 1.25 var(--dreadnought-font-family-ui);
     margin: 0 0 var(--dreadnought-spacing-x4);

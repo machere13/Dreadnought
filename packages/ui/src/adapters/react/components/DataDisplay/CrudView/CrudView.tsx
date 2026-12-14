@@ -1,3 +1,4 @@
+import { Children, cloneElement, isValidElement, type ReactNode } from 'react';
 import { CrudViewAdapter, type CrudViewAdapterProps } from '@dreadnought/react/unstyled';
 import { Card } from '../../Surfaces/Card/Card.tsx';
 import { Button, type ButtonProps } from '../../Controls/Button/Button.tsx';
@@ -6,6 +7,16 @@ import { Form, FormField } from '../../Fields/Form/index.ts';
 import { Modal } from '../../Overlays/Modal/Modal.tsx';
 import { DataGrid } from '../DataGrid/index.ts';
 import styles from '#presentation/DataDisplay/CrudView/CrudView.module.css';
+
+function secondaryActions(actions: ReactNode) {
+  return Children.map(actions, (action) =>
+    isValidElement<ButtonProps>(action) &&
+    action.type === Button &&
+    action.props.variant === undefined
+      ? cloneElement(action, { variant: 'outlined' })
+      : action,
+  );
+}
 
 function RowButton(props: ButtonProps) {
   return <Button {...props} variant="ghosted" size="compact" />;
@@ -16,15 +27,19 @@ function CancelButton(props: ButtonProps) {
 
 export type CrudViewProps<T extends object> = CrudViewAdapterProps<T>;
 export function CrudView<T extends object>({
+  actions,
   controls,
   renderGrid,
   renderDialog,
   ...props
 }: CrudViewProps<T>) {
+  const compact = !props.columns && props.fields.length <= 3;
+  const className = compact ? [styles.root, styles.narrow].join(' ') : styles.root;
   return (
-    <Card className={styles.root} size="compact">
+    <Card className={className} size="compact">
       <CrudViewAdapter<T>
         {...props}
+        actions={actions && ((model) => secondaryActions(actions(model)))}
         controls={{
           Button,
           RowButton: controls?.Button ?? RowButton,
