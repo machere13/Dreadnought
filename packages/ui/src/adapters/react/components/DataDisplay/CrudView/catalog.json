@@ -39,7 +39,7 @@
       "defaults": {},
       "propertyDescriptions": {
         "title": "Название справочника.",
-        "fields": "Поля key, label, type, required и defaultSortOrder (ascend или descend). Типы text, email, tel и url.",
+        "fields": "Для каждого поля задайте key и label. Можно указать type, required, defaultSortOrder и filter. При filter: true список вариантов строится из записей.",
         "rowKey": "Функция, возвращающая уникальный ключ записи.",
         "onSave": "Верните сохранённую запись или Promise с ней.",
         "onDelete": "Выполните удаление на сервере. Ошибка сохранит запись.",
