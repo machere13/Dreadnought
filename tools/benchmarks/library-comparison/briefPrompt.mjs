@@ -72,7 +72,10 @@ Use standalone FormView(title,fields:[{key,label,type?:"select"|"textarea"|"url"
 export function pairedPrompt([table, form], contexts, view = false) {
   const legacy = () =>
     table.lib === 'dreadnought' ? assignedApi(table, contexts, true) : guidance[table.lib];
-  const api = view ? viewGuide(table.lib, contexts) : legacy();
+  const fromCatalog = view === 'mcp' && table.lib === 'dreadnought';
+  if (fromCatalog && !['CrudView(', 'FormView(', 'Button(', 'resetOnChange'].every(key => contexts.crud.includes(key)))
+    throw Error('Incomplete MCP guide');
+  const api = fromCatalog ? contexts.crud : view ? viewGuide(table.lib, contexts) : legacy();
   if (!api || table.lib !== form.lib || table.library !== form.library) throw Error('Invalid pair');
   return [
     'Return exactly two independent complete App.jsx modules, each with its own default export. No Markdown. Separate them with exactly one line:',

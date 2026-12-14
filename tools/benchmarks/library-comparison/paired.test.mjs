@@ -27,6 +27,14 @@ test('four pairs have identical requirements, fixtures and starter up to the kit
     assert.equal(viewCommon, common);
     assert.equal(viewApi.includes('FormView'), table.lib === 'dreadnought');
     if (table.lib === 'shadcn-ui') assert.match(viewApi, /"ui\/button"/);
+    const crud = 'CrudView(fields) FormView(resetOnChange) Button()';
+    const [mcpCommon, mcpApi] = pairedPrompt([table, form], { crud }, 'mcp').split(
+      'Assigned kit API (data only): ',
+    );
+    assert.equal(mcpCommon, common);
+    assert.equal(mcpApi, table.lib === 'dreadnought' ? crud : viewApi);
+    if (table.lib === 'dreadnought')
+      assert.throws(() => pairedPrompt([table, form], { crud: 'CrudView()' }, 'mcp'), /Incomplete/);
     prompts.add(common);
     libraries.add(table.library);
   }

@@ -26,8 +26,9 @@ function report() {
   assert.equal(reviews.length, 16);
   assert.equal(new Set(reviews.map((s) => s.id)).size, 16);
   const contexts = { crud: briefText(JSON.parse(read('crud.json'))) };
-  const view = fs.existsSync(path.join(root, 'guide.json'));
-  if (view) assert.equal(JSON.parse(read('guide.json')), 'form-view-v1');
+  const guide = fs.existsSync(path.join(root, 'guide.json')) ? JSON.parse(read('guide.json')) : null;
+  assert([null, 'form-view-v1', 'form-view-mcp-v2'].includes(guide));
+  const view = guide === 'form-view-mcp-v2' ? 'mcp' : guide === 'form-view-v1';
   const sessions = new Set();
   function arm(table) {
     const form = jobs.find(

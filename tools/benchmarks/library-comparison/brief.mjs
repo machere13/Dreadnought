@@ -13,6 +13,7 @@ import { briefPrompt, pairedPrompt } from './briefPrompt.mjs';
 const paired = process.argv[3] === '--paired';
 if (paired && process.env.P13_PROFILE !== 'brief') throw Error('Paired runs require brief');
 
+const mcpView = paired && process.env.P13_FORM_VIEW === 'mcp';
 async function contexts(project) {
   const client = new Client({ name: 'brief-comparison', version: '1' });
   const server = fileURLToPath(new URL('../../catalog/src/mcp.mjs', import.meta.url));
@@ -27,7 +28,7 @@ async function contexts(project) {
     await client.connect(new StdioClientTransport({ command: process.execPath, args }));
     const data = {};
     for (const [key, components] of Object.entries({
-      crud: ['CrudView', 'Button'],
+      crud: mcpView ? ['CrudView', 'FormView', 'Button'] : ['CrudView', 'Button'],
       form: dependent ? ['Button'] : ['Form', 'Input', 'Button'],
       screen: ['Table', 'Form', 'Select', 'Input', 'Modal'],
     })) {
@@ -121,8 +122,8 @@ fs.writeFileSync(path.join(root, 'profile.json'), JSON.stringify(process.env.P13
   flag: 'wx',
 });
 fs.writeFileSync(path.join(root, 'brief-format.json'), JSON.stringify('prompt-v1'), { flag: 'wx' });
-if (paired && process.env.P13_FORM_VIEW === '1')
-  fs.writeFileSync(path.join(root, 'guide.json'), JSON.stringify('form-view-v1'), { flag: 'wx' });
+if (mcpView || (paired && process.env.P13_FORM_VIEW === '1'))
+  fs.writeFileSync(path.join(root, 'guide.json'), JSON.stringify(mcpView ? 'form-view-mcp-v2' : 'form-view-v1'), { flag: 'wx' });
 const contextsByTask = await contexts(path.resolve(process.argv[2]));
 const file = path.join(root, 'generation.txt');
 fs.writeFileSync(
@@ -135,7 +136,7 @@ async function generatePair(table) {
       j.caseId === 'dependent-form.modify' && j.lib === table.lib && j.library === table.library,
   );
   const items = [table, form];
-  const input = pairedPrompt(items, contextsByTask, process.env.P13_FORM_VIEW === '1');
+  const input = pairedPrompt(items, contextsByTask, mcpView ? 'mcp' : process.env.P13_FORM_VIEW === '1');
   const { code, cwd } = await generate(table, input, file);
   const modules = splitBatch(code);
   for (const [index, job] of items.entries()) {
@@ -152,6 +153,12 @@ const selected = paired
   ? jobs.filter((j) => j.caseId === 'crud.create' && (!kit || j.library === kit))
   : jobs;
 if (kit && (!paired || selected.length !== 2)) throw Error('Expected one paired kit');
+if (mcpView && !kit) {
+  const offset = Number(process.env.P13_ROTATE ?? 0);
+  if (!Number.isInteger(offset) || offset < 0 || offset >= selected.length / 2)
+    throw Error('Invalid pair rotation');
+  selected.push(...selected.splice(0, offset * 2));
+}
 for (let i = 0; i < selected.length; i += 2) {
   await Promise.all(
     selected
