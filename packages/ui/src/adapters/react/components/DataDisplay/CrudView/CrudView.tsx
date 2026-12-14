@@ -13,7 +13,7 @@ function secondaryActions(actions: ReactNode) {
     isValidElement<ButtonProps>(action) &&
     action.type === Button &&
     action.props.variant === undefined
-      ? cloneElement(action, { variant: 'outlined' })
+      ? cloneElement(action, { variant: 'outlined', size: action.props.size ?? 'compact' })
       : action,
   );
 }
