@@ -1,0 +1,18 @@
+[data-dreadnought-buttons='light'] {
+  --dreadnought-button-primary-bg: #1759cf;
+  --dreadnought-button-primary-fg: #fff;
+  --dreadnought-button-primary-bg-hover: #1147ac;
+  --dreadnought-button-primary-border-color: #1759cf;
+  --dreadnought-button-primary-focus-ring: #103c8a;
+  --dreadnought-button-primary-focus-halo-color: #fff;
+  --dreadnought-button-secondary-bg: #e4ecfa;
+  --dreadnought-button-secondary-fg: #193868;
+  --dreadnought-button-secondary-bg-hover: #d3e2fb;
+  --dreadnought-button-secondary-border-color: #75839b;
+  --dreadnought-button-outlined-fg: #233e68;
+  --dreadnought-button-outlined-border-color: #75839b;
+  --dreadnought-button-outlined-bg-hover: #eaf1ff;
+  --dreadnought-button-ghosted-fg: #174eae;
+  --dreadnought-button-ghosted-bg-hover: #eaf1ff;
+  --dreadnought-button-focus-ring: #103c8a;
+}

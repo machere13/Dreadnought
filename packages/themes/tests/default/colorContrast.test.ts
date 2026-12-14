@@ -59,7 +59,11 @@ function luminance(channels: number[]): number {
 }
 
 function contrast(first: string, second: string): number {
-  const values = [luminance(color(first)), luminance(color(second))].sort((a, b) => b - a);
+  return ratio(color(first), color(second));
+}
+
+function ratio(first: number[], second: number[]) {
+  const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
@@ -166,5 +170,38 @@ describe('default dark theme contrast', () => {
     expect(contrast('text-area-bg', 'text-area-text')).toBeGreaterThanOrEqual(4.5);
     expect(contrast('input-bg', 'input-placeholder-text')).toBeGreaterThanOrEqual(4.5);
     expect(contrast('text-area-bg', 'text-area-placeholder-text')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('buttons on light surfaces', () => {
+  const palette = declarations('../buttons-on-light.css');
+  const white = [255, 255, 255];
+  function rgb(key: string) {
+    const token = '--dreadnought-button-' + key;
+    const value = palette.get(token);
+    if (!value || !tokens.has(token) || !/^#([\da-f]{3}|[\da-f]{6})$/i.test(value))
+      throw Error('Invalid override ' + token);
+    const hex = value.length === 4 ? value.slice(1).replace(/./g, '$&$&') : value.slice(1);
+    return [0, 2, 4].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  }
+  it.each(['primary', 'secondary', 'outlined', 'ghosted'])(
+    'keeps %s labels readable',
+    (variant) => {
+      const fg = rgb(variant + '-fg');
+      const bg = variant === 'outlined' || variant === 'ghosted' ? white : rgb(variant + '-bg');
+      expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(fg, rgb(variant + '-bg-hover'))).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+  it('distinguishes submit, borders and focus from white', () => {
+    for (const key of [
+      'primary-bg',
+      'outlined-border-color',
+      'secondary-border-color',
+      'focus-ring',
+      'primary-focus-ring',
+    ]) {
+      expect(ratio(rgb(key), white), key).toBeGreaterThanOrEqual(3);
+    }
   });
 });
