@@ -85,12 +85,20 @@ export function CrudViewAdapter<T extends object>(props: CrudViewAdapterProps<T>
       </div>
     ),
   };
+  const filters = [...(grid?.filters ?? [])];
+  for (const { key, label, filter } of fields) {
+    if (!filter || filters.some((item) => item.key === key)) continue;
+    const values = new Set(rows.map((row) => String(row[key] ?? '')).filter(Boolean));
+    const options = Array.from(values, (value) => ({ value, label: value }));
+    filters.push({ key, label, options });
+  }
   const table: DataGridAdapterProps<T> = {
     'aria-label': title,
     searchBy: fields.map((field) => field.key),
     scroll: { x: 640 },
     locale: { emptyText: 'Нет записей' },
     ...grid,
+    filters,
     rowKey,
     dataSource: rows,
     columns: [...(columns ?? generated), commands],

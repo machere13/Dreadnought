@@ -27,7 +27,15 @@ export function useDataGrid<T extends object>({
   const [local, setLocal] = useState<FilterBarValue>(
     () => filterBar.defaultValue ?? { query: '', filters: {} },
   );
-  const value = filterBar.value ?? local;
+  let value = filterBar.value ?? local;
+  if (processing === 'local') {
+    const keys = new Set(filters.map((field) => field.key));
+    const entries = Object.entries(value.filters);
+    if (entries.some(([key]) => !keys.has(key))) {
+      value = { ...value, filters: Object.fromEntries(entries.filter(([key]) => keys.has(key))) };
+      if (filterBar.value === undefined) setLocal(value);
+    }
+  }
   const config = pagination || {};
   const [page, setPage] = useState(() => config.defaultCurrent ?? 1);
   const [size, setSize] = useState(() => config.pageSize ?? config.defaultPageSize ?? 10);

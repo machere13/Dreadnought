@@ -5,6 +5,9 @@ import { CrudViewBasicDemo } from './CrudViewBasicDemo.tsx';
 import basicCode from './CrudViewBasicDemo.tsx?raw';
 import { CrudViewRetryDemo } from './CrudViewRetryDemo.tsx';
 import retryCode from './CrudViewRetryDemo.tsx?raw';
+import { CrudViewFilterDemo } from './CrudViewFilterDemo.tsx';
+import filterCode from './CrudViewFilterDemo.tsx?raw';
+
 const doc: ComponentDoc = {
   ...getCatalogDoc('crudview'),
   title: 'CrudView',
@@ -27,6 +30,14 @@ const doc: ComponentDoc = {
         'Добавьте контакт или измените почту. Для проверки отмены закройте окно клавишей Escape.',
       demo: <CrudViewBasicDemo />,
       code: basicCode,
+    },
+    {
+      id: 'filter',
+      title: 'Поиск и фильтр по городу',
+      description:
+        'Выберите Москву и введите «Нина». Сбросьте фильтры, измените город участника и откройте список снова. Варианты берутся из текущих записей.',
+      demo: <CrudViewFilterDemo />,
+      code: filterCode,
     },
     {
       id: 'retry',

@@ -6,6 +6,7 @@ export interface CrudField<T> {
   label: string;
   type?: 'text' | 'email' | 'url' | 'tel';
   required?: boolean;
+  filter?: boolean;
   defaultSortOrder?: 'ascend' | 'descend';
 }
 export type CrudDraft<T> = Partial<Record<Extract<keyof T, string>, string>>;

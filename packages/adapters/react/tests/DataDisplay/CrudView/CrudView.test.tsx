@@ -143,3 +143,68 @@ it('does not let a previous reload interrupt an active save', async () => {
   expect(result.current.rows[0].name).toBe('Мария');
   expect(load).toHaveBeenCalledOnce();
 });
+
+it('combines derived choices with search, resets both and refreshes choices after editing', async () => {
+  render(
+    <CrudViewAdapter
+      {...options}
+      title="Люди"
+      defaultRows={[
+        { id: 1, name: 'Анна' },
+        { id: 2, name: 'Иван' },
+        { id: 3, name: 'Иван' },
+      ]}
+      fields={[{ key: 'name', label: 'Имя', filter: true }]}
+    />,
+  );
+  const open = () => fireEvent.click(screen.getByRole('combobox', { name: 'Имя' }));
+  open();
+  fireEvent.click(screen.getByRole('option', { name: 'Иван' }));
+  expect(screen.queryByRole('button', { name: 'Изменить Анна' })).toBeNull();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Анна' } });
+  expect(screen.getByText('Нет записей')).toBeTruthy();
+  fireEvent.click(button('Сбросить'));
+  fireEvent.click(button('Изменить Анна'));
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Марк' } });
+  fireEvent.click(button('Сохранить'));
+  await screen.findByRole('button', { name: 'Изменить Марк' });
+  open();
+  expect(screen.getByRole('option', { name: 'Марк' })).toBeTruthy();
+  expect(screen.queryByRole('option', { name: 'Анна' })).toBeNull();
+});
+
+it('keeps an explicit filter for a derived key', () => {
+  render(
+    <CrudViewAdapter
+      {...options}
+      title="Люди"
+      fields={[{ key: 'name', label: 'Имя', filter: true }]}
+      grid={{ filters: [{ key: 'name', label: 'Участник', options: [] }] }}
+    />,
+  );
+  expect(screen.getAllByRole('combobox')).toHaveLength(1);
+  expect(screen.getByRole('combobox', { name: 'Участник' })).toBeTruthy();
+});
+
+it('drops a removed local filter without losing search or resurrecting the old choice', () => {
+  const view = (filter: boolean) => (
+    <CrudViewAdapter
+      {...options}
+      title="Люди"
+      defaultRows={[
+        { id: 1, name: 'Анна' },
+        { id: 2, name: 'Иван' },
+      ]}
+      fields={[{ key: 'name', label: 'Имя', filter }]}
+    />
+  );
+  const { rerender } = render(view(true));
+  fireEvent.click(screen.getByRole('combobox', { name: 'Имя' }));
+  fireEvent.click(screen.getByRole('option', { name: 'Иван' }));
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Анна' } });
+  expect(screen.getByText('Нет записей')).toBeTruthy();
+  rerender(view(false));
+  rerender(view(true));
+  expect(button('Изменить Анна')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Изменить Иван' })).toBeNull();
+});

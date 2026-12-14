@@ -20,12 +20,16 @@
           "grid"
         ],
         "hints": { "actions": "({reload}) => ReactNode" },
-        "note": "fields: {key,label,type?,required?,defaultSortOrder?}[], sort ascend/descend. grid: {rowSelection:{},pagination:false} enables selection without paging. Owns rows, search, validation of required fields, dialogs, retry and pending requests. Return a complete saved row. Without onDelete deletion is local only."
+        "note": "fields: {key,label,type?,required?,filter?,defaultSortOrder?}[], filter:true derives choices from rows, sort ascend/descend. grid: {rowSelection:{},pagination:false} enables selection without paging. Owns rows, search, validation of required fields, dialogs, retry and pending requests. Return a complete saved row. Without onDelete deletion is local only."
       },
       "examples": [
         {
           "id": "basic",
           "code": "import { CrudView } from '@dreadnought/ui/react';\nconst contacts = [\n  { id: 'one', name: 'Анна', email: 'anna@example.org' },\n  { id: 'two', name: 'Иван', email: 'ivan@example.org' },\n];\nexport function CrudViewBasicDemo() {\n  return (\n    <CrudView\n      title=\"Контакты\"\n      defaultRows={contacts}\n      rowKey={(person) => person.id}\n      fields={[\n        { key: 'name', label: 'Имя', required: true, defaultSortOrder: 'ascend' },\n        { key: 'email', label: 'Почта', type: 'email', required: true },\n      ]}\n      onSave={({ name = '', email = '' }, person) => ({\n        id: person?.id ?? crypto.randomUUID(),\n        name: name.trim(),\n        email,\n      })}\n    />\n  );\n}"
+        },
+        {
+          "id": "filter",
+          "code": "import { CrudView } from '@dreadnought/ui/react';\n\nconst members = [\n  { id: '1', name: 'Анна', city: 'Москва' },\n  { id: '2', name: 'Марк', city: 'Казань' },\n  { id: '3', name: 'Нина', city: 'Москва' },\n];\n\nexport function CrudViewFilterDemo() {\n  return (\n    <CrudView\n      title=\"Участники\"\n      defaultRows={members}\n      rowKey={(row) => row.id}\n      fields={[\n        { key: 'name', label: 'Имя', required: true },\n        { key: 'city', label: 'Город', required: true, filter: true },\n      ]}\n      onSave={({ name = '', city = '' }, row) => ({\n        id: row?.id ?? crypto.randomUUID(),\n        name: name.trim(),\n        city: city.trim(),\n      })}\n    />\n  );\n}\n"
         },
         {
           "id": "retry",
