@@ -1,8 +1,9 @@
+import { batch, patch } from './composition.mjs';
+import { target, instructions } from './patch.mjs';
 import { fingerprint } from './audit.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { batch } from './composition.mjs';
 import { jobs, root, batches, verifyBatch, mode } from './pilot.mjs';
 
 const read = (file) =>
@@ -13,6 +14,8 @@ const pairs = new Map();
 const screens = new Map();
 const profile = read(path.join(root, 'profile.json'));
 if ((profile ?? 'pilot') !== mode) throw Error('P13_PROFILE does not match the recorded run');
+if (patch && fs.readFileSync(path.join(root, 'instructions.txt'), 'utf8') !== instructions)
+  throw Error('Unexpected generation instructions');
 for (const job of jobs) {
   const dir = path.join(root, 'runs', job.id);
   const data = read(path.join(dir, 'usage.json'));
@@ -77,6 +80,7 @@ if (batch) {
       : null;
     pair[items[0].lib === 'dreadnought' ? 'dn' : 'other'] = {
       id,
+      ...(patch ? { promptHash: data.sha } : {}),
       library: items[0].lib,
       input: usage?.input_tokens,
       cache: usage?.cached_input_tokens,
@@ -117,6 +121,7 @@ const results = Array.from(pairs, ([pair, { dn, other }]) => {
     startup,
     eligible,
     excluded,
+    ...(patch ? { mode, target: target(dn, other, eligible) } : {}),
     tokenSaving: eligible ? saving(other?.tokens, dn?.tokens) : null,
     timeSaving: eligible ? saving(other?.seconds, dn?.seconds) : null,
   };

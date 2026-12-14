@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
-import { batch, composition } from './composition.mjs';
+import { patch, batch, composition } from './composition.mjs';
 import { usesDialog } from './audit.mjs';
 process.env.P13_ROOT ??= os.tmpdir();
-const { jobs, prompt } = await import('./pilot.mjs');
+const { jobs, prompt, base } = await import('./pilot.mjs');
 
 test(
   'each library runs once on each task against its own fresh Dreadnought session',
@@ -111,7 +111,10 @@ test(
     const events = [
       {
         type: 'item.completed',
-        item: { type: 'agent_message', text: ['crud', separator, 'form'].join('\n') },
+        item: {
+          type: 'agent_message',
+          text: ['crud', separator, patch ? '@@ 1-1 @@\nform' : 'form'].join('\n'),
+        },
       },
       { type: 'turn.completed', usage },
     ];
@@ -122,7 +125,14 @@ test(
     job.items.forEach((item, i) => {
       const child = path.join(root, item.id);
       fs.mkdirSync(child);
-      fs.writeFileSync(path.join(child, 'App.jsx'), i ? 'form' : 'crud');
+      fs.writeFileSync(
+        path.join(child, 'App.jsx'),
+        i
+          ? patch
+            ? ['form', ...base(item.lib).split(/\r?\n/).slice(1)].join('\n')
+            : 'form'
+          : 'crud',
+      );
       fs.writeFileSync(path.join(child, 'prompt.txt'), input);
       fs.writeFileSync(
         path.join(child, 'usage.json'),
@@ -135,3 +145,36 @@ test(
     assert.throws(() => verifyBatch(dir, job, data));
   },
 );
+
+test('line edits preserve untouched lines and use original indices', async () => {
+  const { applyEdits, numbered } = await import('./patch.mjs');
+  const source = 'one\r\ntwo\r\nthree\r\nfour\r\n';
+  assert.equal(numbered(source), '1|one\n2|two\n3|three\n4|four\n5|');
+  const edits = '@@ 1-1 @@\nA\nB\n@@ 3-4 @@\nC';
+  assert.equal(applyEdits(source, edits), 'A\nB\ntwo\nC\n');
+  for (const bad of [
+    'text',
+    '@@ 0-1 @@\nA',
+    '@@ 2-1 @@\nB',
+    '@@ 2-6 @@\nB',
+    '@@ 2-3 @@\nA\n@@ 3-4 @@\nB',
+    '@@ 1-1 @@\nA\n@@ bad',
+  ]) {
+    assert.throws(() => applyEdits(source, bad));
+  }
+});
+
+test('target requires exact savings without a lower design score', async () => {
+  const { target } = await import('./patch.mjs');
+  const side = (tokens, seconds, last = 2) => ({
+    tokens,
+    seconds,
+    screens: [{ design: [2, 2, 2, 2, last] }, { design: [2, 2, 2, 2, 2] }],
+  });
+  const control = side(10000, 50);
+  assert.equal(target(side(8000, 40), control, true).met, true);
+  assert.equal(target(side(8001, 40), control, true).met, false);
+  assert.equal(target(side(8000, 40, 1), control, true).met, false);
+  assert.equal(target(side(8000, 50), control, true).met, false);
+  assert.equal(target(side(8000, 40), control, false), null);
+});

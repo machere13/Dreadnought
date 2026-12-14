@@ -1,4 +1,5 @@
-import { batch, composition, compositionPrompt } from './composition.mjs';
+import { applyEdits, numbered, instructions } from './patch.mjs';
+import { patch, batch, composition, compositionPrompt } from './composition.mjs';
 import { schedule } from './plan.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +8,20 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
 export const root = path.resolve(process.env.P13_ROOT);
-export const mode = batch ? 'batch' : composition ? 'composition' : 'pilot';
+const native = patch && process.env.P13_COMPACT === 'native';
+const contrast = native || (patch && process.env.P13_COMPACT === 'contrast');
+const lean = contrast || (patch && process.env.P13_COMPACT === 'lean');
+const compact = lean || (patch && process.env.P13_COMPACT === '1');
+function profile() {
+  if (native) return 'native';
+  if (contrast) return 'contrast';
+  if (lean) return 'lean';
+  if (compact) return 'compact';
+  if (patch) return 'patch';
+  if (batch) return 'batch';
+  return composition ? 'composition' : 'pilot';
+}
+export const mode = profile();
 export const model = 'gpt-6.3-astra';
 const kits = {
   'radix-ui':
@@ -67,8 +81,89 @@ export const minimalFlags = [
   '--disable',
   'multi_agent',
 ];
+const compactFlags = [
+  ...[
+    'browser_use',
+    'computer_use',
+    'image_generation',
+    'view_image',
+    'goals',
+    'sleep_tool',
+    'code_mode',
+    'unified_exec',
+  ].flatMap((name) => ['--disable', name]),
+  '-c',
+  'web_search="disabled"',
+];
+
+function crudPrompt(job) {
+  if (!compact || job.lib !== 'dreadnought') return prompt(job);
+  return prompt(job).replace(
+    'Built in local CRUD,',
+    'CrudView owns rows, trims required checks, applies saves/deletes and ignores aborted results. Return a row from onSave, onDelete may be a no-op, load can return fixture. Built-in',
+  );
+}
+
+function leanPrompt(crud, form) {
+  const full = prompt(crud);
+  const api =
+    crud.lib === 'dreadnought'
+      ? '@dreadnought/ui/react CrudView(title,fields:[{key,label,type?,required?,defaultSortOrder?:"ascend"}],rowKey:r=>r.id,grid:{rowSelection:{},pagination:false},load:async()=>rows,onSave:async(draft,old)=>row,onDelete:()=>{},actions:({reload})=>node). Owns all UI, focus, required validation, CRUD state and aborts. Use fixture directly for load, return row only for save, no mirrored state. Button variant="outlined" for secondary.'
+      : full.split('API: ')[1];
+  return [
+    'Two independent React 19 modules. Output raw CRUD App.jsx then line ' +
+      separator +
+      ' then form edits only. No fences, tools or explanation. Concise readable code. Only assigned kit, React and native HTML/CSS. Local data. Russian, polished responsive kit defaults, system font, visible focus, keyboard and focus restoration, named controls, subordinate secondary buttons, no page overflow or console errors at 1920x1080 and 390x844.',
+    'CRUD: export default function App(). Use kit dialog or integrated CRUD, internal table scroll. No test hooks.',
+    crud.task,
+    JSON.stringify(crud.fixture),
+    full
+      .split('Keep changes locally,')[1]
+      .split('API: ')[0]
+      .trimStart()
+      .replace('retry may', 'Local changes, retry may'),
+    api,
+    'Form: keep starter controls, light cards, blue accent, all testids, visible JSON result, editable during checks. Website only: absolute http(s) URL input data-testid=url and checkbox data-testid=consent. Replace original lines in ascending order with @@ START-END @@ on its own line then raw replacement text (inclusive, no line numbers).',
+    form.task,
+    JSON.stringify(form.fixture),
+    numbered(base(form.lib)),
+  ].join('\n');
+}
+
 export function batchPrompt(items) {
   const [crud, form] = items;
+  if (native)
+    return leanPrompt(crud, form)
+      .replace(
+        'Concise readable code.',
+        'Readable code. Prefer high-level kit composition, native constraint validation and minimal edits. Avoid duplicate state or validation. Use explicit 12px gaps between headings, counters and actions. Keep the error simulation secondary.',
+      )
+      .replace(
+        'Form: keep',
+        'Form: style submit blue/white, reset white/dark, disabled select gray. Keep',
+      );
+  if (contrast)
+    return leanPrompt(crud, form)
+      .replace(
+        'Form: keep',
+        'Form: explicitly style submit solid blue with white text, reset white with dark text and border, disabled select gray. Keep',
+      )
+      .replace(
+        'Concise readable code.',
+        'Concise readable code. Use built-in validation and layout where available.',
+      );
+  if (lean) return leanPrompt(crud, form);
+  if (patch)
+    return [
+      'Two independent modules. First output the complete CRUD JSX file, then this separator on its own line:',
+      separator,
+      'Then output ONLY line edits to the second module. Concise readable code. Use kit defaults, no unnecessary CSS. Secondary actions visually subordinate.',
+      crudPrompt(crud),
+      'Second module. Preserve starter appearance and behavior. Replace inclusive original line ranges in increasing order. For each edit write @@ START-END @@ on its own line followed by raw replacement lines without numbers. To insert, replace one line including its original content. No fences.',
+      prompt(form)
+        .replace('Produce ONLY raw App.jsx', 'Patch App.jsx')
+        .replace(base(form.lib), numbered(base(form.lib))),
+    ].join('\n');
   return [
     'Output two independent complete JSX modules, each with its own default export. Separate them with exactly one line: ' +
       separator,
@@ -83,6 +178,10 @@ export function splitBatch(code) {
   if (parts.length !== 2 || parts.some((x) => !x.trim()))
     throw Error('Missing or repeated module separator');
   return parts.map((part) => part.trim());
+}
+export function modules(code, items) {
+  const [crud, form] = splitBatch(code);
+  return [crud, patch ? applyEdits(base(items[1].lib), form) : form];
 }
 export function batches() {
   return ['dreadnought', 'mui'].map((lib) => {
@@ -125,7 +224,7 @@ export function verifyBatch(dir, job, data) {
     JSON.stringify(data.usage) !== JSON.stringify(usage[0].usage)
   )
     throw Error('Inconsistent batch evidence: ' + job.id);
-  const parts = splitBatch(message.item.text);
+  const parts = modules(message.item.text, job.items);
   job.items.forEach((item, index) => {
     const child = path.join(dir, '..', item.id);
     if (
@@ -147,7 +246,9 @@ export function run() {
     throw Error('Expected fresh root');
   fs.mkdirSync(run, { recursive: true });
   fs.writeFileSync(profile, JSON.stringify(mode));
-  for (const job of batch ? batches() : jobs) {
+  const queue = batch ? batches() : jobs;
+  if (patch && process.env.P13_FIRST === 'mui') queue.reverse();
+  for (const job of queue) {
     const input = batch ? batchPrompt(job.items) : prompt(job);
     const dir = path.join(run, job.id);
     if (fs.existsSync(path.join(dir, 'usage.json'))) {
@@ -166,6 +267,8 @@ export function run() {
 
     fs.writeFileSync(path.join(dir, 'prompt.txt'), input);
     console.log(new Date().toISOString(), job.id);
+    const configFile = path.join(root, 'instructions.txt');
+    if (patch) fs.writeFileSync(configFile, instructions);
     const start = performance.now();
     const proc = spawnSync(
       'codex',
@@ -182,6 +285,10 @@ export function run() {
         '-c',
         'model_reasoning_effort="low"',
         ...(batch ? minimalFlags : []),
+        ...(compact ? compactFlags : []),
+        ...(patch
+          ? ['-c', 'model_instructions_file=' + JSON.stringify(configFile.replaceAll('\\', '/'))]
+          : []),
         '-',
       ],
       { cwd: dir, input, encoding: 'utf8', timeout: 300000, maxBuffer: 16000000 },
@@ -209,7 +316,7 @@ export function run() {
     };
     fs.writeFileSync(path.join(dir, 'usage.json'), JSON.stringify(data));
     if (batch && valid) {
-      const parts = splitBatch(code);
+      const parts = modules(code, job.items);
       job.items.forEach((item, index) => {
         const child = path.join(run, item.id);
         fs.mkdirSync(child, { recursive: true });

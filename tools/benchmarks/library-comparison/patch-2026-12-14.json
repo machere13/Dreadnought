@@ -1,0 +1,1256 @@
+{
+  "dn-patch-1214": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "4be3c12bece858429e4cf65d3851ced146c89cf6181260842d19c1e5f9302ef1",
+      "library": "mui",
+      "input": 8966,
+      "cache": 5248,
+      "output": 2909,
+      "tokens": 11875,
+      "generation": 63.384,
+      "checks": 35.398,
+      "seconds": 98.782,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 21.538,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 13.86,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            1,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "51d1868dfb7e997714d719371ff3f56671e45025fd16bfbc0fa7844ee806e638",
+      "library": "dreadnought",
+      "input": 9020,
+      "cache": 0,
+      "output": 1309,
+      "tokens": 10329,
+      "generation": 31.21,
+      "checks": 32.109,
+      "seconds": 63.319,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 21.654,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            1,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 10.455,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "matched": false,
+    "quality": true,
+    "startup": false,
+    "eligible": false,
+    "excluded": [
+      "cache"
+    ],
+    "mode": "patch",
+    "target": null,
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  "dn-compact-1214": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "4be3c12bece858429e4cf65d3851ced146c89cf6181260842d19c1e5f9302ef1",
+      "library": "mui",
+      "input": 6905,
+      "cache": 3200,
+      "output": 2877,
+      "tokens": 9782,
+      "generation": 61.824,
+      "checks": 53.552,
+      "seconds": 115.376,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 27.046,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 26.506,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "88862bda1ae6b698a51492f924c8c850681b319c48552769a29926ca89eaba2a",
+      "library": "dreadnought",
+      "input": 6994,
+      "cache": 3200,
+      "output": 1145,
+      "tokens": 8139,
+      "generation": 28.246,
+      "checks": 90.09,
+      "seconds": 118.336,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 79.224,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            1,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 10.866,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "mode": "compact",
+    "target": {
+      "designDelta": -1,
+      "tokens": false,
+      "faster": false,
+      "met": false
+    },
+    "tokenSaving": 16.8,
+    "timeSaving": -2.6
+  },
+  "dn-lean-1214": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "d85eb85bfa97964cc0ffb8253ee34c51db019578be89098cd01d53511fc8c0b1",
+      "library": "mui",
+      "input": 6714,
+      "cache": 3200,
+      "output": 3431,
+      "tokens": 10145,
+      "generation": 73.249,
+      "checks": 40.367,
+      "seconds": 113.616,
+      "passed": false,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 29.885,
+          "auto": true,
+          "design": null,
+          "passed": false,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 10.482,
+          "auto": true,
+          "design": null,
+          "passed": false,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "844fbf5c59f8913282dcd9dc5b370a7f25469415a98638f6bbcabc053ebe30dd",
+      "library": "dreadnought",
+      "input": 6754,
+      "cache": 3200,
+      "output": 1104,
+      "tokens": 7858,
+      "generation": 27.874,
+      "checks": 108.229,
+      "seconds": 136.103,
+      "passed": false,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 59.807,
+          "auto": false,
+          "design": null,
+          "passed": false,
+          "errors": [
+            "1920: page.goto: Timeout 15000ms exceeded."
+          ]
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 48.422,
+          "auto": true,
+          "design": null,
+          "passed": false,
+          "errors": []
+        }
+      ]
+    },
+    "matched": true,
+    "quality": false,
+    "startup": false,
+    "eligible": false,
+    "excluded": [
+      "quality"
+    ],
+    "mode": "lean",
+    "target": null,
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  "dn-lean-1214-recheck": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "d85eb85bfa97964cc0ffb8253ee34c51db019578be89098cd01d53511fc8c0b1",
+      "library": "mui",
+      "input": 6714,
+      "cache": 3200,
+      "output": 3431,
+      "tokens": 10145,
+      "generation": 73.249,
+      "checks": 28.618,
+      "seconds": 101.867,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 16.724,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 11.894,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "844fbf5c59f8913282dcd9dc5b370a7f25469415a98638f6bbcabc053ebe30dd",
+      "library": "dreadnought",
+      "input": 6754,
+      "cache": 3200,
+      "output": 1104,
+      "tokens": 7858,
+      "generation": 27.874,
+      "checks": 22.987,
+      "seconds": 50.861,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 12.291,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 10.696,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "mode": "lean",
+    "target": {
+      "designDelta": -1,
+      "tokens": true,
+      "faster": true,
+      "met": false
+    },
+    "tokenSaving": 22.5,
+    "timeSaving": 50.1
+  },
+  "dn-lean-1214-2": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "d85eb85bfa97964cc0ffb8253ee34c51db019578be89098cd01d53511fc8c0b1",
+      "library": "mui",
+      "input": 6718,
+      "cache": 3200,
+      "output": 3283,
+      "tokens": 10001,
+      "generation": 69.683,
+      "checks": 71.26,
+      "seconds": 140.943,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 49.345,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 21.915,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "844fbf5c59f8913282dcd9dc5b370a7f25469415a98638f6bbcabc053ebe30dd",
+      "library": "dreadnought",
+      "input": 6758,
+      "cache": 0,
+      "output": 1278,
+      "tokens": 8036,
+      "generation": 31.798,
+      "checks": 111.718,
+      "seconds": 143.516,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 90.439,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 21.279,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "matched": false,
+    "quality": true,
+    "startup": false,
+    "eligible": false,
+    "excluded": [
+      "cache"
+    ],
+    "mode": "lean",
+    "target": null,
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  "dn-lean-1214-3": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "d85eb85bfa97964cc0ffb8253ee34c51db019578be89098cd01d53511fc8c0b1",
+      "library": "mui",
+      "input": 6718,
+      "cache": 3200,
+      "output": 3476,
+      "tokens": 10194,
+      "generation": 85.592,
+      "checks": 121.385,
+      "seconds": 206.977,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 42.856,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 78.529,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "844fbf5c59f8913282dcd9dc5b370a7f25469415a98638f6bbcabc053ebe30dd",
+      "library": "dreadnought",
+      "input": 6758,
+      "cache": 3200,
+      "output": 1297,
+      "tokens": 8055,
+      "generation": 32.491,
+      "checks": 180.807,
+      "seconds": 213.298,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 137.234,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 43.573,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "mode": "lean",
+    "target": {
+      "designDelta": -1,
+      "tokens": true,
+      "faster": false,
+      "met": false
+    },
+    "tokenSaving": 21,
+    "timeSaving": -3.1
+  },
+  "dn-lean-1214-4": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "d85eb85bfa97964cc0ffb8253ee34c51db019578be89098cd01d53511fc8c0b1",
+      "library": "mui",
+      "input": 6718,
+      "cache": 3200,
+      "output": 3137,
+      "tokens": 9855,
+      "generation": 67.404,
+      "checks": 123.945,
+      "seconds": 191.349,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 63.116,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            2,
+            1
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 60.829,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            1
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "844fbf5c59f8913282dcd9dc5b370a7f25469415a98638f6bbcabc053ebe30dd",
+      "library": "dreadnought",
+      "input": 6758,
+      "cache": 3200,
+      "output": 1147,
+      "tokens": 7905,
+      "generation": 30.753,
+      "checks": 59.22,
+      "seconds": 89.973,
+      "passed": false,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 29.383,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 29.837,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            1,
+            1
+          ],
+          "passed": false,
+          "errors": []
+        }
+      ]
+    },
+    "matched": true,
+    "quality": false,
+    "startup": false,
+    "eligible": false,
+    "excluded": [
+      "quality"
+    ],
+    "mode": "lean",
+    "target": null,
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  "dn-contrast-1214": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "e96f8c9b1e1abd181a57ecccc8431a972599321d4abdea356313721aa78cc286",
+      "library": "mui",
+      "input": 6744,
+      "cache": 3200,
+      "output": 3587,
+      "tokens": 10331,
+      "generation": 76.342,
+      "checks": 35.149,
+      "seconds": 111.491,
+      "passed": false,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 21.948,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            1,
+            1
+          ],
+          "passed": false,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 13.201,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "842e1f88a735eb95f5546e050762e8bfb64240eb331638aa5a4c45906491233d",
+      "library": "dreadnought",
+      "input": 6784,
+      "cache": 0,
+      "output": 1303,
+      "tokens": 8087,
+      "generation": 32.099,
+      "checks": 55.097,
+      "seconds": 87.196,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 16.704,
+          "auto": true,
+          "design": [
+            1,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 38.393,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "matched": false,
+    "quality": false,
+    "startup": false,
+    "eligible": false,
+    "excluded": [
+      "cache",
+      "quality"
+    ],
+    "mode": "contrast",
+    "target": null,
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  "dn-contrast-1214-2": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "e96f8c9b1e1abd181a57ecccc8431a972599321d4abdea356313721aa78cc286",
+      "library": "mui",
+      "input": 6748,
+      "cache": 3200,
+      "output": 3175,
+      "tokens": 9923,
+      "generation": 67.753,
+      "checks": 89.115,
+      "seconds": 156.868,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 37.257,
+          "auto": true,
+          "design": [
+            2,
+            1,
+            2,
+            1,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 51.858,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "842e1f88a735eb95f5546e050762e8bfb64240eb331638aa5a4c45906491233d",
+      "library": "dreadnought",
+      "input": 6788,
+      "cache": 3200,
+      "output": 1315,
+      "tokens": 8103,
+      "generation": 31.408,
+      "checks": 56.306,
+      "seconds": 87.714,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 36.79,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 19.516,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "matched": true,
+    "quality": true,
+    "startup": false,
+    "eligible": true,
+    "excluded": [],
+    "mode": "contrast",
+    "target": {
+      "designDelta": 2,
+      "tokens": false,
+      "faster": true,
+      "met": false
+    },
+    "tokenSaving": 18.3,
+    "timeSaving": 44.1
+  },
+  "dn-native-1214": {
+    "pair": "batch",
+    "other": {
+      "id": "batch-mui",
+      "promptHash": "dcc15309bcc8b5cf5f6c0c10d41e7962f1f96f69bd0b8bcd429db933a776a84b",
+      "library": "mui",
+      "input": 6764,
+      "cache": 3200,
+      "output": 3176,
+      "tokens": 9940,
+      "generation": 67.566,
+      "checks": 83.255,
+      "seconds": 150.821,
+      "passed": true,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-mui",
+          "checks": 34.364,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-mui",
+          "checks": 48.891,
+          "auto": true,
+          "design": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        }
+      ]
+    },
+    "dn": {
+      "id": "batch-dreadnought",
+      "promptHash": "13537b306e4ae5c5cdc6e4d0acc785aed2cbf4adb718ceb79123fb4dbaa196f9",
+      "library": "dreadnought",
+      "input": 6804,
+      "cache": 3200,
+      "output": 1303,
+      "tokens": 8107,
+      "generation": 32.345,
+      "checks": 132.638,
+      "seconds": 164.983,
+      "passed": false,
+      "screens": [
+        {
+          "id": "mui.crud.create.1-dreadnought",
+          "checks": 46.153,
+          "auto": true,
+          "design": [
+            1,
+            1,
+            2,
+            2,
+            2
+          ],
+          "passed": true,
+          "errors": []
+        },
+        {
+          "id": "mui.dependent-form.modify.1-dreadnought",
+          "checks": 86.485,
+          "auto": false,
+          "design": null,
+          "passed": false,
+          "errors": [
+            "Pattern attribute value [Hh][Tt][Tt][Pp][Ss]?://[^/\\s?#]+.* is not a valid regular expression: Uncaught SyntaxError: Invalid regular expression: /[Hh][Tt][Tt][Pp][Ss]?://",
+            "1920: locator.waitFor: Timeout 1100ms exceeded.",
+            "Pattern attribute value [Hh][Tt][Tt][Pp][Ss]?://[^/\\s?#]+.* is not a valid regular expression: Uncaught SyntaxError: Invalid regular expression: /[Hh][Tt][Tt][Pp][Ss]?://",
+            "390: locator.waitFor: Timeout 1100ms exceeded."
+          ]
+        }
+      ]
+    },
+    "matched": true,
+    "quality": false,
+    "startup": false,
+    "eligible": false,
+    "excluded": [
+      "quality"
+    ],
+    "mode": "native",
+    "target": null,
+    "tokenSaving": null,
+    "timeSaving": null
+  },
+  "light": [
+    {
+      "run": "dn-lean-1214-3",
+      "matched": true,
+      "excluded": [],
+      "batch-dreadnought": {
+        "key": "0a18c097-5b2b-46bb-95c2-13006214908c",
+        "tokens": 8055,
+        "generation": 32.491,
+        "crud": [
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "form": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "errors": [],
+        "passed": true,
+        "design": 19
+      },
+      "batch-mui": {
+        "key": "68ef8627-53df-477f-974b-01c2b2692d89",
+        "tokens": 10194,
+        "generation": 85.592,
+        "crud": [
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "form": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "errors": [],
+        "passed": true,
+        "design": 19
+      },
+      "saving": 20.982931135962335,
+      "noDesignLoss": true,
+      "tokenGoal": true
+    },
+    {
+      "run": "dn-lean-1214-4",
+      "matched": true,
+      "excluded": [],
+      "batch-mui": {
+        "key": "2b98c3f9-bcf2-4c72-88e9-76ee62990ad6",
+        "tokens": 9855,
+        "generation": 67.404,
+        "crud": [
+          2,
+          1,
+          2,
+          2,
+          1
+        ],
+        "form": [
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "errors": [],
+        "passed": true,
+        "design": 17
+      },
+      "batch-dreadnought": {
+        "key": "7dd04917-3082-493a-9898-ccac802c1441",
+        "tokens": 7905,
+        "generation": 30.753,
+        "crud": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "form": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "errors": [],
+        "passed": true,
+        "design": 20
+      },
+      "saving": 19.7869101978691,
+      "noDesignLoss": true,
+      "tokenGoal": false
+    },
+    {
+      "run": "dn-lean-1214-recheck",
+      "matched": true,
+      "excluded": [
+        "quality"
+      ],
+      "batch-mui": {
+        "key": "342bfd06-326a-48e4-9525-090c41fb2d53",
+        "tokens": 10145,
+        "generation": 73.249,
+        "crud": [
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "form": [
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "errors": [],
+        "passed": true,
+        "design": 18
+      },
+      "batch-dreadnought": {
+        "key": "9c5ade00-5c06-49e2-b60f-153c913eb5f5",
+        "tokens": 7858,
+        "generation": 27.874,
+        "crud": [
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "form": null,
+        "errors": [
+          "TimeoutError: page.screenshot: Timeout 3000ms exceeded."
+        ],
+        "passed": false,
+        "design": null
+      },
+      "saving": null,
+      "noDesignLoss": false,
+      "tokenGoal": false
+    },
+    {
+      "run": "dn-lean-1214-2",
+      "matched": false,
+      "excluded": [
+        "cache"
+      ],
+      "batch-dreadnought": {
+        "key": "66b5464b-f018-477c-ac74-7d25bf3d57b7",
+        "tokens": 8036,
+        "generation": 31.798,
+        "crud": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "form": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "errors": [],
+        "passed": true,
+        "design": 20
+      },
+      "batch-mui": {
+        "key": "fdbb20a0-bb81-4d65-84fe-7a5f564eccbc",
+        "tokens": 10001,
+        "generation": 69.683,
+        "crud": [
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "form": [
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "errors": [],
+        "passed": true,
+        "design": 18
+      },
+      "saving": null,
+      "noDesignLoss": false,
+      "tokenGoal": false
+    }
+  ],
+  "light-retry": [
+    {
+      "run": "dn-lean-1214-recheck",
+      "matched": true,
+      "excluded": [],
+      "batch-mui": {
+        "key": "4215367c-b59e-4c53-82da-53630a6a8528",
+        "tokens": 10145,
+        "generation": 73.249,
+        "crud": [
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "form": [
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "errors": [],
+        "passed": true,
+        "design": 18
+      },
+      "batch-dreadnought": {
+        "key": "7f985259-b2d5-41d4-9b56-0a88c39bfe2f",
+        "tokens": 7858,
+        "generation": 27.874,
+        "crud": [
+          2,
+          1,
+          2,
+          2,
+          2
+        ],
+        "form": [
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "errors": [],
+        "passed": true,
+        "design": 18
+      },
+      "saving": 22.543124691966486,
+      "noDesignLoss": true,
+      "tokenGoal": true
+    }
+  ]
+}

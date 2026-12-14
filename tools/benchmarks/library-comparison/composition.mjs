@@ -1,4 +1,5 @@
-export const batch = process.env.P13_PROFILE === 'batch';
+export const patch = process.env.P13_PROFILE === 'patch';
+export const batch = patch || process.env.P13_PROFILE === 'batch';
 export const composition = batch || process.env.P13_PROFILE === 'composition';
 
 const api = {
