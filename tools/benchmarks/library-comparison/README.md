@@ -66,6 +66,53 @@ node "$bench/report.mjs"
 
 Результат записывается в summary.json. Каталог interrupted фиксирует обрывы без счётчика. Если установка совпала с генерацией, занести идентификаторы таких пар в JSON-массив setup-overlap.json в корне серии. Эти пары исключаются. Не удалять старые замеры при возобновлении. Оценка времени складывает длительности вызова CLI и автоматических проверок. Паузы между этапами, подготовка окружения, повторная съёмка и ревью в неё не входят.
 
+## Два экрана за вызов
+
+[Результаты пакетного пилота](paired-features-2026-12-14.md). Четыре пары, восемь независимых сессий. В каждой сессии модель возвращает два самостоятельных модуля в одном ответе. Таблица и форма получают отдельные проверки. Стоимость и время учитываются один раз за весь ответ. Используйте тот же проект-потребитель и окружение, что для brief.
+
+~~~powershell
+$bench = 'tools/benchmarks/library-comparison'
+$project = (Resolve-Path ../4course_proof_of_concept).Path
+$batch = Join-Path $env:TEMP ('paired-' + [guid]::NewGuid())
+$profiles = 'brief-filtered','brief-dependent'
+New-Item -ItemType Directory -Path $batch
+foreach ($p in $profiles) {
+  $env:P13_ROOT = Join-Path $batch $p
+  $env:P13_PROFILE = $p
+  node "$bench/prepare.mjs"
+  npm.cmd ci --prefix "$env:P13_ROOT/runtime" --no-audit --no-fund
+  node "$env:P13_ROOT/runtime/node_modules/playwright/cli.js" install chromium
+  New-Item -ItemType Junction -Path "$env:P13_ROOT/node_modules" -Target "$project/node_modules"
+}
+$env:P13_ROOT = $batch
+$env:P13_PROFILE = 'brief'
+node "$bench/brief.mjs" "$project" --paired
+~~~
+
+Если у пары разный кэш, сохраните исходный запуск. В новом каталоге повторите обе стороны командой `node "$bench/brief.mjs" "$project" --paired antd`, подставив нужную библиотеку. До оценки скопируйте в новый каталог неизменённые папки остальных трёх пар из runs и обеих подпапок профилей. Для повторённой пары проверьте побайтовое совпадение prompt.txt с первым запуском. Отложите решение о включении пары до проверки кэша, не выбирайте лучший результат по токенам.
+
+Проверьте полученные исходники и запускайте их в изоляции.
+
+~~~powershell
+foreach ($p in $profiles) {
+  $env:P13_ROOT = Join-Path $batch $p
+  $env:P13_PROFILE = $p
+  node "$bench/evaluate.mjs"
+  node "$bench/capture.mjs"
+  node "$bench/featureChecks.mjs"
+}
+~~~
+
+В каждой папке review сохраните слепые оценки по правилам brief ниже. Затем соберите общий отчёт.
+
+~~~powershell
+$env:P13_ROOT = $batch
+$env:P13_PROFILE = 'brief'
+node "$bench/pairedReport.mjs"
+~~~
+
+В отчёте rawSavings показывает затраты даже для отклонённых пар. Для comparable нужны равный кэш и четыре принятых экрана в паре. Для noScoreDrop оценка Dreadnought должна быть не ниже оценки конкурента отдельно за форму и за таблицу. Для tokenGoal дополнительно требуется минимум 20% экономии от суммы входных и выходных токенов конкурента до округления.
+
 ## Профили с автоматическими фильтрами и зависимостями
 
 [Восемь новых пар и повторная проверка таблиц](./brief-features-2026-12-14.md) включают первичные оценки и отдельное ревью после изменения стилей.

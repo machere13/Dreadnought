@@ -145,7 +145,11 @@ async function generatePair(table) {
   }
 }
 
-const selected = paired ? jobs.filter((j) => j.caseId === 'crud.create') : jobs;
+const kit = process.argv[4];
+const selected = paired
+  ? jobs.filter((j) => j.caseId === 'crud.create' && (!kit || j.library === kit))
+  : jobs;
+if (kit && (!paired || selected.length !== 2)) throw Error('Expected one paired kit');
 for (let i = 0; i < selected.length; i += 2) {
   await Promise.all(
     selected
