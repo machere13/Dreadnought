@@ -4,11 +4,14 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { jobs, root, model, minimalFlags, compactFlags } from './pilot.mjs';
+import { jobs, root, model, minimalFlags, compactFlags, splitBatch } from './pilot.mjs';
 import { brief, direct, filtered, dependent } from './composition.mjs';
 
 import { briefText } from '../../catalog/src/brief.mjs';
-import { briefPrompt } from './briefPrompt.mjs';
+import { briefPrompt, pairedPrompt } from './briefPrompt.mjs';
+
+const paired = process.argv[3] === '--paired';
+if (paired && process.env.P13_PROFILE !== 'brief') throw Error('Paired runs require brief');
 
 async function contexts(project) {
   const client = new Client({ name: 'brief-comparison', version: '1' });
@@ -108,7 +111,8 @@ async function generate(job, input, file) {
     valid,
   );
   if (!valid) throw Error('Invalid run ' + job.id);
-  save('App.jsx', code.trim());
+  save(paired ? 'response.txt' : 'App.jsx', code.trim());
+  return { code: code.trim(), cwd };
 }
 if (!brief || jobs.length !== (direct || filtered || dependent ? 8 : 16))
   throw Error('Set P13_PROFILE=brief');
@@ -123,8 +127,29 @@ fs.writeFileSync(
   file,
   'Generate code only for the supplied fixture. No tools, network or filesystem access. Follow the requested output format.',
 );
-for (let i = 0; i < jobs.length; i += 2) {
+async function generatePair(table) {
+  const form = jobs.find(
+    (j) =>
+      j.caseId === 'dependent-form.modify' && j.lib === table.lib && j.library === table.library,
+  );
+  const items = [table, form];
+  const input = pairedPrompt(items, contextsByTask);
+  const { code, cwd } = await generate(table, input, file);
+  const modules = splitBatch(code);
+  for (const [index, job] of items.entries()) {
+    const dir = path.join(root, index === 0 ? 'brief-filtered' : 'brief-dependent', 'runs', job.id);
+    fs.mkdirSync(dir, { recursive: true });
+    for (const name of ['prompt.txt', 'usage.json'])
+      fs.copyFileSync(path.join(cwd, name), path.join(dir, name), fs.constants.COPYFILE_EXCL);
+    fs.writeFileSync(path.join(dir, 'App.jsx'), modules[index], { flag: 'wx' });
+  }
+}
+
+const selected = paired ? jobs.filter((j) => j.caseId === 'crud.create') : jobs;
+for (let i = 0; i < selected.length; i += 2) {
   await Promise.all(
-    jobs.slice(i, i + 2).map((j) => generate(j, briefPrompt(j, contextsByTask), file)),
+    selected
+      .slice(i, i + 2)
+      .map((j) => (paired ? generatePair(j) : generate(j, briefPrompt(j, contextsByTask), file))),
   );
 }

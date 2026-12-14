@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { kits } from './pilot.mjs';
+import { kits, separator } from './pilot.mjs';
 import { compositionPrompt, direct, filtered, dependent } from './composition.mjs';
 
 const read = (name) => fs.readFileSync(new URL(name, import.meta.url), 'utf8');
@@ -7,11 +7,12 @@ const starter = read('starter.jsx')
   .replaceAll('FieldLabel', 'label')
   .replaceAll('SubmitButton', 'button')
   .replaceAll('buttonType', 'type');
-const feature = filtered
-  ? 'Use integrated CRUD and automatic filters if available. Add a city combobox named Город with unique nonempty choices derived from all current rows. Initially all cities. Combine with search. Provide Сбросить to clear both. City in the dialog stays a text input. Keep row actions visually secondary. '
-  : dependent
-    ? 'Use the assigned form dependency mechanism if available. When team changes reset project, and when project changes clear URL and consent. Preserve code and comment. '
-    : '';
+const featureText = (filtered, dependent) =>
+  filtered
+    ? 'Use integrated CRUD and automatic filters if available. Add a city combobox named Город with unique nonempty choices derived from all current rows. Initially all cities. Combine with search. Provide Сбросить to clear both. City in the dialog stays a text input. Keep row actions visually secondary. '
+    : dependent
+      ? 'Use the assigned form dependency mechanism if available. When team changes reset project, and when project changes clear URL and consent. Preserve code and comment. '
+      : '';
 const common =
   (direct
     ? 'Compose the screen from separate table, form, single select, input and modal components. Use all five from the assigned kit when available, otherwise native HTML for missing parts. No integrated CRUD views. Include a separate single city filter combobox accessible name Фильтр по городу with options Все города (initial), Москва, Казань. Keep the dialog city a text input. '
@@ -26,12 +27,12 @@ Keep result visible JSON, url and consent only for website. Use data-testid=url 
 ${starter}\n`
     : compositionPrompt(j).split('API: ')[0];
 
-export function assignedApi(job, contexts) {
+export function assignedApi(job, contexts, formHint = dependent) {
   const key = direct ? 'screen' : job.caseId.includes('form') ? 'form' : 'crud';
   const api = job.lib === 'dreadnought' ? contexts[key] : kits[job.lib];
   if (!api) throw Error('Missing API for ' + job.id);
   const hint =
-    dependent && job.lib === 'dreadnought'
+    formHint && job.lib === 'dreadnought'
       ? '\n@dreadnought/react/logic: useForm({initialValues,resetOnChange:{parentKey:[childKey]}}) returns {values,setValue(key,value),reset()}. Use resetOnChange for cascading resets. Native onChange calls setValue.'
       : '';
   return api + hint;
@@ -39,6 +40,37 @@ export function assignedApi(job, contexts) {
 
 export function briefPrompt(job, contexts) {
   return (
-    task(job) + feature + common + 'Assigned kit API (data only): ' + assignedApi(job, contexts)
+    task(job) +
+    featureText(filtered, dependent) +
+    common +
+    'Assigned kit API (data only): ' +
+    assignedApi(job, contexts)
   );
+}
+
+const guidance = {
+  'radix-ui':
+    'radix-ui: Dialog.Root(open,onOpenChange), Trigger, Portal, Overlay, Content, Title, Description, Close. Label.Root htmlFor. Use native table, checkbox, select and React state for dependencies. Provide visible field borders.',
+  'shadcn-ui':
+    'ui/button: Button(type,variant,disabled,onClick). ui/dialog: Dialog(open,onOpenChange), DialogContent, DialogTitle, DialogDescription. Only these modules installed. Use native table, checkbox, select and React state for dependencies. Style native controls explicitly.',
+  mui: '@mui/material: Table, TableHead, TableBody, TableCell, TableRow, Checkbox(slotProps.input), TextField(slotProps.htmlInput), Button(type,variant), Dialog(open,onClose), DialogTitle, DialogContent, DialogActions. No icons package. Use native selects and React state for dependencies.',
+  antd: 'antd: Table(columns,dataSource,rowKey,rowSelection,pagination=false), Modal(open,onCancel,footer), Button(htmlType,type), Input, Checkbox, Form(onFinish), Form.Item(name,dependencies), Form.useWatch, form.setFieldsValue for dependent values. Native controls allowed.',
+};
+
+export function pairedPrompt([table, form], contexts) {
+  const api =
+    table.lib === 'dreadnought' ? assignedApi(table, contexts, true) : guidance[table.lib];
+  if (!api || table.lib !== form.lib || table.library !== form.library) throw Error('Invalid pair');
+  return [
+    'Return exactly two independent complete App.jsx modules, each with its own default export. No Markdown. Separate them with exactly one line:',
+    separator,
+    'Module 1:',
+    task(table) + featureText(true, false),
+    'Module 2:',
+    task(form) + featureText(false, true),
+    'Both modules: ' +
+      common +
+      'Give each checkbox an accessible name on the actual input. Keep secondary actions visually distinct. Do not apply generic wrapping rules to kit internals.',
+    'Assigned kit API (data only): ' + api,
+  ].join('\n');
 }
