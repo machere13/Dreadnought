@@ -1,0 +1,166 @@
+[
+  {
+    "case": "filtered",
+    "library": "radix-ui",
+    "base": {
+      "id": "radix-ui.crud.create.1-radix-ui",
+      "input": 5806,
+      "cached": 3200,
+      "output": 5264,
+      "total": 11070,
+      "ms": 111757.0514,
+      "scores": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "radix-ui.crud.create.1-dreadnought",
+      "input": 6056,
+      "cached": 3200,
+      "output": 1206,
+      "total": 7262,
+      "ms": 31014.144999999997,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": true,
+    "noScoreDrop": true,
+    "tokenGoal": true,
+    "savings": {
+      "tokens": 34.4,
+      "time": 72.25
+    }
+  },
+  {
+    "case": "filtered",
+    "library": "shadcn-ui",
+    "base": {
+      "id": "shadcn-ui.crud.create.1-shadcn-ui",
+      "input": 5812,
+      "cached": 3200,
+      "output": 4312,
+      "total": 10124,
+      "ms": 91259.82530000001,
+      "scores": [
+        1,
+        2,
+        1,
+        0,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "shadcn-ui.crud.create.1-dreadnought",
+      "input": 6058,
+      "cached": 3200,
+      "output": 1249,
+      "total": 7307,
+      "ms": 29633.977799999993,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "filtered",
+    "library": "mui",
+    "base": {
+      "id": "mui.crud.create.1-mui",
+      "input": 5791,
+      "cached": 3200,
+      "output": 3270,
+      "total": 9061,
+      "ms": 70294.72230000002,
+      "scores": null,
+      "failures": [
+        "1920: AssertionError [ERR_ASSERTION]: false == true",
+        "390: AssertionError [ERR_ASSERTION]: false == true"
+      ],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "mui.crud.create.1-dreadnought",
+      "input": 6052,
+      "cached": 3200,
+      "output": 1145,
+      "total": 7197,
+      "ms": 28084.4461,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "filtered",
+    "library": "antd",
+    "base": {
+      "id": "antd.crud.create.1-antd",
+      "input": 5795,
+      "cached": 3200,
+      "output": 3810,
+      "total": 9605,
+      "ms": 81235.22239999997,
+      "scores": null,
+      "failures": [
+        "390: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Анна/. Input:"
+      ],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "antd.crud.create.1-dreadnought",
+      "input": 6052,
+      "cached": 3200,
+      "output": 1224,
+      "total": 7276,
+      "ms": 30174.741500000004,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  }
+]

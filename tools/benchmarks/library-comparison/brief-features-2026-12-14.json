@@ -1,0 +1,347 @@
+[
+  {
+    "case": "filtered",
+    "library": "radix-ui",
+    "base": {
+      "id": "radix-ui.crud.create.1-radix-ui",
+      "input": 5806,
+      "cached": 3200,
+      "output": 5264,
+      "total": 11070,
+      "ms": 111757.0514,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "radix-ui.crud.create.1-dreadnought",
+      "input": 6056,
+      "cached": 3200,
+      "output": 1206,
+      "total": 7262,
+      "ms": 31014.144999999997,
+      "scores": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "filtered",
+    "library": "shadcn-ui",
+    "base": {
+      "id": "shadcn-ui.crud.create.1-shadcn-ui",
+      "input": 5812,
+      "cached": 3200,
+      "output": 4312,
+      "total": 10124,
+      "ms": 91259.82530000001,
+      "scores": [
+        1,
+        2,
+        2,
+        0,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "shadcn-ui.crud.create.1-dreadnought",
+      "input": 6058,
+      "cached": 3200,
+      "output": 1249,
+      "total": 7307,
+      "ms": 29633.977799999993,
+      "scores": [
+        1,
+        1,
+        2,
+        2,
+        1
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "filtered",
+    "library": "mui",
+    "base": {
+      "id": "mui.crud.create.1-mui",
+      "input": 5791,
+      "cached": 3200,
+      "output": 3270,
+      "total": 9061,
+      "ms": 70294.72230000002,
+      "scores": null,
+      "failures": [
+        "1920: AssertionError [ERR_ASSERTION]: false == true",
+        "390: AssertionError [ERR_ASSERTION]: false == true"
+      ],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "mui.crud.create.1-dreadnought",
+      "input": 6052,
+      "cached": 3200,
+      "output": 1145,
+      "total": 7197,
+      "ms": 28084.4461,
+      "scores": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "filtered",
+    "library": "antd",
+    "base": {
+      "id": "antd.crud.create.1-antd",
+      "input": 5795,
+      "cached": 3200,
+      "output": 3810,
+      "total": 9605,
+      "ms": 81235.22239999997,
+      "scores": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "antd.crud.create.1-dreadnought",
+      "input": 6052,
+      "cached": 3200,
+      "output": 1224,
+      "total": 7276,
+      "ms": 30174.741500000004,
+      "scores": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": true,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": {
+      "tokens": 24.25,
+      "time": 62.86
+    }
+  },
+  {
+    "case": "dependent",
+    "library": "antd",
+    "base": {
+      "id": "antd.dependent-form.modify.1-antd",
+      "input": 6292,
+      "cached": 3200,
+      "output": 956,
+      "total": 7248,
+      "ms": 25038.6276,
+      "scores": [
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "antd.dependent-form.modify.1-dreadnought",
+      "input": 6409,
+      "cached": 3200,
+      "output": 1011,
+      "total": 7420,
+      "ms": 26559.2272,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": true,
+    "noScoreDrop": true,
+    "tokenGoal": false,
+    "savings": {
+      "tokens": -2.37,
+      "time": -6.07
+    }
+  },
+  {
+    "case": "dependent",
+    "library": "radix-ui",
+    "base": {
+      "id": "radix-ui.dependent-form.modify.1-radix-ui",
+      "input": 6303,
+      "cached": 3200,
+      "output": 979,
+      "total": 7282,
+      "ms": 24550.646,
+      "scores": [
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "radix-ui.dependent-form.modify.1-dreadnought",
+      "input": 6413,
+      "cached": 3200,
+      "output": 1042,
+      "total": 7455,
+      "ms": 26760.7588,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": true,
+    "noScoreDrop": true,
+    "tokenGoal": false,
+    "savings": {
+      "tokens": -2.38,
+      "time": -9
+    }
+  },
+  {
+    "case": "dependent",
+    "library": "shadcn-ui",
+    "base": {
+      "id": "shadcn-ui.dependent-form.modify.1-shadcn-ui",
+      "input": 6309,
+      "cached": 3200,
+      "output": 1038,
+      "total": 7347,
+      "ms": 25851.127199999995,
+      "scores": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "failures": [],
+      "accepted": false
+    },
+    "dreadnought": {
+      "id": "shadcn-ui.dependent-form.modify.1-dreadnought",
+      "input": 6415,
+      "cached": 3200,
+      "output": 1165,
+      "total": 7580,
+      "ms": 28104.733699999997,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": false,
+    "noScoreDrop": false,
+    "tokenGoal": false,
+    "savings": null
+  },
+  {
+    "case": "dependent",
+    "library": "mui",
+    "base": {
+      "id": "mui.dependent-form.modify.1-mui",
+      "input": 6288,
+      "cached": 3200,
+      "output": 1017,
+      "total": 7305,
+      "ms": 26179.775200000004,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "dreadnought": {
+      "id": "mui.dependent-form.modify.1-dreadnought",
+      "input": 6409,
+      "cached": 3200,
+      "output": 1039,
+      "total": 7448,
+      "ms": 25541.3352,
+      "scores": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "failures": [],
+      "accepted": true
+    },
+    "comparable": true,
+    "noScoreDrop": true,
+    "tokenGoal": false,
+    "savings": {
+      "tokens": -1.96,
+      "time": 2.44
+    }
+  }
+]
