@@ -51,10 +51,16 @@
   input[data-slot='control'] {
   box-sizing: border-box;
   min-width: 0;
-  padding: 0;
   border: none;
   background: transparent;
   color: inherit;
   box-shadow: none;
   outline: none;
+}
+
+[data-dreadnought-surface='light'] [data-ui='select'] input[data-slot='control'],
+[data-dreadnought-surface='light']
+  [data-ui='input']
+  input[data-slot='control']:not([type='search']) {
+  padding: 0;
 }
