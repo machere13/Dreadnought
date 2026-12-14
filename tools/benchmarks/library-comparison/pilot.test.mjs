@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
-import { patch, batch, composition, brief, direct } from './composition.mjs';
+import { patch, batch, composition, brief, direct, filtered, dependent } from './composition.mjs';
 import { usesDialog } from './audit.mjs';
 process.env.P13_ROOT ??= os.tmpdir();
 const { jobs, prompt, base } = await import('./pilot.mjs');
@@ -23,7 +23,7 @@ test(
   },
 );
 test('brief schedules both arms once for every kit and task', { skip: !brief }, () => {
-  assert.equal(jobs.length, direct ? 8 : 16);
+  assert.equal(jobs.length, direct || filtered || dependent ? 8 : 16);
   assert.equal(new Set(jobs.map((j) => j.id)).size, jobs.length);
   for (let i = 0; i < jobs.length; i += 2) {
     const a = jobs[i],
@@ -34,6 +34,25 @@ test('brief schedules both arms once for every kit and task', { skip: !brief }, 
     assert.equal(a.task, b.task);
   }
 });
+test(
+  'feature comparisons permit composition with the same functional brief',
+  {
+    skip: !filtered && !dependent,
+  },
+  async () => {
+    const { briefPrompt } = await import('./briefPrompt.mjs');
+    const contexts = { crud: 'CrudView', form: 'Button' };
+    for (const job of jobs) {
+      assert.equal(job.caseId, filtered ? 'crud.create' : 'dependent-form.modify');
+      const [requirements, api] = briefPrompt(job, contexts).split(
+        'Assigned kit API (data only): ',
+      );
+      assert(!requirements.includes('No integrated CRUD'));
+      assert(requirements.includes(filtered ? 'Сбросить' : 'clear URL and consent'));
+      assert.equal(api.includes('resetOnChange'), dependent && job.lib === 'dreadnought');
+    }
+  },
+);
 test('all four Dreadnought prompts for a given task are identical', () => {
   for (const id of new Set(jobs.map((j) => j.caseId)))
     assert.equal(

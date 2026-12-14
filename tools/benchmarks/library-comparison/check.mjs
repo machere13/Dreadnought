@@ -1,4 +1,11 @@
-import { control, composition, participantRows, direct } from './composition.mjs';
+import {
+  control,
+  composition,
+  participantRows,
+  direct,
+  filtered,
+  dependent,
+} from './composition.mjs';
 import assert from 'node:assert/strict';
 
 export async function inspect(p, form, shot) {
@@ -86,6 +93,14 @@ export async function inspect(p, form, shot) {
     await gone('error');
     await gone('url');
     await gone('consent');
+    if (dependent) {
+      await project('website');
+      assert.equal(await t('url').inputValue(), '');
+      assert.equal(await t('consent').isChecked(), false);
+      assert.equal(await t('comment').inputValue(), 'note');
+      assert.equal(await t('code').inputValue(), 'admin');
+      await project('library');
+    }
     await code('offline');
     await submit();
     await has('error');
@@ -118,6 +133,26 @@ export async function inspect(p, form, shot) {
   const search = (v) => t('search').fill(v);
   await has('row-1');
   await layout('list');
+  async function chooseCity(label) {
+    const city = p.getByRole('combobox', { name: 'Город', exact: true });
+    if (await city.evaluate((el) => el.tagName === 'SELECT')) {
+      await city.selectOption({ label });
+    } else {
+      await city.click();
+      await p.getByRole('option', { name: label, exact: true }).click();
+    }
+  }
+  if (filtered) {
+    await chooseCity('Казань');
+    await has('row-2');
+    assert.equal((await rows()).length, 1);
+    await search('Анна');
+    await has('empty');
+    await p.getByRole('button', { name: 'Сбросить', exact: true }).click();
+    await has('row-1');
+    assert.equal((await rows()).length, 3);
+    assert.equal(await t('search').inputValue(), '');
+  }
   if (direct) {
     const city = p.getByRole('combobox', { name: 'Фильтр по городу' });
     async function choose(label) {
@@ -179,6 +214,13 @@ export async function inspect(p, form, shot) {
   await key('save');
   await gone('name');
   assert.equal((await rows()).length, 4);
+  if (filtered) {
+    await chooseCity('Пермь');
+    assert.equal((await rows()).length, 1);
+    assert.match((await rows())[0], /Иван/);
+    await p.getByRole('button', { name: 'Сбросить', exact: true }).click();
+    await has('row-1');
+  }
   await key('edit-1');
   await t('name').fill('Алла');
   await key('save');

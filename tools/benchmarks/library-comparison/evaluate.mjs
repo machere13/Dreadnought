@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
 import { jobs, root, base, mode } from './pilot.mjs';
+import { dependent } from './composition.mjs';
 import { inspect } from './check.mjs';
 import { pathToFileURL } from 'node:url';
 const profileFile = path.join(root, 'profile.json');
@@ -80,7 +81,10 @@ try {
     const record = { digest, id: j.id, errors: [], screens: [] };
     try {
       const code = read(file);
-      const deps = allowed[j.lib];
+      const deps =
+        dependent && j.lib === 'dreadnought'
+          ? [...allowed[j.lib], '@dreadnought/react/logic']
+          : allowed[j.lib];
       let used = false;
       const imports = {
         name: 'kit',

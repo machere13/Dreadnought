@@ -1,5 +1,14 @@
 import { applyEdits, numbered, instructions } from './patch.mjs';
-import { patch, batch, composition, compositionPrompt, brief, direct } from './composition.mjs';
+import {
+  patch,
+  batch,
+  composition,
+  compositionPrompt,
+  brief,
+  direct,
+  filtered,
+  dependent,
+} from './composition.mjs';
 import { schedule } from './plan.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,7 +44,8 @@ export const kits = {
     'import {Button,Modal} from "@dreadnought/ui/react"; // <Modal open={open} onOpenChange={setOpen} title="..." content={body}>{()=>null}</Modal> Button type onClick',
 };
 export const jobs = schedule
-  .filter((x) => !direct || x.caseId === 'crud.create')
+  .filter((x) => !(direct || filtered) || x.caseId === 'crud.create')
+  .filter((x) => !dependent || x.caseId === 'dependent-form.modify')
   .filter(
     (x) => !composition || brief || (x.library === 'mui' && (batch || x.caseId === 'crud.create')),
   )

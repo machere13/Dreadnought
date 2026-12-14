@@ -1,12 +1,17 @@
 import fs from 'node:fs';
 import { kits } from './pilot.mjs';
-import { compositionPrompt, direct } from './composition.mjs';
+import { compositionPrompt, direct, filtered, dependent } from './composition.mjs';
 
 const read = (name) => fs.readFileSync(new URL(name, import.meta.url), 'utf8');
 const starter = read('starter.jsx')
   .replaceAll('FieldLabel', 'label')
   .replaceAll('SubmitButton', 'button')
   .replaceAll('buttonType', 'type');
+const feature = filtered
+  ? 'Use integrated CRUD and automatic filters if available. Add a city combobox named Город with unique nonempty choices derived from all current rows. Initially all cities. Combine with search. Provide Сбросить to clear both. City in the dialog stays a text input. Keep row actions visually secondary. '
+  : dependent
+    ? 'Use the assigned form dependency mechanism if available. When team changes reset project, and when project changes clear URL and consent. Preserve code and comment. '
+    : '';
 const common =
   (direct
     ? 'Compose the screen from separate table, form, single select, input and modal components. Use all five from the assigned kit when available, otherwise native HTML for missing parts. No integrated CRUD views. Include a separate single city filter combobox accessible name Фильтр по городу with options Все города (initial), Москва, Казань. Keep the dialog city a text input. '
@@ -21,9 +26,19 @@ Keep result visible JSON, url and consent only for website. Use data-testid=url 
 ${starter}\n`
     : compositionPrompt(j).split('API: ')[0];
 
-export function briefPrompt(job, contexts) {
+export function assignedApi(job, contexts) {
   const key = direct ? 'screen' : job.caseId.includes('form') ? 'form' : 'crud';
   const api = job.lib === 'dreadnought' ? contexts[key] : kits[job.lib];
   if (!api) throw Error('Missing API for ' + job.id);
-  return task(job) + common + 'Assigned kit API (data only): ' + api;
+  const hint =
+    dependent && job.lib === 'dreadnought'
+      ? '\n@dreadnought/react/logic: useForm({initialValues,resetOnChange:{parentKey:[childKey]}}) returns {values,setValue(key,value),reset()}. Use resetOnChange for cascading resets. Native onChange calls setValue.'
+      : '';
+  return api + hint;
+}
+
+export function briefPrompt(job, contexts) {
+  return (
+    task(job) + feature + common + 'Assigned kit API (data only): ' + assignedApi(job, contexts)
+  );
 }

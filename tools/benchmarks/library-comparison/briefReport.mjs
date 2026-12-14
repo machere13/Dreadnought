@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { jobs, model, root } from './pilot.mjs';
-import { brief, direct } from './composition.mjs';
+import { brief, direct, filtered, dependent } from './composition.mjs';
 import { fingerprint } from './audit.mjs';
 
 import { briefText } from '../../catalog/src/brief.mjs';
-import { briefPrompt } from './briefPrompt.mjs';
+import { assignedApi, briefPrompt } from './briefPrompt.mjs';
 
 assert(brief);
 const read = (file) => fs.readFileSync(file, 'utf8');
@@ -37,6 +37,13 @@ function evidence(job) {
       .item.text.trim(),
   );
   const passed = !checks.errors.length && checks.screens.join(',') === '1920,390';
+  const failures = [...checks.errors];
+  if (passed && (filtered || dependent)) {
+    const feature = json(local('feature-checks.json'));
+    assert.equal(feature.digest, checks.digest);
+    failures.push(...feature.errors);
+    if (!feature.errors.length) assert.deepEqual(feature.screens, [1920, 390]);
+  }
   let scores = null;
   if (passed) {
     const uuid = json(local('review.json'));
@@ -57,8 +64,12 @@ function evidence(job) {
     total: usage.input_tokens + usage.output_tokens,
     ms,
     scores,
-    failures: checks.errors.map((e) => e.split('\n')[0].slice(0, 160)),
-    accepted: passed && Math.min(...scores) > 0 && scores.reduce((a, b) => a + b, 0) >= 8,
+    failures: failures.map((e) => e.split('\n')[0].slice(0, 160)),
+    accepted:
+      passed &&
+      !failures.length &&
+      Math.min(...scores) > 0 &&
+      scores.reduce((a, b) => a + b, 0) >= 8,
   };
 }
 
@@ -79,14 +90,14 @@ for (let i = 0; i < jobs.length; i += 2) {
   const marker = 'Assigned kit API (data only): ';
   const [common, api] = prompt(dn).split(marker);
   assert.equal(common, prompt(base).split(marker)[0]);
-  assert.equal(api, contexts[key]);
+  assert.equal(api, assignedApi(dn, contexts));
   const a = evidence(base),
     b = evidence(dn);
   const comparable = a.accepted && b.accepted && a.cached === b.cached;
   const sum = (scores) => scores.reduce((total, score) => total + score, 0);
   const noScoreDrop = comparable && sum(b.scores) >= sum(a.scores);
   comparisons.push({
-    case: key,
+    case: filtered ? 'filtered' : dependent ? 'dependent' : key,
     library: base.lib,
     base: a,
     dreadnought: b,

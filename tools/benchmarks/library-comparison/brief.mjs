@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { jobs, root, model, minimalFlags, compactFlags } from './pilot.mjs';
-import { brief, direct } from './composition.mjs';
+import { brief, direct, filtered, dependent } from './composition.mjs';
 
 import { briefText } from '../../catalog/src/brief.mjs';
 import { briefPrompt } from './briefPrompt.mjs';
@@ -25,7 +25,7 @@ async function contexts(project) {
     const data = {};
     for (const [key, components] of Object.entries({
       crud: ['CrudView', 'Button'],
-      form: ['Form', 'Input', 'Button'],
+      form: dependent ? ['Button'] : ['Form', 'Input', 'Button'],
       screen: ['Table', 'Form', 'Select', 'Input', 'Modal'],
     })) {
       const reply = await client.callTool({
@@ -110,7 +110,8 @@ async function generate(job, input, file) {
   if (!valid) throw Error('Invalid run ' + job.id);
   save('App.jsx', code.trim());
 }
-if (!brief || jobs.length !== (direct ? 8 : 16)) throw Error('Set P13_PROFILE=brief');
+if (!brief || jobs.length !== (direct || filtered || dependent ? 8 : 16))
+  throw Error('Set P13_PROFILE=brief');
 if (!process.argv[2]) throw Error('Expected consumer project path');
 fs.writeFileSync(path.join(root, 'profile.json'), JSON.stringify(process.env.P13_PROFILE), {
   flag: 'wx',

@@ -1,7 +1,9 @@
 export const patch = process.env.P13_PROFILE === 'patch';
 export const batch = patch || process.env.P13_PROFILE === 'batch';
 export const direct = process.env.P13_PROFILE === 'brief-screen';
-export const brief = direct || process.env.P13_PROFILE === 'brief';
+export const filtered = process.env.P13_PROFILE === 'brief-filtered';
+export const dependent = process.env.P13_PROFILE === 'brief-dependent';
+export const brief = filtered || dependent || direct || process.env.P13_PROFILE === 'brief';
 export const composition = brief || batch || process.env.P13_PROFILE === 'composition';
 
 const api = {
