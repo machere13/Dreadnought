@@ -8,6 +8,11 @@
     max-inline-size: var(--dreadnought-crud-max-width, 70rem);
     margin-inline: auto;
   }
+  :where(body, body > div, body > main) > .root:only-child {
+    --crud-page-gutter: clamp(0.75rem, 3vw, 2rem);
+    inline-size: calc(100% - 2 * var(--crud-page-gutter));
+    margin: var(--crud-page-gutter) auto;
+  }
   @container (min-width: 48rem) {
     .narrow [data-ui='crud-view'] {
       padding: var(--dreadnought-spacing-x4);
@@ -31,14 +36,17 @@
     font-weight: 500;
     padding-inline: var(--dreadnought-spacing-x2);
   }
-  .root [data-ui='data-grid'] > [data-slot='toolbar'] > [data-ui='button'] ~ [data-ui='button'] {
-    font-weight: 500;
+  .root [data-ui='data-grid'] > [data-slot='toolbar'] >
+    [data-ui='button']:not([data-variant='primary']) {
+    font-size: 0.875rem;
+    font-weight: 450;
+    --dreadnought-button-padding-x: var(--dreadnought-spacing-x4);
   }
   .root [data-ui='data-grid'] [data-slot='commands'] > [data-ui='button']:last-child:not(:only-child) {
     color: var(--dreadnought-form-error-color);
   }
   .root [data-ui='data-grid'] > [data-slot='toolbar'] > [data-variant='primary'] {
-    min-inline-size: 8rem;
+    min-inline-size: 9rem;
   }
   .editor [data-slot='commands'] {
     justify-content: flex-end;
@@ -67,17 +75,21 @@
       flex-basis: 8rem;
     }
     .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] [data-ui='button'] {
-      padding-inline: var(--dreadnought-spacing-x3);
+      --dreadnought-button-padding-x: var(--dreadnought-spacing-x3);
       font-size: 0.875rem;
     }
     .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] > [data-ui='button'] {
-      flex: 1 1 9rem;
+      flex: 1 1 auto;
       min-inline-size: 0;
+      min-block-size: 2.75rem;
+      align-self: stretch;
     }
     .narrow [data-ui='data-grid'] table :is(th, td) {
       padding-inline: var(--dreadnought-spacing-x2);
     }
-    .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] > [data-variant='outlined'] {
+    .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] >
+      [data-ui='button']:not([data-variant='primary']) {
+      flex-grow: 0;
       font-size: 0.8125rem;
     }
   }
