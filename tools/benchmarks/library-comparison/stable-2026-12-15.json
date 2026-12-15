@@ -71,11 +71,11 @@
               {
                 "id": "radix-ui.crud.create.1-dreadnought",
                 "scores": [
-                  1,
                   2,
                   2,
                   2,
-                  1
+                  2,
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -95,8 +95,8 @@
             ]
           },
           "comparable": true,
-          "noScoreDrop": false,
-          "tokenGoal": false,
+          "noScoreDrop": true,
+          "tokenGoal": true,
           "rawSavings": {
             "tokens": 29.67,
             "time": 72.25
@@ -227,7 +227,7 @@
                   2,
                   2,
                   2,
-                  1
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -303,7 +303,7 @@
                   2,
                   2,
                   2,
-                  1
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -387,10 +387,10 @@
                 "id": "radix-ui.crud.create.1-dreadnought",
                 "scores": [
                   2,
-                  1,
                   2,
                   2,
-                  1
+                  2,
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -410,8 +410,8 @@
             ]
           },
           "comparable": true,
-          "noScoreDrop": false,
-          "tokenGoal": false,
+          "noScoreDrop": true,
+          "tokenGoal": true,
           "rawSavings": {
             "tokens": 30.61,
             "time": 65.52
@@ -466,7 +466,7 @@
                   2,
                   2,
                   2,
-                  1
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -539,10 +539,10 @@
                 "id": "mui.crud.create.1-dreadnought",
                 "scores": [
                   2,
-                  1,
                   2,
                   2,
-                  1
+                  2,
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -615,7 +615,7 @@
                   2,
                   2,
                   2,
-                  1
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -698,11 +698,11 @@
               {
                 "id": "radix-ui.crud.create.1-dreadnought",
                 "scores": [
-                  1,
                   2,
                   2,
                   2,
-                  1
+                  2,
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -722,8 +722,8 @@
             ]
           },
           "comparable": true,
-          "noScoreDrop": false,
-          "tokenGoal": false,
+          "noScoreDrop": true,
+          "tokenGoal": true,
           "rawSavings": {
             "tokens": 27.8,
             "time": 73.11
@@ -778,7 +778,7 @@
                   2,
                   2,
                   2,
-                  1
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -854,7 +854,7 @@
                   2,
                   2,
                   2,
-                  1
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -930,7 +930,7 @@
                   2,
                   2,
                   2,
-                  1
+                  2
                 ],
                 "failures": [],
                 "accepted": true
@@ -989,19 +989,19 @@
         }
       },
       "noDrop": {
-        "count": 0,
+        "count": 3,
         "tokens": {
-          "base": 0,
-          "dreadnought": 0,
-          "savings": null
+          "base": 35227,
+          "dreadnought": 24874,
+          "savings": 29.39
         },
         "timeMs": {
-          "base": 0,
-          "dreadnought": 0,
-          "savings": null
+          "base": 313139.34479999996,
+          "dreadnought": 93690.8259,
+          "savings": 70.08
         }
       },
-      "goals": 0
+      "goals": 3
     },
     "shadcn-ui": {
       "raw": {
@@ -1158,18 +1158,36 @@
       }
     },
     "noDrop": {
-      "count": 6,
+      "count": 9,
       "tokens": {
-        "base": 68046,
-        "dreadnought": 49542,
-        "savings": 27.19
+        "base": 103273,
+        "dreadnought": 74416,
+        "savings": 27.94
       },
       "timeMs": {
-        "base": 585151.532,
-        "dreadnought": 174507.8885,
-        "savings": 70.18
+        "base": 898290.8768,
+        "dreadnought": 268198.7144,
+        "savings": 70.14
       }
     },
-    "goals": 6
+    "goals": 9
+  },
+  "tableReview": {
+    "commit": "c9b06772",
+    "archiveSha256": "c782d7a4ff0f7537293d415ff231bdc3976d452c0ff04663681fc0f6b8670df8",
+    "screenshotsSha256": {
+      "1-antd.crud.create.1-dreadnought": "da8cdcc61cce5d127d21e95226bdc160038a59e4f8099c876345a8b79457d42c",
+      "1-mui.crud.create.1-dreadnought": "da8cdcc61cce5d127d21e95226bdc160038a59e4f8099c876345a8b79457d42c",
+      "2-antd.crud.create.1-dreadnought": "da8cdcc61cce5d127d21e95226bdc160038a59e4f8099c876345a8b79457d42c",
+      "2-mui.crud.create.1-dreadnought": "da8cdcc61cce5d127d21e95226bdc160038a59e4f8099c876345a8b79457d42c",
+      "2-radix-ui.crud.create.1-dreadnought": "da8cdcc61cce5d127d21e95226bdc160038a59e4f8099c876345a8b79457d42c",
+      "3-mui.crud.create.1-dreadnought": "da8cdcc61cce5d127d21e95226bdc160038a59e4f8099c876345a8b79457d42c",
+      "3-shadcn-ui.crud.create.1-dreadnought": "da8cdcc61cce5d127d21e95226bdc160038a59e4f8099c876345a8b79457d42c",
+      "1-radix-ui.crud.create.1-dreadnought": "ccda404466f3dd8ccfab9930e32967bde8ea8ca9ebbc6d24a5da894b68d519ac",
+      "1-shadcn-ui.crud.create.1-dreadnought": "9160c6e89181dbb5b721723861411b59fa33522367545836e72103ecf6003b68",
+      "2-shadcn-ui.crud.create.1-dreadnought": "b6251f721124932e381c8b39c001f4a9ba1608d3686bb42b522aab70ea1f98d9",
+      "3-antd.crud.create.1-dreadnought": "b6251f721124932e381c8b39c001f4a9ba1608d3686bb42b522aab70ea1f98d9",
+      "3-radix-ui.crud.create.1-dreadnought": "206692a9b4ee3983b868d85b16cbaa23f8cf3ebfd33d230660f8f04cd6067e57"
+    }
   }
 }
