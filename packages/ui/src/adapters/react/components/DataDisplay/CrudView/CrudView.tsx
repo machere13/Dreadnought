@@ -18,6 +18,11 @@ function secondaryActions(actions: ReactNode) {
   );
 }
 
+function prepareEditor(editor: HTMLDivElement | null) {
+  const field = editor?.querySelector<HTMLInputElement>('input:enabled:not([type="hidden"])');
+  if (field) field.autofocus = true;
+}
+
 function RowButton(props: ButtonProps) {
   return <Button {...props} variant="ghosted" size="compact" />;
 }
@@ -59,7 +64,14 @@ export function CrudView<T extends object>({
               onOpenChange={(open) => {
                 if (!open) onClose();
               }}
-              content={<div className={styles.editor}>{content}</div>}
+              content={
+                <div
+                  className={styles.editor}
+                  ref={props.renderFields || controls?.Input ? undefined : prepareEditor}
+                >
+                  {content}
+                </div>
+              }
             >
               {() => null}
             </Modal>

@@ -1,9 +1,48 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { Button } from '../src/adapters/react/components/Controls/Button/Button.tsx';
 import { CrudView } from '../src/adapters/react/components/DataDisplay/CrudView/CrudView.tsx';
 
 afterEach(cleanup);
+
+it('marks the first editor input for native dialog focus before opening', () => {
+  const prototype = HTMLDialogElement.prototype;
+  const original = Object.getOwnPropertyDescriptors(prototype);
+  let target: Element | null = null;
+  Object.defineProperties(prototype, {
+    showModal: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        target = this.querySelector('[autofocus]');
+        this.open = true;
+      },
+    },
+    close: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = false;
+      },
+    },
+  });
+  try {
+    render(
+      <CrudView<{ name: string; email: string }>
+        title="Users"
+        fields={[{ key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }]}
+        rowKey={(row) => row.name}
+        onSave={({ name = '', email = '' }) => ({ name, email })}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить' }));
+    expect(target).toBe(screen.getByLabelText('Name'));
+  } finally {
+    cleanup();
+    for (const method of ['showModal', 'close'] as const) {
+      if (original[method]) Object.defineProperty(prototype, method, original[method]);
+      else Reflect.deleteProperty(prototype, method);
+    }
+  }
+});
 
 it('keeps create primary and respects explicit toolbar variants', () => {
   render(
