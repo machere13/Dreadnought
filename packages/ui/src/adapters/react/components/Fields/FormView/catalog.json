@@ -38,7 +38,7 @@
           "onSubmit": "(values,signal:AbortSignal)=>result|Promise<result>",
           "renderResult": "result=>ReactNode"
         },
-        "note": "Standalone responsive light form. Native controls, trim required, http(s) URL, hidden fields omitted. Abort on edit/reset/unmount. Throw Error on failure. testIds=true sets field keys and submit/reset/error/result."
+        "note": "Standalone responsive light card. No wrapper/CSS. Native controls, required trim, http(s) URL, hidden fields omitted. Aborts on edit/reset/unmount. Throw Error on failure. testIds:true sets field keys and submit/reset/error/result."
       },
       "examples": [
         {

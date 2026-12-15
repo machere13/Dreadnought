@@ -19,8 +19,17 @@
           "actions",
           "grid"
         ],
-        "hints": { "actions": "({reload}) => ReactNode" },
-        "note": "fields: {key,label,type?,required?,filter?,defaultSortOrder?}[], filter:true derives choices from rows, sort ascend/descend. grid: {rowSelection:{},pagination:false} enables selection without paging. Owns rows, search, validation of required fields, dialogs, retry and pending requests. Return a complete saved row. Without onDelete deletion is local only."
+        "hints": {
+          "fields": "{key,label,type?,required?,filter?:boolean,defaultSortOrder?:'ascend'|'descend'}[]",
+          "rowKey": "row=>key",
+          "defaultRows": "row[]",
+          "load": "signal=>Promise<row[]>",
+          "onSave": "(draft,record|undefined,signal:AbortSignal)=>row|Promise<row>",
+          "onDelete": "(row,signal)=>void|Promise<void>",
+          "actions": "({reload})=>ReactNode",
+          "grid": "GridOptions"
+        },
+        "note": "Standalone responsive card. No wrapper/CSS. Owns rows, search, required checks, dialogs, retry, local deletion. Return a complete row. filter:true derives choices. grid:{rowSelection:{},pagination:false}."
       },
       "examples": [
         {
