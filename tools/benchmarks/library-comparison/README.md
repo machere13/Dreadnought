@@ -168,3 +168,7 @@ node "$bench/capture.mjs"
 В режиме `brief` запускаются восемь пар. Для четырёх пар с фильтром города повторите сценарий с `P13_PROFILE=brief-screen`. Оба участника одновременно получают один и тот же текст задачи, исходные данные и исходник формы. Различается только блок API. Для Dreadnought он получен из локального MCP. Для остальных библиотек используются сохранённые подсказки об импортах. Для shadcn/ui установлены только Button и Dialog.
 
 Передайте проверяющему только обезличенные снимки из `review`. На каждый UUID сохраните рядом файл `UUID.json` с пятью оценками от 0 до 2 в порядке иерархии, отступов, типографики, контраста и ясности состояний. Учитывайте худший вид. Для каждой папки выполните `node "$bench/briefReport.mjs"` с её переменными окружения. Значение `savings: null` означает, что сравнение не прошло порог качества или кэш различался. Полные счётчики остаются доступны. Время вызова модели не включает предварительное получение справки, сборку и проверки.
+
+## Dialog contract v3
+
+For the [dialog comparison](dialogs-2026-12-15.md), set `P13_PROFILE=brief`, `P13_FORM_VIEW=mcp` and `P13_DIALOG_CONTRACT=1` before running `brief.mjs <project> --paired <kit>` in a fresh P13_ROOT. Omit the last flag for v2. Keep the same guide throughout all three series. Verify old archives at their original commit.

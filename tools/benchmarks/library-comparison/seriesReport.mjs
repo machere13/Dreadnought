@@ -41,7 +41,9 @@ for (let index = 1; index <= 3; index++) {
       .map((line) => line.split(' ')),
   );
   assert.equal(Object.keys(sources).length, 4);
-  assert.equal(json(folder, 'guide.json'), 'form-view-mcp-v2');
+  const guide = json(folder, 'guide.json');
+  assert(['form-view-mcp-v2', 'form-view-mcp-v3'].includes(guide));
+  assert.equal(guide, json('series-1', 'guide.json'));
   assert.deepEqual(json(folder, 'crud.json'), json('series-1', 'crud.json'));
   const pairs = JSON.parse(
     execFileSync(

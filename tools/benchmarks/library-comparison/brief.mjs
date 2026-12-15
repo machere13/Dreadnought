@@ -14,6 +14,8 @@ const paired = process.argv[3] === '--paired';
 if (paired && process.env.P13_PROFILE !== 'brief') throw Error('Paired runs require brief');
 
 const mcpView = paired && process.env.P13_FORM_VIEW === 'mcp';
+const dialogs = mcpView && process.env.P13_DIALOG_CONTRACT === '1';
+const guide = dialogs ? 'form-view-mcp-v3' : mcpView ? 'form-view-mcp-v2' : 'form-view-v1';
 async function contexts(project) {
   const client = new Client({ name: 'brief-comparison', version: '1' });
   const server = fileURLToPath(new URL('../../catalog/src/mcp.mjs', import.meta.url));
@@ -123,7 +125,7 @@ fs.writeFileSync(path.join(root, 'profile.json'), JSON.stringify(process.env.P13
 });
 fs.writeFileSync(path.join(root, 'brief-format.json'), JSON.stringify('prompt-v1'), { flag: 'wx' });
 if (mcpView || (paired && process.env.P13_FORM_VIEW === '1'))
-  fs.writeFileSync(path.join(root, 'guide.json'), JSON.stringify(mcpView ? 'form-view-mcp-v2' : 'form-view-v1'), { flag: 'wx' });
+  fs.writeFileSync(path.join(root, 'guide.json'), JSON.stringify(guide), { flag: 'wx' });
 const contextsByTask = await contexts(path.resolve(process.argv[2]));
 const file = path.join(root, 'generation.txt');
 fs.writeFileSync(
@@ -136,7 +138,7 @@ async function generatePair(table) {
       j.caseId === 'dependent-form.modify' && j.lib === table.lib && j.library === table.library,
   );
   const items = [table, form];
-  const input = pairedPrompt(items, contextsByTask, mcpView ? 'mcp' : process.env.P13_FORM_VIEW === '1');
+  const input = pairedPrompt(items, contextsByTask, mcpView ? 'mcp' : process.env.P13_FORM_VIEW === '1', dialogs);
   const { code, cwd } = await generate(table, input, file);
   const modules = splitBatch(code);
   for (const [index, job] of items.entries()) {

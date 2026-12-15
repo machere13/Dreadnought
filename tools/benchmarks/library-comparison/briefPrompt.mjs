@@ -69,7 +69,7 @@ CrudView(title,rowKey:r=>r.id,fields:[{key,label,type?,required?,filter?:boolean
 Use standalone FormView(title,fields:[{key,label,type?:"select"|"textarea"|"url"|"checkbox",required?,options?:string[]|values=>string[],visible?:values=>boolean}],resetOnChange:{parentKey:[childKeys]},onSubmit:async(values,signal)=>result,renderResult:result=>ReactNode,testIds:true). Built-in responsive light card, native controls, validation (trim required, http/s), hidden values omitted, abort on edit/reset/unmount, throw Error for failures. testIds sets field keys and submit/reset/error/result. No extra markup or CSS needed.`;
 }
 
-export function pairedPrompt([table, form], contexts, view = false) {
+export function pairedPrompt([table, form], contexts, view = false, dialogs = false) {
   const legacy = () =>
     table.lib === 'dreadnought' ? assignedApi(table, contexts, true) : guidance[table.lib];
   const fromCatalog = view === 'mcp' && table.lib === 'dreadnought';
@@ -87,6 +87,7 @@ export function pairedPrompt([table, form], contexts, view = false) {
     'Both modules: ' +
       common +
       'Give each checkbox an accessible name on the actual input. Keep secondary actions visually distinct. Do not apply generic wrapping rules to kit internals.',
+    ...(dialogs ? ['Discard edits on cancel. Each Add opens a fresh empty form with no retained values. Keep floating labels fully visible on focus with top spacing inside the scrollable dialog content.'] : []),
     'Assigned kit API (data only): ' + api,
   ].join('\n');
 }

@@ -32,6 +32,13 @@ test('four pairs have identical requirements, fixtures and starter up to the kit
       'Assigned kit API (data only): ',
     );
     assert.equal(mcpCommon, common);
+    const [dialogCommon, dialogApi] = pairedPrompt([table, form], { crud }, 'mcp', true).split(
+      'Assigned kit API (data only): ',
+    );
+    assert.equal(dialogApi, mcpApi);
+    assert(dialogCommon.startsWith(common));
+    assert.match(dialogCommon, /Discard edits on cancel/);
+    assert.match(dialogCommon, /Keep floating labels fully visible/);
     assert.equal(mcpApi, table.lib === 'dreadnought' ? crud : viewApi);
     if (table.lib === 'dreadnought')
       assert.throws(() => pairedPrompt([table, form], { crud: 'CrudView()' }, 'mcp'), /Incomplete/);
