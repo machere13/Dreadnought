@@ -110,15 +110,13 @@ p {
   font-weight: 450;
 }
 h1 {
-  font-size: min(16.25vw, 299px);
-  letter-spacing: -0.076em;
+  font-size: min(14.55vw, 268px);
+  letter-spacing: -0.02em;
   line-height: 1.04;
   margin-left: -0.055em;
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
-  background: linear-gradient(105deg, #989898 0%, white 25%, #efefed 60%, #bcbcbc 98%);
-  color: transparent;
-  background-clip: text;
+  color: #efefed;
 }
 .summary {
   display: flex;
@@ -165,7 +163,7 @@ h1 {
 }
 h2 {
   font-size: clamp(44px, 5.3vw, 96px);
-  letter-spacing: -0.065em;
+  letter-spacing: normal;
   line-height: 1.08;
   margin: 22px 0;
 }
@@ -307,7 +305,7 @@ footer a:hover,
 }
 h3 {
   font-size: clamp(25px, 2.4vw, 47px);
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
   line-height: 1.15;
   max-width: 18em;
 }

@@ -29,15 +29,9 @@ const examples = [
           <a href={`/components/${name.toLowerCase()}/#${name.toLowerCase()}-api`}>Открыть API ↗</a>
         </div>
         <div class="demo">
-          {name === 'Switch' && <SwitchBasicDemo client:only="react">
-            <span slot="fallback" role="status">Загрузка Switch…</span>
-          </SwitchBasicDemo>}
-          {name === 'Slider' && <SliderVolumeDemo client:only="react">
-            <span slot="fallback" role="status">Загрузка Slider…</span>
-          </SliderVolumeDemo>}
-          {name === 'Select' && <SelectBasicDemo client:only="react">
-            <span slot="fallback" role="status">Загрузка Select…</span>
-          </SelectBasicDemo>}
+          {name === 'Switch' && <SwitchBasicDemo client:load />}
+          {name === 'Slider' && <SliderVolumeDemo client:load />}
+          {name === 'Select' && <SelectBasicDemo client:load />}
         </div>
       </div>
       <div class="source">
@@ -116,11 +110,18 @@ const examples = [
     height:58px; font-size:14px; border-bottom:1px solid var(--rule); background:#202020; color:#aaa; }
   .preview .bar { border-radius:0 0 0; }
   .source .bar { border-radius:0; }
+  .bar span { color:#fff; font-size:16px; font-weight:700; }
   .bar a, .bar button { color:#eee; padding:12px 0; }
   .bar :is(a,button):hover { color:#fff; }
   .demo { min-height:348px; display:grid; place-items:center; padding:24px; touch-action:pan-y pinch-zoom; }
   .demo :global(astro-island > div) { width:min(270px,100%); }
   .demo :global(p) { color:#bbb; font-size:14px; }
+  @media (hover: hover) {
+    .demo :global(label:hover [data-slot="indicator"]) {
+      outline: 1px solid #aaa;
+      outline-offset: 3px;
+    }
+  }
   .source :global(pre) { filter:grayscale(1); background:transparent!important; margin:0; padding:22px; height:348px; overflow:auto;
     font:13px/1.75 Consolas, monospace; scrollbar-width:thin; scrollbar-color:#555 transparent; }
   @media(max-width:800px) {
