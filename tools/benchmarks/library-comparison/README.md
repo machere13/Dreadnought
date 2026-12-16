@@ -172,3 +172,7 @@ node "$bench/capture.mjs"
 ## Dialog contract v3
 
 For the [dialog comparison](dialogs-2026-12-15.md), set `P13_PROFILE=brief`, `P13_FORM_VIEW=mcp` and `P13_DIALOG_CONTRACT=1` before running `brief.mjs <project> --paired <kit>` in a fresh P13_ROOT. Omit the last flag for v2. Keep the same guide throughout all three series. Verify old archives at their original commit.
+
+## Dialog contract v4
+
+For the [action hierarchy comparison](hierarchy-2026-12-16.md), set `P13_PROFILE=brief`, `P13_FORM_VIEW=mcp` and `P13_DIALOG_CONTRACT=2` before running `brief.mjs <project> --paired <kit>` in a fresh P13_ROOT. Use the same version for all pairs. The report distinguishes full checks from the subsequent CSS replay.

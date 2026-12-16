@@ -30,6 +30,8 @@ export async function inspect(p, form, shot) {
       await p.evaluate(() =>
         [...document.querySelectorAll('button,input,textarea,select')].every((e) => {
           if (!e.getClientRects().length) return true;
+          if (e.tabIndex < 0 && e.getAttribute('aria-hidden') === 'true' &&
+              getComputedStyle(e).visibility === 'hidden') return true;
           return !!(
             e.labels?.length ||
             e.innerText?.trim() ||

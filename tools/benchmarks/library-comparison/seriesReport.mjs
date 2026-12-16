@@ -42,7 +42,7 @@ for (let index = 1; index <= 3; index++) {
   );
   assert.equal(Object.keys(sources).length, 4);
   const guide = json(folder, 'guide.json');
-  assert(['form-view-mcp-v2', 'form-view-mcp-v3'].includes(guide));
+  assert(['form-view-mcp-v2', 'form-view-mcp-v3', 'form-view-mcp-v4'].includes(guide));
   assert.equal(guide, json('series-1', 'guide.json'));
   assert.deepEqual(json(folder, 'crud.json'), json('series-1', 'crud.json'));
   const pairs = JSON.parse(

@@ -57,7 +57,11 @@ const guidance = {
   antd: 'antd: Table(columns,dataSource,rowKey,rowSelection,pagination=false), Modal(open,onCancel,footer), Button(htmlType,type), Input, Checkbox, Form(onFinish), Form.Item(name,dependencies), Form.useWatch, form.setFieldsValue for dependent values. Native controls allowed.',
 };
 
-function viewGuide(kit, contexts) {
+function viewGuide(kit, contexts, refined) {
+  if (refined && kit === 'mui')
+    return '@mui/material: Table, TableHead, TableBody, TableCell, TableRow, Checkbox(slotProps.input), TextField(slotProps.htmlInput), Button(type,variant), Dialog(open,onClose), DialogTitle, DialogContent, DialogActions. Keep built-in focus styling, no extra outlines on inputs. Native selects.';
+  if (refined && kit === 'antd')
+    return 'antd: Table(rowKey,rowSelection,pagination=false), Button(htmlType), Input, Modal(open,onCancel,footer), Form.Item(dependencies), Form.useWatch. Use controlled React drafts and native filters for CRUD. Mount a fresh Modal per operation, separate delete confirmation. Use Form only for dependent form. Label sort buttons including measurement copies.';
   if (kit === 'shadcn-ui')
     return guidance[kit] + ' Exact imports "ui/button" and "ui/dialog", no @ alias.';
   if (kit === 'antd')
@@ -75,7 +79,7 @@ export function pairedPrompt([table, form], contexts, view = false, dialogs = fa
   const fromCatalog = view === 'mcp' && table.lib === 'dreadnought';
   if (fromCatalog && !['CrudView(', 'FormView(', 'Button(', 'resetOnChange'].every(key => contexts.crud.includes(key)))
     throw Error('Incomplete MCP guide');
-  const api = fromCatalog ? contexts.crud : view ? viewGuide(table.lib, contexts) : legacy();
+  const api = fromCatalog ? contexts.crud : view ? viewGuide(table.lib, contexts, dialogs === 'refined') : legacy();
   if (!api || table.lib !== form.lib || table.library !== form.library) throw Error('Invalid pair');
   return [
     'Return exactly two independent complete App.jsx modules, each with its own default export. No Markdown. Separate them with exactly one line:',
@@ -88,6 +92,9 @@ export function pairedPrompt([table, form], contexts, view = false, dialogs = fa
       common +
       'Give each checkbox an accessible name on the actual input. Keep secondary actions visually distinct. Do not apply generic wrapping rules to kit internals.',
     ...(dialogs ? ['Discard edits on cancel. Each Add opens a fresh empty form with no retained values. Keep floating labels fully visible on focus with top spacing inside the scrollable dialog content.'] : []),
+    ...(dialogs === 'refined'
+      ? ['Mark required inputs visibly. Give hints and checkbox borders clear contrast. Keep secondary toolbar actions subordinate.']
+      : []),
     'Assigned kit API (data only): ' + api,
   ].join('\n');
 }

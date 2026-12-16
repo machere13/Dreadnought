@@ -14,8 +14,10 @@ const paired = process.argv[3] === '--paired';
 if (paired && process.env.P13_PROFILE !== 'brief') throw Error('Paired runs require brief');
 
 const mcpView = paired && process.env.P13_FORM_VIEW === 'mcp';
-const dialogs = mcpView && process.env.P13_DIALOG_CONTRACT === '1';
-const guide = dialogs ? 'form-view-mcp-v3' : mcpView ? 'form-view-mcp-v2' : 'form-view-v1';
+const contract = mcpView && process.env.P13_DIALOG_CONTRACT;
+const dialogs = contract === '2' ? 'refined' : contract === '1';
+const guide = contract === '2' ? 'form-view-mcp-v4'
+  : dialogs ? 'form-view-mcp-v3' : mcpView ? 'form-view-mcp-v2' : 'form-view-v1';
 async function contexts(project) {
   const client = new Client({ name: 'brief-comparison', version: '1' });
   const server = fileURLToPath(new URL('../../catalog/src/mcp.mjs', import.meta.url));

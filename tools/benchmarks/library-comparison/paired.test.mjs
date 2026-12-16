@@ -39,6 +39,16 @@ test('four pairs have identical requirements, fixtures and starter up to the kit
     assert(dialogCommon.startsWith(common));
     assert.match(dialogCommon, /Discard edits on cancel/);
     assert.match(dialogCommon, /Keep floating labels fully visible/);
+    const [refined, refinedApi] = pairedPrompt([table, form], { crud }, 'mcp', 'refined').split(
+      'Assigned kit API (data only): ',
+    );
+    assert.equal(
+      refined,
+      dialogCommon + 'Mark required inputs visibly. Give hints and checkbox borders clear contrast. Keep secondary toolbar actions subordinate.\n',
+    );
+    if (table.lib === 'antd') assert.match(refinedApi, /fresh Modal per operation/);
+    else if (table.lib === 'mui') assert.match(refinedApi, /built-in focus/);
+    else assert.equal(refinedApi, mcpApi);
     assert.equal(mcpApi, table.lib === 'dreadnought' ? crud : viewApi);
     if (table.lib === 'dreadnought')
       assert.throws(() => pairedPrompt([table, form], { crud: 'CrudView()' }, 'mcp'), /Incomplete/);
