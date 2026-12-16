@@ -1,6 +1,17 @@
 * {
   box-sizing: border-box;
 }
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  body {
+    cursor: url('/brand/cursor.svg') 2 2, auto;
+  }
+  :is(a[href], button:enabled, [role='option'], [role='switch']):not([aria-disabled='true']) {
+    cursor: url('/brand/cursor-action.svg') 15 15, pointer;
+  }
+  :where(h1, h2, p, pre, code, input:not([type='checkbox']), textarea) {
+    cursor: text;
+  }
+}
 body {
   margin: 0;
   background: #151515;
