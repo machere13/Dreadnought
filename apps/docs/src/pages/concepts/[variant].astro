@@ -1,0 +1,28 @@
+---
+import '@dreadnought/themes/default.css';
+import { Cover } from '../../landing/concepts/Cover';
+import '../../landing/concepts/cover.css';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? ['form','wave','index','compare'].map(variant=>({params:{variant}})) : [];
+}
+const {variant} = Astro.params;
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Dreadnought — {variant}</title>
+</head>
+<body>
+{variant === 'compare' ? <main class="compare">
+{[['form','01 · Форма'],['wave','02 · Волна'],['index','03 · Каталог']].map(([key,title])=><div><a href={'/concepts/'+key+'/'}>{title}<span>Открыть ↗</span></a><section><iframe src={'/concepts/'+key+'/'} title={title}></iframe></section></div>)}
+</main> : <><header>
+  <a href="/landing/"><img src="/brand/dreadnought-mark-light.svg" alt="" width="34" height="34"/> Dreadnought</a>
+  <nav><a href="/landing/#components">Компоненты</a><a href="/landing/#layers">Архитектура</a><a href="/landing/#ai">Для ИИ</a></nav>
+  <a href="/getting-started/">Документация ↗</a>
+</header>
+<main><Cover client:load variant={variant!}/></main></>}
+</body>
+</html>
