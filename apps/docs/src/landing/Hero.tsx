@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Button, Switch } from '@dreadnought/ui/react';
+import { Button } from '@dreadnought/ui/react';
 import { Film } from './Examples';
 import styles from './Hero.module.css';
 
@@ -15,18 +14,9 @@ export function Actions() {
 }
 
 export function Hero() {
-  const [moving, setMoving] = useState(false);
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setMoving(!media.matches);
-    sync();
-    media.addEventListener('change', sync);
-    return () => media.removeEventListener('change', sync);
-  }, []);
-
   return (
     <section className={styles.hero} aria-labelledby="product-name">
-      <div className={styles.art} data-moving={moving} aria-hidden="true">
+      <div className={styles.art} aria-hidden="true">
         <i />
         <i />
         <i />
@@ -37,11 +27,6 @@ export function Hero() {
         <h1 id="product-name">Dreadnought</h1>
         <p>Библиотека UI-компонентов для&nbsp;разработчиков и&nbsp;LLM</p>
         <Actions />
-      </div>
-      <div className={styles.controls}>
-        <Switch checked={moving} onChange={(e) => setMoving(e.currentTarget.checked)}>
-          Движение
-        </Switch>
       </div>
     </section>
   );

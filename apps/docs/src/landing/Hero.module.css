@@ -48,8 +48,10 @@
   top: 25%;
   animation-delay: -10s;
 }
-.art[data-moving='true'] i {
-  animation-play-state: running;
+@media (prefers-reduced-motion: no-preference) {
+  .art i {
+    animation-play-state: running;
+  }
 }
 @keyframes glide {
   from {
@@ -111,11 +113,6 @@
 }
 .actions span[aria-hidden] {
   font-size: 0.8em;
-}
-.controls {
-  position: absolute;
-  bottom: 4.5svh;
-  right: var(--edge);
 }
 @media (max-width: 980px) {
   .actions {
