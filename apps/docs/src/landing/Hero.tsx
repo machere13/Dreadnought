@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Slider, Switch } from '@dreadnought/ui/react';
+import { Button, Switch } from '@dreadnought/ui/react';
 import { Film } from './Examples';
 import styles from './Hero.module.css';
 
@@ -15,7 +15,6 @@ export function Actions() {
 }
 
 export function Hero() {
-  const [light, setLight] = useState(68);
   const [moving, setMoving] = useState(false);
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -27,12 +26,7 @@ export function Hero() {
 
   return (
     <section className={styles.hero} aria-labelledby="product-name">
-      <div
-        className={styles.art}
-        style={{ opacity: light / 100 }}
-        data-moving={moving}
-        aria-hidden="true"
-      >
+      <div className={styles.art} data-moving={moving} aria-hidden="true">
         <i />
         <i />
         <i />
@@ -45,11 +39,6 @@ export function Hero() {
         <Actions />
       </div>
       <div className={styles.controls}>
-        <div>
-          <span>Свет</span>
-          <Slider aria-label="Свет" value={light} onValueChange={setLight} />
-          <output>{light}%</output>
-        </div>
         <Switch checked={moving} onChange={(e) => setMoving(e.currentTarget.checked)}>
           Движение
         </Switch>
