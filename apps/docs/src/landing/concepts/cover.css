@@ -52,8 +52,6 @@ a:not([data-ui]) {
   text-decoration: none;
 }
 a:not([data-ui]):hover {
-  text-decoration: underline;
-  text-underline-offset: 0.28em;
   color: white;
 }
 main {
