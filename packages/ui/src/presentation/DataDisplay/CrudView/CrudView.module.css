@@ -82,7 +82,7 @@
       font-size: 0.875rem;
     }
     .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] > [data-ui='button'] {
-      flex: 1 1 auto;
+      flex: 1 1 9rem;
       min-inline-size: 0;
       min-block-size: 2.75rem;
       align-self: stretch;
@@ -92,8 +92,15 @@
     }
     .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] >
       [data-ui='button']:not([data-variant='primary']) {
-      flex-grow: 0;
+      flex: 0 1 auto;
       font-size: 0.8125rem;
+    }
+    .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] >
+      [data-variant='ghosted'] {
+      --dreadnought-button-padding-x: var(--dreadnought-spacing-x2);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
     }
     .root [data-ui='data-grid'] > [data-slot='toolbar'] >
       [data-variant='secondary']:not(:hover, :disabled, [aria-disabled='true']) {
