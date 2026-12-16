@@ -211,23 +211,16 @@ h2 {
 }
 .layer {
   display: grid;
-  grid-template-columns: 12% 41% 1fr auto;
+  grid-template-columns: 12% 41% 1fr;
   align-items: center;
   padding: 2.5vw 0;
   border-top: 1px solid #404040;
   gap: 2vw;
 }
-.layer strong,
-.layer b {
+.layer strong {
   font-size: clamp(24px, 2.95vw, 62px);
   font-weight: 450;
   letter-spacing: -0.05em;
-}
-.layer b {
-  transition: transform 0.2s ease-out;
-}
-.layer:hover b {
-  transform: translate(3px, -3px);
 }
 .numbers strong {
   font-size: clamp(42px, 12vw, 50px);
@@ -273,15 +266,9 @@ footer a:first-child {
     margin-bottom: 42px;
   }
   .layer {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     padding: 24px 0;
     gap: 10px;
-  }
-  .layer b {
-    grid-area: 1/2/3/3;
-  }
-  .layer span {
-    grid-column: 1/-1;
   }
   .links {
     justify-content: flex-start;
@@ -291,11 +278,6 @@ footer a:first-child {
   footer {
     font-size: 14px;
     gap: 16px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .layer:hover b {
-    transform: none;
   }
 }
 
