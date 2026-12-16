@@ -2,6 +2,11 @@
   box-sizing: border-box;
 }
 @media (forced-colors: none) {
+  ::selection {
+    background-color: #e6e6e6;
+    color: #141414;
+    text-shadow: none;
+  }
   @supports selector(::-webkit-scrollbar) {
     html {
       scrollbar-width: auto;
