@@ -20,7 +20,7 @@ const {variant} = Astro.params;
 {[['form','01 · Форма'],['wave','02 · Дуги'],['index','03 · Каталог']].map(([key,title])=><div><a href={'/concepts/'+key+'/'}>{title}<span>Открыть ↗</span></a><section><iframe src={'/concepts/'+key+'/'} title={title}></iframe></section></div>)}
 </main> : <><header>
   <a href="/landing/"><img src="/brand/dreadnought-mark-light.svg" alt="" width="34" height="34"/> Dreadnought</a>
-  <nav><a href="/landing/#components">Компоненты</a><a href="/landing/#layers">Архитектура</a><a href="/landing/#ai">Для ИИ</a></nav>
+  <nav><a href="/landing/#layers">Архитектура</a><a href="/landing/#ai">Для ИИ</a></nav>
   <a href="/getting-started/">Документация ↗</a>
 </header>
 <main><Cover client:load variant={variant!}/></main></>}

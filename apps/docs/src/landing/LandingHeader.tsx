@@ -5,7 +5,6 @@ import { playDisclosure } from './sound';
 import { SoundToggle } from './SoundToggle';
 
 const sections = [
-  { value: 'components', label: 'Компоненты' },
   { value: 'layers', label: 'Архитектура' },
   { value: 'ai', label: 'Для ИИ' },
 ].map((section) => ({ ...section, href: '#' + section.value }));

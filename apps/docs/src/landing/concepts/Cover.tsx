@@ -140,7 +140,7 @@ function Index() {
         </div>
       </div>
       <div className="end">
-        <a href="/landing/#components">Все компоненты ↗</a>
+        <a href="/">Документация ↗</a>
         <a href={'/components/' + key.toLowerCase() + '/'}>Документация {key} ↗</a>
       </div>
     </div>

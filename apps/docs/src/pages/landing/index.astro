@@ -4,14 +4,8 @@ import { Hero } from '../../landing/Hero';
 import { LandingHeader } from '../../landing/LandingHeader';
 import Intro from '../../landing/Intro.astro';
 import Cursor from '../../landing/Cursor.astro';
-import { Showcase, type CatalogLink } from '../../landing/Showcase';
 import '../../landing/landing.css';
-import { readFileSync } from 'node:fs';
 
-const catalog = JSON.parse(readFileSync(new URL('../../../public/catalog.json', import.meta.url), 'utf8'));
-const components = catalog.entries
-  .filter((entry: { kind: string }) => entry.kind === 'component')
-  .map(({ name, family, docsUrl }: CatalogLink) => ({ name, family, docsUrl: name === 'FormView' ? '/components/form/#form-view' : docsUrl.split('#')[0] }));
 const layers = [
   ['Логика и API', 'Core', 'Состояние, выбор значений и поиск без привязки к фреймворку.', '/core/components/'],
   ['Структура и адаптация', 'Adapters', 'Готовая разметка, управление с клавиатуры и фокус. Стили остаются за проектом.', '/components/select/#select-layers'],
@@ -35,10 +29,6 @@ const layers = [
 </header>
 <main>
 <Hero client:load />
-<section class="chapter" id="components">
-<h2>{components.length} компонентов</h2>
-<Showcase client:visible components={components} />
-</section>
 <section class="chapter" id="layers">
 <div class="rule">Архитектура</div>
 <div class="spread">
