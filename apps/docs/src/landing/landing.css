@@ -40,6 +40,9 @@
     cursor: url('/brand/cursor.svg') 7 7, auto;
   }
   :is(a[href], button:enabled, [role='option'], [role='switch']):not([aria-disabled='true']) {
+    cursor: url('/brand/cursor-right.svg') 15 15, pointer;
+  }
+  a[href][data-external]:not([aria-disabled='true']) {
     cursor: url('/brand/cursor-action.svg') 15 15, pointer;
   }
   :where(h1, h2, p, pre, code, input:not([type='checkbox']), textarea) {
