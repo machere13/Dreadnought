@@ -64,6 +64,17 @@ const layers = [
 <footer><a href="/getting-started/">Начать работу ↗</a><a href="/">Документация ↗</a><a href="#top">Наверх ↑</a></footer>
 </main>
 <script>
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+
+const scroll = new Lenis({
+  autoRaf: true,
+  anchors: true,
+  autoToggle: true,
+  prevent: node => node.matches('dialog, [popover], [role="listbox"], [role="menu"]'),
+});
+if (import.meta.hot) import.meta.hot.dispose(() => scroll.destroy());
+
 const grain = document.createElement('canvas');
 grain.width = grain.height = 160;
 const ctx = grain.getContext('2d');
