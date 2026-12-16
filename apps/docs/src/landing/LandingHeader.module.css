@@ -1,16 +1,30 @@
 .bar {
+  --collapse: 0;
+  --expanded: calc(1 - var(--collapse));
+  --full-width: calc(100vw - 2 * var(--edge));
+  --compact-width: 574px;
+  position: relative;
+  isolation: isolate;
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 30px;
-  padding: 8px 10px 8px 22px;
+  justify-content: space-between;
+  width: calc(var(--full-width) * var(--expanded) + var(--compact-width) * var(--collapse));
+  padding: 9px calc(11px * var(--collapse)) 9px calc(23px * var(--collapse));
+  font-size: calc(15px + 2px * var(--expanded));
+  white-space: nowrap;
+}
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: clamp(0, var(--collapse) * 1.4 - 0.4, 1);
   border: 1px solid #ffffff30;
   border-radius: 100px;
   background: linear-gradient(#323232eb, #212121ed);
   backdrop-filter: blur(24px);
   box-shadow: 0 8px 26px #0003;
-  font-size: 15px;
-  white-space: nowrap;
 }
 .logo,
 .links,
@@ -19,23 +33,45 @@
   align-items: center;
   min-height: 40px;
 }
+.logo img {
+  width: calc(30px + 10px * var(--expanded));
+  height: auto;
+}
+.logo span {
+  display: block;
+  pointer-events: none;
+  width: calc(147px * var(--expanded));
+  text-indent: 8px;
+  font-size: 22px;
+  font-weight: 580;
+  letter-spacing: -0.055em;
+  transform: translateX(calc(-18px * var(--collapse)));
+  opacity: max(0, 1 - var(--collapse) * 3);
+}
 .links {
-  gap: 26px;
+  gap: calc(26px + 10px * var(--expanded));
   color: #e5e5e5;
 }
 .bar .docs {
   font-size: inherit;
   min-height: 40px;
-  padding: 8px 16px;
+  padding: calc(8px + 3px * var(--expanded)) calc(16px + 5px * var(--expanded));
+}
+@media (max-width: 860px) {
+  .logo span {
+    display: none;
+  }
+  .bar {
+    font-size: 15px;
+  }
 }
 .mobile {
   display: none;
 }
 @media (max-width: 680px) {
   .bar {
-    width: calc(100vw - 2 * var(--edge));
-    max-width: 460px;
-    padding: 5px 8px 5px 16px;
+    --compact-width: min(460px, var(--full-width));
+    padding: 6px calc(9px * var(--collapse)) 6px calc(17px * var(--collapse));
     gap: 10px;
     font-size: 14px;
   }
@@ -44,7 +80,7 @@
   }
   .bar .docs {
     margin-left: auto;
-    padding-inline: 13px;
+    padding: 8px 13px;
   }
   .mobile {
     display: flex;
