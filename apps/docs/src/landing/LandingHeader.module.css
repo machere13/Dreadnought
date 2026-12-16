@@ -2,7 +2,7 @@
   --collapse: 0;
   --expanded: calc(1 - var(--collapse));
   --full-width: calc(100vw - 2 * var(--edge));
-  --compact-width: 574px;
+  --compact-width: 610px;
   position: relative;
   isolation: isolate;
   pointer-events: auto;
@@ -27,6 +27,7 @@
   box-shadow: 0 8px 26px #0003;
 }
 .logo,
+.actions,
 .links,
 .links a {
   display: flex;
@@ -51,6 +52,17 @@
 .links {
   gap: calc(26px + 10px * var(--expanded));
   color: #e5e5e5;
+}
+.actions {
+  gap: 8px;
+}
+.bar .sound {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+.sound svg {
+  display: block;
 }
 .bar .docs {
   font-size: inherit;
@@ -78,8 +90,10 @@
   .links {
     display: none;
   }
-  .bar .docs {
+  .actions {
     margin-left: auto;
+  }
+  .bar .docs {
     padding: 8px 13px;
   }
   .mobile {
@@ -88,5 +102,16 @@
   }
   .mobile button {
     min-height: 56px;
+  }
+}
+@media (max-width: 360px) {
+  .bar, .actions {
+    gap: 3px;
+  }
+  .bar .docs {
+    padding-inline: 8px;
+  }
+  .docs span[aria-hidden] {
+    display: none;
   }
 }

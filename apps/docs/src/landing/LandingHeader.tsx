@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Button, Dropdown, Icon } from '@dreadnought/ui/react';
 import styles from './LandingHeader.module.css';
+import { SoundToggle } from './SoundToggle';
 
 const sections = [
   { value: 'components', label: 'Компоненты' },
@@ -63,9 +64,12 @@ export function LandingHeader() {
           <a key={value} href={href}>{label}</a>
         ))}
       </div>
-      <Button href="/getting-started/" className={styles.docs}>
-        Документация <span aria-hidden="true">↗</span>
-      </Button>
+      <div className={styles.actions}>
+        <SoundToggle />
+        <Button href="/getting-started/" className={styles.docs}>
+          Документация <span aria-hidden="true">↗</span>
+        </Button>
+      </div>
       <div className={styles.mobile}>
         <Dropdown items={sections} placement="bottomRight" aria-label="Разделы страницы">
           {(trigger) => (
