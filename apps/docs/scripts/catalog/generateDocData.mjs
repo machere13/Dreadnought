@@ -59,10 +59,16 @@ export function coreReferenceEntries(catalog) {
 export function prepareCatalogDocs(root, context) {
   const catalog = JSON.parse(readFileSync(path.join(root, 'tools/catalog/dist/catalog.json'), 'utf8'));
   const components = {};
+  const sharedPages = [];
   for (const entry of catalog.entries) {
     if (entry.kind !== 'component') continue;
     const ready = entry.bindings.find((binding) => binding.id === 'react-ui');
     const adapter = entry.bindings.find((binding) => binding.id === 'react-adapter');
+    const owner = entry.docsUrl?.match(/^\/components\/([^/]+)\//)?.[1];
+    if (!adapter && ready?.examples.length && owner && owner !== entry.name.toLowerCase()) {
+      sharedPages.push({ owner, entry, ready });
+      continue;
+    }
     const relatedCore = (entry.composesWith ?? []).map(id => catalog.entries.find(item => item.id === id))
       .find(item => item?.kind === 'domain')?.bindings.find(binding => binding.id === 'core');
     const logic = entry.bindings.find((binding) => binding.id === 'react-logic') ?? entry.bindings.find((binding) => binding.layer === 1) ?? relatedCore;
@@ -74,6 +80,13 @@ export function prepareCatalogDocs(root, context) {
       apiRows: entry.bindings.filter((binding) => binding.layer === (ready ? 3 : 2)).flatMap((binding) => apiRows(entry, binding)),
       ...(entry.name === 'Table' ? { apiGroups: tableApiGroups(context ?? createContext(root, packages)) } : {}),
     };
+  }
+  for (const { owner, entry, ready } of sharedPages) {
+    const page = components[owner];
+    if (!page) throw new Error(`Missing documentation page for ${entry.name}: ${owner}`);
+    for (const [name, ...values] of apiRows(entry, ready)) {
+      page.apiRows.push([`${entry.name}.${name}`, ...values]);
+    }
   }
   const output = path.join(root, 'apps/docs/src/data/catalog/generated/catalog-docs.json');
   mkdirSync(path.dirname(output), { recursive: true });

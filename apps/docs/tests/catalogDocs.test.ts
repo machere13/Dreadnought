@@ -6,6 +6,35 @@ import { expect, it } from 'vitest';
 import { prepareCatalogDocs } from '../scripts/catalog/generateDocData.mjs';
 import ts from 'typescript';
 
+it('lists UI-only helpers on the owning page without inventing an adapter', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'shared-component-page-'));
+  try {
+    const input = path.join(root, 'tools/catalog/dist/catalog.json');
+    mkdirSync(path.dirname(input), { recursive: true });
+    const prop = { name: 'fields', type: 'Field[]', origin: 'library' };
+    const ui = {
+      id: 'react-ui', layer: 3, examples: [{ code: '<FormView />' }],
+      contracts: [{ variants: [{ properties: [prop] }] }],
+    };
+    const helper = { kind: 'component', name: 'FormView', docsUrl: '/components/form/#form-api', bindings: [ui] };
+    const form = {
+      kind: 'component', name: 'Form',
+      bindings: [{ id: 'react-adapter', layer: 2, examples: [{ code: '<FormAdapter />' }], contracts: [] }],
+    };
+    writeFileSync(input, JSON.stringify({ entries: [helper, form] }));
+    prepareCatalogDocs(root);
+    const file = path.join(root, 'apps/docs/src/data/catalog/generated/catalog-docs.json');
+    const { components } = JSON.parse(readFileSync(file, 'utf8'));
+    expect(Object.keys(components)).toEqual(['form']);
+    expect(components.form.adapterCode).toBe('<FormAdapter />');
+    expect(components.form.apiRows[0][0]).toBe('FormView.fields');
+    writeFileSync(input, JSON.stringify({ entries: [helper] }));
+    expect(() => prepareCatalogDocs(root)).toThrow('Missing documentation page for FormView');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 it('derives nested table properties from public types without rewriting the catalog', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'dreadnought-nested-api-'));
   const input = path.join(root, 'tools/catalog/dist/catalog.json');
