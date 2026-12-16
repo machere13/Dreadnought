@@ -1,0 +1,50 @@
+<div class="intro" role="status" aria-label="Загрузка Dreadnought" hidden>
+  <svg width="64" height="64" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+    <path d="M7 7H57V17H7Z" />
+    <path d="M7 27H17V57H7Z" />
+    <path d="M27 27H57V57H47V37H27Z" />
+    <path d="M27 47H37V57H27Z" />
+  </svg>
+</div>
+<script is:inline>
+  (() => {
+    const intro = document.currentScript.previousElementSibling;
+    const show = setTimeout(() => { intro.hidden = false; }, 140);
+    function finish() {
+      clearTimeout(show);
+      clearTimeout(fallback);
+      if (intro.hidden || !intro.isConnected || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return intro.remove();
+      }
+      intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, easing: 'ease-out' })
+        .onfinish = () => intro.remove();
+    }
+    const fallback = setTimeout(finish, 3500);
+    document.addEventListener('DOMContentLoaded', () => document.fonts.ready.then(finish), { once: true });
+  })();
+</script>
+<style>
+  .intro:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    color: #fafafa;
+    background: #151515;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    path {
+      animation: assemble 1.15s cubic-bezier(.22,.74,.22,1) infinite alternate;
+      transform-origin: center;
+    }
+    path:nth-child(2) { animation-delay: -100ms; }
+    path:nth-child(3) { animation-delay: -200ms; }
+    path:nth-child(4) { animation-delay: -300ms; }
+    @keyframes assemble {
+      0% { opacity: .16; transform: scale(1.42); }
+      75%, 100% { opacity: 1; transform: scale(1); }
+    }
+  }
+</style>
