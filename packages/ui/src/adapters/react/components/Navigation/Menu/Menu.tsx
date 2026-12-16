@@ -1,6 +1,7 @@
 import { MenuAdapter } from '@dreadnought/react/unstyled';
 import type { MenuAdapterProps } from '@dreadnought/react/unstyled';
 import { menuPresentation } from '#presentation/Navigation/Menu/menuPresentation.ts';
+import { renderSelectionMark } from '../../SelectionMark.tsx';
 import { Icon } from '../../DataDisplay/Icon/Icon.tsx';
 
 export type MenuProps = MenuAdapterProps;
@@ -10,6 +11,7 @@ const classes = (library: string, own?: string) => [library, own].filter(Boolean
 export function getMenuSlotProps(slotProps: NonNullable<MenuProps['slotProps']> = {}) {
   return {
     ...slotProps,
+    renderSelectionMark: slotProps.renderSelectionMark ?? renderSelectionMark,
     item: {
       ...slotProps.item,
       className: classes(menuPresentation.item, slotProps.item?.className),

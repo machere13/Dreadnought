@@ -76,6 +76,10 @@
     cursor: pointer;
   }
 
+  .item[aria-checked] {
+    column-gap: var(--dreadnought-spacing-x3);
+  }
+
   .item:hover:not([aria-disabled='true']) {
     background: var(--dreadnought-menu-item-bg-hover);
   }

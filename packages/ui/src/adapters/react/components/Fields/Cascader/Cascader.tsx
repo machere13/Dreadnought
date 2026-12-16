@@ -1,4 +1,4 @@
-import marks from '#presentation/Selection.module.css';
+import { renderSelectionMark } from '../../SelectionMark.tsx';
 import { CascaderAdapter, type CascaderAdapterProps } from '@dreadnought/react/unstyled';
 import { selectPresentation } from '#presentation/Fields/Select/selectPresentation.ts';
 import { popoverPresentation } from '#presentation/Overlays/Popover/popoverPresentation.ts';
@@ -16,9 +16,10 @@ export function Cascader({
 }: CascaderProps) {
   return (
     <CascaderAdapter
+      renderSelectionMark={renderSelectionMark}
       {...props}
       className={[selectPresentation.root, styles.root, className].filter(Boolean).join(' ')}
-      popupClassName={[popoverPresentation.root, styles.popup, marks.cascader, popupClassName]
+      popupClassName={[popoverPresentation.root, styles.popup, popupClassName]
         .filter(Boolean)
         .join(' ')}
       indicator={indicator ?? <Icon name="down" />}

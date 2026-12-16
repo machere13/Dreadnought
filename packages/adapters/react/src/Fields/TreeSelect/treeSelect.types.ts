@@ -41,6 +41,7 @@ export type TreeSelectAdapterProps<
     slotClassNames?: TreeSelectSlotClassNames;
     renderField?: (props: TreeSelectFieldProps) => ReactNode;
     renderAction?: (props: TreeSelectActionProps) => ReactNode;
+    renderSelectionMark?: (selected: boolean) => ReactNode;
     renderCheckbox?: (
       props: CheckboxAdapterProps,
       row: VisibleTreeRow<RecordType, Key>,

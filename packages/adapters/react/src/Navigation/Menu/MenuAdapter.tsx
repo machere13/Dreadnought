@@ -26,9 +26,13 @@ export function MenuAdapter({ renderIndicator, slotProps = {}, ...props }: MenuA
     } else {
       const submenu = row.kind === 'submenu';
       const link = !submenu && item.href !== undefined;
+      const buttonProps = link ? undefined : menu.getItemProps(row.key);
+      const linkProps = link ? menu.getLinkProps(row.key) : undefined;
+      const checked = buttonProps?.['aria-checked'] ?? linkProps?.['aria-checked'];
       const contents = (
         <>
           <span data-slot="menu-label">{item.label}</span>
+          {checked !== undefined && slotProps.renderSelectionMark?.(checked)}
           {submenu && (
             <span {...slotProps.indicator} data-slot="menu-indicator" aria-hidden="true">
               {renderIndicator ? renderIndicator(item, row.expanded) : row.expanded ? '▾' : '▸'}
@@ -37,9 +41,9 @@ export function MenuAdapter({ renderIndicator, slotProps = {}, ...props }: MenuA
         </>
       );
       const control = link ? (
-        <a {...menu.getLinkProps(row.key)}>{contents}</a>
+        <a {...linkProps}>{contents}</a>
       ) : (
-        <button {...menu.getItemProps(row.key)}>{contents}</button>
+        <button {...buttonProps}>{contents}</button>
       );
       element = (
         <div key={row.key} role="presentation" data-slot="menu-entry">

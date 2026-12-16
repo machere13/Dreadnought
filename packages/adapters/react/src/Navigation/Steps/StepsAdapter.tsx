@@ -12,12 +12,14 @@ export type StepsAdapterProps = Omit<
   ComponentPropsWithRef<'ol'>,
   'children' | 'dangerouslySetInnerHTML' | 'role' | 'onChange'
 > & {
+  completeIndicator?: ReactNode;
   items: readonly StepsItem[];
   current: number;
   onChange?: (step: number) => void;
 };
 
 export function StepsAdapter({
+  completeIndicator,
   items,
   current,
   onChange,
@@ -44,7 +46,10 @@ export function StepsAdapter({
               {number}
             </span>
             <span data-slot="content">
-              <span data-slot="title">{title}</span>
+              <span data-slot="title">
+                {title}
+                {status === 'complete' && completeIndicator}
+              </span>
               {description != null && description !== false && (
                 <span data-slot="description">{description}</span>
               )}

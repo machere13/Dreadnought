@@ -21,6 +21,7 @@ export type MenuAdapterProps = Omit<ComponentPropsWithRef<'div'>, 'children'> & 
   onOpenKeysChange?: (keys: string[]) => void;
   renderIndicator?: (item: MenuItem, expanded: boolean) => ReactNode;
   slotProps?: {
+    renderSelectionMark?: (selected: boolean) => ReactNode;
     item?: ComponentPropsWithoutRef<'button'>;
     link?: ComponentPropsWithoutRef<'a'>;
     group?: ComponentPropsWithoutRef<'div'>;

@@ -37,6 +37,16 @@ const options = {
   getLabel: (node: Node) => node.label,
 };
 
+it('shows the Select check only for the selected tree item', async () => {
+  const user = userEvent.setup();
+  render(<TreeSelect {...options} defaultValue={0} aria-label="Отдел" />);
+  await user.click(screen.getByRole('combobox'));
+  const tree = screen.getByRole('tree');
+  const mark = '[data-slot="option-check"][aria-hidden="true"] svg[data-icon="check"]';
+  expect(tree.querySelectorAll(mark)).toHaveLength(1);
+  expect(tree.querySelector('[aria-selected="true"]')?.querySelector(mark)).toBeTruthy();
+});
+
 it('uses real Input, Button, Icon and Checkbox components', async () => {
   const user = userEvent.setup();
   render(<TreeSelect {...options} multiple aria-label="Отдел" />);
@@ -45,6 +55,7 @@ it('uses real Input, Button, Icon and Checkbox components', async () => {
   expect(toggle.getAttribute('data-ui')).toBe('button');
   expect(toggle.querySelector('svg')).not.toBeNull();
   await user.click(toggle);
+  expect(screen.getByRole('tree').querySelector('[data-slot="option-check"]')).toBeNull();
   expect(screen.getByRole('tree', { name: 'Отдел' })).not.toBeNull();
   expect(screen.getByRole('checkbox').closest('[data-ui="checkbox"]')).not.toBeNull();
   expect(screen.getByRole('checkbox').closest('[data-slot="tree-checkbox"]')).not.toBeNull();

@@ -11,6 +11,7 @@ export type TreeAdapterProps<RecordType, Key extends TreeKey = TreeKey> = UseTre
     getLabel: (record: RecordType) => string;
     renderLabel?: (row: VisibleTreeRow<RecordType, Key>) => ReactNode;
     renderIndicator?: (row: VisibleTreeRow<RecordType, Key>) => ReactNode;
+    renderSelectionMark?: (selected: boolean) => ReactNode;
     renderCheckbox?: (
       props: CheckboxAdapterProps,
       row: VisibleTreeRow<RecordType, Key>,

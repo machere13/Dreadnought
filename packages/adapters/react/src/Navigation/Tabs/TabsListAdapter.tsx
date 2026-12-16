@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import type { ComponentPropsWithRef, ComponentPropsWithoutRef } from 'react';
+import type { ReactNode, ComponentPropsWithRef, ComponentPropsWithoutRef } from 'react';
 import { forwardTabsRef } from './forwardTabsRef.ts';
 import { useTabsOverflow } from './useTabsOverflow.ts';
 import { TabsOverflowMenu } from './TabsOverflowMenu.tsx';
@@ -8,6 +8,7 @@ import { useTabsContext } from './TabsContext.tsx';
 export type TabsListAdapterProps = ComponentPropsWithRef<'div'> & {
   moreLabel?: string;
   slotProps?: {
+    renderSelectionMark?: (selected: boolean) => ReactNode;
     container?: ComponentPropsWithoutRef<'div'>;
     more?: ComponentPropsWithoutRef<'button'>;
     menu?: ComponentPropsWithoutRef<'div'>;

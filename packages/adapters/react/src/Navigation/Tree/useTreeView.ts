@@ -35,6 +35,7 @@ export function useTreeView<RecordType, Key extends TreeKey = TreeKey>({
   getDisabled,
   getSelectable,
   getCheckDisabled,
+  renderSelectionMark,
   renderCheckbox,
   disabled = false,
   getLabel,

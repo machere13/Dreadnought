@@ -11,6 +11,7 @@ import type {
   TabsPanelAdapterProps,
 } from '@dreadnought/react/unstyled';
 import { tabsPresentation } from '#presentation/Navigation/Tabs/tabsPresentation.ts';
+import { renderSelectionMark } from '../../SelectionMark.tsx';
 import { Icon } from '../../DataDisplay/Icon/Icon.tsx';
 
 function classes(library: string, consumer?: string) {
@@ -27,6 +28,7 @@ function List({ className, slotProps = {}, ...props }: TabsListAdapterProps) {
       {...props}
       className={classes(tabsPresentation.list, className)}
       slotProps={{
+        renderSelectionMark: slotProps.renderSelectionMark ?? renderSelectionMark,
         container: {
           ...slotProps.container,
           className: classes(tabsPresentation.listContainer, slotProps.container?.className),

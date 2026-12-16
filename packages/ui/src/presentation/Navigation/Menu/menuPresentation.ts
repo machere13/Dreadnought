@@ -1,9 +1,8 @@
-import marks from '../../Selection.module.css';
 import styles from './Menu.module.css';
 
 export const menuPresentation = {
   root: styles.root,
-  item: `dreadnought-text-menu-item ${styles.item} ${marks.menuItem}`,
+  item: `dreadnought-text-menu-item ${styles.item}`,
   group: styles.group,
   groupLabel: styles.groupLabel,
   submenu: styles.submenu,

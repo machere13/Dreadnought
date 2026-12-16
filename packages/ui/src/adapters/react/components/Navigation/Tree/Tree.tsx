@@ -1,3 +1,4 @@
+import { renderSelectionMark } from '../../SelectionMark.tsx';
 import { TreeAdapter } from '@dreadnought/react/unstyled';
 import type { TreeAdapterProps } from '@dreadnought/react/unstyled';
 import { treePresentation } from '#presentation/Navigation/Tree/treePresentation.ts';
@@ -20,6 +21,7 @@ export function Tree<RecordType, Key extends string | number = string | number>(
     [library, consumer].filter(Boolean).join(' ');
   return (
     <TreeAdapter
+      renderSelectionMark={renderSelectionMark}
       {...props}
       renderIndicator={renderIndicator}
       renderCheckbox={renderCheckbox}

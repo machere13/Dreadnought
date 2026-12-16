@@ -83,6 +83,11 @@
     overflow-wrap: anywhere;
   }
 
+  .root [data-slot='complete-indicator'] {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-inline-start: var(--dreadnought-spacing-x2);
+  }
   .root [data-slot='title'] {
     font-weight: var(--dreadnought-font-weight-label-2);
   }

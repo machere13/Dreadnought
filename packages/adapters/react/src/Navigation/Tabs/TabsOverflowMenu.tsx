@@ -42,7 +42,7 @@ export function TabsOverflowMenu({
         ...menu,
         role: 'menu',
         'aria-label': label,
-        slotProps: { item: slotProps.item },
+        slotProps: { item: slotProps.item, renderSelectionMark: slotProps.renderSelectionMark },
       }}
       onAction={(value) => {
         const tab = tabs.find((tab) => tab.value === value)!;

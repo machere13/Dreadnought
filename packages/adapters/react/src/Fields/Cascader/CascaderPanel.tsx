@@ -3,7 +3,10 @@ import { getCollectionNavigation, type CascaderOption } from '@dreadnought/core'
 import type { useCascader } from './useCascader.ts';
 import type { CascaderAdapterProps } from './CascaderAdapter.tsx';
 
-type PanelProps = Pick<CascaderAdapterProps, 'optionRender' | 'nextIndicator' | 'emptyContent'> & {
+type PanelProps = Pick<
+  CascaderAdapterProps,
+  'renderSelectionMark' | 'optionRender' | 'nextIndicator' | 'emptyContent'
+> & {
   model: ReturnType<typeof useCascader>;
   close: () => void;
 };
@@ -12,6 +15,7 @@ export function CascaderPanel({
   model,
   close,
   optionRender,
+  renderSelectionMark,
   nextIndicator,
   emptyContent,
 }: PanelProps) {
@@ -106,7 +110,13 @@ export function CascaderPanel({
                 onClick={() => activate(level, option)}
               >
                 <span>{optionRender ? optionRender(option, level) : option.label}</span>
-                {!!option.children?.length && <span aria-hidden="true">{nextIndicator}</span>}
+                {option.children?.length ? (
+                  <span data-slot="next" aria-hidden="true">
+                    {nextIndicator}
+                  </span>
+                ) : (
+                  renderSelectionMark?.(current === option)
+                )}
               </button>
             ))}
           </div>

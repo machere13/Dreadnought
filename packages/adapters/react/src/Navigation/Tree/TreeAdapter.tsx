@@ -17,12 +17,10 @@ export function TreeAdapter<RecordType, Key extends TreeKey = TreeKey>(
     const row = rows[index];
     const checkboxProps = tree.getCheckboxProps(row.key);
     const children = groups.get(row.key);
+    const itemProps = tree.getItemProps(row.key);
+    const selected = itemProps['aria-selected'];
     const element = (
-      <li
-        key={`${typeof row.key}:${row.key}`}
-        {...tree.getItemProps(row.key)}
-        className={slotClassNames?.item}
-      >
+      <li key={`${typeof row.key}:${row.key}`} {...itemProps} className={slotClassNames?.item}>
         <span {...tree.contentProps} className={slotClassNames?.content}>
           {row.expandable && (
             <span {...tree.indicatorProps} className={slotClassNames?.indicator}>
@@ -39,6 +37,7 @@ export function TreeAdapter<RecordType, Key extends TreeKey = TreeKey>(
             </span>
           )}
           {renderLabel ? renderLabel(row) : getLabel(row.record)}
+          {!checkable && selected !== undefined && props.renderSelectionMark?.(selected)}
         </span>
         {children?.length ? (
           <ul {...tree.groupProps} className={slotClassNames?.group}>

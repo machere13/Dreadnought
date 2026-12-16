@@ -1,6 +1,7 @@
 import { SelectAdapter } from '@dreadnought/react/unstyled';
 import type { SelectAdapterProps } from '@dreadnought/react/unstyled';
 import { selectPresentation } from '#presentation/Fields/Select/selectPresentation.ts';
+import { renderSelectionMark } from '../../SelectionMark.tsx';
 import { Icon } from '../../DataDisplay/Icon/Icon.tsx';
 export type SelectProps = SelectAdapterProps & {
   controlSize?: 'default' | 'compact';
@@ -32,9 +33,7 @@ export function Select({
           <div data-slot="option-label">
             {optionRender ? optionRender(option, state) : option.label}
           </div>
-          <span data-slot="option-check" aria-hidden="true">
-            {state.selected && <Icon name="check" />}
-          </span>
+          {renderSelectionMark(state.selected)}
         </>
       )}
       slotProps={{

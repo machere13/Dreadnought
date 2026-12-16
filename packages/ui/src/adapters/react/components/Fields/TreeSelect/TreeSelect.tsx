@@ -1,3 +1,4 @@
+import { renderSelectionMark } from '../../SelectionMark.tsx';
 import { TreeSelectAdapter } from '@dreadnought/react/unstyled';
 import type { TreeSelectAdapterProps, TreeSelectActionProps } from '@dreadnought/react/unstyled';
 import { treeSelectPresentation } from '#presentation/Fields/TreeSelect/treeSelectPresentation.ts';
@@ -7,7 +8,7 @@ import { Input } from '../Input/Input.tsx';
 import { Checkbox } from '../Checkbox/Checkbox.tsx';
 
 type Presented<Props> = Props extends unknown
-  ? Omit<Props, 'renderField' | 'renderAction' | 'renderCheckbox'>
+  ? Omit<Props, 'renderField' | 'renderAction' | 'renderCheckbox' | 'renderSelectionMark'>
   : never;
 export type TreeSelectProps<RecordType, Key extends string | number = string | number> = Presented<
   TreeSelectAdapterProps<RecordType, Key>
@@ -43,6 +44,7 @@ export function TreeSelect<RecordType, Key extends string | number>({
       renderField={(field) => <Input {...field} type="text" variant="borderless" />}
       renderAction={(action) => <TreeAction {...action} />}
       renderCheckbox={(checkbox) => <Checkbox {...checkbox} />}
+      renderSelectionMark={renderSelectionMark}
     />
   );
 }

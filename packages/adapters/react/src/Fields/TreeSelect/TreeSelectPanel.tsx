@@ -64,6 +64,7 @@ export function TreeSelectPanel<RecordType, Key extends TreeKey>({
   const groups = new Map<Key | null, ReactNode[]>();
   for (const row of [...model.rows].reverse()) {
     const label = options.getLabel(row.record);
+    const selected = !model.multiple ? model.values.includes(row.key) : undefined;
     const disabled = Boolean(options.getDisabled?.(row.record));
     const checked = model.checkedKeys.includes(row.key);
     const mixed = model.halfCheckedKeys.includes(row.key);
@@ -77,7 +78,7 @@ export function TreeSelectPanel<RecordType, Key extends TreeKey>({
         aria-expanded={row.expandable ? row.expanded : undefined}
         aria-disabled={disabled || undefined}
         aria-checked={model.multiple ? (mixed ? 'mixed' : checked) : undefined}
-        aria-selected={!model.multiple ? model.values.includes(row.key) : undefined}
+        aria-selected={selected}
         tabIndex={!disabled && active === row.key ? 0 : -1}
         className={slots.item}
         data-slot="item"
@@ -181,6 +182,7 @@ export function TreeSelectPanel<RecordType, Key extends TreeKey>({
             </span>
           )}
           <span>{options.renderLabel?.(row) ?? label}</span>
+          {selected !== undefined && options.renderSelectionMark?.(selected)}
         </div>
         {children && (
           <ul role="group" className={slots.group}>

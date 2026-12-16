@@ -36,6 +36,11 @@
     overflow-wrap: anywhere;
   }
 
+  .item[aria-selected]:not([aria-checked]) > .content {
+    padding-inline-end: var(--dreadnought-spacing-x4);
+    column-gap: var(--dreadnought-spacing-x3);
+  }
+
   .group {
     margin: 0;
     padding: 0;

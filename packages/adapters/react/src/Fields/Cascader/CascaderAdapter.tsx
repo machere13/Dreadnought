@@ -23,6 +23,7 @@ export type CascaderAdapterProps = UseCascaderOptions &
     displayRender?: (path: readonly CascaderOption[]) => ReactNode;
     popupClassName?: string;
     indicator?: ReactNode;
+    renderSelectionMark?: (selected: boolean) => ReactNode;
     nextIndicator?: ReactNode;
     clearContent?: ReactNode;
   };
@@ -52,6 +53,7 @@ export function CascaderAdapter({
   clearLabel = 'Очистить выбор',
   emptyContent = 'Нет вариантов',
   indicator = '▾',
+  renderSelectionMark,
   nextIndicator = '›',
   clearContent = '×',
   optionRender,
@@ -96,6 +98,7 @@ export function CascaderAdapter({
             close={close}
             optionRender={optionRender}
             nextIndicator={nextIndicator}
+            renderSelectionMark={renderSelectionMark}
             emptyContent={emptyContent}
           />
         )}

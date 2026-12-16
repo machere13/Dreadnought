@@ -132,7 +132,7 @@
   .popup [role='option'] > span:first-child {
     min-width: 0;
   }
-  .popup [aria-selected='true']:has(> span + span) > span:first-child {
+  .popup [aria-selected='true']:has(> [data-slot='next']) > span:first-child {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
