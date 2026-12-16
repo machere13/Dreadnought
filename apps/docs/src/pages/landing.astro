@@ -4,12 +4,27 @@ import { Code } from 'astro:components';
 import '@dreadnought/themes/default.css';
 import '../landing/landing.css';
 import Examples from '../landing/Examples.astro';
-import Stack from '../landing/Stack.astro';
+import Cover from '../landing/Cover.astro';
 
 const layers = [
-  ['UI', 'Готовые компоненты со стилями и темами.', '/theming/'],
-  ['React', 'Адаптеры связывают логику с React.', '/custom-components/'],
-  ['Core', 'Логика и состояния компонентов без привязки к React.', '/core/components/'],
+  {
+    title: 'Логика и API',
+    code: 'getCheckableState',
+    description: 'Функция {code} возвращает состояния переключателя, в том числе disabled и invalid.',
+    url: '/core/components/',
+  },
+  {
+    title: 'Структура и адаптация под фреймворк',
+    code: 'SwitchAdapter',
+    description: 'В React компонент {code} связывает поле ввода с подписью и задаёт ему роль switch.',
+    url: '/custom-components/',
+  },
+  {
+    title: 'Дизайн-система',
+    code: 'Switch',
+    description: 'Готовый {code} использует токены темы для цвета и размера индикатора.',
+    url: '/components/switch/',
+  },
 ];
 ---
 <!doctype html>
@@ -18,7 +33,7 @@ const layers = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Dreadnought — библиотека компонентов для React с открытым API, примерами TSX и машиночитаемым каталогом для LLM." />
-    <title>Dreadnought — UI-библиотека для людей и LLM</title>
+    <title>Dreadnought — Библиотека интерфейсных компонентов</title>
   </head>
   <body id="top">
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -28,7 +43,7 @@ const layers = [
     </svg>
     <header>
       <div class="wrap head">
-        <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Dreadnought</a>
+        <a class="brand" href="#top" aria-label="Dreadnought"><svg aria-hidden="true"><use href="#mark"/></svg></a>
         <nav id="links" aria-label="Разделы">
           <a href="#components">Компоненты</a>
           <a href="#architecture">Архитектура</a>
@@ -47,49 +62,45 @@ const layers = [
       </div>
     </header>
     <main>
-      <section class="hero">
-        <div class="wrap split">
-          <div class="intro">
-            <div class="eyebrow"><span class="indicator"></span>{count} компонентов</div>
-            <h1>UI-библиотека<br/>для людей <span>и LLM</span></h1>
-            <p>Готовые компоненты для React, независимая логика и машиночитаемый каталог для генерации интерфейсов.</p>
-            <div class="actions">
-              <a class="cta" href="/">Открыть документацию <span aria-hidden="true">→</span></a>
-              <a class="cta muted" href="#components">К компонентам <span aria-hidden="true">↓</span></a>
-            </div>
-          </div>
-          <Stack />
-        </div>
-      </section>
+      <Cover />
       <section id="components" class="wrap chapter">
+        <div class="section-label"><span>01</span><span>{count} компонентов</span></div>
         <h2>Попробуйте компоненты</h2>
         <p>Выберите компонент и сравните его поведение с кодом на TSX.</p>
         <Examples />
       </section>
       <section id="architecture" class="wrap chapter">
-        <h2>Три слоя одной библиотеки</h2>
-        <div class="layers">
-          {layers.map(([title, text, url], index) => (
-            <a href={url}>
-              <svg width="88" height="78" viewBox="0 0 88 78" aria-hidden="true">
-                {[2,1,0].map(n => (
-                  <path d="M4 23 44 3 84 23 44 43Z" transform={`translate(0 ${14*n})`}
-                    stroke={index===n?'#a1c5ff':'#637297'} fill={index===n?'#3461ff':'#151d30'} />
-                ))}
-              </svg>
-              <h3>{title} <span aria-hidden="true">↗</span></h3>
-              <p>{text}</p>
-            </a>
-          ))}
+        <div class="section-label"><span>02</span><span>Как устроен Switch</span></div>
+        <h2>Архитектура</h2>
+        <div class="layer-list">
+          {layers.map(({ title, code, description, url }, index) => {
+            const [before, after] = description.split('{code}');
+            return (
+              <a class="layer" href={url}>
+                <span class="layer-num">0{index + 1}</span>
+                <h3>{title}</h3>
+                <p class="layer-text">{before}<code>{code}</code>{after}</p>
+                <span class="layer-arrow" aria-hidden="true">↗</span>
+              </a>
+            );
+          })}
         </div>
       </section>
       <section id="ai" class="wrap chapter">
-        <div>
-          <h2>API для языковых моделей</h2>
-          <p>В JSON-каталоге собраны свойства, состояния и примеры компонентов. Через локальный MCP-сервер модель может запросить описание по идентификатору.</p>
-          <a class="cta muted" href="/catalog.json">Открыть каталог <span aria-hidden="true">↗</span></a>
+        <div class="section-label"><span>03</span><span>JSON / MCP</span></div>
+        <h2>Каталог для LLM</h2>
+        <div class="detail">
+          <div>
+            <p>
+              В JSON-каталоге у Switch есть идентификатор <code>component:switch</code>.
+              Через локальный MCP-сервер модель может запросить обзор компонента
+              с помощью <code>dreadnought_get</code>. Чтобы получить API или примеры готового Switch,
+              укажите в запросе <code>binding</code> «react-ui» и раздел <code>api</code> или <code>examples</code>.
+            </p>
+            <a class="cta" href="/catalog.json">Открыть каталог <span aria-hidden="true">↗</span></a>
+          </div>
+          <Code code={snippet} lang="json" theme="github-dark" />
         </div>
-        <Code code={snippet} lang="json" theme="github-dark" />
       </section>
     </main>
     <footer class="wrap">

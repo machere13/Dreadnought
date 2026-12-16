@@ -1,0 +1,54 @@
+<section class="hero">
+  <svg class="folds" viewBox="0 0 1600 800" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="carbon" x1="0.35" y1="0" x2="0.28" y2="0.65">
+        <stop stop-color="#868686" />
+        <stop offset=".18" stop-color="#535353" />
+        <stop offset=".62" stop-color="#252525" />
+        <stop offset="1" stop-color="#141414" />
+      </linearGradient>
+
+      <linearGradient id="rim">
+        <stop stop-color="#eee" stop-opacity=".15"/>
+        <stop offset=".68" stop-color="#eee" stop-opacity=".74"/>
+        <stop offset="1" stop-color="#eee" stop-opacity=".28"/>
+      </linearGradient>
+    </defs>
+    <g stroke="url(#rim)" stroke-width="1">
+      <path d="M-50 103 Q850 -15 1650 300 L1650 810 H-50Z" fill="url(#carbon)"/>
+      <path d="M-50 238 Q735 115 1650 447 L1650 810 H-50Z" fill="url(#carbon)"/>
+      <path d="M-50 390 Q765 260 1650 610 L1650 810 H-50Z" fill="url(#carbon)"/>
+      <path d="M-50 119 Q750 482 1650 403 M-50 274 Q730 629 1650 565 M-50 439 Q730 790 1650 728" fill="none" opacity=".65"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <h1>Dreadnought</h1>
+    <div class="summary">
+      <p>Библиотека интерфейсных компонентов с машиночитаемой документацией для генерации интерфейсов с помощью LLM.</p>
+      <div class="actions">
+        <a class="cta" href="/">Открыть документацию <span aria-hidden="true">↗</span></a>
+        <a class="muted" href="#components">К компонентам <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const folds = document.querySelector<SVGSVGElement>('.folds')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function alignCover() {
+    const { top, height } = hero.getBoundingClientRect();
+    const progress = reduced.matches ? 0 : Math.min(1, Math.max(0, -top / height));
+    const curve = progress * progress * (3 - 2 * progress);
+    const bottom = parseFloat(getComputedStyle(folds).bottom);
+    const scale = 1 - curve * .982;
+    hero.style.setProperty('--veil', String(1 - curve));
+    folds.style.transform = `translateY(${curve * (bottom + 10)}px) scale(${1 - curve * .1}, ${scale})`;
+  }
+
+  alignCover();
+  window.addEventListener('scroll', alignCover, { passive: true });
+  window.addEventListener('resize', alignCover);
+  reduced.addEventListener('change', alignCover);
+</script>
