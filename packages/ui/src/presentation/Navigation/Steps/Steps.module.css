@@ -108,4 +108,8 @@
   .root[data-orientation='horizontal'] {
     flex-wrap: wrap;
   }
+  .root > [data-status='current'] [data-slot='title'] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }

@@ -129,6 +129,13 @@
     border-radius: var(--dreadnought-select-radius);
     overflow-wrap: anywhere;
   }
+  .popup [role='option'] > span:first-child {
+    min-width: 0;
+  }
+  .popup [aria-selected='true']:has(> span + span) > span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .popup [aria-selected='true'] {
     background: var(--dreadnought-select-selected);
   }

@@ -1,3 +1,4 @@
+import marks from '#presentation/Selection.module.css';
 import { StepsAdapter, type StepsAdapterProps } from '@dreadnought/react/unstyled';
 import styles from '#presentation/Navigation/Steps/Steps.module.css';
 
@@ -9,7 +10,7 @@ export function Steps({ orientation = 'horizontal', className, ...props }: Steps
   return (
     <StepsAdapter
       {...props}
-      className={[styles.root, className].filter(Boolean).join(' ')}
+      className={[styles.root, marks.steps, className].filter(Boolean).join(' ')}
       data-orientation={orientation}
     />
   );

@@ -101,4 +101,8 @@
   .root:dir(rtl) .item[aria-expanded='false'] > .content > .indicator > * {
     transform: rotate(90deg);
   }
+  .item[aria-checked][aria-selected='true'] > .content {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }

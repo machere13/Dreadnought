@@ -137,9 +137,21 @@
     opacity: var(--dreadnought-opacity-disabled);
   }
   .grid [data-selected] .day {
+    position: relative;
     --dreadnought-button-ghosted-bg: var(--dreadnought-datepicker-selected);
     --dreadnought-button-ghosted-bg-hover: var(--dreadnought-datepicker-selected);
     --dreadnought-button-ghosted-fg: var(--dreadnought-datepicker-selected-text);
+  }
+  .grid [data-selected] .day::after {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--dreadnought-spacing-x1);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 50%;
   }
   .grid [data-today] .day {
     text-decoration: underline;

@@ -81,6 +81,7 @@
   }
 
   .root [data-slot='option'][aria-selected='true'] {
+    box-shadow: inset 3px 0 currentColor;
     background: var(--dreadnought-color-popup-selected);
     color: var(--dreadnought-color-text-primary);
   }

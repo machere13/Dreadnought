@@ -68,6 +68,15 @@
       var(--dreadnought-markdown-editor-padding-x);
   }
   .toolbar [aria-pressed='true'] {
+    position: relative;
     --dreadnought-button-ghosted-bg: var(--dreadnought-markdown-editor-mode-selected-bg);
+  }
+  .toolbar [aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 33%;
+    bottom: var(--dreadnought-spacing-x1);
+    height: var(--dreadnought-border-width-x2);
+    background: currentColor;
   }
 }

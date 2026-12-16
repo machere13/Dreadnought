@@ -101,6 +101,8 @@
     min-width: 0;
   }
   .option[aria-selected='true'] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     --dreadnought-button-ghosted-bg: var(--dreadnought-timepicker-selected-bg);
     --dreadnought-button-ghosted-bg-hover: var(--dreadnought-timepicker-selected-hover-bg);
     --dreadnought-button-ghosted-fg: var(--dreadnought-timepicker-selected-text);

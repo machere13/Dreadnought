@@ -23,6 +23,8 @@
     background: var(--dreadnought-pagination-hover-bg);
   }
   .button[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     background: var(--dreadnought-pagination-selected-bg);
     color: var(--dreadnought-pagination-selected-fg);
   }

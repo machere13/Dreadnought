@@ -43,6 +43,7 @@
       var(--dreadnought-breadcrumb-focus-ring);
   }
   .current {
+    font-weight: var(--dreadnought-font-weight-label-1);
     color: var(--dreadnought-breadcrumb-current-fg);
   }
 }

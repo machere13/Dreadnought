@@ -82,6 +82,8 @@
   }
 
   .tab[aria-selected='true'] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     background: var(--dreadnought-tabs-tab-bg-selected);
     color: var(--dreadnought-tabs-tab-fg-selected);
   }
