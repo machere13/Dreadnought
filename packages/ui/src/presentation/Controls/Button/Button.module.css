@@ -98,8 +98,7 @@
   }
 
   .primary:focus-visible {
-    box-shadow: 0 0 0 var(--dreadnought-button-primary-focus-halo-width)
-      var(--dreadnought-button-primary-focus-halo-color);
+    outline-color: var(--dreadnought-button-primary-focus-halo-color);
   }
 
   .button:is(:disabled, [aria-disabled='true']) {

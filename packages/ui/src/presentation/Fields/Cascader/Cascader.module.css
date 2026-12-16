@@ -63,12 +63,33 @@
   .popup [role='option']:hover:not(:disabled) {
     background: var(--dreadnought-select-hover);
   }
-  .root button:focus-visible,
+  .root [data-slot='trigger']:focus-visible {
+    outline: none;
+  }
+  .root [data-slot='clear']:focus-visible,
   .popup button:focus-visible {
     outline: 2px solid var(--dreadnought-select-focus);
     outline-offset: -2px;
   }
+  @media (forced-colors: none) {
+    .popup [role='option']:focus-visible {
+      position: relative;
+      outline: none;
+      background: var(--dreadnought-select-hover);
+    }
+    .popup [role='option']:focus-visible::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: var(--dreadnought-spacing-x1);
+      top: 35%;
+      height: 30%;
+      width: var(--dreadnought-border-width-x2);
+      border-radius: var(--dreadnought-border-radius-pill);
+      background: var(--dreadnought-select-focus);
+    }
+  }
   .popup.popup {
+    border-color: var(--dreadnought-color-border-subtle);
     width: max-content;
     max-width: calc(100vw - 2 * var(--dreadnought-spacing-x4));
     padding: var(--dreadnought-select-popup-padding);

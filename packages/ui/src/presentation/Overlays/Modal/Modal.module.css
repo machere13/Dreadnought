@@ -60,10 +60,6 @@
     align-self: flex-start;
     margin-inline-start: auto;
   }
-  .close:focus {
-    outline: 2px solid var(--dreadnought-input-border-focus);
-    outline-offset: 2px;
-  }
   .body {
     padding: var(--dreadnought-spacing-x1);
     margin: calc(-1 * var(--dreadnought-spacing-x1));

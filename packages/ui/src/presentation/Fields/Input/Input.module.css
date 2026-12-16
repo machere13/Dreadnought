@@ -150,13 +150,11 @@
 
   .input [data-slot='clear']:focus-visible {
     outline: var(--dreadnought-input-border-width) solid var(--dreadnought-input-border-focus);
-    outline-offset: 2px;
+    outline-offset: -1px;
   }
 
   .input:focus-within:not([data-invalid]) {
     border-color: var(--dreadnought-input-border-focus);
-    outline: 2px solid var(--dreadnought-input-border-focus);
-    outline-offset: 2px;
   }
 
   .input[data-invalid] {
@@ -165,8 +163,6 @@
 
   .input[data-invalid]:focus-within:not([data-disabled]) {
     border-color: var(--dreadnought-input-border-invalid-focus);
-    outline: 2px solid var(--dreadnought-input-border-invalid-focus);
-    outline-offset: 2px;
   }
 
   .input[data-disabled] {

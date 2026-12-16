@@ -47,7 +47,7 @@
   }
   .panel :focus-visible {
     outline: 3px solid #245acf;
-    outline-offset: 2px;
+    outline-offset: -3px;
   }
   .panel [role='alert'] {
     color: #a51a29;

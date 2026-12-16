@@ -6,8 +6,8 @@
   --dreadnought-select-placeholder: var(--dreadnought-color-text-placeholder);
   --dreadnought-select-focus: var(--dreadnought-color-focus-ring);
   --dreadnought-select-invalid: var(--dreadnought-color-status-error);
-  --dreadnought-select-hover: var(--dreadnought-color-surface-hover);
-  --dreadnought-select-selected: var(--dreadnought-color-surface-selected);
+  --dreadnought-select-hover: var(--dreadnought-color-popup-hover);
+  --dreadnought-select-selected: var(--dreadnought-color-popup-selected);
   --dreadnought-select-tag-bg: var(--dreadnought-color-surface-subtle);
   --dreadnought-select-group-text: var(--dreadnought-color-text-placeholder);
 }

@@ -4,5 +4,5 @@
   --dreadnought-pagination-quick-jumper-width: 4.5rem;
   --dreadnought-pagination-radius: var(--dreadnought-border-radius-pill);
   --dreadnought-pagination-focus-width: var(--dreadnought-border-width-x2);
-  --dreadnought-pagination-focus-offset: var(--dreadnought-spacing-x1);
+  --dreadnought-pagination-focus-offset: calc(-1 * var(--dreadnought-pagination-focus-width));
 }

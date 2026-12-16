@@ -21,7 +21,7 @@
   :global([data-ui='text-area-field']):has(> .textArea) > [data-slot='clear']:focus-visible {
     outline: var(--dreadnought-text-area-border-width) solid
       var(--dreadnought-text-area-border-focus);
-    outline-offset: 2px;
+    outline-offset: -1px;
   }
 
   :global([data-ui='text-area-field']):has(> .textArea) > [data-slot='count'] {

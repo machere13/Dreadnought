@@ -3,6 +3,8 @@
     padding: 0;
   }
   .menu[data-ui='menu'] {
+    --dreadnought-menu-item-bg-hover: var(--dreadnought-color-popup-hover);
+    --dreadnought-menu-item-bg-selected: var(--dreadnought-color-popup-selected);
     max-height: var(--dreadnought-dropdown-max-height);
     border: 0;
     background: transparent;

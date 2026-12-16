@@ -4,5 +4,5 @@
   --dreadnought-button-compact-padding-x: var(--dreadnought-spacing-x2);
   --dreadnought-button-compact-padding-y: var(--dreadnought-spacing-x1);
   --dreadnought-button-gap: var(--dreadnought-spacing-x2);
-  --dreadnought-button-focus-offset: var(--dreadnought-spacing-x1);
+  --dreadnought-button-focus-offset: calc(-1 * var(--dreadnought-button-focus-width));
 }

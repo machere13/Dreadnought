@@ -11,5 +11,5 @@
   --dreadnought-switch-radius: var(--dreadnought-border-radius-pill);
   --dreadnought-switch-border-width: var(--dreadnought-border-width-outline);
   --dreadnought-switch-focus-width: var(--dreadnought-border-width-x2);
-  --dreadnought-switch-focus-offset: var(--dreadnought-spacing-x1);
+  --dreadnought-switch-focus-offset: var(--dreadnought-border-width-x1);
 }
