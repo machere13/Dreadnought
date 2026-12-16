@@ -1,6 +1,35 @@
 * {
   box-sizing: border-box;
 }
+@media (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    html::-webkit-scrollbar {
+      width: 12px;
+      background: #151515;
+    }
+    html::-webkit-scrollbar-thumb {
+      border: 3px solid #151515;
+      border-radius: 12px;
+      background: #858585;
+    }
+    html::-webkit-scrollbar-thumb:hover {
+      background: #c4c4c4;
+    }
+    html::-webkit-scrollbar-thumb:active {
+      background: #fafafa;
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-color: #858585 #151515;
+      scrollbar-width: thin;
+    }
+  }
+}
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
   body {
     cursor: url('/brand/cursor.svg') 2 2, auto;
