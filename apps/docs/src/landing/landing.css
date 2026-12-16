@@ -45,6 +45,10 @@
   :where(h1, h2, p, pre, code, input:not([type='checkbox']), textarea) {
     cursor: text;
   }
+  body[data-pointer],
+  body[data-pointer] * {
+    cursor: none !important;
+  }
 }
 body {
   margin: 0;

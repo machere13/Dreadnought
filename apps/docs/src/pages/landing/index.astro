@@ -3,6 +3,7 @@ import '@dreadnought/themes/default.css';
 import { Hero } from '../../landing/Hero';
 import { LandingHeader } from '../../landing/LandingHeader';
 import Intro from '../../landing/Intro.astro';
+import Cursor from '../../landing/Cursor.astro';
 import { Lab } from '../../landing/Examples';
 import '../../landing/landing.css';
 import { readFileSync } from 'node:fs';
@@ -25,6 +26,7 @@ const layers = [
 <link rel="icon" href="/brand/dreadnought-mark-light.svg" />
 </head>
 <body id="top">
+<Cursor />
 <Intro />
 <header class="landing-header">
   <LandingHeader client:load />
