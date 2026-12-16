@@ -69,6 +69,7 @@ import 'lenis/dist/lenis.css';
 
 const scroll = new Lenis({
   autoRaf: true,
+  lerp: 0.14,
   anchors: true,
   autoToggle: true,
   prevent: node => node.matches('dialog, [popover], [role="listbox"], [role="menu"]'),
