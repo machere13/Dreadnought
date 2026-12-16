@@ -5,9 +5,7 @@ import styles from './Hero.module.css';
 export function Actions() {
   return (
     <div className={styles.actions}>
-      <Button href="/getting-started/">
-        Начать работу <span aria-hidden>↗</span>
-      </Button>
+      <Button href="/getting-started/">Начать работу</Button>
       <Film />
     </div>
   );
