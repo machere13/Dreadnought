@@ -32,7 +32,7 @@ const layers = [
 <main>
 <Hero client:load />
 <section class="chapter" id="components">
-<div class="rule">Компоненты <span>01</span></div>
+<div class="rule">Компоненты</div>
 <div class="split">
 <div><h2>{count} компонентов</h2>
 <p>От полей ввода до таблиц и графиков. Попробуйте изменить размер и заливку Select. Выбранные значения сохранятся.</p>
@@ -42,7 +42,7 @@ const layers = [
 <div class="links">{['Button','DatePicker','Table','Tree','Form','Modal','BarChart','RadarChart'].map(name=><a href={'/components/'+name.toLowerCase()+'/'}>{name}</a>)}</div>
 </section>
 <section class="chapter" id="layers">
-<div class="rule">Архитектура <span>02</span></div>
+<div class="rule">Архитектура</div>
 <div class="spread">
 <div class="field" aria-hidden="true"><i></i><i></i><i></i></div>
 <h2>Три уровня<br/>одной библиотеки</h2>
@@ -50,7 +50,7 @@ const layers = [
 {layers.map(([title,scope,description,href])=><a class="layer" href={href}><small>{scope}</small><strong>{title}</strong><span>{description}</span><b>↗</b></a>)}
 </section>
 <section class="chapter" id="ai">
-<div class="rule">Для ИИ <span>03</span></div>
+<div class="rule">Для ИИ</div>
 <div class="split">
 <div><h2>Документация<br/>для моделей</h2>
 <p>Через MCP агент получает из JSON-каталога свойства, состояния и примеры для установленной версии библиотеки.</p>

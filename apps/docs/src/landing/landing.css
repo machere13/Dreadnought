@@ -132,7 +132,6 @@ footer {
 .chapter {
   padding-bottom: 9vw;
 }
-.rule,
 footer,
 .links,
 .params {
@@ -142,16 +141,15 @@ footer,
   gap: 20px;
   flex-wrap: wrap;
 }
-.rule,
 footer {
   border-top: 1px solid #474747;
   padding: 22px 0;
 }
 .rule {
+  padding: 22px 0;
   margin-bottom: 6vw;
   font-size: 18px;
 }
-.rule span,
 .layer small {
   font-variant-numeric: tabular-nums;
   color: #aaa;
