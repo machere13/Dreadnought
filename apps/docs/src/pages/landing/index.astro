@@ -1,6 +1,7 @@
 ---
 import '@dreadnought/themes/default.css';
-import { Film, Lab } from '../../landing/Examples';
+import { Hero } from '../../landing/Hero';
+import { Lab } from '../../landing/Examples';
 import '../../landing/landing.css';
 import { readFileSync } from 'node:fs';
 
@@ -23,22 +24,10 @@ const layers = [
 </head>
 <body>
 <main id="top">
-<header><a href="/" aria-label="Документация Dreadnought"><img width="42" height="42" src="/brand/dreadnought-mark-light.svg" alt="" /></a>
+<header><a href="/" aria-label="Документация Dreadnought"><img width="34" height="34" src="/brand/dreadnought-mark-light.svg" alt="" /> Dreadnought</a>
 <nav><a href="#components">Компоненты</a><a href="#layers">Архитектура</a><a href="#ai">Для ИИ</a></nav>
 <a href="/getting-started/">Документация ↗</a></header>
-<section class="hero" aria-labelledby="product-name">
-  <div class="ribbons" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="stage" aria-hidden="true">
-    <img class="emblem" alt="" width="1440" height="1440" fetchpriority="high" src="/brand/dreadnought-nickel.webp" />
-  </div>
-  <div class="caption">
-    <h1 id="product-name">Dreadnought</h1>
-    <div class="lead">
-      <p>Библиотека компонентов для&nbsp;генерации интерфейсов с&nbsp;помощью LLM</p>
-      <Film client:load />
-    </div>
-  </div>
-</section>
+<Hero client:load />
 <section class="chapter" id="components">
 <div class="rule">Компоненты <span>01</span></div>
 <div class="split">

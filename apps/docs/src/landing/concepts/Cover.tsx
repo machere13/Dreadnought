@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Avatar,
   Button,
@@ -9,20 +9,10 @@ import {
   Slider,
   Switch,
 } from '@dreadnought/ui/react';
-import { Film } from '../Examples';
+import { Actions, Hero } from '../Hero';
 
 const roles = ['Просмотр', 'Куратор', 'Редактор'].map((label) => ({ label, value: label }));
 const people = ['Анна Волкова', 'Марк Соколов', 'Вера Орлова'];
-function Actions() {
-  return (
-    <div className="actions">
-      <Button href="/getting-started/">
-        Начать работу <span aria-hidden>↗</span>
-      </Button>
-      <Film />
-    </div>
-  );
-}
 function Access() {
   const [open, setOpen] = useState(true);
   const [values, set] = useState(['Редактор', 'Куратор', 'Просмотр']);
@@ -101,85 +91,6 @@ function Access() {
     </div>
   );
 }
-function Wave() {
-  const [amount, set] = useState(68),
-    [moving, toggle] = useState(true);
-  const phase = useRef(0);
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current!,
-      ctx = canvas.getContext('2d')!;
-    let raf = 0,
-      last = 0;
-    function draw(now: number) {
-      if (moving && now) raf = requestAnimationFrame(draw);
-      if (now && now - last < 32) return;
-      if (now) {
-        phase.current += Math.min(50, now - last) * 0.00033;
-        last = now;
-      }
-      const t = phase.current;
-      const w = canvas.clientWidth,
-        h = canvas.clientHeight,
-        scale = Math.min(devicePixelRatio, 2);
-      if (!w || !h) return;
-      if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
-        canvas.width = w * scale;
-        canvas.height = h * scale;
-      }
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      for (let j = 0; j < 104; j++) {
-        const q = j / 103;
-        ctx.beginPath();
-        for (let x = 0; x <= w + 5; x += 5) {
-          const u = x / w;
-          const y =
-            0.5 +
-            (q - 0.5) * 0.24 +
-            (0.1 + amount * 0.003) * Math.sin(5.4 * u + q * 3.1 + t - 2.5) +
-            0.095 * Math.cos(8 * u - 3 * q + t);
-          ctx.lineTo(x, y * h);
-        }
-        ctx.strokeStyle =
-          'rgba(236,236,236,' + (0.13 + 0.59 * Math.pow(Math.sin(Math.PI * q), 3)) + ')';
-        ctx.lineWidth = 0.8;
-        ctx.stroke();
-      }
-    }
-    const resize = new ResizeObserver(() => draw(0));
-    resize.observe(canvas);
-    draw(0);
-    if (moving) raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      resize.disconnect();
-    };
-  }, [amount, moving]);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) toggle(false);
-  }, []);
-  return (
-    <div className="instrument">
-      <canvas ref={ref} aria-hidden="true" />
-      <div className="center">
-        <h1>Dreadnought</h1>
-        <p>Библиотека UI-компонентов для&nbsp;разработчиков и&nbsp;LLM</p>
-        <Actions />
-      </div>
-      <div className="console">
-        <div>
-          <span>Амплитуда</span>
-          <Slider aria-label="Амплитуда" value={amount} onValueChange={set} />
-          <output>{amount}%</output>
-        </div>
-        <Switch checked={moving} onChange={(e) => toggle(e.currentTarget.checked)}>
-          Движение
-        </Switch>
-      </div>
-    </div>
-  );
-}
 const examples = {
   Select: {
     code: '<Select\n  aria-label="Роль"\n  defaultValue="Редактор"\n  options={[\n    { value: "Редактор", label: "Редактор" },\n    { value: "Просмотр", label: "Просмотр" },\n  ]}\n/>',
@@ -236,5 +147,5 @@ function Index() {
   );
 }
 export function Cover({ variant }: { variant: string }) {
-  return variant === 'form' ? <Access /> : variant === 'wave' ? <Wave /> : <Index />;
+  return variant === 'form' ? <Access /> : variant === 'wave' ? <Hero /> : <Index />;
 }

@@ -17,7 +17,7 @@ const {variant} = Astro.params;
 </head>
 <body>
 {variant === 'compare' ? <main class="compare">
-{[['form','01 · Форма'],['wave','02 · Волна'],['index','03 · Каталог']].map(([key,title])=><div><a href={'/concepts/'+key+'/'}>{title}<span>Открыть ↗</span></a><section><iframe src={'/concepts/'+key+'/'} title={title}></iframe></section></div>)}
+{[['form','01 · Форма'],['wave','02 · Дуги'],['index','03 · Каталог']].map(([key,title])=><div><a href={'/concepts/'+key+'/'}>{title}<span>Открыть ↗</span></a><section><iframe src={'/concepts/'+key+'/'} title={title}></iframe></section></div>)}
 </main> : <><header>
   <a href="/landing/"><img src="/brand/dreadnought-mark-light.svg" alt="" width="34" height="34"/> Dreadnought</a>
   <nav><a href="/landing/#components">Компоненты</a><a href="/landing/#layers">Архитектура</a><a href="/landing/#ai">Для ИИ</a></nav>

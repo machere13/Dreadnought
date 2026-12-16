@@ -16,13 +16,10 @@ body {
 header,
 header a,
 nav,
-.actions,
 .foot,
 .permission,
 .apply,
 .person,
-.console,
-.console > div,
 .indexTitle,
 .end {
   display: flex;
@@ -63,7 +60,6 @@ main {
   isolation: isolate;
 }
 .access,
-.instrument,
 .index {
   min-height: calc(100svh - var(--bar));
   padding: 0 var(--edge) var(--bar);
@@ -91,30 +87,6 @@ p {
   text-wrap: balance;
   color: #c5c5c5;
 }
-.actions {
-  gap: 1em;
-  margin-top: 2.5em;
-}
-.actions > * {
-  flex: none;
-}
-.actions [data-ui='button'] {
-  padding: 0.85em 1.4em;
-  font-size: 1em;
-}
-.actions .watch {
-  background: transparent;
-  color: #fff;
-  border: none;
-  padding: 0.75em;
-}
-.watch small {
-  font-weight: 420;
-  color: #bbb;
-}
-.watch span[aria-hidden] {
-  font-size: 0.75em;
-}
 dialog:has(video) {
   --dreadnought-modal-width: min(91vw, 1440px);
 }
@@ -129,6 +101,9 @@ video {
   grid-template-columns: 55% 41%;
   align-items: center;
   justify-content: space-between;
+}
+.access > .intro > div {
+  justify-content: flex-start;
 }
 .access p {
   max-width: 24em;
@@ -201,48 +176,6 @@ video {
   color: #bbb;
   margin: 1.25em 0.6em;
   font-size: 0.95em;
-}
-.instrument {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding-bottom: calc(var(--bar) + 18svh);
-  position: relative;
-}
-.instrument canvas {
-  position: absolute;
-  inset: auto 0 1%;
-  width: 100%;
-  height: 53%;
-  z-index: -1;
-  mask-image: linear-gradient(transparent, #000 32%, #000 76%, transparent);
-}
-.instrument h1 {
-  font-size: 13.6vw;
-}
-.instrument p {
-  font-size: clamp(20px, 1.75vw, 39px);
-}
-.instrument .actions {
-  justify-content: center;
-  margin-top: 1.9em;
-}
-.console {
-  position: absolute;
-  bottom: 4.5svh;
-  left: var(--edge);
-  right: var(--edge);
-  justify-content: space-between;
-}
-.console > div {
-  gap: 1.3em;
-}
-.console > div > :nth-child(2) {
-  width: 14vw;
-}
-.console output {
-  font-variant-numeric: tabular-nums;
 }
 .index {
   display: grid;
@@ -362,18 +295,6 @@ video {
   nav {
     display: none;
   }
-  .actions {
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-top: 22px;
-  }
-  .actions [data-ui='button'] {
-    font-size: 14px;
-    padding: 0.7em 0.9em;
-  }
-  .actions .watch {
-    padding-inline: 0.4em;
-  }
   .indexTitle {
     display: block;
   }
@@ -395,32 +316,9 @@ video {
   header > a:last-child {
     font-size: 14px;
   }
-  .instrument {
-    padding-bottom: 22svh;
-  }
-  .instrument h1,
   .access h1,
   .indexTitle h1 {
     font-size: 16.9vw;
-  }
-  .instrument p {
-    margin: 12px auto;
-    max-width: 24ch;
-  }
-  .instrument canvas {
-    height: 36%;
-    bottom: 15%;
-  }
-  .console {
-    flex-wrap: wrap;
-    gap: 15px;
-    justify-content: center;
-  }
-  .console > div {
-    gap: 8px;
-  }
-  .console > div > :nth-child(2) {
-    width: 28vw;
   }
   .person {
     flex-wrap: wrap;
@@ -486,25 +384,13 @@ video {
   .access {
     padding-top: 20px;
   }
-  .console {
-    bottom: 3.5svh;
-  }
 }
 @media (max-width: 365px) {
-  .actions {
-    font-size: 12px;
-  }
-  .actions [data-ui='button'] {
-    font-size: 13px;
-  }
   .person > :last-child {
     width: 8em;
   }
   .sheet.sheet {
     padding: 12px;
-  }
-  .console {
-    gap: 8px;
   }
 }
 .compare {
@@ -561,10 +447,7 @@ video {
     font-size: 18px;
     margin-top: 4px;
   }
-  .access .actions {
-    margin-top: 14px;
-  }
-  .person {
+  .access .person {
     min-height: 44px;
   }
   .permission {
