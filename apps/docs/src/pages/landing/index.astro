@@ -1,6 +1,7 @@
 ---
 import '@dreadnought/themes/default.css';
 import { Hero } from '../../landing/Hero';
+import { LandingHeader } from '../../landing/LandingHeader';
 import { Lab } from '../../landing/Examples';
 import '../../landing/landing.css';
 import { readFileSync } from 'node:fs';
@@ -22,11 +23,11 @@ const layers = [
 <title>Dreadnought — библиотека интерфейсных компонентов</title>
 <link rel="icon" href="/brand/dreadnought-mark-light.svg" />
 </head>
-<body>
-<main id="top">
-<header><a href="/" aria-label="Документация Dreadnought"><img width="34" height="34" src="/brand/dreadnought-mark-light.svg" alt="" /> Dreadnought</a>
-<nav><a href="#components">Компоненты</a><a href="#layers">Архитектура</a><a href="#ai">Для ИИ</a></nav>
-<a href="/getting-started/">Документация ↗</a></header>
+<body id="top">
+<header class="landing-header">
+  <LandingHeader client:load />
+</header>
+<main>
 <Hero client:load />
 <section class="chapter" id="components">
 <div class="rule">Компоненты <span>01</span></div>

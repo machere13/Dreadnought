@@ -13,34 +13,17 @@ body {
   --edge: 5vw;
   --bar: clamp(72px, 10svh, 108px);
 }
-header,
-header a,
-nav {
-  display: flex;
-  align-items: center;
-}
-header {
-  font-size: clamp(15px, 1.08vw, 21px);
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   height: var(--bar);
-  justify-content: space-between;
-  margin: 0 var(--edge);
-  position: relative;
-  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
-header a:first-child {
-  gap: 0.5em;
-}
-header > a:first-child {
-  font-size: 1.28em;
-  letter-spacing: -0.055em;
-  font-weight: 600;
-}
-header img {
-  margin-left: -4px;
-}
-nav {
-  gap: 2.4vw;
-  color: #b9b9b9;
+.chapter {
+  scroll-margin-top: var(--bar);
 }
 a:not([data-ui]) {
   color: inherit;
@@ -50,23 +33,6 @@ a:not([data-ui]):hover {
   text-decoration: underline;
   text-underline-offset: 0.28em;
   color: white;
-}
-@media (max-width: 980px) {
-  nav {
-    display: none;
-  }
-}
-@media (max-width: 670px) {
-  header > a:first-child {
-    font-size: 17px;
-  }
-  header img {
-    width: 26px;
-    height: 26px;
-  }
-  header > a:last-child {
-    font-size: 14px;
-  }
 }
 .field {
   position: absolute;
