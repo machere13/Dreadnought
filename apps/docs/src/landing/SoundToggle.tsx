@@ -1,45 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@dreadnought/ui/react';
+import { disposeSound, play, setSound } from './sound';
 import styles from './LandingHeader.module.css';
 
-function playTone(context: AudioContext, frequency: number) {
-  const tone = context.createOscillator();
-  const gain = context.createGain();
-  const now = context.currentTime;
-  tone.frequency.setValueAtTime(frequency, now);
-  tone.frequency.exponentialRampToValueAtTime(frequency * 0.75, now + 0.08);
-  gain.gain.setValueAtTime(0, now);
-  gain.gain.linearRampToValueAtTime(0.055, now + 0.004);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-  tone.connect(gain).connect(context.destination);
-  tone.start(now);
-  tone.stop(now + 0.11);
-}
-
 export function SoundToggle() {
-  const [audio, setAudio] = useState<AudioContext | null>(null);
-  const enabled = audio !== null;
+  const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    if (!audio) return;
-    const click = (event: MouseEvent) => {
-      if (!(event.target instanceof Element)) return;
-      const target = event.target.closest('button, a, [role="option"], [role="switch"]');
-      if (!target || target.matches('[aria-disabled="true"]') || target.classList.contains(styles.sound)) return;
-      playTone(audio, target.matches('a') ? 620 : 440);
-    };
-    document.addEventListener('click', click, true);
+    function navigate(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest('a[href]')) play('navigate');
+    }
+    document.addEventListener('click', navigate, true);
     return () => {
-      document.removeEventListener('click', click, true);
-      void audio.close();
+      document.removeEventListener('click', navigate, true);
+      disposeSound();
     };
-  }, [audio]);
+  }, []);
 
   function toggle() {
-    if (audio) return setAudio(null);
-    const context = new AudioContext();
-    playTone(context, 740);
-    setAudio(context);
+    setSound(!enabled);
+    setEnabled(!enabled);
   }
 
   return (

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Button, Dropdown, Icon } from '@dreadnought/ui/react';
 import styles from './LandingHeader.module.css';
+import { playDisclosure } from './sound';
 import { SoundToggle } from './SoundToggle';
 
 const sections = [
@@ -71,7 +72,7 @@ export function LandingHeader() {
         </Button>
       </div>
       <div className={styles.mobile}>
-        <Dropdown items={sections} placement="bottomRight" aria-label="Разделы страницы">
+        <Dropdown onOpenChange={playDisclosure} items={sections} placement="bottomRight" aria-label="Разделы страницы">
           {(trigger) => (
             <Button {...trigger} variant="ghosted" icon={<Icon name="menu" />} aria-label="Меню" />
           )}

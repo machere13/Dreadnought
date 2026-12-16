@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Button, Modal, Select, Switch } from '@dreadnought/ui/react';
+import { play, playDisclosure } from './sound';
 
 export function Film() {
   return (
     <Modal
       title="Select в проекте"
+      onOpenChange={playDisclosure}
       mountPolicy="unmount"
       content={
         <video
@@ -49,15 +51,25 @@ export function Lab() {
           variant={filled ? 'filled' : 'outlined'}
           options={options}
           value={value}
-          onValueChange={setValue}
+          onOpenChange={playDisclosure}
+          onValueChange={(next) => {
+            play(next.length > value.length ? 'select' : next.length ? 'remove' : 'clear');
+            setValue(next);
+          }}
           placeholder="Выберите участников"
         />
       </div>
       <div className="params">
-        <Switch checked={compact} onChange={(e) => setCompact(e.currentTarget.checked)}>
+        <Switch checked={compact} onChange={(e) => {
+          play(e.currentTarget.checked ? 'on' : 'off');
+          setCompact(e.currentTarget.checked);
+        }}>
           Компактный размер
         </Switch>
-        <Switch checked={filled} onChange={(e) => setFilled(e.currentTarget.checked)}>
+        <Switch checked={filled} onChange={(e) => {
+          play(e.currentTarget.checked ? 'on' : 'off');
+          setFilled(e.currentTarget.checked);
+        }}>
           Заливка
         </Switch>
       </div>
