@@ -174,12 +174,28 @@
     max-height: 100dvh;
   }
   .option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dreadnought-select-padding-x);
     transition: background-color var(--dreadnought-motion-duration-fast)
       var(--dreadnought-motion-easing-state);
     padding: var(--dreadnought-select-option-padding-y) var(--dreadnought-select-option-padding-x);
     border-radius: var(--dreadnought-select-option-radius);
     overflow-wrap: anywhere;
     cursor: pointer;
+  }
+  .option [data-slot='option-label'] {
+    min-width: 0;
+  }
+  .popup[data-virtual] .option [data-slot='option-label'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .option [data-slot='option-check'] {
+    display: inline-flex;
+    flex: none;
+    width: var(--dreadnought-icon-size);
   }
   .groupLabel {
     padding: var(--dreadnought-select-option-padding-y) var(--dreadnought-select-option-padding-x);

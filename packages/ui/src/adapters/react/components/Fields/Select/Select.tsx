@@ -10,6 +10,7 @@ const classes = (...values: (string | undefined)[]) => values.filter(Boolean).jo
 export function Select({
   className,
   slotProps,
+  optionRender,
   controlSize = 'default',
   variant = 'outlined',
   ...props
@@ -26,6 +27,16 @@ export function Select({
       indicator={props.indicator ?? <Icon name="down" />}
       clearContent={props.clearContent ?? <Icon name="close" />}
       removeContent={props.removeContent ?? <Icon name="close" />}
+      optionRender={(option, state) => (
+        <>
+          <div data-slot="option-label">
+            {optionRender ? optionRender(option, state) : option.label}
+          </div>
+          <span data-slot="option-check" aria-hidden="true">
+            {state.selected && <Icon name="check" />}
+          </span>
+        </>
+      )}
       slotProps={{
         ...slotProps,
         popup: {
