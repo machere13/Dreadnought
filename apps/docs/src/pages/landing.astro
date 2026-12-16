@@ -1,0 +1,120 @@
+---
+import { count, snippet } from '../landing/catalog.mjs';
+import { Code } from 'astro:components';
+import '@dreadnought/themes/default.css';
+import '../landing/landing.css';
+import Examples from '../landing/Examples.astro';
+import Stack from '../landing/Stack.astro';
+
+const layers = [
+  ['UI', 'Готовые компоненты со стилями и темами.', '/theming/'],
+  ['React', 'Адаптеры связывают логику с React.', '/custom-components/'],
+  ['Core', 'Логика и состояния компонентов без привязки к React.', '/core/components/'],
+];
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Dreadnought — библиотека компонентов для React с открытым API, примерами TSX и машиночитаемым каталогом для LLM." />
+    <title>Dreadnought — UI-библиотека для людей и LLM</title>
+  </head>
+  <body id="top">
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="mark" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M7 7H57V17H7Z M7 27H17V57H7Z M27 27H57V57H47V37H27Z M27 47H37V57H27Z" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap head">
+        <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Dreadnought</a>
+        <nav id="links" aria-label="Разделы">
+          <a href="#components">Компоненты</a>
+          <a href="#architecture">Архитектура</a>
+          <a href="#ai">Для ИИ</a>
+        </nav>
+        <a class="github" href="https://github.com/machere13/Morpha" aria-label="GitHub">
+          <svg width="21" height="21" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-.95-2.7-.95-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.88.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 008 0Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a class="docs" href="/">Документация <span aria-hidden="true">↗</span></a>
+        <button id="menu" aria-label="Меню" aria-controls="links" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M2 8H22M2 16H22" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap split">
+          <div class="intro">
+            <div class="eyebrow"><span class="indicator"></span>{count} компонентов</div>
+            <h1>UI-библиотека<br/>для людей <span>и LLM</span></h1>
+            <p>Готовые компоненты для React, независимая логика и машиночитаемый каталог для генерации интерфейсов.</p>
+            <div class="actions">
+              <a class="cta" href="/">Открыть документацию <span aria-hidden="true">→</span></a>
+              <a class="cta muted" href="#components">К компонентам <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <Stack />
+        </div>
+      </section>
+      <section id="components" class="wrap chapter">
+        <h2>Попробуйте компоненты</h2>
+        <p>Выберите компонент и сравните его поведение с кодом на TSX.</p>
+        <Examples />
+      </section>
+      <section id="architecture" class="wrap chapter">
+        <h2>Три слоя одной библиотеки</h2>
+        <div class="layers">
+          {layers.map(([title, text, url], index) => (
+            <a href={url}>
+              <svg width="88" height="78" viewBox="0 0 88 78" aria-hidden="true">
+                {[2,1,0].map(n => (
+                  <path d="M4 23 44 3 84 23 44 43Z" transform={`translate(0 ${14*n})`}
+                    stroke={index===n?'#a1c5ff':'#637297'} fill={index===n?'#3461ff':'#151d30'} />
+                ))}
+              </svg>
+              <h3>{title} <span aria-hidden="true">↗</span></h3>
+              <p>{text}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section id="ai" class="wrap chapter">
+        <div>
+          <h2>API для языковых моделей</h2>
+          <p>В JSON-каталоге собраны свойства, состояния и примеры компонентов. Через локальный MCP-сервер модель может запросить описание по идентификатору.</p>
+          <a class="cta muted" href="/catalog.json">Открыть каталог <span aria-hidden="true">↗</span></a>
+        </div>
+        <Code code={snippet} lang="json" theme="github-dark" />
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Dreadnought</a>
+      <a href="#components">К компонентам</a>
+      <a href="/">Документация</a>
+      <a href="#top">К началу ↑</a>
+    </footer>
+    <script>
+      const menu = document.getElementById('menu')!;
+      const links = document.getElementById('links')!;
+      function expand(open: boolean) {
+        menu.setAttribute('aria-expanded', String(open));
+        links.classList.toggle('open', open);
+      }
+      menu.onclick = () => expand(!links.classList.contains('open'));
+      document.addEventListener('click', event => {
+        if (!menu.contains(event.target as Node)) expand(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && links.classList.contains('open')) {
+          expand(false);
+          menu.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,141 @@
+---
+import { Code } from 'astro:components';
+import { SwitchBasicDemo } from '../content/components/Fields/Switch/SwitchBasicDemo';
+import { SliderVolumeDemo } from '../content/components/Fields/Slider/SliderVolumeDemo';
+import { SelectBasicDemo } from '../content/components/Fields/Select/SelectBasicDemo';
+import switchCode from '../content/components/Fields/Switch/SwitchBasicDemo.tsx?raw';
+import sliderCode from '../content/components/Fields/Slider/SliderVolumeDemo.tsx?raw';
+import selectCode from '../content/components/Fields/Select/SelectBasicDemo.tsx?raw';
+
+const examples = [
+  { name: 'Switch', code: switchCode },
+  { name: 'Slider', code: sliderCode },
+  { name: 'Select', code: selectCode },
+];
+---
+<div class="chooser" role="group" aria-label="Выбор компонента">
+  {examples.map(({ name }, index) => (
+    <button aria-pressed={index === 0 ? 'true' : 'false'} aria-controls={'example-' + name}>
+      {name}
+    </button>
+  ))}
+</div>
+<div class="examples">
+  {examples.map(({ name, code }, index) => (
+    <div class="example" hidden={index !== 0} id={'example-' + name}>
+      <div class="preview">
+        <div class="bar">
+          <span>Пример</span>
+          <a href={`/components/${name.toLowerCase()}/#${name.toLowerCase()}-api`}>Открыть API ↗</a>
+        </div>
+        <div class="demo">
+          {name === 'Switch' && <SwitchBasicDemo client:only="react">
+            <span slot="fallback" role="status">Загрузка Switch…</span>
+          </SwitchBasicDemo>}
+          {name === 'Slider' && <SliderVolumeDemo client:only="react">
+            <span slot="fallback" role="status">Загрузка Slider…</span>
+          </SliderVolumeDemo>}
+          {name === 'Select' && <SelectBasicDemo client:only="react">
+            <span slot="fallback" role="status">Загрузка Select…</span>
+          </SelectBasicDemo>}
+        </div>
+      </div>
+      <div class="source">
+        <div class="bar">
+          <span>{name}.tsx</span>
+          <button data-copy aria-live="polite">Скопировать код</button>
+        </div>
+        <Code code={code.trim()} lang="tsx" theme="github-dark" />
+      </div>
+    </div>
+  ))}
+</div>
+<script>
+  const choices = Array.from(document.querySelectorAll<HTMLButtonElement>('.chooser button'));
+  const panels = document.querySelectorAll<HTMLElement>('.example');
+  function select(index: number) {
+    choices.forEach((choice, i) => {
+      choice.setAttribute('aria-pressed', String(i === index));
+      panels[i].hidden = i !== index;
+    });
+  }
+  choices.forEach((choice, index) => {
+    choice.onclick = () => select(index);
+    choice.onkeydown = (event) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const next = (index + direction + choices.length) % choices.length;
+      choices[next].focus();
+      select(next);
+    };
+  });
+  panels.forEach((panel, index) => {
+    const preview = panel.querySelector<HTMLElement>('.preview')!;
+    let start: number | undefined;
+    preview.onpointerdown = (event) => {
+      if (event.target !== preview.querySelector('.demo')) return;
+      preview.setPointerCapture(event.pointerId);
+      start = event.clientX;
+    };
+    preview.onpointercancel = () => { start = undefined; };
+    preview.onpointerup = (event) => {
+      if (start === undefined) return;
+      const delta = start - event.clientX;
+      start = undefined;
+      if (Math.abs(delta) > 48) select((index + Math.sign(delta) + panels.length) % panels.length);
+    };
+    const copy = panel.querySelector<HTMLButtonElement>('[data-copy]')!;
+    let reset: number;
+    copy.onclick = async () => {
+      const code = panel.querySelector('code')!;
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+        copy.textContent = 'Скопировано';
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        copy.textContent = 'Выделено для копирования';
+      }
+      clearTimeout(reset);
+      reset = window.setTimeout(() => { copy.textContent = 'Скопировать код'; }, 2200);
+    };
+  });
+</script>
+<style>
+  .chooser { display:flex; gap:8px; margin:30px 0 16px; }
+  button { cursor:pointer; font:inherit; border:0; color:inherit; background:none; }
+  .chooser button { padding:11px 20px; color:#b3b8c5; border:1px solid #333744; border-radius:9px; transition:background .16s; }
+  .chooser button[aria-pressed=false]:hover { background:#202430; }
+  .chooser [aria-pressed=true] { background:#edf2ff; color:#10131a; }
+  .example:not([hidden]) { display:grid; grid-template-columns: 2fr 3fr; }
+  .examples { border:1px solid var(--rule); border-radius:16px; background:#0d1018; }
+  .preview,.source { min-width:0; }
+  .preview { background:radial-gradient(#303545 .8px, transparent .9px) center / 17px 17px; }
+  .source { border-left:1px solid var(--rule); }
+  .bar { display:flex; justify-content:space-between; align-items:center; padding:0 22px;
+    height:58px; font-size:14px; border-bottom:1px solid var(--rule); background:#111520; color:#acb5c9; }
+  .preview .bar { border-radius:16px 0 0; }
+  .source .bar { border-radius:0 16px 0 0; }
+  .bar a, .bar button { color:#e7ecfa; padding:12px 0; }
+  .bar :is(a,button):hover { color:#92baff; }
+  .demo { min-height:348px; display:grid; place-items:center; padding:24px; touch-action:pan-y pinch-zoom; }
+  .demo :global(astro-island > div) { width:min(270px,100%); }
+  .demo :global(p) { color:#b1bbcf; font-size:14px; }
+  .source :global(pre) { background:transparent!important; margin:0; padding:22px; height:348px; overflow:auto;
+    font:13px/1.75 Consolas, monospace; scrollbar-width:thin; scrollbar-color:#43495d transparent; }
+  @media(max-width:800px) {
+    .example:not([hidden]) { grid-template-columns:100%; }
+    .source { border:0; }
+    .bar { padding:0 14px; font-size:13px; }
+    .preview .bar { border-radius:16px 16px 0 0; }
+    .source .bar { border-radius:0; border-top:1px solid var(--rule); }
+    .chooser button { flex:1; padding:11px 6px; }
+    .demo { min-height:210px; padding:14px; }
+    .source :global(pre) {
+      height: 310px;
+      padding: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

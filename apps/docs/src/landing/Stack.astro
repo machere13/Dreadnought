@@ -1,0 +1,103 @@
+---
+const planes = [
+  { id: 'core', label: 'Core', offset: 1, line: 'M 481 48 h 46 l 24 -24' },
+  { id: 'react', label: 'React', offset: 0, line: 'M 155 -30 h -44 l -20 -20' },
+  { id: 'ui', label: 'UI', offset: -1, line: 'M 467 -54 h 55 l 26 -26' },
+];
+---
+<svg class="stack" viewBox="0 0 640 560" role="img" aria-label="Готовый UI поверх адаптеров React и логики Core">
+  <defs>
+    <linearGradient id="glass" x2="1" y2="1">
+      <stop stop-color="#161d36" /><stop offset=".48" stop-color="#344579" />
+      <stop offset="1" stop-color="#0e1426" />
+    </linearGradient>
+    <linearGradient id="blue" x1="0" x2=".95" y1="1" y2=".1">
+      <stop stop-color="#122dac"/><stop offset=".45" stop-color="#2857ff"/>
+      <stop offset=".77" stop-color="#538eff"/><stop offset="1" stop-color="#9ccaff"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#5373cd"/><stop offset=".46" stop-color="#a8caff"/>
+      <stop offset=".5" stop-color="#f5fbff"/><stop offset=".55" stop-color="#427bff"/>
+      <stop offset="1" stop-color="#8fbbff"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M22 0H0V22" fill="none" stroke="#bfd8ff" stroke-width=".75" />
+    </pattern>
+    <filter id="light" x="-60%" y="-70%" width="220%" height="240%">
+      <feGaussianBlur stdDeviation="13" />
+    </filter>
+    <g id="plane">
+      <rect x="-110" y="-110" width="220" height="220" rx="14" />
+    </g>
+    <g id="plus" stroke="#96b9ff"><path d="M-5 0H5 M0 -5V5" /></g>
+  </defs>
+  <g class="grid" transform="translate(320 280) matrix(1 .5 -1 .5 0 0)">
+    <rect x="-242" y="-242" width="484" height="484" fill="url(#grid)" opacity=".16" />
+    {[-176,176].map(x => [-176,176].map(y => <use href="#plus" x={x} y={y} />))}
+  </g>
+  <path class="guides" d="M110 100V455 M530 100V455 M320 13V545" stroke="#7ea2ed" stroke-opacity=".6" stroke-dasharray="3 6" />
+  {planes.map(({id, offset, label, line}) => (
+    <g class="layer" style={`--offset:${offset}`}>
+      <g transform="translate(320 0)">
+        <use href="#plane" transform="translate(0 13) matrix(1 .5 -1 .5 0 0)"
+          fill="#164bff" opacity={id==='ui' ? '.95' : '.46'} filter="url(#light)" />
+        {Array.from({ length: 10 }, (_,i) => (
+          <use href="#plane" transform={`translate(0 ${10-i}) matrix(1 .5 -1 .5 0 0)`}
+            fill={id==='ui' ? '#1a40b4' : '#121d38'} stroke="url(#edge)"
+            stroke-opacity={i===0 ? '.87' : '.15'} />
+        ))}
+        <g transform="matrix(1 .5 -1 .5 0 0)">
+          <use href="#plane" fill={id==='ui'?'url(#blue)':'url(#glass)'} stroke="url(#edge)" stroke-width="1.5" />
+          <use href="#plane" fill="url(#grid)" opacity={id==='ui'?'.28':'.64'} />
+          <rect x="-103" y="-103" width="206" height="206" rx="10" fill="none" stroke="#cee5ff" opacity=".38" />
+          {id==='ui' ? (
+            <path transform="scale(2) translate(-32 -32)" fill="white"
+              d="M7 7H57V17H7Z M7 27H17V57H7Z M27 27H57V57H47V37H27Z M27 47H37V57H27Z"/>
+          ) : (
+            <g stroke="#c4dbff" fill="none">
+              <path d="M -86 88H88V-86" stroke-dasharray="3 5"/>
+              {[-80,-70,-60,60,70,80].map(x=><path d={`M${x} 94v5 M94 ${x}h5`}/>)}
+              <circle cx="88" cy="88" r="3" fill="white" />
+            </g>
+          )}
+        </g>
+      </g>
+      <g class="guides" fill="#ccdaff">
+        <path d={line} stroke="currentColor" opacity=".75" fill="none" />
+        <circle cx={line.split(' ')[1]} cy={line.split(' ')[2]} r="3" />
+        <text x={id==='react'?82:558} y={id==='react'?-52:id==='ui'?-84:21}
+          text-anchor={id==='react'?'end':'start'}>{label}</text>
+      </g>
+    </g>
+  ))}
+</svg>
+<style>
+  .stack { width:100%; overflow:visible; color:#b5caff; font: 16px monospace; pointer-events:none; }
+  .guides, .grid { opacity:var(--details, 1); }
+  .layer { transform:translateY(calc(280px + var(--offset) * var(--spread, 116px))); }
+  @media(max-width:600px){ .stack{ font-size:21px } }
+</style>
+<script>
+  const stack = document.querySelector<SVGSVGElement>('.stack')!;
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function positionLayers() {
+    const { top, height, bottom } = hero.getBoundingClientRect();
+    const mobile = window.innerWidth <= 800;
+    const start = mobile ? height - stack.clientHeight - 28 : (height - stack.clientHeight) / 2;
+    const distance = height - start;
+    const fraction = Math.min(1, Math.max(0, (-top - start) / distance));
+    const progress = reduced.matches ? 0 : fraction * fraction * (3 - 2 * fraction);
+    const endSize = mobile ? 76 : 170;
+    const scale = 1 - progress * (1 - endSize / stack.clientWidth);
+    const x = (hero.clientWidth * (mobile ? .45 : .22) - endSize / 2) * progress;
+    const y = (bottom - top - start - stack.clientHeight / 2 + (mobile ? 22 : 105)) * progress;
+    stack.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    stack.style.setProperty('--details', String(Math.max(0, 1 - 2 * progress)));
+    stack.style.setProperty('--spread', (116 - progress * 84) + 'px');
+  }
+  positionLayers();
+  window.addEventListener('scroll', positionLayers, { passive: true });
+  window.addEventListener('resize', positionLayers);
+  reduced.addEventListener('change', positionLayers);
+</script>
