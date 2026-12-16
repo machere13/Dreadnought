@@ -23,32 +23,216 @@ nav,
   align-items: center;
 }
 header {
-  height: 82px;
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 3;
-  padding: 0 var(--edge);
-  gap: 4vw;
+  justify-content: space-between;
+  padding: clamp(20px, 3.4svh, 42px) var(--edge);
+  font-size: clamp(15px, 1.08vw, 21px);
 }
 header img {
   display: block;
   margin-left: -5px;
 }
 header > a:last-child {
-  margin-left: auto;
+  border: 1px solid #ffffff5c;
+  border-radius: 100px;
+  padding: 0.65em 1.2em;
+  transition:
+    background-color 180ms ease-out,
+    color 180ms ease-out;
 }
 nav {
   gap: 2.6vw;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
 }
-header a:hover,
+nav a:hover,
 footer a:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
 .hero {
-  height: max(650px, 71vw);
   position: relative;
   isolation: isolate;
-  padding: 2vw var(--edge) 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: max(100svh, 560px);
+  padding: max(80px, 10svh) var(--edge) clamp(44px, 7svh, 95px);
+  background: #171717;
+}
+.ribbons {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background: radial-gradient(ellipse at 42% 32%, #313131, transparent 58%), #141414;
+}
+.ribbons i {
+  position: absolute;
+  width: 168%;
+  height: 77%;
+  left: -34%;
+  top: 20%;
+  border-radius: 50%;
+  transform: rotate(12deg);
+  border-top: 1px solid #fff6;
+  background: linear-gradient(180deg, #555, #282828 22%, #191919 49%, transparent 65%);
+  mask-image: linear-gradient(black 42%, transparent 78%);
+}
+.ribbons i:nth-child(2) {
+  top: 40%;
+  left: -43%;
+  background: linear-gradient(180deg, #454545, #212121 20%, #151515 50%);
+}
+.ribbons i:last-child {
+  top: -34%;
+  left: -23%;
+  height: 82%;
+  border: 1px solid #ffffff52;
+  background: linear-gradient(transparent 62%, #0002);
+  mask-image: none;
+}
+.ribbons::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 62%, #151515 98%), var(--grain, none);
+}
+.stage {
+  position: relative;
+  min-height: 245px;
+  pointer-events: none;
+}
+.emblem {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 24px #0005);
+}
+.caption {
+  display: grid;
+  grid-template-columns: 1fr 23vw;
+  align-items: center;
+  margin-top: 3svh;
+}
+h1 {
+  font-size: 11.6vw;
+  font-weight: 450;
+  line-height: 1.12;
+  letter-spacing: -0.083em;
+  margin: 0 0 0 -0.07em;
+  padding-bottom: 0.07em;
+  background: linear-gradient(105deg, #8b8b8b, #fff 26%, #eee 65%, #767676 91%);
+  background-clip: text;
+  color: transparent;
+}
+.lead p {
+  font-size: clamp(20px, 1.68vw, 42px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  margin: 0 0 1.1em;
+  text-wrap: balance;
+}
+.lead .watch {
+  gap: 0.75em;
+  background: #fafafa;
+  color: #141414;
+  font-weight: 550;
+  padding: 0.85em 1.35em;
+  border-radius: 50px;
+  width: max-content;
+  font-size: clamp(15px, 1.08vw, 21px);
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.watch span {
+  font-size: 0.82em;
+}
+.watch small {
+  color: #606060;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  header > a:last-child:hover {
+    background: #fff;
+    color: #161616;
+  }
+  .watch:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .emblem {
+    animation: settle 950ms cubic-bezier(0.2, 0.75, 0.22, 1) both;
+  }
+  @keyframes settle {
+    from {
+      transform: translateY(4%) rotate(-5deg);
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 930px), (max-aspect-ratio: 1/1) {
+  .caption {
+    grid-template-columns: 1fr;
+    gap: 2svh;
+  }
+  h1 {
+    font-size: 17vw;
+  }
+  .lead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .lead p {
+    max-width: 29ch;
+    margin: 0;
+  }
+  .stage {
+    min-height: 220px;
+  }
+}
+@media (max-width: 760px) {
+  nav {
+    display: none;
+  }
+  header {
+    padding-block: 18px;
+  }
+  .hero {
+    min-height: 100svh;
+    padding-block: 82px 42px;
+  }
+  .ribbons i {
+    width: 240%;
+    left: -70%;
+    height: 55%;
+  }
+  .ribbons i:nth-child(2) {
+    left: -74%;
+    top: 36%;
+  }
+  .ribbons i:last-child {
+    left: -57%;
+    top: -40%;
+  }
+  .lead {
+    display: block;
+  }
+  .lead p {
+    margin-bottom: 20px;
+    font-size: clamp(20px, 5.5vw, 27px);
+  }
+  .stage {
+    min-height: 204px;
+  }
 }
 .field {
   position: absolute;
@@ -83,99 +267,6 @@ footer a:hover {
   inset: 0;
   background: linear-gradient(transparent 62%, #151515), var(--grain, none);
   opacity: 0.85;
-}
-h1 {
-  font-size: 17.1vw;
-  font-weight: 450;
-  line-height: 1.04;
-  letter-spacing: -0.084em;
-  margin: 0 0 0 -0.07em;
-  padding-bottom: 0.12em;
-  background: linear-gradient(108deg, #8b8b8b 0%, white 27%, #f6f6f6 65%, #686868 100%);
-  background-clip: text;
-  color: transparent;
-}
-.lead {
-  position: relative;
-  z-index: 1;
-  width: 36vw;
-  margin-top: 4vw;
-}
-.lead p {
-  font-size: clamp(28px, 2.7vw, 58px);
-  letter-spacing: -0.054em;
-  line-height: 1.12;
-  margin: 0 0 2.4vw;
-}
-.lead .watch {
-  gap: 14px;
-  background: #fafafa;
-  color: #141414;
-  font-weight: 550;
-  padding: 15px 24px;
-  border-radius: 50px;
-  width: max-content;
-  transition: transform 0.18s ease-out;
-}
-.watch span {
-  font-size: 13px;
-}
-.watch small {
-  color: #606060;
-  font-variant-numeric: tabular-nums;
-}
-.watch:hover {
-  transform: translateY(-2px);
-}
-.machine {
-  position: absolute;
-  top: 20vw;
-  right: -3vw;
-  width: 72vw;
-  transform-origin: 50% 40%;
-  pointer-events: none;
-}
-.machine img {
-  width: 100%;
-  display: block;
-  filter: grayscale(1);
-}
-@media (max-width: 760px) {
-  header {
-    height: 68px;
-    font-size: 15px;
-  }
-  nav {
-    display: none;
-  }
-  .hero {
-    height: auto;
-    padding: 7vw var(--edge) 24px;
-  }
-  .field i {
-    width: 300vw;
-    left: -148vw !important;
-    height: 100vw;
-  }
-  .lead {
-    width: 100%;
-    margin-top: 8vw;
-  }
-  .lead p {
-    font-size: clamp(27px, 6.7vw, 36px);
-    margin-bottom: 24px;
-  }
-  .machine {
-    position: relative;
-    top: auto;
-    width: 116vw;
-    right: auto;
-    margin: 26px -13vw 0;
-  }
-  .lead .watch {
-    padding: 13px 20px;
-    font-size: 15px;
-  }
 }
 main {
   overflow: clip;
