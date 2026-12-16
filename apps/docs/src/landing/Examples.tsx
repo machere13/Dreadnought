@@ -34,12 +34,12 @@ const options = [
   { value: 'vera', label: 'Вера' },
 ];
 
-export function Lab() {
+export function SelectDemo() {
   const [compact, setCompact] = useState(false);
   const [filled, setFilled] = useState(false);
   const [value, setValue] = useState(['anna', 'vera']);
   return (
-    <div className="lab">
+    <div className="selection">
       <div className="example">
         <p id="members">Участники проекта</p>
         <Select

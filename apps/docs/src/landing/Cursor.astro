@@ -55,7 +55,7 @@
       }
     }
     if (!enabled.matches || event.pointerType !== 'mouse' || !(target instanceof Element) ||
-        target.closest('dialog, [popover], input:not([type="checkbox"]), textarea, video, [contenteditable], [disabled], [aria-disabled="true"]')) {
+        target.closest('dialog, [popover], [role="separator"], input:not([type="checkbox"]), textarea, video, [contenteditable], [disabled], [aria-disabled="true"]')) {
       hide();
       return;
     }

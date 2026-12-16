@@ -140,7 +140,6 @@ footer {
   padding-bottom: 9vw;
 }
 footer,
-.links,
 .params {
   display: flex;
   align-items: center;
@@ -167,7 +166,9 @@ footer {
   gap: 5vw;
   align-items: center;
 }
-h2 {
+.chapter > h2,
+.split h2,
+.spread h2 {
   font-size: clamp(38px, 5.5vw, 120px);
   font-weight: 450;
   letter-spacing: -0.075em;
@@ -187,26 +188,14 @@ h2 {
   border-bottom: 1px solid #888;
   padding-bottom: 4px;
 }
-.links {
-  margin-top: 6vw;
-  color: #bbb;
-  font-size: clamp(16px, 1.4vw, 25px);
-}
-.links a:hover,
 .layer:hover span {
   color: white;
 }
-.lab {
-  padding: clamp(24px, 3vw, 60px);
-  background: #212121;
-  border-radius: 20px;
-  border: 1px solid #3b3b3b;
-  min-width: 0;
-}
-.example {
+
+.selection .example {
   min-height: 145px;
 }
-.example p {
+.selection .example p {
   margin: 0 0 16px;
   color: #fafafa;
 }
@@ -277,11 +266,7 @@ footer a:first-child {
     padding: 24px 0;
     gap: 10px;
   }
-  .links {
-    justify-content: flex-start;
-    margin-top: 32px;
-    gap: 12px 21px;
-  }
+
   footer {
     font-size: 14px;
     gap: 16px;

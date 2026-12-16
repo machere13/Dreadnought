@@ -4,12 +4,14 @@ import { Hero } from '../../landing/Hero';
 import { LandingHeader } from '../../landing/LandingHeader';
 import Intro from '../../landing/Intro.astro';
 import Cursor from '../../landing/Cursor.astro';
-import { Lab } from '../../landing/Examples';
+import { Showcase, type CatalogLink } from '../../landing/Showcase';
 import '../../landing/landing.css';
 import { readFileSync } from 'node:fs';
 
 const catalog = JSON.parse(readFileSync(new URL('../../../public/catalog.json', import.meta.url), 'utf8'));
-const count = catalog.entries.filter((entry: { kind: string }) => entry.kind === 'component').length;
+const components = catalog.entries
+  .filter((entry: { kind: string }) => entry.kind === 'component')
+  .map(({ name, family, docsUrl }: CatalogLink) => ({ name, family, docsUrl: name === 'FormView' ? '/components/form/#form-view' : docsUrl.split('#')[0] }));
 const layers = [
   ['Логика и API', 'Core', 'Состояние, выбор значений и поиск без привязки к фреймворку.', '/core/components/'],
   ['Структура и адаптация', 'Adapters', 'Готовая разметка, управление с клавиатуры и фокус. Стили остаются за проектом.', '/components/select/#select-layers'],
@@ -34,14 +36,8 @@ const layers = [
 <main>
 <Hero client:load />
 <section class="chapter" id="components">
-<div class="rule">Компоненты</div>
-<div class="split">
-<div><h2>{count} компонентов</h2>
-<p>От полей ввода до таблиц и графиков. Попробуйте изменить размер и заливку Select. Выбранные значения сохранятся.</p>
-<a href="/components/select/#select-multiple">Документация Select ↗</a></div>
-<Lab client:visible />
-</div>
-<div class="links">{['Button','DatePicker','Table','Tree','Form','Modal','BarChart','RadarChart'].map(name=><a href={'/components/'+name.toLowerCase()+'/'}>{name}</a>)}</div>
+<h2>{components.length} компонентов</h2>
+<Showcase client:visible components={components} />
 </section>
 <section class="chapter" id="layers">
 <div class="rule">Архитектура</div>
