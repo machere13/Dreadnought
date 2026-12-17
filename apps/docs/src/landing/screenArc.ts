@@ -1,6 +1,6 @@
-import { createLens } from './screenLens';
+import { createArcRenderer } from './arcRenderer';
 
-const renderers = new WeakMap<HTMLCanvasElement, ReturnType<typeof createLens>>();
+const renderers = new WeakMap<HTMLCanvasElement, ReturnType<typeof createArcRenderer>>();
 
 export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
   const rail = canvas.parentElement;
@@ -18,13 +18,13 @@ export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
   if (canvas.width !== columns) canvas.width = columns;
   if (canvas.height !== rows) canvas.height = rows;
   if (!renderers.has(canvas)) {
-    renderers.set(canvas, createLens(canvas));
+    renderers.set(canvas, createArcRenderer(canvas));
     canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault();
       canvas.removeAttribute('width');
     });
     canvas.addEventListener('webglcontextrestored', () => {
-      renderers.set(canvas, createLens(canvas));
+      renderers.set(canvas, createArcRenderer(canvas));
       const selected = Array.from(images).findIndex((image) => image.closest('[aria-current]'));
       drawScreenArc(canvas, Math.max(0, selected));
     });

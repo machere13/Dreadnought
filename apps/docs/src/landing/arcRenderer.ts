@@ -16,14 +16,6 @@ out vec4 color;
 void main() {
   vec2 halfView = viewport * 0.5;
   vec2 p = vec2(gl_FragCoord.x - halfView.x, halfView.y - gl_FragCoord.y);
-  float side = halfView.x - slide.x * 0.5;
-  vec2 lens = vec2(sign(p.x) * halfView.x, 0.0);
-  vec2 delta = p - lens;
-  float radius = max(side, halfView.y * 0.8);
-  float strength = 0.24 * exp(-2.2 * dot(delta, delta) / (radius * radius));
-  strength *= smoothstep(0.0, 0.66, 1.0 - abs(delta.x) / side);
-  p -= delta * strength;
-
   float x = p.x / halfView.x;
   float depth = (1.06 - sqrt(1.06 * 1.06 - x * x)) / (1.06 - sqrt(1.06 * 1.06 - 1.0));
   float height = slide.y + 0.84 * (viewport.y - slide.y - 4.0) * depth;
@@ -39,7 +31,7 @@ void main() {
   color = vec4(mix(rgb, vec3(0.38), border) * alpha, alpha);
 }`;
 
-export function createLens(canvas: HTMLCanvasElement) {
+export function createArcRenderer(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
   if (!gl) return null;
   const program = gl.createProgram()!;
