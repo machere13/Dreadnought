@@ -1,0 +1,126 @@
+// Run after astro build. Playwright may be installed separately via NODE_PATH.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = resolve(process.argv[2] ?? fileURLToPath(new URL('../dist', import.meta.url)));
+const origin = 'http://127.0.0.1:4402';
+const url = origin + '/landing/';
+const html = await readFile(resolve(root, 'landing/index.html'), 'utf8');
+assert.equal(html.match(/<h1\b/g)?.length, 1);
+assert.ok(html.includes('<h3>Проекты</h3>'), 'Rebuild @dreadnought/react before building docs');
+assert.match(html, /property="og:image"/);
+assert.match(html, /name="twitter:card"/);
+assert.match(await readFile(resolve(root, 'index.html'), 'utf8'), /href="\/landing\/"/);
+if (process.env.SITE_URL) {
+  const canonical = new URL('/landing/', process.env.SITE_URL).href;
+  assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
+  assert.ok((await readFile(resolve(root, 'sitemap.xml'), 'utf8')).includes('<loc>' + canonical + '</loc>'));
+  assert.ok((await readFile(resolve(root, 'robots.txt'), 'utf8')).includes(new URL('/sitemap.xml', canonical).href));
+}
+console.log('SEO passed');
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, timeout: 90000 });
+async function checkReload(page) {
+  await page.reload();
+  await page.waitForFunction(() => !document.querySelector('.intro') ||
+    !document.querySelector('.intro-choice').hidden, null, { polling: 100 });
+  assert.equal(await page.locator('.intro').count(), 0, 'Unexpected sound prompt');
+  console.log('Intro dismissed at', await page.evaluate(() => Math.round(performance.now())));
+}
+try {
+  for (const mobile of [false, true]) {
+    const page = await browser.newPage({
+      viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      reducedMotion: mobile ? 'reduce' : 'no-preference',
+    });
+    const errors = [];
+    const requests = [];
+    let breakGallery = false;
+    page.on('pageerror', error => errors.push(error.stack ?? error.message));
+    await page.route('**/*', route => {
+      const target = new URL(route.request().url());
+      const path = target.pathname;
+      requests.push(path);
+      if (breakGallery && path.includes('/ScreenGallery.') && path.endsWith('.js')) {
+        return route.fulfill({ contentType: 'application/javascript', body: 'throw Error("offline gallery")' });
+      }
+      const file = resolve(root, '.' + path + (path.endsWith('/') ? 'index.html' : ''));
+      if (target.origin !== origin || !file.startsWith(root + sep)) return route.abort();
+      if (mobile && path === '/screens/files-mobile.webp') return route.abort();
+      return route.fulfill({ path: file });
+    });
+    await page.goto(url, { timeout: 90000 });
+    await page.locator('[data-mute]').waitFor();
+    assert.ok(await page.locator('#screens-title').evaluate(heading =>
+      heading.getAnimations().some(animation => animation.animationName === 'silver-light')) === !mobile);
+    assert.ok(!requests.includes('/demo/select.mp4'));
+    assert.equal(requests.filter(path => path.endsWith('.webp')).length, 6);
+    if (mobile) {
+      await page.getByText('Превью недоступно').waitFor();
+      assert.ok(Number(await page.locator('.intro').getAttribute('data-failures')) > 0);
+    }
+    await page.locator(mobile ? '[data-mute]' : '[data-enable]').click();
+    await page.locator('.intro').waitFor({ state: 'detached' });
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('dreadnought.landing.sound')), mobile ? 'off' : 'on');
+    requests.length = 0;
+    await checkReload(page);
+    assert.equal(await page.locator('main').evaluate(el => el.inert), false);
+    assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), String(!mobile));
+    if (mobile) assert.ok(!requests.includes('/audio/abyss-bed.mp3'));
+    if (!mobile) {
+      for (const enabled of [false, true, false, true]) {
+        await page.locator('[data-sound-toggle]').click();
+        assert.equal(await page.evaluate(() => sessionStorage.getItem('dreadnought.landing.sound')), enabled ? 'on' : 'off');
+        await checkReload(page);
+        await page.locator('[data-sound-toggle]:enabled[aria-pressed="' + enabled + '"]').waitFor();
+        console.log('Restored sound', enabled);
+      }
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('#screen-list').scrollIntoViewIfNeeded();
+    await page.locator('#screen-list').press('ArrowRight');
+    await page.locator('figure[aria-current] img[alt*="Канбан"]').waitFor();
+    await page.locator('#screen-list').press('Home');
+    await page.locator('figure[aria-current] img[alt*="Файловый"]').waitFor();
+    for (const id of ['layers', 'customization', 'ai']) {
+      await page.locator('#' + id).evaluate(el => el.scrollIntoView({ block: 'center' }));
+      await page.locator('#' + id + ' astro-island:not([ssr])').waitFor({ state: 'attached' });
+    }
+    await page.getByRole('tab', { name: 'Уведомления' }).click();
+    await page.locator('#ai [role="tab"][aria-selected="true"]').filter({ hasText: 'Уведомления' }).waitFor();
+    await page.getByRole('button', { name: 'Студия', exact: true }).click();
+    await page.locator('#customization [data-theme="studio"]').waitFor();
+    await page.locator('#layers button').filter({ hasText: /^3$/ }).first().click();
+    await page.locator('#layers output').filter({ hasText: '21–30' }).waitFor();
+    const film = page.waitForRequest('**/demo/select.mp4');
+    await page.getByRole('button', { name: /Демо Select/ }).click();
+    await page.locator('video[src="/demo/select.mp4"]').waitFor();
+    await film;
+    assert.deepEqual(errors, []);
+    if (mobile) {
+      await page.keyboard.press('Escape');
+      await page.goto(url + '#ai');
+      await page.reload();
+      await page.locator('.intro').waitFor({ state: 'detached' });
+      await page.locator('#ai astro-island:not([ssr])').waitFor({ state: 'attached' });
+      await page.waitForFunction(() => document.querySelector('#ai').getBoundingClientRect().top < innerHeight);
+      assert.deepEqual(errors, []);
+      // Simulate an island that never reports its first frame.
+      breakGallery = true;
+      const failedModule = page.waitForRequest('**/ScreenGallery.*.js');
+      await page.goto(url + '?failed-gallery');
+      await failedModule;
+      await page.locator('.intro').waitFor({ state: 'detached', timeout: 12000 });
+      assert.equal(await page.locator('#screen-list canvas[width]').count(), 0);
+      assert.equal(await page.locator('main').evaluate(el => el.inert), false);
+    }
+    console.log(mobile ? 'Mobile, reduced motion and failed image passed' : 'Desktop and sound passed');
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

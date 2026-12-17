@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node scripts/buildDocs.mjs --public && astro dev",
     "build": "node scripts/buildDocs.mjs",
+    "test:landing": "node scripts/checkLanding.mjs",
     "refresh:knowledge": "node scripts/buildDocs.mjs --public",
     "typecheck": "astro check"
   },
