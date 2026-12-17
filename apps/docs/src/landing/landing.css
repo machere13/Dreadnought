@@ -57,6 +57,11 @@
   }
 }
 body {
+  --horizon-sky:
+    radial-gradient(ellipse 75% 65% at 50% 35%, #2220 20%, #151515 98%),
+    linear-gradient(#242424, #191919);
+  --horizon-texture: linear-gradient(105deg, #191919d9, transparent 66%, #18181866), var(--grain, none);
+  --horizon-surface: #141414;
   margin: 0;
   background: #151515;
   color: #f5f5f4;

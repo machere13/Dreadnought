@@ -24,7 +24,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: #060606;
+    background: var(--horizon-texture), var(--horizon-sky);
     opacity: 1;
   }
   .intro[data-opening]::before {
@@ -39,7 +39,7 @@
     border-radius: inherit;
   }
   .intro .disc {
-    background: radial-gradient(circle at 54% 37%, #181818, #070707 55%, #020202 72%);
+    background: radial-gradient(circle at 54% 37%, #242424, var(--horizon-surface) 72%);
   }
   .intro .corona, .intro .rim {
     animation: abyss-orbit 2850ms cubic-bezier(.3,.55,.42,1) both;
@@ -140,17 +140,17 @@
     const assembled = Promise.all(intro.querySelector('svg').getAnimations({ subtree: true }).map(a => a.finished));
     const parsed = new Promise(resolve => {
       if (document.readyState !== 'loading') return resolve();
-      document.addEventListener('readystatechange', resolve, { once: true, signal: listeners.signal });
+      document.addEventListener('DOMContentLoaded', resolve, { once: true, signal: listeners.signal });
     });
 
     const fonts = Promise.race([
       document.fonts.load('460 32px "Inter Variable"', 'Dreadnought Библиотека').catch(() => []),
       new Promise(resolve => setTimeout(resolve, 4000)),
     ]);
-    Promise.all([assembled, parsed, fonts]).then(() => {
+    Promise.all([assembled, parsed, fonts]).then(() => new Promise(requestAnimationFrame)).then(() => {
       if (!intro.isConnected) return;
       const horizon = document.querySelector('[data-horizon]');
-      if (!horizon || window.scrollY || (location.hash && location.hash !== '#top')) {
+      if (!horizon || window.scrollY > 1) {
         return intro.animate([{ opacity: 1 }, { opacity: 0 }], {
           duration: 480, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards',
         }).finished;
@@ -174,6 +174,9 @@
       }
 
       const duration = 1520;
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 1) dismiss();
+      }, { signal: listeners.signal });
       intro.dataset.opening = '';
       const motion = iris.animate(frames(), { duration, fill: 'forwards' });
       backdrop = horizon.parentElement.animate([
