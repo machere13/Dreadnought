@@ -12,10 +12,10 @@ export function Architecture() {
 
   return (
     <div className={styles.demo}>
-      <h2 className={styles.heading}>Три слоя<br />Pagination</h2>
+      <h2 className={styles.heading}>Как устроена библиотека</h2>
       <div className={styles.row}>
         <h3>UI</h3>
-        <p>Готовые компоненты используют тему библиотеки. В Pagination она задаёт вид кнопок и выделение текущей страницы</p>
+        <p>Готовые компоненты берут цвета, размеры и отступы из темы. Их можно настроить для всего интерфейса сразу</p>
         <div className={styles.preview}>
           <Pagination {...controls} aria-label="Страницы с оформлением UI" />
           <code>{`current={${page.current}}`}</code>
@@ -23,7 +23,7 @@ export function Architecture() {
       </div>
       <div className={styles.row}>
         <h3>Adapters</h3>
-        <p>Адаптер отвечает за разметку и обработку нажатий. Кнопки можно оформить по-своему, сохранив управление с клавиатуры</p>
+        <p>Адаптеры связывают логику ядра с разметкой и обрабатывают действия пользователя. Стили можно написать самостоятельно</p>
         <div className={styles.preview}>
           <PaginationAdapter {...controls} aria-label="Страницы со своими стилями"
             slotClassNames={{ button: styles.page }} />
@@ -32,7 +32,7 @@ export function Architecture() {
       </div>
       <div className={styles.row}>
         <h3>Core</h3>
-        <p>Ядро работает независимо от фреймворка. Для Pagination оно вычисляет диапазон записей и номера соседних страниц</p>
+        <p>Ядро определяет, как меняется состояние компонента и какие действия доступны. Эта логика не зависит от фреймворка</p>
         <div className={styles.preview}>
           <output aria-live="polite">{page.offset + 1}–{page.end} <span>из {page.total}</span></output>
           <code>{`previous: ${page.previous}, next: ${page.next}`}</code>
