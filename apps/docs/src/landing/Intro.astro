@@ -99,7 +99,6 @@
     background: var(--horizon-texture), var(--horizon-sky);
     opacity: 1;
   }
-  .intro[data-opening] .corona::before { animation-play-state: paused; }
   @media (prefers-reduced-motion: no-preference) {
     .intro:not([hidden]) { will-change: opacity; }
     .intro .iris { will-change: transform; }
@@ -121,18 +120,9 @@
   }
   .iris .corona {
     inset: -20%;
-    mask-image: radial-gradient(ellipse closest-side, transparent 71.27857%, black 71.52143%, #0007 78.92857%, transparent 99.57143%);
-    overflow: hidden;
-  }
-  .iris .corona::before {
-    content: '';
-    position: absolute;
-    width: 100%;
-    aspect-ratio: 1;
-    top: 50%;
-    translate: 0 -50%;
-    background: conic-gradient(from 25deg, #fffc, transparent 16%, transparent 34%, #fff6 50%, transparent 68%, transparent 83%, #fffc);
-    animation: intro-light 16s linear infinite;
+    width: 140%;
+    height: 140%;
+    border-radius: 0;
   }
   .iris .rim {
     box-shadow: 0 -1px 1px #fffa, 0 -3px 12px #fff4, 0 1px 1px #fff3;
@@ -153,9 +143,6 @@
   @keyframes abyss-approach {
     from { transform: rotate(var(--tilt)) scale(.58); }
   }
-  @keyframes intro-light {
-    to { transform: rotate(1turn); }
-  }
   @keyframes abyss-assemble {
     from { opacity: 0; transform: perspective(130px) var(--start); }
     to { opacity: 1; transform: perspective(130px); }
@@ -164,7 +151,7 @@
 <div class="intro" role="dialog" aria-modal="true" aria-label="Вход в Dreadnought" tabindex="-1" hidden>
   <div class="iris" aria-hidden="true">
     <div class="disc"></div>
-    <div class="corona"></div>
+    <canvas class="corona"></canvas>
     <div class="rim"></div>
   </div>
   <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -238,6 +225,57 @@
     reduced.addEventListener('change', () => { if (intro.hasAttribute('data-chosen')) dismiss(); }, { signal });
     intro.hidden = false;
     if (!iris.offsetWidth) return dismiss();
+    const glow = iris.querySelector('.corona');
+    const context = glow.getContext('2d');
+    const light = document.createElement('canvas');
+    const mask = document.createElement('canvas');
+    const start = performance.now();
+    let glowFrame;
+    function sizeGlow() {
+      if (intro.hasAttribute('data-opening')) return;
+      cancelAnimationFrame(glowFrame);
+      const w = glow.width = mask.width = Math.round(glow.clientWidth * devicePixelRatio);
+      const h = glow.height = mask.height = Math.round(glow.clientHeight * devicePixelRatio);
+      const side = light.width = light.height = Math.max(w, h);
+      const rays = light.getContext('2d');
+      const beam = rays.createConicGradient(-65 * Math.PI / 180, side / 2, side / 2);
+      for (const [stop, alpha] of [[0, 'c'], [.16, '0'], [.34, '0'], [.5, '6'], [.68, '0'], [.83, '0'], [1, 'c']]) {
+        beam.addColorStop(stop, '#fff' + alpha);
+      }
+      rays.fillStyle = beam;
+      rays.fillRect(0, 0, side, side);
+      const ring = mask.getContext('2d');
+      ring.scale(w / 2, h / 2);
+      const fade = ring.createRadialGradient(1, 1, 0, 1, 1, 1);
+      fade.addColorStop(.7127857, '#0000');
+      fade.addColorStop(.7152143, '#000');
+      fade.addColorStop(.7892857, '#0007');
+      fade.addColorStop(.9957143, '#0000');
+      ring.fillStyle = fade;
+      ring.fillRect(0, 0, 2, 2);
+      paintGlow(reduced.matches ? start : performance.now());
+    }
+    function paintGlow(now) {
+      if (signal.aborted || intro.hasAttribute('data-opening')) return;
+      context.save();
+      context.translate(glow.width / 2, glow.height / 2);
+      context.rotate((now - start) * Math.PI / 8000);
+      context.globalCompositeOperation = 'copy';
+      context.drawImage(light, -light.width / 2, -light.height / 2);
+      context.restore();
+      context.globalCompositeOperation = 'destination-in';
+      context.drawImage(mask, 0, 0);
+      if (!reduced.matches) glowFrame = requestAnimationFrame(paintGlow);
+    }
+    if (context && context.createConicGradient) {
+      sizeGlow();
+      window.addEventListener('resize', sizeGlow, { signal });
+      reduced.addEventListener('change', sizeGlow, { signal });
+      signal.addEventListener('abort', () => cancelAnimationFrame(glowFrame), { once: true });
+    } else {
+      glow.style.background = 'conic-gradient(from 25deg, #fffc, transparent 16% 34%, #fff6 50%, transparent 68% 83%, #fffc)';
+      glow.style.maskImage = 'radial-gradient(closest-side, transparent 71.27857%, black 71.52143%, #0007 78.92857%, transparent 99.57143%)';
+    }
     const assembled = Promise.all(intro.querySelector('svg').getAnimations({ subtree: true }).map(a => a.finished));
     const parsed = new Promise(resolve => {
       if (document.readyState !== 'loading') return resolve();
