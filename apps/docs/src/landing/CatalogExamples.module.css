@@ -1,12 +1,13 @@
 .demo {
-  max-width: 1040px;
-  margin: 0 auto clamp(56px, 6vw, 100px);
+  margin-bottom: clamp(56px, 6vw, 100px);
 }
 .demo [role='tab'] {
   text-decoration: none;
 }
 .chat {
   display: grid;
+  align-content: start;
+  min-height: calc(6.1em + 320px);
   gap: 16px;
   margin-top: 24px;
   font-size: clamp(16px, 1.2vw, 21px);
@@ -62,7 +63,6 @@
 }
 .reply {
   min-width: 0;
-  max-width: 820px;
   margin-left: 34px;
   color: #ddd;
 }
@@ -93,9 +93,16 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+@media (max-width: 900px) {
+  .chat { min-height: 470px; }
+}
 @media (max-width: 680px) {
+  .chat { min-height: 540px; }
   .prompt { max-width: 94%; }
   .reply { margin-left: 0; }
+}
+@media (max-width: 360px) {
+  .chat { min-height: 620px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dots i { animation: none; }
