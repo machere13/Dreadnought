@@ -1,5 +1,7 @@
 ---
 import '@dreadnought/themes/default.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import interCyrillic from '@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2?url';
 import { Hero } from '../../landing/Hero';
 import { ScreenGallery } from '../../landing/ScreenGallery';
 import { LandingHeader } from '../../landing/LandingHeader';
@@ -17,6 +19,9 @@ const layers = [
 <html lang="ru">
 <head>
 <meta charset="UTF-8" />
+{[interLatin, interCyrillic].map(href => (
+  <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
+))}
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="description" content="Dreadnought — библиотека компонентов с машиночитаемой документацией для генерации интерфейсов с LLM." />
 <title>Dreadnought — библиотека интерфейсных компонентов</title>

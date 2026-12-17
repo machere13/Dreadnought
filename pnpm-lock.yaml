@@ -68,6 +68,9 @@ importers:
       '@dreadnought/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@fontsource-variable/inter':
+        specifier: 5.3.0
+        version: 5.3.0
       '@mlc-ai/web-llm':
         specifier: 0.2.85
         version: 0.2.85
