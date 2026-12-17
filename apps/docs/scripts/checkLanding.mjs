@@ -109,7 +109,7 @@ try {
     await page.locator('#layers button').filter({ hasText: /^3$/ }).first().click();
     await page.locator('#layers output').filter({ hasText: '21–30' }).waitFor();
     const film = page.waitForRequest('**/demo/select.mp4');
-    await page.getByRole('button', { name: /Демо Select/ }).click();
+    await page.getByRole('button', { name: 'Демо 0:46', exact: true }).click();
     await page.locator('video[src="/demo/select.mp4"]').waitFor();
     await film;
     assert.deepEqual(errors, []);

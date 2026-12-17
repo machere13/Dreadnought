@@ -23,8 +23,13 @@ export function Film() {
       content={<DemoVideo />}
     >
       {(trigger) => (
-        <Button {...trigger} className="watch">
-          <span aria-hidden="true">▶</span> Демо Select <small>0:46</small>
+        <Button {...trigger} className="watch" icon={
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M10 8v8l6-4z" fill="currentColor" />
+          </svg>
+        }>
+          Демо <small>0:46</small>
         </Button>
       )}
     </Modal>

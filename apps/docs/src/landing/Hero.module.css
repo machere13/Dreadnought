@@ -131,9 +131,6 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   font-weight: 420;
   color: #bbb;
 }
-.actions span[aria-hidden] {
-  font-size: 0.8em;
-}
 @media (max-width: 980px) {
   .actions {
     gap: 6px;
