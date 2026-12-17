@@ -186,17 +186,6 @@ main {
   from { background-position: 94% 50%; }
   to { background-position: 6% 50%; }
 }
-dialog:has(video) {
-  --dreadnought-modal-width: min(91vw, 1440px);
-}
-video {
-  width: 100%;
-  display: block;
-  max-height: 70dvh;
-  aspect-ratio: 16/9;
-  background: #171717;
-}
-
 .chapter {
   margin: 0 var(--edge);
   padding-bottom: 9vw;

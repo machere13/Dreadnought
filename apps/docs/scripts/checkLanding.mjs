@@ -109,12 +109,28 @@ try {
     await page.locator('#layers button').filter({ hasText: /^3$/ }).first().click();
     await page.locator('#layers output').filter({ hasText: '21–30' }).waitFor();
     const film = page.waitForRequest('**/demo/select.mp4');
-    await page.getByRole('button', { name: 'Демо 0:46', exact: true }).click();
-    await page.locator('video[src="/demo/select.mp4"]').waitFor();
+    const watch = page.getByRole('button', { name: 'Демо 0:46', exact: true });
+    const video = page.locator('video[poster="/demo/select-preview.webp"]');
+    if (!mobile) {
+      await watch.hover();
+      await page.locator('[data-mode="preview"] video').waitFor();
+      const box = await video.boundingBox();
+      const button = await watch.boundingBox();
+      assert.ok(box.width <= 321 && Math.abs(box.width / box.height - 16 / 9) < .01);
+      assert.ok(Math.abs(box.x + box.width / 2 - button.x - button.width / 2) < 2);
+      assert.ok(Math.abs(box.y + box.height / 2 - button.y - button.height / 2) < 2);
+      assert.ok(!requests.includes('/demo/select.mp4'));
+    }
+    await watch.click();
+    await page.locator('[data-mode="open"] video').waitFor();
     await film;
+    await page.waitForFunction(() => document.querySelector('video').getBoundingClientRect().width >= innerWidth - 1);
+    assert.equal(await video.evaluate(v => v.controls), false);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement.matches('.watch') && document.querySelector('video').paused);
+    assert.equal(await page.locator('[data-mode="idle"] video').count(), 1);
     assert.deepEqual(errors, []);
     if (mobile) {
-      await page.keyboard.press('Escape');
       await page.goto(url + '#ai');
       await page.reload();
       await page.locator('.intro').waitFor({ state: 'detached' });
