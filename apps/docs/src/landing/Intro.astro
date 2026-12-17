@@ -43,21 +43,18 @@
     transition: opacity 200ms;
   }
   .intro-choice button {
-    border: 1px solid #ffffff50;
-    border-radius: 100px;
-    background: #191919;
-    color: #fff;
-    padding: 0 clamp(12px, 2vw, 22px);
-    min-height: 46px;
-    font: 550 clamp(14px, 1.15vw, 17px)/1.2 'Inter Variable', sans-serif;
-    letter-spacing: -.025em;
-    transition: background 180ms;
+    border: 0;
+    background: transparent;
+    color: #b5b5b5;
+    padding: 0 8px;
+    min-height: 44px;
+    font: 500 13px/1.3 'Inter Variable', sans-serif;
+    letter-spacing: -.015em;
+    transition: color 180ms;
   }
-  .intro-choice button:hover { background: #333; }
-  .intro-choice button:first-child { background: #fafafa; color: #151515; }
-  .intro-choice button:first-child:hover { background: #ddd; }
-  .intro-choice button:focus-visible { outline: 2px solid white; outline-offset: -5px; }
-  .intro-choice button:first-child:focus-visible { outline-color: #222; }
+  .intro-choice button:first-child { color: #eee; }
+  .intro-choice button:is(:hover, :focus-visible) { color: #fff; }
+  .intro-choice button:focus-visible { outline: 1px solid white; outline-offset: -3px; }
   .intro:not([data-keyboard]) .intro-choice button:focus { outline: none; }
   .intro[data-chosen] .intro-choice, .intro[data-chosen] .intro-meter { opacity: 0; }
   @keyframes enter-choice { from { opacity: 0; transform: translateY(6px); } }
