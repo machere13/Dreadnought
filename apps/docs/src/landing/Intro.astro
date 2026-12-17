@@ -218,11 +218,8 @@
       if (['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)
           || (event.key === ' ' && !choice.contains(event.target))) event.preventDefault();
     }, { signal });
-    let timeout = setTimeout(dismiss, 15000);
-    intro.addEventListener('progress', () => {
-      clearTimeout(timeout);
-      timeout = setTimeout(dismiss, 15000);
-    }, { signal });
+    // Hard deadline even when a chunk fails or resources keep trickling in.
+    const timeout = setTimeout(dismiss, 8000);
     let backdrop;
     function dismiss() {
       clearTimeout(timeout);
@@ -317,45 +314,8 @@
   })();
 </script>
 <script>
-  import { audioTrack } from './media';
-  import { rememberSound, soundChoice } from './sound';
+  import { prepareLanding } from './prepareLanding';
 
   const intro = document.querySelector<HTMLElement>('.intro');
-  const media = soundChoice() === 'off' ? [] : [audioTrack()];
-  if (intro) {
-    const preference = soundChoice();
-    if (preference) intro.dataset.preference = preference;
-    intro.querySelector('[data-enable]')?.addEventListener('click', () => rememberSound(true));
-    intro.querySelector('[data-mute]')?.addEventListener('click', () => rememberSound(false));
-    const meter = intro.querySelector('progress')!;
-    const label = intro.querySelector('.intro-meter span')!;
-    const canvas = document.querySelector('#screen-list canvas')!;
-    const frame = new Promise<void>(resolve => {
-      if (canvas.hasAttribute('data-rendered')) return resolve();
-      const observer = new MutationObserver(() => {
-        observer.disconnect();
-        resolve();
-      });
-      observer.observe(canvas, { attributes: true, attributeFilter: ['data-rendered'] });
-    });
-    const tasks = [
-      ...media,
-      ...Array.from(document.images, image => image.decode()),
-      ...Array.from(document.querySelectorAll('astro-island[ssr][client="load"]'), island =>
-        new Promise(resolve => island.addEventListener('astro:hydrate', resolve, { once: true }))),
-      document.fonts.load('460 32px "Inter Variable"', 'Dreadnought Библиотека'),
-      frame,
-    ];
-    let completed = 0;
-    const advance = () => {
-      meter.value = Math.floor(++completed * 100 / tasks.length);
-      label.textContent = meter.value + '%';
-      intro.dispatchEvent(new Event('progress'));
-    };
-    Promise.all(tasks.map(task => task.then(advance, advance))).then(() => {
-      intro.dispatchEvent(new Event('prepared'));
-    });
-  } else {
-    void Promise.allSettled(media);
-  }
+  if (intro) void prepareLanding(intro);
 </script>

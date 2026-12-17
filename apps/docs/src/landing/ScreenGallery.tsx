@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { drawScreenArc } from './screenArc';
 import { Button, Icon } from '@dreadnought/ui/react';
+import { reportGalleryReady } from './galleryReady';
 import { play } from './sound';
 import styles from './ScreenGallery.module.css';
 
@@ -22,6 +23,7 @@ export function ScreenGallery() {
   const drag = useRef<{ start: number; position: number; width: number } | null>(null);
   const frame = useRef(0);
   const target = useRef(0);
+  const [missing, setMissing] = useState<number[]>([]);
   const [active, setActive] = useState(0);
   const current = useRef(0);
   const pending = useRef<number | null>(null);
@@ -48,13 +50,29 @@ export function ScreenGallery() {
     const surface = canvas.current!;
     observer.observe(surface);
     const images = surface.parentElement!.querySelectorAll('img');
+    function checkImages() {
+      const failed = Array.from(images).flatMap((image, i) =>
+        image.complete && !image.naturalWidth ? [i] : []);
+      setMissing(failed);
+      return failed.length;
+    }
+    for (const image of images) {
+      image.addEventListener('error', checkImages);
+      image.addEventListener('load', checkImages);
+    }
     void Promise.allSettled(Array.from(images, image => image.decode())).then(() => {
       if (canvas.current !== surface) return;
       draw();
-      surface.dataset.rendered = '';
+      reportGalleryReady(checkImages());
     });
     draw();
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      for (const image of images) {
+        image.removeEventListener('error', checkImages);
+        image.removeEventListener('load', checkImages);
+      }
+    };
   }, []);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
@@ -179,6 +197,9 @@ export function ScreenGallery() {
           );
         })}
         <canvas aria-hidden="true" ref={canvas} />
+        {missing.includes(active) && (
+          <span className={styles.unavailable} role="status">Превью недоступно</span>
+        )}
       </div>
     </>
   );
