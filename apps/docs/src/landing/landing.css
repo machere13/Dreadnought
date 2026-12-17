@@ -65,6 +65,7 @@ body {
     linear-gradient(#242424, #191919);
   --horizon-texture: linear-gradient(105deg, #191919d9, transparent 66%, #18181866), var(--grain, none);
   --horizon-surface: #141414;
+  --arc: ellipse 105% 110% at 30% 139%;
   isolation: isolate;
   margin: 0;
   background: #151515;
@@ -77,6 +78,7 @@ body {
   --edge: 5vw;
   --bar: clamp(72px, 10svh, 108px);
 }
+.arc-light,
 body::before,
 body::after {
   content: '';
@@ -87,8 +89,8 @@ body::after {
 }
 body::before {
   inset: -10svh -10vw;
-  background: radial-gradient(ellipse 105% 110% at 30% 139%,
-    transparent 66%, #ffffff09 91%, #ffffff18 99.7%, #ffffff30 100%, #ffffff0a 100.3%, transparent 116%);
+  background: radial-gradient(var(--arc),
+    transparent 66%, #ffffff06 91%, #ffffff10 99.7%, #ffffff23 100%, #ffffff08 100.3%, transparent 116%);
   mask-image: linear-gradient(100deg, transparent 6%, #000 48%, transparent 94%);
   mask-size: 180% 100%;
   mask-position: 50% 50%;
@@ -98,20 +100,39 @@ body::after {
   opacity: .65;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body::before {
-    --tilt: min(6deg, atan2(6svh, 50vw));
-    animation: graphite-light 5.5s cubic-bezier(.42, 0, .58, 1) infinite alternate;
+  body::before, .arc-light {
+    transform-origin: 30% 29%;
+    animation: arc-drift 29s ease-in-out infinite;
+  }
+  .arc-light {
+    inset: -10svh -10vw;
+    mask-image: radial-gradient(var(--arc),
+      transparent 84%, #0002 97%, #0006 99.6%, black 100%, #0003 100.3%, transparent 107%);
+  }
+  .arc-light::before, .arc-light::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 60%;
+    background: linear-gradient(90deg, transparent, #fff2 37%, #fff8 64%, transparent 100%);
+    animation: graphite-light 11s linear -4s infinite;
+  }
+  .arc-light::after {
+    animation-duration: 17s;
+    animation-delay: -12s;
+    background: linear-gradient(90deg, transparent 20%, #fff4 45%, transparent 75%);
   }
 }
+@keyframes arc-drift {
+  0%, 100% { transform: translateX(-3%) scaleX(1.02); }
+  38% { transform: translateX(3.5%) scaleX(1.06); }
+  72% { transform: translateX(1%) scaleX(.97); }
+}
 @keyframes graphite-light {
-  from {
-    transform: translate3d(-14vw, 15svh, 0) skewY(calc(-1 * var(--tilt))) scale(1.1, 1.24);
-    opacity: .72;
-  }
-  to {
-    transform: translate3d(14vw, -10svh, 0) skewY(var(--tilt)) scale(1.22, 1.14);
-    opacity: 1;
-  }
+  0% { transform: translateX(-100%) scaleX(.7); opacity: 0; }
+  32% { transform: translateX(-15%) scaleX(1.25); opacity: .65; }
+  60% { transform: translateX(56%) scaleX(.56); opacity: 1; }
+  100% { transform: translateX(170%) scaleX(1); opacity: 0; }
 }
 .landing-header {
   position: sticky;
