@@ -99,8 +99,10 @@ function Conversation({ example, code }: { example: (typeof examples)[number]; c
         </p>
         <div className={styles.result} data-ready={ready}>
           <div className={styles.preview}>{preview}</div>
-          <CodeBlock code={code} language="tsx"
-            copyLabels={{ copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' }} />
+          <div className={styles.code}>
+            <CodeBlock code={code} language="tsx"
+              copyLabels={{ copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' }} />
+          </div>
         </div>
       </div>
     </div>
