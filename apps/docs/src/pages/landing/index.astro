@@ -104,6 +104,7 @@ function exampleFor(key: string) {
 <script>
 import Lenis from 'lenis';
 import { scrollDepth } from '../../landing/scrollDepth';
+import { textReveal } from '../../landing/textReveal';
 import 'lenis/dist/lenis.css';
 
 const scroll = new Lenis({
@@ -114,6 +115,7 @@ const scroll = new Lenis({
   prevent: node => node.matches('dialog, [popover], [role="listbox"], [role="menu"]'),
 });
 const stopDepth = scrollDepth();
+const stopReveal = textReveal();
 const benchmark = document.querySelector('.benchmark')!;
 const visibility = new IntersectionObserver(([entry]) => {
   benchmark.toggleAttribute('data-playing', entry?.isIntersecting);
@@ -122,6 +124,7 @@ visibility.observe(benchmark);
 if (import.meta.hot) import.meta.hot.dispose(() => {
   visibility.disconnect();
   stopDepth();
+  stopReveal();
   scroll.destroy();
 });
 
