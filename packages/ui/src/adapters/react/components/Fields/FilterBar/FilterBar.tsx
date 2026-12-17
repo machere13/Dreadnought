@@ -17,7 +17,9 @@ export function FilterBar({
     <FilterBarAdapter
       {...props}
       className={[styles.root, className].filter(Boolean).join(' ')}
-      renderSearch={renderSearch ?? ((control) => <Input {...control} />)}
+      renderSearch={
+        renderSearch ?? ((control) => <Input {...control} allowClear clearLabel="Очистить поиск" />)
+      }
       renderFilter={renderFilter ?? ((control) => <Select {...control} />)}
       renderAction={
         renderAction ??

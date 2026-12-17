@@ -111,7 +111,9 @@ try {
         await search.fill('Редактор');
         await projects.getByText('Редактор тем', { exact: true }).waitFor();
         assert.deepEqual(await columns(), initial);
-        await search.fill('');
+        await projects.getByRole('button', { name: 'Очистить поиск' }).click();
+        assert.equal(await search.inputValue(), '');
+        assert.ok(await search.evaluate(input => document.activeElement === input));
         await projects.locator('tbody tr').nth(4).waitFor();
         assert.deepEqual(await columns(), initial);
       }

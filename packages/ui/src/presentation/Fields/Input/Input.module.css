@@ -61,6 +61,10 @@
     );
   }
 
+  .input:has([data-slot='clear']) [type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+
   .input [data-slot='control'][type='number'] {
     appearance: textfield;
     -moz-appearance: textfield;
