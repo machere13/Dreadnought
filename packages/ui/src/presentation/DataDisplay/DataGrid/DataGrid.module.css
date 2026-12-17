@@ -9,7 +9,7 @@
   .root > [data-ui='data-grid'] > [data-slot='toolbar'] {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--dreadnought-spacing-x3);
   }
   .root > [data-ui='data-grid'] > [data-slot='toolbar'] > :first-child {
