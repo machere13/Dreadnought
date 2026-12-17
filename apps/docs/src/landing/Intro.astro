@@ -25,8 +25,13 @@
     position: absolute;
     inset: 0;
     background: #060606;
-    opacity: var(--curtain, 1);
-    transition: opacity 580ms cubic-bezier(.4,0,.2,1) 420ms;
+    opacity: 1;
+  }
+  .intro[data-opening]::before {
+    animation: abyss-reveal 600ms cubic-bezier(.4,0,.2,1) 420ms forwards;
+  }
+  @keyframes abyss-reveal {
+    to { opacity: 0; }
   }
   .intro .disc, .intro .corona, .intro .rim {
     position: absolute;
@@ -119,12 +124,12 @@
     if (reduced.matches || location.hash) return intro.remove();
 
     const listeners = new AbortController();
+    let backdrop;
     function dismiss() {
       listeners.abort();
-      clearTimeout(timeout);
+      backdrop?.cancel();
       intro.remove();
     }
-    let timeout = setTimeout(dismiss, 3200);
     for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
       window.addEventListener(event, dismiss, { signal: listeners.signal, passive: true });
     }
@@ -133,48 +138,50 @@
     const iris = intro.querySelector('.iris');
     if (!iris.offsetWidth) return dismiss();
     const assembled = Promise.all(intro.querySelector('svg').getAnimations({ subtree: true }).map(a => a.finished));
-    const ready = new Promise(resolve => {
-      document.addEventListener('readystatechange', () => document.fonts.ready.then(resolve), {
-        once: true, signal: listeners.signal,
-      });
+    const parsed = new Promise(resolve => {
+      if (document.readyState !== 'loading') return resolve();
+      document.addEventListener('readystatechange', resolve, { once: true, signal: listeners.signal });
     });
 
-    Promise.all([assembled, ready]).then(() => {
+    Promise.all([assembled, parsed]).then(() => {
       if (!intro.isConnected) return;
       const horizon = document.querySelector('[data-horizon]');
       if (!horizon || window.scrollY) return dismiss();
-      clearTimeout(timeout);
-      timeout = setTimeout(dismiss, 1800);
-      window.addEventListener('resize', dismiss, { signal: listeners.signal });
-      const start = iris.getBoundingClientRect();
-      const end = horizon.getBoundingClientRect();
-      const dx = end.left + end.width / 2 - start.left - start.width / 2;
-      const dy = end.top + end.height / 2 - start.top - start.height / 2;
-      const style = getComputedStyle(horizon);
-      const sx = parseFloat(style.width) / start.width;
-      const sy = parseFloat(style.height) / start.height;
-      const matrix = new DOMMatrix(style.transform);
-      const angle = Math.atan2(matrix.b, matrix.a);
-      const timing = { duration: 1040, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'forwards' };
-      intro.style.setProperty('--curtain', '0');
+
+      function frames() {
+        const end = horizon.getBoundingClientRect();
+        const dx = end.left + end.width / 2 - intro.clientWidth / 2;
+        const dy = end.top + end.height / 2 - intro.clientHeight / 2;
+        const style = getComputedStyle(horizon);
+        const sx = parseFloat(style.width) / iris.offsetWidth;
+        const sy = parseFloat(style.height) / iris.offsetHeight;
+        const matrix = new DOMMatrix(style.transform);
+        const angle = Math.atan2(matrix.b, matrix.a);
+        const target = `translate(${dx}px,${dy}px) rotate(${angle}rad) scale(${sx},${sy})`;
+        return [
+          { transform: 'translate(0,0) rotate(0rad) scale(1,1)', opacity: 1, easing: 'cubic-bezier(.48,0,.22,1)' },
+          { transform: target, opacity: 1, offset: 0.72, easing: 'cubic-bezier(.4,0,.2,1)' },
+          { transform: target, opacity: 0 },
+        ];
+      }
+
+      const duration = 1520;
+      intro.dataset.opening = '';
+      const motion = iris.animate(frames(), { duration, fill: 'forwards' });
+      backdrop = horizon.parentElement.animate([
+        { opacity: 0 },
+        { opacity: 0, offset: 0.59, easing: 'cubic-bezier(.4,0,.2,1)' },
+        { opacity: 1 },
+      ], { duration });
       intro.querySelector('svg').animate([
         { transform: 'scale(1)', opacity: 1 },
         { transform: 'scale(.72)', opacity: 0 },
-      ], { ...timing, duration: 390 });
-      iris.animate([
-        { transform: 'translate(0,0) rotate(0rad) scale(1,1)' },
-        { transform: `translate(${dx}px,${dy}px) rotate(${angle}rad) scale(${sx},${sy})` },
-      ], timing).onfinish = () => {
-        if (!intro.isConnected) return;
-        intro.dataset.landed = '';
-        const blend = { duration: 360, easing: 'cubic-bezier(.4,0,.2,1)' };
-        for (const arc of horizon.parentElement.children) {
-          arc.animate([{ opacity: 0 }, { opacity: getComputedStyle(arc).opacity }], blend);
-        }
-        iris.animate([{ opacity: 1 }, { opacity: 0 }], {
-          ...blend, fill: 'forwards',
-        }).onfinish = dismiss;
-      };
-    }).catch(dismiss);
+      ], { duration: 390, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'forwards' });
+      const observer = new ResizeObserver(() => motion.effect.setKeyframes(frames()));
+      observer.observe(horizon.parentElement);
+      observer.observe(intro);
+      listeners.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+      return motion.finished;
+    }).then(dismiss, dismiss);
   })();
 </script>

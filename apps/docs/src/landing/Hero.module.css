@@ -78,10 +78,6 @@ body:has(:global(.landing-header) [aria-pressed='true']) .art i:nth-child(3) {
   }
   body:has(:global(.intro:not([hidden]))) .art i {
     animation-play-state: paused;
-    visibility: hidden;
-  }
-  body:has(:global(.intro[data-landed])) .art i {
-    visibility: visible;
   }
   .art i:first-child {
     animation-delay: -5s;
