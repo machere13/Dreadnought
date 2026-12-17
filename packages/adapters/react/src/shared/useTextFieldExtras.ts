@@ -26,7 +26,9 @@ export function useTextFieldExtras(
   const currentValue = value === undefined ? uncontrolledValue : String(value);
   useLayoutEffect(() => {
     const node = control.current;
-    if (!node || (!allowClear && !showCount)) return;
+    // Controlled inputs derive extras from props. A native listener can rerender
+    // the old value before React dispatches the delegated change event.
+    if (!node || value !== undefined || (!allowClear && !showCount)) return;
     const form = node.form;
     let active = true;
     const update = () => setUncontrolledValue(node.value);
