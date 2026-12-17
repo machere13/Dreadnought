@@ -73,17 +73,23 @@ export function Film() {
     const background = document.querySelectorAll<HTMLElement>('body > :is(header,main,footer,astro-island):not([inert])');
     background.forEach(node => node.inert = true);
     close.current?.focus({ preventScroll: true });
-    // Load in parallel, but keep the poster still until the preview fills the screen.
+    // Let decoding overlap the last part of the ease-out, after the fast zoom.
     let pending = true;
     const cancelStart = () => { pending = false; };
     film.addEventListener('play', cancelStart, { once: true });
     const expansion = film.getAnimations().find(animation =>
       'transitionProperty' in animation && animation.transitionProperty === 'transform');
-    function start() {
-      if (pending) void film!.play().catch(() => setPaused(true));
-    }
-    if (expansion) void expansion.finished.then(start, start);
-    else start();
+    let frame = 0;
+    const start = () => {
+      if (!pending) return;
+      const progress = expansion?.effect?.getComputedTiming().progress;
+      if (expansion?.playState === 'running' && progress != null && progress < .96) {
+        frame = requestAnimationFrame(start);
+        return;
+      }
+      void film.play().catch(() => setPaused(true));
+    };
+    start();
     function key(event: KeyboardEvent) {
       if (event.key === 'Escape') dismiss();
       if (event.target instanceof HTMLInputElement) return;
@@ -99,6 +105,7 @@ export function Film() {
     document.addEventListener('keydown', key);
     return () => {
       cancelStart();
+      cancelAnimationFrame(frame);
       film.removeEventListener('play', cancelStart);
       film.pause();
       film.load();
