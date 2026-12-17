@@ -34,21 +34,48 @@
   .intro-meter progress::-webkit-progress-value { background: white; }
   .intro-meter progress::-moz-progress-bar { background: white; }
   .intro-meter span { width: 5ch; text-align: right; }
-  .intro-hint {
-    position: fixed;
-    top: 0;
-    left: 0;
-    background: #252525ed;
-    border: 1px solid #ffffff38;
-    border-radius: 24px;
-    padding: 9px 14px;
-    font: 500 14px/1.3 'Inter Variable', sans-serif;
-    pointer-events: none;
-    transition: opacity 240ms;
+  .intro-choice:not([hidden]) {
+    position: absolute;
+    top: calc(50% + clamp(48px, 12vmin, 118px));
+    display: flex;
+    gap: 8px;
+    animation: enter-choice 360ms ease-out;
+    transition: opacity 200ms;
   }
-  .intro[data-sound] .intro-hint,
-  .intro[data-opening] .intro-meter,
-  .intro[data-opening] .intro-hint { opacity: 0; }
+  .intro-choice button {
+    border: 1px solid #ffffff50;
+    border-radius: 100px;
+    background: #191919;
+    color: #fff;
+    padding: 0 clamp(12px, 2vw, 22px);
+    min-height: 46px;
+    font: 550 clamp(14px, 1.15vw, 17px)/1.2 'Inter Variable', sans-serif;
+    letter-spacing: -.025em;
+    transition: background 180ms;
+  }
+  .intro-choice button:hover { background: #333; }
+  .intro-choice button:first-child { background: #fafafa; color: #151515; }
+  .intro-choice button:first-child:hover { background: #ddd; }
+  .intro-choice button:focus-visible { outline: 2px solid white; outline-offset: -5px; }
+  .intro-choice button:first-child:focus-visible { outline-color: #222; }
+  .intro:not([data-keyboard]) .intro-choice button:focus { outline: none; }
+  .intro[data-chosen] .intro-choice, .intro[data-chosen] .intro-meter { opacity: 0; }
+  @keyframes enter-choice { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes slow-orbit { from { rotate: 0deg; } to { rotate: 360deg; } }
+  @media (max-width: 620px) and (max-aspect-ratio: 3/4) {
+    .intro-choice:not([hidden]) { top: calc(50% + 34vmin + 24px); }
+  }
+  @media (max-width: 620px) and (min-aspect-ratio: 3/4) {
+    .intro svg { translate: 0 -7vmin; }
+    .intro-choice:not([hidden]) { top: 56%; }
+  }
+  @media (max-height: 420px) {
+    .intro-choice:not([hidden]) { top: 66%; }
+    .intro-meter { bottom: 3svh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro *, .intro *::before { animation: none !important; }
+  }
   .intro .iris, .intro svg {
     grid-area: 1 / 1;
     width: var(--diameter);
@@ -81,7 +108,7 @@
     background: radial-gradient(circle at 54% 37%, #242424, var(--horizon-surface) 72%);
   }
   .intro .corona, .intro .rim {
-    animation: abyss-orbit 2850ms cubic-bezier(.3,.55,.42,1) both;
+    animation: abyss-orbit 2850ms cubic-bezier(.3,.55,.42,1) both, slow-orbit 45s linear 2850ms infinite;
   }
   .intro .corona {
     inset: -35%;
@@ -133,7 +160,7 @@
     to { opacity: 1; transform: perspective(130px); }
   }
 </style>
-<div class="intro" role="status" aria-label="Загрузка Dreadnought" hidden>
+<div class="intro" role="dialog" aria-modal="true" aria-label="Вход в Dreadnought" tabindex="-1" hidden>
   <div class="iris" aria-hidden="true">
     <div class="disc"></div>
     <div class="corona"></div>
@@ -159,38 +186,41 @@
     <progress max="100" value="0" aria-label="Загрузка страницы"></progress>
     <span aria-hidden="true">0%</span>
   </div>
-  <span class="intro-hint" hidden>Нажать, чтобы включить звук</span>
+  <div class="intro-choice" hidden>
+    <button type="button" data-enable>Войти со звуком</button>
+    <button type="button" data-mute>Без звука</button>
+  </div>
 </div>
 <script is:inline>
   (() => {
     const intro = document.currentScript.previousElementSibling;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduced.matches) return intro.remove();
 
     const listeners = new AbortController();
     const { signal } = listeners;
-    const hint = intro.querySelector('.intro-hint');
-    if (typeof AudioContext !== 'undefined') {
-      function positionHint(event) {
-        if (event.pointerType !== 'mouse') return;
-        hint.hidden = false;
-        const x = Math.max(6, Math.min(event.clientX + 16, innerWidth - hint.offsetWidth - 8));
-        const y = event.clientY + hint.offsetHeight + 24 > innerHeight
-          ? event.clientY - hint.offsetHeight - 14 : event.clientY + 14;
-        hint.style.transform = `translate3d(${x}px,${y}px,0)`;
+    const choice = intro.querySelector('.intro-choice');
+    const enable = choice.querySelector('[data-enable]');
+    const mute = choice.querySelector('[data-mute]');
+    const background = [];
+    function lockPage() {
+      if (!intro.isConnected) return;
+      for (const element of document.querySelectorAll('body > :is(header, main, footer, astro-island):not([inert])')) {
+        element.inert = true;
+        background.push(element);
       }
-      intro.addEventListener('pointerenter', positionHint, { signal });
-      intro.addEventListener('pointermove', positionHint, { signal });
-      intro.addEventListener('pointerleave', () => hint.hidden = true, { signal });
-      intro.addEventListener('click', event => {
-        if (event.button !== 0 || intro.hasAttribute('data-sound')) return;
-        const context = new AudioContext();
-        void context.resume();
-        intro.audioContext = context;
-        intro.dataset.sound = '';
-        intro.dispatchEvent(new Event('enable-sound'));
-      }, { signal });
     }
+    document.addEventListener('DOMContentLoaded', lockPage, { once: true, signal });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Tab') {
+        intro.dataset.keyboard = '';
+        event.preventDefault();
+        if (choice.hidden) return;
+        const next = document.activeElement === enable || enable.hidden ? mute : enable;
+        next.focus({ preventScroll: true });
+      }
+      if (['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)
+          || (event.key === ' ' && !choice.contains(event.target))) event.preventDefault();
+    }, { signal });
     let timeout = setTimeout(dismiss, 15000);
     intro.addEventListener('progress', () => {
       clearTimeout(timeout);
@@ -199,7 +229,7 @@
     let backdrop;
     function dismiss() {
       clearTimeout(timeout);
-      void intro.audioContext?.close();
+      for (const element of background) element.inert = false;
       listeners.abort();
       backdrop?.cancel();
       intro.remove();
@@ -207,7 +237,7 @@
     intro.addEventListener('wheel', event => {
       if (!event.ctrlKey) event.preventDefault();
     }, { signal: listeners.signal, passive: false });
-    reduced.addEventListener('change', dismiss, { signal: listeners.signal });
+    reduced.addEventListener('change', () => { if (intro.hasAttribute('data-chosen')) dismiss(); }, { signal });
     intro.hidden = false;
     const iris = intro.querySelector('.iris');
     if (!iris.offsetWidth) return dismiss();
@@ -221,6 +251,20 @@
     Promise.all([assembled, parsed, ready]).then(() => new Promise(requestAnimationFrame)).then(() => {
       if (!intro.isConnected) return;
       clearTimeout(timeout);
+      choice.hidden = false;
+      enable.hidden = typeof AudioContext === 'undefined';
+      (enable.hidden ? mute : enable).focus({ preventScroll: true });
+      return new Promise(resolve => {
+        choice.addEventListener('click', event => {
+          if (event.target !== enable && event.target !== mute) return;
+          if (intro.hasAttribute('data-chosen')) return;
+          intro.dataset.chosen = '';
+          if (event.target === enable) intro.dispatchEvent(new Event('enable-sound'));
+          resolve();
+        }, { signal });
+      });
+    }).then(() => {
+      if (!intro.isConnected || reduced.matches) return;
       const horizon = document.querySelector('[data-horizon]');
       if (!horizon || window.scrollY > 1) {
         return intro.animate([{ opacity: 1 }, { opacity: 0 }], {

@@ -61,7 +61,7 @@ export function play(cue: Cue, direction = 0) {
   trigger(player, cue, direction);
 }
 
-export async function setSound(enabled: boolean, unlocked?: AudioContext) {
+export async function setSound(enabled: boolean) {
   if (!enabled) {
     if (pending) void pending.close();
     pending = undefined;
@@ -85,7 +85,7 @@ export async function setSound(enabled: boolean, unlocked?: AudioContext) {
 
   void fading?.close();
   fading = undefined;
-  const context = unlocked ?? new AudioContext();
+  const context = new AudioContext();
   pending = context;
   try {
     const [, buffer] = await Promise.all([

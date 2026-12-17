@@ -9,19 +9,12 @@ export function SoundToggle() {
 
   useEffect(() => {
     setReady(typeof AudioContext !== 'undefined');
-    const intro = document.querySelector<HTMLElement & { audioContext?: AudioContext }>('.intro');
+    const intro = document.querySelector('.intro');
     function enableIntroSound() {
-      if (!intro?.audioContext) return;
-      const context = intro.audioContext;
-      delete intro.audioContext;
       setEnabled(true);
-      void setSound(true, context).catch(() => {
-        setEnabled(false);
-        intro.removeAttribute('data-sound');
-      });
+      void setSound(true).catch(() => setEnabled(false));
     }
-    intro?.addEventListener('enable-sound', enableIntroSound);
-    enableIntroSound();
+    intro?.addEventListener('enable-sound', enableIntroSound, { once: true });
     function navigate(event: MouseEvent) {
       if (event.target instanceof Element && event.target.closest('a[href]')) play('navigate');
     }
