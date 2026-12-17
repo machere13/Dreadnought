@@ -10,11 +10,42 @@ const targets = [
   '.benchmark .roll',
 ].join(',');
 
+function cacheWrappedGradient(heading: HTMLElement) {
+  const observer = new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect;
+    if (!width || height < 1.5 * parseFloat(getComputedStyle(heading).lineHeight)) {
+      heading.style.removeProperty('--silver-texture');
+      return;
+    }
+    const strip = document.createElement('canvas');
+    const w = strip.width = Math.round(width * 1.75);
+    const h = strip.height = heading.offsetHeight;
+    const ctx = strip.getContext('2d');
+    if (!ctx) return;
+    const angle = Math.PI / 12;
+    const x = Math.cos(angle);
+    const y = Math.sin(angle);
+    const length = w * x + h * y;
+    const gradient = ctx.createLinearGradient(0, 0, length * x, length * y);
+    for (const [stop, color] of [[.12, '#ffffff70'], [.25, '#ffffff94'], [.39, '#ffffffdc'], [.47, '#fff']] as const) {
+      gradient.addColorStop(stop, color);
+      gradient.addColorStop(1 - stop, color);
+    }
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+    heading.style.setProperty('--silver-texture', 'url(' + strip.toDataURL() + ')');
+  });
+  observer.observe(heading);
+  return observer;
+}
+
 export function textReveal() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches) return () => {};
 
   const intro = document.querySelector('.intro');
+  const heading = document.querySelector<HTMLElement>('#layers h2');
+  const gradient = heading && cacheWrappedGradient(heading);
   const active = new Map<Element, Animation>();
   const observer = new IntersectionObserver(entries => {
     let order = 0;
@@ -57,6 +88,8 @@ export function textReveal() {
   }
 
   function dispose() {
+    gradient?.disconnect();
+    heading?.style.removeProperty('--silver-texture');
     intro?.removeEventListener('prepared', prepare);
     opening.disconnect();
     observer.disconnect();

@@ -195,9 +195,9 @@ main {
     }
     main :is(#product-name, #screens-title, h2[data-depth], #theme-title, .split h2, #layers h3) {
       width: fit-content;
-      background-image: linear-gradient(105deg,
+      background-image: var(--silver-texture, linear-gradient(105deg,
         #ffffff70 12%, #ffffff94 25%, #ffffffdc 39%, #fff 47% 53%,
-        #ffffffdc 61%, #ffffff94 75%, #ffffff70 88%);
+        #ffffffdc 61%, #ffffff94 75%, #ffffff70 88%));
       background-size: 175% 100%;
       background-position: 50% 50%;
       background-clip: text;
