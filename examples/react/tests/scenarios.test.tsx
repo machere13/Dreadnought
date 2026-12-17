@@ -230,3 +230,21 @@ it('reset cancels the pending submission result', async () => {
   );
   expect(screen.queryByText('Заявка отправлена')).toBeNull();
 });
+
+it('creates a card, archives it and restores it to its original column', async () => {
+  render(<screens.KanbanScreen />);
+  const button = (name: string) => screen.getByRole('button', { name });
+  fireEvent.click(button('Добавить задачу'));
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.change(within(dialog).getByRole('textbox', { name: /Название/ }), {
+    target: { value: 'Сверить макеты' },
+  });
+  fireEvent.click(button('Сохранить'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Действия: Сверить макеты' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'В архив' }));
+  expect(screen.queryByText('Сверить макеты')).toBeNull();
+  fireEvent.click(button('Архив (1)'));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Сверить макеты' }));
+  const todo = screen.getByRole('region', { name: 'Запланировано' });
+  expect(within(todo).getByText('Сверить макеты')).toBeTruthy();
+});

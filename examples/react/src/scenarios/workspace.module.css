@@ -12,12 +12,53 @@
   min-width: 0;
 }
 .dropzone {
-  height: 440px;
+  height: 510px;
   overflow: auto;
   padding: 6px;
 }
 .task {
+  position: relative;
   margin-block: 12px;
+}
+.taskHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.menu {
+  position: relative;
+  z-index: 1;
+}
+.description {
+  margin: 6px 0 14px;
+  color: var(--dreadnought-color-text-secondary);
+}
+.task .handle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--dreadnought-card-radius);
+  cursor: grab;
+  background: transparent;
+}
+.task .handle:disabled {
+  cursor: not-allowed;
+  touch-action: auto !important;
+}
+@media (pointer: coarse) {
+  .task .handle {
+    touch-action: pan-y !important;
+  }
+}
+.task .handle:enabled:hover {
+  background: #ffffff08;
+}
+.task .handle[aria-pressed='true'] {
+  cursor: grabbing;
+  outline: 2px solid var(--dreadnought-color-focus-ring);
 }
 .targetColumn {
   outline: 2px dashed var(--dreadnought-color-focus-ring);
@@ -27,5 +68,9 @@
 @media (max-width: 48rem) {
   .board {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .dropzone {
+    height: auto;
+    min-height: 100px;
   }
 }

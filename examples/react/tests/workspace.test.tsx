@@ -11,7 +11,7 @@ it('reorders inside a column while keeping the locked task unavailable', () => {
   fireEvent.keyDown(handle, { key: 'ArrowDown' });
   fireEvent.keyDown(handle, { key: 'Enter' });
   const handles = within(screen.getByRole('region', { name: 'Запланировано' })).getAllByRole(
-    'button',
+    'button', { name: /^Переместить / },
   );
   expect(handles.map((button) => button.getAttribute('aria-label'))).toEqual([
     'Переместить Документация',

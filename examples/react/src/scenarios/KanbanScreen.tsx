@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useCollectionReorder } from '@dreadnought/react/logic';
-import { Badge, Button, Card, Checkbox } from '@dreadnought/ui/react';
+import { Badge, Button, Card, Checkbox, Dropdown, Icon, Modal } from '@dreadnought/ui/react';
+import { names, TaskEditor, type Draft, type Task } from './TaskEditor.tsx';
 import common from './scenarios.module.css';
 import styles from './workspace.module.css';
 
@@ -10,12 +11,12 @@ const initial: readonly Column[] = [
   { id: 'doing', items: ['table'] },
   { id: 'done', items: [] },
 ];
-const names: Record<string, string> = { todo: 'Запланировано', doing: 'В работе', done: 'Готово' };
-const tasks: Record<string, { title: string; description: string; priority: string }> = {
+const defaults: Record<string, Task> = {
   plan: {
     title: 'План релиза',
     description: 'Согласовать состав следующего релиза.',
     priority: 'Высокий',
+    assignee: 'Анна',
   },
   docs: {
     title: 'Документация',
@@ -29,6 +30,7 @@ const tasks: Record<string, { title: string; description: string; priority: stri
   },
   table: {
     title: 'Проверка таблицы',
+    assignee: 'Марк',
     description: 'Пройти таблицу с клавиатуры на узком экране.',
     priority: 'Обычный',
   },
@@ -37,6 +39,42 @@ const tasks: Record<string, { title: string; description: string; priority: stri
 export function KanbanScreen() {
   const [columns, setColumns] = useState(initial);
   const [refuse, setRefuse] = useState(false);
+  const [tasks, setTasks] = useState(defaults);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [archive, setArchive] = useState<Record<string, string>>({});
+  const pointer = useRef<{ x: number; y: number; dragged: boolean } | null>(null);
+  const sequence = useRef(0);
+
+  function place(id: string, destination?: string) {
+    setColumns((current) =>
+      current.map((column) => {
+        if (column.id === destination)
+          return column.items.includes(id) ? column : { ...column, items: [...column.items, id] };
+        return { ...column, items: column.items.filter((key) => key !== id) };
+      }),
+    );
+  }
+
+  function save() {
+    if (!draft) return;
+    const { id, column, ...task } = draft;
+    const key = id ?? 'task-' + ++sequence.current;
+    setTasks((current) => ({ ...current, [key]: { ...task, title: task.title.trim() } }));
+    place(key, column);
+    setDraft(null);
+  }
+
+  function action(item: string, column: string, value: string) {
+    const task = tasks[item];
+    if (value === 'edit') setDraft({ ...task, id: item, column });
+    if (value === 'copy') setDraft({ ...task, title: task.title + ' — копия', column });
+    if (value === 'archive') {
+      setArchive((current) => ({ ...current, [item]: column }));
+      place(item);
+    }
+    if (value in names && !refuse) place(item, value);
+  }
+
   const reorder = useCollectionReorder({
     collections: columns,
     disabledItems: ['locked'],
@@ -54,15 +92,59 @@ export function KanbanScreen() {
           <h1>Доска релиза</h1>
           <p>Задачи команды от планирования до готового результата.</p>
         </div>
-        <Button
-          variant="outlined"
-          onClick={() => {
-            reorder.cancel();
-            setColumns(initial);
-          }}
-        >
-          Восстановить доску
-        </Button>
+        <div className={common.actions}>
+          <Modal
+            open={draft !== null}
+            title={draft?.id ? 'Изменить задачу' : 'Новая задача'}
+            onOpenChange={(open) =>
+              setDraft(
+                open ? { title: '', description: '', column: 'todo', priority: 'Обычный' } : null,
+              )
+            }
+            content={
+              draft && (
+                <TaskEditor
+                  draft={draft}
+                  onChange={setDraft}
+                  onSave={save}
+                  onCancel={() => setDraft(null)}
+                  refuse={refuse}
+                />
+              )
+            }
+          >
+            {(trigger) => <Button {...trigger}>Добавить задачу</Button>}
+          </Modal>
+          {Object.keys(archive).length > 0 && (
+            <Dropdown
+              aria-label="Восстановить из архива"
+              items={Object.keys(archive).map((value) => ({ value, label: tasks[value].title }))}
+              onAction={(id) => {
+                place(id, archive[id]);
+                const remaining = { ...archive };
+                delete remaining[id];
+                setArchive(remaining);
+              }}
+            >
+              {(trigger) => (
+                <Button {...trigger} variant="secondary">
+                  Архив ({Object.keys(archive).length})
+                </Button>
+              )}
+            </Dropdown>
+          )}
+          <Button
+            variant="outlined"
+            onClick={() => {
+              reorder.cancel();
+              setColumns(initial);
+              setTasks(defaults);
+              setArchive({});
+            }}
+          >
+            Восстановить доску
+          </Button>
+        </div>
       </header>
       <Card>
         <div className={common.stack}>
@@ -102,22 +184,72 @@ export function KanbanScreen() {
                     key={item}
                     {...reorder.getItemProps(column.id, item, { className: styles.task })}
                   >
-                    <Card size="compact" title={tasks[item].title}>
-                      <div className={common.stack}>
+                    <Card size="compact">
+                      <div className={styles.taskHeading}>
+                        <strong>{tasks[item].title}</strong>
+                        {item !== 'locked' && (
+                          <Dropdown
+                            aria-label="Действия с задачей"
+                            items={[
+                              { value: 'edit', label: 'Изменить' },
+                              { value: 'copy', label: 'Создать копию' },
+                              ...Object.keys(names)
+                                .filter((id) => id !== column.id)
+                                .map((value) => ({
+                                  value,
+                                  label: 'В колонку «' + names[value] + '»',
+                                  disabled: refuse,
+                                })),
+                              { value: 'archive', label: 'В архив' },
+                            ]}
+                            onAction={(value) => action(item, column.id, value)}
+                          >
+                            {(trigger) => (
+                              <Button
+                                {...trigger}
+                                className={styles.menu}
+                                variant="ghosted"
+                                size="compact"
+                                icon={<Icon name="ellipsis" />}
+                                aria-label={'Действия: ' + tasks[item].title}
+                              />
+                            )}
+                          </Dropdown>
+                        )}
+                      </div>
+                      <p className={styles.description}>{tasks[item].description}</p>
+                      <div className={common.actions}>
                         <Badge appearance="outline">{tasks[item].priority}</Badge>
-                        <p>{tasks[item].description}</p>
-                        <Button
-                          {...reorder.getHandleProps(column.id, item, {
-                            'aria-label': `Переместить ${tasks[item].title}`,
-                            style: { width: '100%' },
-                          })}
-                          variant={reorder.activeItem === item ? 'primary' : 'outlined'}
-                          size="compact"
-                        >
-                          Переместить
-                        </Button>
+                        {tasks[item].assignee && <small>{tasks[item].assignee}</small>}
+                        {tasks[item].due && (
+                          <time dateTime={tasks[item].due ?? undefined}>
+                            {tasks[item].due?.split('-').reverse().join('.')}
+                          </time>
+                        )}
                       </div>
                     </Card>
+                    <Button
+                      {...reorder.getHandleProps(column.id, item, {
+                        'aria-label': `Переместить ${tasks[item].title}`,
+                        className: styles.handle,
+                        onPointerDown: (event) => {
+                          pointer.current = { x: event.clientX, y: event.clientY, dragged: false };
+                        },
+                        onPointerMove: (event) => {
+                          const start = pointer.current;
+                          if (
+                            start &&
+                            Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5
+                          )
+                            start.dragged = true;
+                        },
+                        onClick: (event) => {
+                          if (event.detail && !pointer.current?.dragged)
+                            action(item, column.id, 'edit');
+                        },
+                      })}
+                      variant="ghosted"
+                    />
                   </div>
                 ))}
               </div>
