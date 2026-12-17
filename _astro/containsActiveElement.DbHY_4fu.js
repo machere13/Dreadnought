@@ -1,0 +1,1 @@
+function e(e){if(!e?.contains(e.ownerDocument.activeElement))return!1;for(let t=e.ownerDocument.defaultView?.frameElement;t;t=t.ownerDocument.defaultView?.frameElement)if(t.ownerDocument.activeElement!==t)return!1;return!0}export{e as t};

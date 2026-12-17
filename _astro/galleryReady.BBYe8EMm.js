@@ -1,0 +1,1 @@
+var e,t=new Promise(t=>{e=t});function n(t){e(t)}export{n,t};

@@ -1,0 +1,1 @@
+function e(e,t,n){if(t.type===`edit`)return{value:e,draft:t.draft,changed:!1};if(t.type===`cancel`)return{value:e,draft:n.format(e),changed:!1};let r=n.controlled?e:t.value,i=n.isEqual??Object.is;return{value:r,draft:n.format(r),changed:!i(e,t.value)}}export{e as t};

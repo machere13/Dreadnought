@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime.BzgyUtJl.js";var t=e();function n({shape:e=`circle`,...n}){return(0,t.jsx)(`span`,{...n,"data-ui":`mark`,"data-shape":e,"aria-hidden":`true`})}var r={root:{mark:`_mark_1giwr_3`}.mark};export{n,r as t};

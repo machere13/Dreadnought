@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime.BzgyUtJl.js";import{n as t,t as n}from"./markPresentation.BkllJqpM.js";var r=e();function i({color:e,className:i,style:a,...o}){let s=e?{...a,"--dreadnought-mark-color":e}:a;return(0,r.jsx)(t,{...o,className:[n.root,i].filter(Boolean).join(` `),style:s})}export{i as t};
