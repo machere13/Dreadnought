@@ -1,6 +1,5 @@
 html:has(.player[data-mode='open']) {
   overflow: hidden;
-  scrollbar-gutter: stable;
 }
 .player {
   position: fixed;

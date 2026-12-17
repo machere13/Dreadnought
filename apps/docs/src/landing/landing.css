@@ -7,35 +7,37 @@
     color: #141414;
     text-shadow: none;
   }
-  @supports selector(::-webkit-scrollbar) {
-    html {
-      scrollbar-width: auto;
-      scrollbar-color: auto;
-    }
-    html::-webkit-scrollbar {
-      width: 12px;
-      background: #151515;
-    }
-    html::-webkit-scrollbar-thumb {
-      border: 3px solid #151515;
-      border-radius: 12px;
-      background: #858585;
-    }
-    html::-webkit-scrollbar-thumb:hover {
-      background: #c4c4c4;
-    }
-    html::-webkit-scrollbar-thumb:active {
-      background: #fafafa;
-    }
-  }
-  @supports not selector(::-webkit-scrollbar) {
-    html {
-      scrollbar-color: #858585 #151515;
-      scrollbar-width: thin;
-    }
-  }
+  html { scrollbar-color: #858585 transparent; }
 }
+html { scrollbar-gutter: stable; }
+.page-scroll { display: none; }
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html:has(body > .page-scroll) {
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+  }
+  html:has(body > .page-scroll)::-webkit-scrollbar { display: none; }
+  .page-scroll:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: 14px;
+    z-index: 9;
+    touch-action: none;
+    user-select: none;
+    transition: opacity 180ms;
+  }
+  body:has(> .intro:not([hidden]), > [data-film-open], :modal) .page-scroll {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .page-scroll > div {
+    border: 4px solid transparent;
+    border-radius: 12px;
+    background: #ffffff70 padding-box;
+  }
+  .page-scroll:hover > div { background-color: #ffffffa8; }
+  .page-scroll:active > div { background-color: #ffffffe0; }
   body {
     cursor: url('/brand/cursor.svg') 7 7, auto;
   }

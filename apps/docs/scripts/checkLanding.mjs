@@ -23,7 +23,15 @@ if (process.env.SITE_URL) {
 }
 console.log('SEO passed');
 
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, timeout: 90000 });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH, timeout: 90000, ignoreDefaultArgs: ['--hide-scrollbars'],
+});
+async function watchPageWidth(page) {
+  await page.evaluate(() => {
+    window.pageWidths = new Set([document.body.offsetWidth]);
+    new ResizeObserver(() => window.pageWidths.add(document.body.offsetWidth)).observe(document.body);
+  });
+}
 async function checkReload(page) {
   await page.reload();
   await page.waitForFunction(() => !document.querySelector('.intro') ||
@@ -55,6 +63,7 @@ try {
     });
     await page.goto(url, { timeout: 90000 });
     await page.locator('[data-mute]').waitFor();
+    await watchPageWidth(page);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
     assert.ok(await page.locator('#screens-title').evaluate(heading =>
       heading.getAnimations().some(animation => animation.animationName === 'silver-light')) === !mobile);
@@ -83,6 +92,7 @@ try {
     await page.locator(mobile ? '[data-mute]' : '[data-enable]').click();
     await page.locator('.intro').waitFor({ state: 'detached' });
     await page.waitForFunction(() => getComputedStyle(document.documentElement).overflowY !== 'hidden');
+    assert.deepEqual(await page.evaluate(() => [...window.pageWidths]), [page.viewportSize().width]);
     if (!mobile) assert.ok(await page.evaluate(() => window.horizonCheck));
     assert.equal(await page.evaluate(() => sessionStorage.getItem('dreadnought.landing.sound')), mobile ? 'off' : 'on');
     requests.length = 0;
@@ -157,6 +167,7 @@ try {
       assert.ok(Math.abs(box.y + box.height / 2 - button.y - button.height / 2) < 2);
       assert.ok(!requests.includes('/demo/select.mp4'));
     }
+    await watchPageWidth(page);
     await watch.click();
     await page.locator('[data-mode="open"] video').waitFor();
     await film;
@@ -165,6 +176,8 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => document.activeElement.matches('.watch') && document.querySelector('video').paused);
     assert.equal(await page.locator('[data-mode="idle"] video').count(), 1);
+    await page.waitForFunction(() => getComputedStyle(document.documentElement).overflowY !== 'hidden');
+    assert.deepEqual(await page.evaluate(() => [...window.pageWidths]), [page.viewportSize().width]);
     assert.deepEqual(errors, []);
     if (mobile) {
       await page.goto(url + '#ai');

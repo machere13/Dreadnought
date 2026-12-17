@@ -131,6 +131,7 @@ function exampleFor(key: string) {
 <SoundToggle client:load />
 <script>
 import Lenis from 'lenis';
+import { pageScroll } from '../../landing/pageScroll';
 import { scrollDepth } from '../../landing/scrollDepth';
 import { textReveal } from '../../landing/textReveal';
 import 'lenis/dist/lenis.css';
@@ -142,6 +143,7 @@ const scroll = new Lenis({
   autoToggle: true,
   prevent: node => node.matches('dialog, [popover], [role="listbox"], [role="menu"]'),
 });
+const stopBar = pageScroll(scroll);
 const stopDepth = scrollDepth();
 const stopReveal = textReveal();
 const visibility = new IntersectionObserver(entries => {
@@ -162,6 +164,7 @@ document.querySelectorAll('.benchmark, #product-name, #screens-title, h2[data-de
   .forEach(element => visibility.observe(element));
 if (import.meta.hot) import.meta.hot.dispose(() => {
   visibility.disconnect();
+  stopBar();
   stopDepth();
   stopReveal();
   scroll.destroy();
