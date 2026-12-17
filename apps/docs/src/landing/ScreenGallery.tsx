@@ -81,7 +81,7 @@ export function ScreenGallery() {
 
   return (
     <>
-      <div className={styles.heading}>
+      <div className={styles.heading} data-depth="">
         <h2 id="screens-title">Примеры интерфейсов</h2>
         <div className={styles.controls}>
           <span aria-live="polite" aria-atomic="true">
@@ -106,6 +106,7 @@ export function ScreenGallery() {
       </div>
       <div
         id="screen-list"
+        data-depth=""
         onWheel={(event) => {
           if (drag.current || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
           const elapsed = event.timeStamp - wheelTime.current;

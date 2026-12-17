@@ -45,7 +45,7 @@ export function Customization() {
 
   return (
     <div className={styles.frame} data-theme={theme.id}>
-      <div className={styles.copy}>
+      <div className={styles.copy} data-depth="">
         <h2 id="theme-title">Настройка оформления</h2>
         <p>Дизайн-токены управляют цветами, формой кнопок и плотностью таблицы</p>
         <div className={styles.choices} role="group" aria-label="Тема интерфейса">
@@ -61,7 +61,7 @@ export function Customization() {
           ))}
         </div>
       </div>
-      <div className={styles.workspace} data-dreadnought-surface={theme.id === 'paper' ? 'light' : undefined}>
+      <div className={styles.workspace} data-depth="" data-dreadnought-surface={theme.id === 'paper' ? 'light' : undefined}>
         <Projects />
       </div>
     </div>

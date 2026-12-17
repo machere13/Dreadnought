@@ -112,7 +112,7 @@ function Conversation({ example, code }: { example: (typeof examples)[number]; c
 export function CatalogExamples({ code }: Props) {
   const [value, setValue] = useState('slider');
   return (
-    <div className={styles.demo}>
+    <div className={styles.demo} data-depth="">
       <Tabs value={value} onValueChange={setValue}>
         <Tabs.List aria-label="Примеры запросов">
           {examples.map(item => (

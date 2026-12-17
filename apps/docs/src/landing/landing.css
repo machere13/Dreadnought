@@ -95,6 +95,9 @@ a:not([data-ui]):hover {
 main {
   overflow-x: clip;
 }
+[data-depth] {
+  transform-origin: center top;
+}
 dialog:has(video) {
   --dreadnought-modal-width: min(91vw, 1440px);
 }

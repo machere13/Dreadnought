@@ -12,8 +12,8 @@ export function Architecture() {
 
   return (
     <div className={styles.demo}>
-      <h2 className={styles.heading}>Как устроена библиотека</h2>
-      <div className={styles.row}>
+      <h2 className={styles.heading} data-depth="">Как устроена библиотека</h2>
+      <div className={styles.row} data-depth="">
         <h3>UI</h3>
         <p>Готовые компоненты берут цвета, размеры и отступы из темы. Их можно настроить для всего интерфейса сразу</p>
         <div className={styles.preview}>
@@ -21,7 +21,7 @@ export function Architecture() {
           <code>{`current={${page.current}}`}</code>
         </div>
       </div>
-      <div className={styles.row}>
+      <div className={styles.row} data-depth="">
         <h3>Adapters</h3>
         <p>Адаптеры связывают логику ядра с разметкой и обрабатывают действия пользователя. Стили можно написать самостоятельно</p>
         <div className={styles.preview}>
@@ -30,7 +30,7 @@ export function Architecture() {
           <code>{`<button aria-current="page">${page.current}</button>`}</code>
         </div>
       </div>
-      <div className={styles.row}>
+      <div className={styles.row} data-depth="">
         <h3>Core</h3>
         <p>Ядро определяет, как меняется состояние компонента и какие действия доступны. Эта логика не зависит от фреймворка</p>
         <div className={styles.preview}>

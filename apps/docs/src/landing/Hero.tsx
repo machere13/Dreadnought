@@ -21,7 +21,7 @@ export function Hero() {
         <i data-horizon="" />
         <i />
       </div>
-      <div className={styles.center}>
+      <div className={styles.center} data-depth="">
         <h1 id="product-name">Dreadnought</h1>
         <p>Библиотека UI-компонентов для&nbsp;разработчиков и&nbsp;LLM</p>
         <Actions />

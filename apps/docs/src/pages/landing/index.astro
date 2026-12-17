@@ -45,15 +45,15 @@ function exampleFor(key: string) {
   <ScreenGallery client:load />
 </section>
 <section class="chapter" id="layers">
-<div class="rule">Архитектура</div>
+<div class="rule" data-depth>Архитектура</div>
 <Architecture client:load />
 </section>
 <section class="chapter" id="customization" aria-labelledby="theme-title">
   <Customization client:load />
 </section>
 <section class="chapter" id="ai">
-<div class="rule">Для ИИ</div>
-<div class="split">
+<div class="rule" data-depth>Для ИИ</div>
+<div class="split" data-depth>
   <h2>Документация<br/>для моделей</h2>
   <div>
     <p>Через MCP агент находит в JSON-каталоге свойства и примеры для установленной версии библиотеки</p>
@@ -65,7 +65,7 @@ function exampleFor(key: string) {
   datepicker: exampleFor('datepicker'),
   switch: exampleFor('switch'),
 }} />
-<section class="benchmark" aria-label="Экономия при генерации">
+<section class="benchmark" data-depth aria-label="Экономия при генерации">
   <dl>
     {[
       { label: 'Экономия токенов', percent: 22 },
@@ -89,7 +89,7 @@ function exampleFor(key: string) {
 </section>
 </section>
 </main>
-<footer class="landing-footer">
+<footer class="landing-footer" data-depth>
   <a class="footer-brand" href="#top" aria-label="Dreadnought — к началу">
     <img src="/brand/dreadnought-mark-light.svg" alt="" width="44" height="44" />
     Dreadnought
@@ -104,6 +104,7 @@ function exampleFor(key: string) {
 <SoundToggle client:load />
 <script>
 import Lenis from 'lenis';
+import { scrollDepth } from '../../landing/scrollDepth';
 import 'lenis/dist/lenis.css';
 
 const scroll = new Lenis({
@@ -113,7 +114,11 @@ const scroll = new Lenis({
   autoToggle: true,
   prevent: node => node.matches('dialog, [popover], [role="listbox"], [role="menu"]'),
 });
-if (import.meta.hot) import.meta.hot.dispose(() => scroll.destroy());
+const stopDepth = scrollDepth();
+if (import.meta.hot) import.meta.hot.dispose(() => {
+  stopDepth();
+  scroll.destroy();
+});
 
 const grain = document.createElement('canvas');
 grain.width = grain.height = 160;
