@@ -1,7 +1,23 @@
+const projections = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+
+function drawLens(output: CanvasRenderingContext2D, arc: HTMLCanvasElement, side: number) {
+  const { width, height } = arc;
+  output.clearRect(0, 0, width, height);
+  const middle = width - 2 * side;
+  output.drawImage(arc, side, 0, middle, height, side, 0, middle, height);
+  for (let y = 0; y < height; y++) {
+    const distance = (2 * y + 1) / height - 1;
+    const zoom = 1 + 0.26 * (1 - distance ** 2) ** 2;
+    const span = side / zoom;
+    output.drawImage(arc, side - span, y, span, 1, 0, y, side, 1);
+    output.drawImage(arc, width - side, y, span, 1, width - side, y, side, 1);
+  }
+}
+
 export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
   const rail = canvas.parentElement;
-  const ctx = canvas.getContext('2d');
-  if (!rail || !ctx) return;
+  const output = canvas.getContext('2d');
+  if (!rail || !output) return;
   const images = rail.querySelectorAll('img');
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -14,6 +30,15 @@ export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
   const rows = Math.round(height * ratio);
   if (canvas.width !== columns) canvas.width = columns;
   if (canvas.height !== rows) canvas.height = rows;
+  let arc = projections.get(canvas);
+  if (!arc) {
+    arc = document.createElement('canvas');
+    projections.set(canvas, arc);
+  }
+  if (arc.width !== columns) arc.width = columns;
+  if (arc.height !== rows) arc.height = rows;
+  const ctx = arc.getContext('2d');
+  if (!ctx) return;
   ctx.clearRect(0, 0, columns, rows);
 
   const gap = Math.max(12, slide * 0.035);
@@ -57,4 +82,5 @@ export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
     if (left >= 0) ctx.lineTo(start, top(start));
     ctx.stroke();
   }
+  drawLens(output, arc, Math.floor(center - half));
 }
