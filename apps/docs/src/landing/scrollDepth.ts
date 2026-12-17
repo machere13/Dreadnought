@@ -5,6 +5,18 @@ export function scrollDepth() {
   let lastTime = performance.now();
   let lastY = window.scrollY;
   let speed = 0;
+  let bounds: { block: HTMLElement; top: number; size: number }[] = [];
+
+  function measure() {
+    bounds = blocks.map(block => {
+      let top = 0;
+      for (let node: HTMLElement | null = block; node; node = node.offsetParent as HTMLElement | null) {
+        top += node.offsetTop;
+      }
+      return { block, top, size: block.offsetHeight };
+    });
+    schedule();
+  }
 
   function draw(now: number) {
     frame = 0;
@@ -22,9 +34,9 @@ export function scrollDepth() {
       const distance = Math.min(1.25, Math.abs(2 * edge / height - 1));
       return strength * (distance ** 2 - 0.55);
     };
-    const bounds = blocks.map(block => block.getBoundingClientRect());
-    blocks.forEach((block, index) => {
-      const { top, bottom, height: size } = bounds[index]!;
+    bounds.forEach(({ block, top: origin, size }) => {
+      const top = origin - y;
+      const bottom = top + size;
       if (!size || bottom < 0 || top > height) return;
       const base = block.id === 'screen-list' ? 1 + strength * 0.55 : 1;
       const start = base + depth(top);
@@ -59,17 +71,18 @@ export function scrollDepth() {
     sync();
   });
   if (intro) opening.observe(document.body, { childList: true });
-  const observer = new ResizeObserver(schedule);
+  const observer = new ResizeObserver(measure);
+  observer.observe(document.body);
   for (const block of blocks) observer.observe(block);
   window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
+  window.addEventListener('resize', measure);
   reduced.addEventListener('change', sync);
   schedule();
   return () => {
     observer.disconnect();
     opening.disconnect();
     window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', schedule);
+    window.removeEventListener('resize', measure);
     reduced.removeEventListener('change', sync);
     reset();
   };

@@ -98,8 +98,8 @@ body::after {
   body::before { animation: graphite-light 17s ease-in-out infinite alternate; }
 }
 @keyframes graphite-light {
-  from { mask-position: 100% 50%; transform: translateY(7svh); }
-  to { mask-position: 0% 50%; transform: translateY(-7svh); }
+  from { transform: translate3d(-7vw, 7svh, 0); opacity: .7; }
+  to { transform: translate3d(7vw, -7svh, 0); opacity: 1; }
 }
 .landing-header {
   position: sticky;
@@ -128,6 +128,9 @@ main {
 }
 @supports (background-clip: text) {
   @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+    main :is(#screens-title, h2[data-depth], #theme-title, .split h2) {
+      padding-bottom: .14em;
+    }
     main :is(#product-name, #screens-title, h2[data-depth], #theme-title, .split h2) {
       width: fit-content;
       background-image: linear-gradient(105deg,

@@ -116,11 +116,22 @@ const scroll = new Lenis({
 });
 const stopDepth = scrollDepth();
 const stopReveal = textReveal();
-const benchmark = document.querySelector('.benchmark')!;
-const visibility = new IntersectionObserver(([entry]) => {
-  benchmark.toggleAttribute('data-playing', entry?.isIntersecting);
-});
-visibility.observe(benchmark);
+const visibility = new IntersectionObserver(entries => {
+  for (const { target, isIntersecting } of entries) {
+    if (target.matches('.benchmark')) {
+      target.toggleAttribute('data-playing', isIntersecting);
+      continue;
+    }
+    for (const animation of target.getAnimations()) {
+      if (animation instanceof CSSAnimation && animation.animationName === 'silver-light') {
+        if (isIntersecting) animation.play();
+        else animation.pause();
+      }
+    }
+  }
+}, { rootMargin: '80px' });
+document.querySelectorAll('.benchmark, #product-name, #screens-title, h2[data-depth], #theme-title, .split h2')
+  .forEach(element => visibility.observe(element));
 if (import.meta.hot) import.meta.hot.dispose(() => {
   visibility.disconnect();
   stopDepth();
