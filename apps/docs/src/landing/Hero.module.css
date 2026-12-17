@@ -71,10 +71,18 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   background: var(--horizon-texture);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .art i {
-    animation: drift 18s ease-in-out infinite alternate;
+  .art::before {
+    content: '';
+    position: absolute;
+    inset: 44% 15% 0;
+    background: radial-gradient(ellipse closest-side, #ffffff52, transparent);
+    animation: horizon-light 6s ease-in-out infinite alternate;
   }
-  body:has(:global(.intro:not([hidden]))) .art i {
+  .art i {
+    animation: drift 10s ease-in-out infinite alternate;
+  }
+  body:has(:global(.intro:not([hidden]))) .art i,
+  body:has(:global(.intro:not([hidden]))) .art::before {
     animation-play-state: paused;
   }
   .art i:first-child {
@@ -84,8 +92,12 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
     animation-delay: -3s;
   }
 }
+@keyframes horizon-light {
+  from { transform: translate3d(-29%, 4%, 0) scale(.85); opacity: .55; }
+  to { transform: translate3d(30%, -3%, 0) scale(1.15); opacity: 1; }
+}
 @keyframes drift {
-  to { transform: translateY(2svh) rotate(-4deg); }
+  to { transform: translateY(3svh) rotate(-2deg); }
 }
 @media (max-aspect-ratio: 1/1) {
   .art i { height: 160vw; }

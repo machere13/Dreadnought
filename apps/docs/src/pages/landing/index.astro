@@ -157,7 +157,7 @@ const visibility = new IntersectionObserver(entries => {
     }
   }
 }, { rootMargin: '80px' });
-document.querySelectorAll('.benchmark, #product-name, #screens-title, h2[data-depth], #theme-title, .split h2')
+document.querySelectorAll('.benchmark, #product-name, #screens-title, h2[data-depth], #theme-title, .split h2, #layers h3')
   .forEach(element => visibility.observe(element));
 if (import.meta.hot) import.meta.hot.dispose(() => {
   visibility.disconnect();
