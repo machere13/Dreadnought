@@ -290,7 +290,7 @@ video {
 .footer-reveal {
   overflow: clip;
   view-timeline-name: --footer-entry;
-  background: #101010;
+  background: radial-gradient(ellipse 75% 98% at 48% 112%, #ffffff12, transparent);
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
   @supports (animation-timeline: view()) {
@@ -315,7 +315,6 @@ video {
   gap: 4vw;
   min-height: clamp(220px, 35svh, 440px);
   padding: clamp(52px, 6vw, 100px) var(--edge) calc(84px + env(safe-area-inset-bottom));
-  background: var(--grain, none), radial-gradient(ellipse 75% 100% at 48% 135%, #303030, transparent), #101010;
   font-size: clamp(15px, 1.15vw, 21px);
 }
 .landing-footer nav {
@@ -324,9 +323,16 @@ video {
 }
 .back-top {
   justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
 }
 .landing-footer nav a, .back-top {
   color: #bdbdbd;
+}
+.landing-footer nav a {
   padding-block: .52em;
 }
 .footer-brand {

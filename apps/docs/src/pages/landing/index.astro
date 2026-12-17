@@ -119,7 +119,12 @@ function exampleFor(key: string) {
     <a href="/">Документация</a>
     <a href="/theming/">Темы</a>
   </nav>
-  <a class="back-top" href="#top">Наверх</a>
+  <a class="back-top" href="#top" aria-label="Наверх">
+    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21V3m-8 8 8-8 8 8" />
+    </svg>
+  </a>
 </div>
 </footer>
 <SoundToggle client:load />
