@@ -14,6 +14,13 @@
   font-size: calc(15px + 2px * var(--expanded));
   white-space: nowrap;
 }
+.bar[data-hidden]:not(:has(:focus-visible, [aria-expanded='true'])) {
+  translate: 0 calc(-100% - var(--bar));
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar { transition: translate 360ms cubic-bezier(.22, 1, .36, 1); }
+}
 .bar::before {
   content: '';
   position: absolute;

@@ -13,14 +13,16 @@ export function LandingHeader() {
   const bar = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (!bar.current) return;
     const element = bar.current;
-    if (!element) return;
     const style = element.style;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let previous = 0;
     let progress = 0;
     let target = 0;
+    let pivot = window.scrollY;
+    let hidden = false;
 
     function tick(time: number) {
       const elapsed = Math.min(64, time - previous);
@@ -32,7 +34,15 @@ export function LandingHeader() {
     }
 
     function update() {
-      const position = Math.min(1, Math.max(0, window.scrollY / 220));
+      const y = Math.max(0, window.scrollY);
+      pivot = hidden ? Math.max(pivot, y) : Math.min(pivot, y);
+      const hide = y > 220 && (hidden ? pivot - y < 8 : y - pivot > 24);
+      if (hide !== hidden) {
+        hidden = hide;
+        pivot = y;
+        element.toggleAttribute('data-hidden', hide);
+      }
+      const position = Math.min(1, y / 220);
       const next = reduced.matches ? Number(position > 0.25) : position * position * (3 - 2 * position);
       if (previous && next === target && !frame) return;
       target = next;
