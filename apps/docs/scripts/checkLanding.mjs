@@ -1,7 +1,7 @@
 // Run after astro build. Playwright may be installed separately via NODE_PATH.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,9 +16,21 @@ assert.match(html.replaceAll('&nbsp;', ' ').replaceAll('\u00a0', ' '),
 assert.ok(html.includes('<h3>Проекты</h3>'), 'Rebuild @dreadnought/react before building docs');
 assert.match(html, /property="og:image"/);
 assert.match(html, /name="twitter:card"/);
+assert.match(html, /name="twitter:image:alt" content="[^"]+"/);
+const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+assert.equal(schema.name, html.match(/<title>([^<]+)<\/title>/)[1]);
+assert.equal(schema.mainEntity.name, 'Dreadnought');
+await access(resolve(root, 'brand/landing-share.jpg'));
+for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+  if (href.startsWith('#')) assert.ok(html.includes('id="' + href.slice(1) + '"'), href);
+  if (href.startsWith('/')) await access(resolve(root, '.' + href + (href.endsWith('/') ? 'index.html' : '')));
+}
 assert.match(await readFile(resolve(root, 'index.html'), 'utf8'), /href="\/landing\/"/);
 if (process.env.SITE_URL) {
   const canonical = new URL('/landing/', process.env.SITE_URL).href;
+  assert.equal(schema.url, canonical);
+  assert.equal(schema.image, new URL('/brand/landing-share.jpg', canonical).href);
+  assert.ok(html.includes('property="og:url" content="' + canonical + '"'));
   assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
   assert.ok((await readFile(resolve(root, 'sitemap.xml'), 'utf8')).includes('<loc>' + canonical + '</loc>'));
   assert.ok((await readFile(resolve(root, 'robots.txt'), 'utf8')).includes(new URL('/sitemap.xml', canonical).href));
@@ -64,6 +76,14 @@ try {
       return route.fulfill({ path: file });
     });
     await page.goto(url, { timeout: 90000 });
+    assert.deepEqual(await page.locator('main :is(h1,h2,h3,h4,h5,h6)').evaluateAll(headings =>
+      headings.map(el => el.tagName)), ['H1', 'H2', 'H2', 'H3', 'H3', 'H3', 'H2', 'H3', 'H2', 'H3']);
+    assert.equal(await page.locator('#ai-title').textContent(), 'Документация для моделей');
+    assert.deepEqual(await page.locator('main .chapter, main .benchmark').evaluateAll(sections =>
+      sections.filter(section => !section.querySelector('h2[id], h3[id]')?.id ||
+        section.getAttribute('aria-labelledby') !== section.querySelector('h2[id], h3[id]').id)
+        .map(section => section.id || section.className)), []);
+    assert.equal(await page.locator('header a[href="/"]').count(), 1);
     await page.locator('[data-mute]').waitFor();
     await watchPageWidth(page);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');

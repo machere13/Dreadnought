@@ -251,6 +251,15 @@ main {
   border-bottom: 1px solid #888;
   padding-bottom: 4px;
 }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .benchmark {
   padding-top: clamp(24px, 3vw, 56px);
   container-type: inline-size;

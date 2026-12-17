@@ -99,14 +99,15 @@ export function LandingHeader() {
         ))}
       </div>
       <div className={styles.actions}>
-        <Button href="/getting-started/" className={styles.docs}>
+        <Button href="/" className={styles.docs}>
           Документация
         </Button>
       </div>
       <div className={styles.mobile}>
         <Dropdown onOpenChange={playDisclosure} items={sections} placement="bottomRight" aria-label="Разделы страницы">
           {(trigger) => (
-            <Button {...trigger} variant="ghosted" icon={<Icon name="menu" />} aria-label="Меню" />
+            <Button {...trigger} aria-controls={trigger['aria-expanded'] ? trigger['aria-controls'] : undefined}
+              variant="ghosted" icon={<Icon name="menu" />} aria-label="Меню" />
           )}
         </Dropdown>
       </div>

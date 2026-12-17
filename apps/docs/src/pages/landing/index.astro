@@ -46,6 +46,7 @@ function exampleFor(key: string) {
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={image} />
+<meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content={title} />
@@ -53,6 +54,17 @@ function exampleFor(key: string) {
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={title} />
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: 'ru',
+  url: canonical?.href,
+  image: canonical ? image : undefined,
+  mainEntity: { '@type': 'SoftwareSourceCode', name: 'Dreadnought' },
+}).replace(/</g, '\\u003c')} />
 <link rel="icon" href="/brand/dreadnought-mark-light.svg" />
 </head>
 <body id="top">
@@ -64,20 +76,20 @@ function exampleFor(key: string) {
 </header>
 <main>
 <Hero client:load />
-<section class="chapter" id="screens" aria-label="Примеры интерфейсов">
+<section class="chapter" id="screens" aria-labelledby="screens-title">
   <ScreenGallery client:load />
 </section>
-<section class="chapter" id="layers">
+<section class="chapter" id="layers" aria-labelledby="layers-title">
 <div class="rule" data-depth>Архитектура</div>
 <Architecture client:load />
 </section>
 <section class="chapter" id="customization" aria-labelledby="theme-title">
   <Customization client:load />
 </section>
-<section class="chapter" id="ai">
+<section class="chapter" id="ai" aria-labelledby="ai-title">
 <div class="rule" data-depth>Для ИИ</div>
 <div class="split" data-depth>
-  <h2>Документация<br/>для моделей</h2>
+  <h2 id="ai-title">Документация{' '}<br/>для моделей</h2>
   <div>
     <p>Через MCP агент находит в JSON-каталоге свойства и примеры для установленной версии библиотеки</p>
     <a href="/catalog.json">Открыть JSON-каталог</a>
@@ -88,19 +100,21 @@ function exampleFor(key: string) {
   datepicker: exampleFor('datepicker'),
   switch: exampleFor('switch'),
 }} />
-<section class="benchmark" data-depth aria-label="Экономия при генерации">
+<section class="benchmark" data-depth aria-labelledby="benchmark-title">
+  <h3 class="visually-hidden" id="benchmark-title">Экономия при генерации</h3>
   <dl>
     {[
       { label: 'Экономия токенов', percent: Math.round(savings.tokens), context: 'При том же бюджете токенов', amount: '5 задач', before: 'вместо 4' },
       { label: 'Экономия времени', percent: Math.round(savings.time), context: 'Время генерации', amount: '30 минут', before: 'вместо часа' },
     ].map(({ label, percent, context, amount, before }) => (
       <div>
-        <dt class="roll"><span>{label}</span><span>{context}</span></dt>
+        <dt class="roll"><span>{label}</span><span aria-hidden="true">{context}</span></dt>
         <dd>
           <div class="roll">
             <span class="value">{percent}<span>%</span></span>
-            <span class="example">{amount} <small>{before}</small></span>
+            <span class="example" aria-hidden="true">{amount} <small>{before}</small></span>
           </div>
+          <span class="visually-hidden">. {context} — {amount} {before}</span>
           <div class="scale" aria-hidden="true" style={{ '--usage': (100 - percent) + '%' }}></div>
         </dd>
       </div>

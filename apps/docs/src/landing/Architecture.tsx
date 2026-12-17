@@ -12,7 +12,7 @@ export function Architecture() {
 
   return (
     <div className={styles.demo}>
-      <h2 className={styles.heading} data-depth="">Как устроена библиотека</h2>
+      <h2 id="layers-title" className={styles.heading} data-depth="">Как устроена библиотека</h2>
       <div className={styles.row} data-depth="">
         <h3>UI</h3>
         <p>Готовые компоненты берут цвета, размеры и отступы из темы. Их можно настроить для всего интерфейса сразу</p>
