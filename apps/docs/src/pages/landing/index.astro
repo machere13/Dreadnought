@@ -52,14 +52,22 @@ import { Architecture } from '../../landing/Architecture';
 </div></div>
 </section>
 </main>
-<footer class="abyss-footer">
-  <div class="eclipse" aria-hidden="true"></div>
-  <div class="wordmark" aria-hidden="true">Dreadnought</div>
-  <nav aria-label="Ссылки в подвале">
+<footer class="landing-footer">
+  <a class="footer-brand" href="#top" aria-label="Dreadnought — к началу">
+    <img src="/brand/dreadnought-mark-light.svg" alt="" width="44" height="44" />
+    Dreadnought
+  </a>
+  <nav aria-label="Библиотека">
     <a href="/getting-started/">Начать работу</a>
     <a href="/">Документация</a>
-    <a href="#top">Наверх</a>
+    <a href="/theming/">Темы</a>
   </nav>
+  <nav aria-label="Ресурсы">
+    <a href="/core/components/">Core</a>
+    <a href="/core/patterns/">Паттерны</a>
+    <a href="/catalog.json">JSON-каталог</a>
+  </nav>
+  <a class="back-top" href="#top">Наверх</a>
 </footer>
 <SoundToggle client:load />
 <script>
