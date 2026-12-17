@@ -6,7 +6,7 @@
     display: grid;
     place-items: center;
     overflow: hidden;
-    pointer-events: none;
+    touch-action: none;
     --diameter: min(68vmin, 660px);
     --arrive: cubic-bezier(.16, 1, .3, 1);
   }
@@ -130,9 +130,9 @@
       backdrop?.cancel();
       intro.remove();
     }
-    for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
-      window.addEventListener(event, dismiss, { signal: listeners.signal, passive: true });
-    }
+    intro.addEventListener('wheel', event => {
+      if (!event.ctrlKey) event.preventDefault();
+    }, { signal: listeners.signal, passive: false });
     reduced.addEventListener('change', dismiss, { signal: listeners.signal });
     intro.hidden = false;
     const iris = intro.querySelector('.iris');
