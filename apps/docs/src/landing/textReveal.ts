@@ -7,7 +7,7 @@ const targets = [
   '#theme-title, #theme-title ~ *, #customization [data-ui="crud-view"] h3',
   '#customization [data-slot="toolbar"], #customization table tr',
   '#ai .split h2, #ai .split p, #ai .split a, #ai [role="tablist"]',
-  '.benchmark .roll, .benchmark p',
+  '.benchmark .roll',
   '.landing-footer > *',
 ].join(',');
 

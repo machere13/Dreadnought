@@ -21,7 +21,6 @@ const canonical = Astro.site && new URL('/landing/', Astro.site);
 const preview = '/brand/landing-share.jpg';
 const image = Astro.site ? new URL(preview, Astro.site).href : preview;
 const savings = { tokens: 21.37, time: 49.39 };
-const percentText = (value: number) => value.toLocaleString('ru-RU') + '%';
 
 function exampleFor(key: string) {
   const code = getCatalogDoc(key).readyCode;
@@ -106,8 +105,6 @@ function exampleFor(key: string) {
       </div>
     ))}
   </dl>
-  <p>В 12 парных запусках с Radix&nbsp;UI, shadcn/ui, MUI и Ant&nbsp;Design на генерацию формы и таблицы с фильтрами
-    ушло на {percentText(savings.tokens)} меньше токенов и на {percentText(savings.time)} меньше времени. Примеры рассчитаны для задач одинаковой сложности</p>
 </section>
 </section>
 </main>

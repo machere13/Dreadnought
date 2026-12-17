@@ -283,14 +283,6 @@ video {
 @keyframes scale-light {
   to { background-position: 0% 50%; }
 }
-.benchmark p {
-  max-width: 90ch;
-  text-wrap: balance;
-  margin: clamp(24px, 3.6cqw, 38px) 0 0;
-  color: #aaa;
-  font-size: clamp(14px, 1.6cqw, 17px);
-  line-height: 1.55;
-}
 @container (max-width: 580px) {
   .benchmark dl { grid-template-columns: 1fr; gap: 36px; }
   .benchmark dd { font-size: 24cqw; }
