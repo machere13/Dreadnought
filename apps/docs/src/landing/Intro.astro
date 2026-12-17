@@ -1,10 +1,108 @@
+<style is:inline>
+  .intro:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    --diameter: min(68vmin, 660px);
+    --arrive: cubic-bezier(.16, 1, .3, 1);
+  }
+  .intro .iris, .intro svg {
+    grid-area: 1 / 1;
+    width: var(--diameter);
+    aspect-ratio: 1;
+    position: relative;
+  }
+  .intro .iris {
+    border-radius: 50%;
+    box-shadow: 0 0 0 110vmax #060606;
+    animation: abyss-approach 960ms var(--arrive) backwards;
+  }
+  .intro .disc, .intro .corona, .intro .rim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .intro .disc {
+    background: radial-gradient(circle at 54% 37%, #181818, #070707 55%, #020202 72%);
+  }
+  .intro .corona, .intro .rim {
+    animation: abyss-orbit 2850ms cubic-bezier(.3,.55,.42,1) both;
+  }
+  .intro .corona {
+    inset: -35%;
+    background:
+      radial-gradient(ellipse 34% 18% at 50% 20%, #fff9, #fff2 40%, transparent 100%),
+      radial-gradient(ellipse 32% 14% at 50% 80%, #ffffff45, transparent);
+    mask-image: radial-gradient(circle, transparent 41.5%, black 41.7%, #0007 46%, transparent 58%);
+  }
+  .intro .rim {
+    box-shadow: 0 -1px 1px #fff, 0 -3px 8px #fff9, 0 -8px 26px #fff4, 0 1px 1px #ffffff52;
+  }
+  .intro .rim::before, .intro .rim::after {
+    content: '';
+    position: absolute;
+    inset: -1.6%;
+    border-radius: inherit;
+    border-top: 1px solid #ffffff73;
+    transform: rotate(17deg);
+  }
+  .intro .rim::after {
+    inset: -4%;
+    border-color: #ffffff25;
+    transform: rotate(-15deg);
+  }
+  .intro svg {
+    width: calc(var(--diameter) * .32);
+    overflow: visible;
+  }
+  .intro path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: abyss-assemble 780ms var(--arrive) var(--delay, 0ms) both;
+  }
+  .intro path:nth-child(1) { --start: translateY(-44px) rotateX(85deg); }
+  .intro path:nth-child(2) { --start: translateX(-44px) rotateY(-85deg); --delay: 80ms; }
+  .intro path:nth-child(3) { --start: translateX(44px) rotateY(85deg); --delay: 145ms; }
+  .intro path:nth-child(4) { --start: translateY(36px) scale(.1); --delay: 235ms; }
+  @keyframes abyss-approach {
+    from { transform: scale(.58); }
+    to { transform: scale(1); }
+  }
+  @keyframes abyss-orbit {
+    from { transform: rotate(-135deg); opacity: 0; }
+    22% { opacity: 1; }
+    to { transform: rotate(83deg); opacity: 1; }
+  }
+  @keyframes abyss-assemble {
+    from { opacity: 0; transform: perspective(130px) var(--start); }
+    to { opacity: 1; transform: perspective(130px); }
+  }
+</style>
 <div class="intro" role="status" aria-label="Загрузка Dreadnought" hidden>
-  <div class="curtain"></div>
-  <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-    <path d="M7 7H57V17H7Z" />
-    <path d="M7 27H17V57H7Z" />
-    <path d="M27 27H57V57H47V37H27Z" />
-    <path d="M27 47H37V57H27Z" />
+  <div class="iris" aria-hidden="true">
+    <div class="disc"></div>
+    <div class="corona"></div>
+    <div class="rim"></div>
+  </div>
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <linearGradient id="intro-silver" x1="0" y1="0" x2=".8" y2="1">
+        <stop stop-color="#777" />
+        <stop offset=".34" stop-color="#fff" />
+        <stop offset=".68" stop-color="#eee" />
+        <stop offset="1" stop-color="#888" />
+      </linearGradient>
+    </defs>
+    <g fill="url(#intro-silver)">
+      <path d="M7 7H57V17H7Z" />
+      <path d="M7 27H17V57H7Z" />
+      <path d="M27 27H57V57H47V37H27Z" />
+      <path d="M27 47H37V57H27Z" />
+    </g>
   </svg>
 </div>
 <script is:inline>
@@ -13,81 +111,42 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     if (reduced.matches || location.hash) return intro.remove();
 
-    const mark = intro.querySelector('svg');
-    intro.hidden = false;
-    const assembled = Promise.all(mark.getAnimations({ subtree: true }).map(animation => animation.finished));
-    const ready = new Promise(resolve => {
-      document.addEventListener('DOMContentLoaded', () => document.fonts.ready.then(resolve), { once: true });
-    });
-
     const listeners = new AbortController();
     function dismiss() {
       listeners.abort();
       clearTimeout(timeout);
       intro.remove();
     }
-    const timeout = setTimeout(dismiss, 3500);
+    const timeout = setTimeout(dismiss, 3200);
     for (const event of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
       window.addEventListener(event, dismiss, { signal: listeners.signal, passive: true });
     }
+    reduced.addEventListener('change', dismiss, { signal: listeners.signal });
+    intro.hidden = false;
+    const iris = intro.querySelector('.iris');
+    if (!iris.offsetWidth) return dismiss();
+    const assembled = Promise.all(intro.querySelector('svg').getAnimations({ subtree: true }).map(a => a.finished));
+    const ready = new Promise(resolve => {
+      document.addEventListener('readystatechange', () => document.fonts.ready.then(resolve), {
+        once: true, signal: listeners.signal,
+      });
+    });
 
     Promise.all([assembled, ready]).then(() => {
       if (!intro.isConnected) return;
-      const logo = document.querySelector('.landing-header a[href="#top"] img');
-      if (!logo || reduced.matches) return dismiss();
-      const from = mark.getBoundingClientRect();
-      const to = logo.getBoundingClientRect();
-      const dx = to.x + to.width / 2 - from.x - from.width / 2;
-      const dy = to.y + to.height / 2 - from.y - from.height / 2;
-      const timing = { duration: 620, easing: 'cubic-bezier(.76,0,.16,1)', fill: 'forwards' };
-      intro.querySelector('.curtain').animate(
-        [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], timing
-      );
-      mark.animate([
-        { transform: 'none' },
-        { transform: `translate(${dx}px, ${dy}px) scale(${to.width / from.width})` },
+      const scale = Math.hypot(innerWidth, innerHeight) / iris.offsetWidth * 1.24;
+      const timing = { duration: 920, easing: 'cubic-bezier(.68,.02,.22,1)', fill: 'forwards' };
+      intro.querySelector('svg').animate([
+        { transform: 'scale(1)', opacity: 1 },
+        { transform: 'scale(.72)', opacity: 0 },
+      ], { ...timing, duration: 390 });
+      intro.querySelector('.disc').animate([{ opacity: 1 }, { opacity: 0 }], {
+        ...timing, delay: 210, duration: 390,
+      });
+      iris.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(' + scale + ')' },
       ], timing).onfinish = dismiss;
     }).catch(dismiss);
   })();
 </script>
-<style>
-  .intro:not([hidden]) {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    color: #fafafa;
-    pointer-events: none;
-  }
-  .curtain {
-    position: absolute;
-    inset: 0 0 -12%;
-    background: linear-gradient(165deg, #121212 42%, #262626 85%, #505050);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 90%);
-  }
-  svg {
-    position: relative;
-    width: clamp(112px, 15vw, 232px);
-    overflow: visible;
-  }
-  path {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: assemble 580ms cubic-bezier(.16,1,.3,1) var(--delay, 0ms) both;
-  }
-  path:nth-child(1) { --start: translateY(-30px) rotateX(80deg); }
-  path:nth-child(2) { --start: translateX(-24px) rotateY(-80deg); --delay: 65ms; }
-  path:nth-child(3) { --start: translateX(30px) rotateY(75deg); --delay: 130ms; }
-  path:nth-child(4) { --start: translateY(28px) scale(.3); --delay: 195ms; }
-  @keyframes assemble {
-    from { opacity: 0; transform: perspective(130px) var(--start); }
-    to { opacity: 1; transform: perspective(130px); }
-  }
-</style>
-<style is:global>
-  body:has(.intro:not([hidden])) .landing-header a[href="#top"] img {
-    visibility: hidden;
-  }
-</style>
