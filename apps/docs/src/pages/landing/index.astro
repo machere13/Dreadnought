@@ -11,6 +11,14 @@ import Cursor from '../../landing/Cursor.astro';
 import '../../landing/landing.css';
 
 import { Architecture } from '../../landing/Architecture';
+import { CatalogExamples } from '../../landing/CatalogExamples';
+import { getCatalogDoc } from '../../data/catalog/getCatalogDoc';
+
+function exampleFor(key: string) {
+  const code = getCatalogDoc(key).readyCode;
+  if (!code) throw new Error(`Missing UI example for ${key}`);
+  return code;
+}
 ---
 <!doctype html>
 <html lang="ru">
@@ -42,14 +50,22 @@ import { Architecture } from '../../landing/Architecture';
 <section class="chapter" id="ai">
 <div class="rule">Для ИИ</div>
 <div class="split">
-<div><h2>Документация<br/>для моделей</h2>
-<p>Через MCP агент получает из JSON-каталога свойства, состояния и примеры для установленной версии библиотеки</p>
-<a href="/catalog.json">Открыть JSON-каталог</a></div>
+  <h2>Документация<br/>для моделей</h2>
+  <div>
+    <p>Через MCP агент находит в JSON-каталоге свойства и примеры для установленной версии библиотеки</p>
+    <a href="/catalog.json">Открыть JSON-каталог</a>
+  </div>
+</div>
+<CatalogExamples client:visible code={{
+  slider: exampleFor('slider'),
+  datepicker: exampleFor('datepicker'),
+  switch: exampleFor('switch'),
+}} />
 <div class="numbers">
-<div><strong>−21,37%</strong> токенов</div>
-<div><strong>−49,39%</strong> времени</div>
-<p>Сравнение с Radix UI, shadcn/ui, MUI и Ant Design. Суммарная экономия за 12 парных запусков на задачах с формой и таблицей с фильтрами. Замеры 14–15 декабря 2026 года</p>
-</div></div>
+  <div><strong>−21,37%</strong> токенов</div>
+  <div><strong>−49,39%</strong> времени</div>
+  <p>Суммарная экономия в 12 парных запусках с Radix UI, shadcn/ui, MUI и Ant Design. Задачи — форма и таблица с фильтрами. Замеры 14–15 декабря 2026 года</p>
+</div>
 </section>
 </main>
 <footer class="landing-footer">
