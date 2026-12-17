@@ -15,7 +15,8 @@ export function SoundToggle() {
     function hover(event: PointerEvent) {
       if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
       const item = event.target.closest('a[href], button:enabled');
-      if (item && !(event.relatedTarget instanceof Node && item.contains(event.relatedTarget))) play('hover');
+      if (!item || item.classList.contains(styles.sound) || item.getAttribute('aria-controls') === 'screen-list') return;
+      if (!(event.relatedTarget instanceof Node && item.contains(event.relatedTarget))) play('hover');
     }
     document.addEventListener('pointerover', hover);
     document.addEventListener('visibilitychange', syncVisibility);

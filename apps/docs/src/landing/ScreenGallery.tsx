@@ -48,7 +48,7 @@ export function ScreenGallery() {
     cancelAnimationFrame(frame.current);
     const start = performance.now();
     const distance = destination - position;
-    if (target.current !== destination) play('navigate');
+    if (target.current !== destination) play('turn', destination - target.current);
     target.current = destination;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setPosition(destination);
