@@ -221,8 +221,7 @@ export function FileManagerScreen() {
                       {(trigger) => (
                         <Button
                           {...trigger}
-                          variant="outlined"
-                          size="compact"
+                          variant="ghosted"
                           aria-label={`Действия ${entry.name}`}
                         >
                           Действия

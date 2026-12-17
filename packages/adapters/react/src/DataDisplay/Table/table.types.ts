@@ -8,6 +8,7 @@ import type {
 } from '../../Navigation/Pagination/PaginationAdapter.tsx';
 
 import type { CheckboxAdapterProps } from '../../Fields/Checkbox/CheckboxAdapter.tsx';
+import type { RadioAdapterProps } from '../../Fields/Radio/RadioAdapter.tsx';
 
 export type TableRowKey = string | number;
 export type TableFilterValue = string | number;
@@ -119,6 +120,7 @@ export type TableDataAdapterProps<RecordType extends object> = Omit<
   locale?: { emptyText?: ReactNode };
   slotProps?: {
     selectionCheckbox?: ComponentType<CheckboxAdapterProps>;
+    selectionRadio?: ComponentType<RadioAdapterProps>;
     tooltip?: Omit<TooltipAdapterProps, 'children' | 'content'>;
     loader?: Omit<LoaderAdapterProps, 'children' | 'loading'>;
     filter?: TableFilterSlots;

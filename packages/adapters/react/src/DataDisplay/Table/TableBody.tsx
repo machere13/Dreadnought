@@ -1,4 +1,5 @@
 import { CheckboxAdapter } from '../../Fields/Checkbox/CheckboxAdapter.tsx';
+import { RadioAdapter } from '../../Fields/Radio/RadioAdapter.tsx';
 import { Fragment } from 'react';
 import { getDisclosureState, getSelectionValue } from '@dreadnought/core';
 import { ButtonAdapter } from '../../Controls/Button/ButtonAdapter.tsx';
@@ -42,6 +43,7 @@ export function TableBody<RecordType extends object>({
   state,
 }: TableBodyProps<RecordType>) {
   const SelectionCheckbox = slotProps?.selectionCheckbox ?? CheckboxAdapter;
+  const SelectionRadio = slotProps?.selectionRadio ?? RadioAdapter;
   const {
     rows,
     currentPage,
@@ -113,8 +115,7 @@ export function TableBody<RecordType extends object>({
                     style={{ position: 'sticky', left: 0, zIndex: 1 }}
                   >
                     {rowSelection.type === 'radio' ? (
-                      <input
-                        type="radio"
+                      <SelectionRadio
                         name={selectionName}
                         aria-label={`Выбрать строку ${key}`}
                         checked={selectedKeys.includes(key)}

@@ -147,11 +147,8 @@
     text-align: center;
     border-block-end: var(--dreadnought-table-border-width) solid var(--dreadnought-table-border);
   }
-  .root [data-slot='selection-cell'] [data-ui='checkbox'] {
+  .root [data-slot='selection-cell'] :is([data-ui='checkbox'], [data-ui='radio']) {
     vertical-align: middle;
-  }
-  .root [data-slot='selection-cell'] input[type='radio'] {
-    accent-color: var(--dreadnought-table-selection-accent);
   }
   .root [data-slot='expansion-cell'] {
     width: var(--dreadnought-table-selection-width);

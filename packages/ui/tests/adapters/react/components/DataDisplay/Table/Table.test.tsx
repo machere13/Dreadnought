@@ -6,6 +6,30 @@ import { Table } from '@dreadnought/ui/react';
 afterEach(cleanup);
 
 describe('Table', () => {
+  it('uses themed radios for single selection and respects disabled rows', () => {
+    render(
+      <Table
+        columns={[{ key: 'name', title: 'Name', dataIndex: 'name' }]}
+        dataSource={[
+          { key: 1, name: 'Anna' },
+          { key: 2, name: 'Nina' },
+          { key: 3, name: 'Mark' },
+        ]}
+        rowSelection={{ type: 'radio', getCheckboxProps: (row) => ({ disabled: row.key === 3 }) }}
+      />,
+    );
+    const radios = screen.getAllByRole('radio') as HTMLInputElement[];
+    expect(radios).toHaveLength(3);
+    for (const radio of radios) {
+      expect(radio.closest('[data-ui="radio"]')?.querySelector('[data-slot="indicator"]')).toBeTruthy();
+    }
+    fireEvent.click(radios[0]);
+    expect(radios[0].checked).toBe(true);
+    fireEvent.click(radios[1]);
+    expect(radios[2].disabled).toBe(true);
+    expect(radios.map((radio) => radio.checked)).toEqual([false, true, false]);
+  });
+
   it('uses the themed checkbox for row and page selection, including mixed state', () => {
     render(
       <Table
