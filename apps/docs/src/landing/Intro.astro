@@ -247,9 +247,6 @@
       clearTimeout(timeout);
       if (intro.dataset.preference) {
         intro.dataset.chosen = '';
-        if (intro.dataset.preference === 'on' && typeof AudioContext !== 'undefined') {
-          intro.dispatchEvent(new Event('enable-sound'));
-        }
         return;
       }
       choice.hidden = false;
@@ -291,6 +288,9 @@
       }
 
       const duration = 1520;
+      // A suspended animation should not trap the page after the choice.
+      const exitTimer = setTimeout(dismiss, duration + 1000);
+      signal.addEventListener('abort', () => clearTimeout(exitTimer), { once: true });
       window.addEventListener('scroll', () => {
         if (window.scrollY > 1) dismiss();
       }, { signal: listeners.signal });

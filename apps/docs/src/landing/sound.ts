@@ -107,7 +107,7 @@ export async function setSound(enabled: boolean) {
   pending = context;
   const unlock = new AbortController();
   function resume() {
-    if (context.state === 'suspended') void context.resume();
+    if (context.state === 'suspended') void syncContext(context, false);
   }
   window.addEventListener('pointerup', resume, { signal: unlock.signal });
   window.addEventListener('keydown', resume, { signal: unlock.signal });
@@ -145,10 +145,18 @@ export async function setSound(enabled: boolean) {
   }
 }
 
+async function syncContext(context: AudioContext, hidden: boolean) {
+  try {
+    if (hidden && context.state === 'running') await context.suspend();
+    if (!hidden && context.state === 'suspended') await context.resume();
+  } catch (error) {
+    // Navigation can close the context while suspend/resume is in flight.
+    if (context.state !== 'closed') throw error;
+  }
+}
+
 export function syncVisibility() {
-  if (!player) return;
-  if (document.hidden) void player.context.suspend();
-  else void player.context.resume();
+  if (player) void syncContext(player.context, document.hidden);
 }
 
 export function disposeSound() {

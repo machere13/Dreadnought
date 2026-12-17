@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@dreadnought/ui/react';
-import { disposeSound, play, rememberSound, setSound, syncVisibility } from './sound';
+import { disposeSound, play, rememberSound, soundChoice, setSound, syncVisibility } from './sound';
 import styles from './SoundToggle.module.css';
 
 export function SoundToggle() {
@@ -17,7 +17,9 @@ export function SoundToggle() {
         setEnabled(false);
       });
     }
-    intro?.addEventListener('enable-sound', enableIntroSound, { once: true });
+    // A slow island can mount after the intro has already been dismissed.
+    if (typeof AudioContext !== 'undefined' && soundChoice() === 'on') enableIntroSound();
+    else intro?.addEventListener('enable-sound', enableIntroSound, { once: true });
     function navigate(event: MouseEvent) {
       if (event.target instanceof Element && event.target.closest('a[href]')) play('navigate');
     }
@@ -27,6 +29,10 @@ export function SoundToggle() {
       if (!item || item.classList.contains(styles.sound) || item.getAttribute('aria-controls') === 'screen-list') return;
       if (!(event.relatedTarget instanceof Node && item.contains(event.relatedTarget))) play('hover');
     }
+    function pageHide(event: PageTransitionEvent) {
+      if (!event.persisted) disposeSound();
+    }
+    window.addEventListener('pagehide', pageHide);
     document.addEventListener('pointerover', hover);
     document.addEventListener('visibilitychange', syncVisibility);
     document.addEventListener('click', navigate, true);
@@ -35,6 +41,7 @@ export function SoundToggle() {
       document.removeEventListener('click', navigate, true);
       document.removeEventListener('pointerover', hover);
       document.removeEventListener('visibilitychange', syncVisibility);
+      window.removeEventListener('pagehide', pageHide);
       disposeSound();
     };
   }, []);
