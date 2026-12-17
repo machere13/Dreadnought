@@ -214,7 +214,7 @@ video {
   letter-spacing: -.04em;
 }
 .benchmark dd {
-  margin: .1em 0 0 -.045em;
+  margin: .1em 0 0;
   font-size: min(12.5cqw, 140px);
   letter-spacing: -.09em;
   line-height: 1.1;
@@ -226,14 +226,54 @@ video {
   color: #aaa;
   vertical-align: .42em;
 }
-.benchmark .scale {
-  margin: .19em 0 0 .045em;
-  height: clamp(32px, 4.8cqw, 50px);
-  display: flex;
-  justify-content: space-between;
+.benchmark .roll {
+  display: grid;
+  overflow: clip;
 }
-.benchmark .scale span { width: 2px; background: #404040; }
-.benchmark .scale .filled { background: #eee; }
+.benchmark .roll > span {
+  grid-area: 1 / 1;
+  display: block;
+  align-content: center;
+}
+.benchmark .example {
+  font-size: .49em;
+  letter-spacing: -.065em;
+  line-height: 1.24;
+}
+.benchmark small {
+  color: #bcbcbc;
+  font-size: .53em;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.benchmark .roll > span:last-child { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .benchmark .roll > span {
+    animation: metric-up 10s cubic-bezier(.68, 0, .22, 1) infinite paused;
+  }
+  .benchmark .roll > span:last-child { animation-delay: -5s; }
+  .benchmark[data-playing] .roll > span { animation-play-state: running; }
+}
+@keyframes metric-up {
+  0%, 42% { transform: translateY(0); opacity: 1; }
+  50%, 51% { transform: translateY(-100%); opacity: 0; }
+  52%, 92% { transform: translateY(100%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.benchmark .scale {
+  margin: .19em 0 0;
+  height: clamp(18px, 2.2cqw, 36px);
+  border-radius: 999px;
+  background: #ffffff12;
+}
+.benchmark .scale::before {
+  content: '';
+  display: block;
+  width: var(--usage);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(105deg, #777, #ccc 56%, #fafafa);
+}
 .benchmark p {
   max-width: 90ch;
   text-wrap: balance;
@@ -244,19 +284,7 @@ video {
 }
 @container (max-width: 580px) {
   .benchmark dl { grid-template-columns: 1fr; gap: 36px; }
-  .benchmark dl > div {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    row-gap: 14px;
-  }
-  .benchmark dd { display: contents; }
-  .benchmark .value {
-    font-size: 13cqw;
-    line-height: 1;
-    letter-spacing: -.08em;
-  }
-  .benchmark .scale { grid-column: 1 / -1; margin: 0; }
+  .benchmark dd { font-size: 24cqw; }
 }
 .landing-footer {
   display: grid;

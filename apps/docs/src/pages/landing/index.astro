@@ -68,24 +68,23 @@ function exampleFor(key: string) {
 <section class="benchmark" data-depth aria-label="Экономия при генерации">
   <dl>
     {[
-      { label: 'Экономия токенов', percent: 22 },
-      { label: 'Экономия времени', percent: 50 },
-    ].map(({ label, percent }) => (
+      { label: 'Экономия токенов', percent: 22, context: 'При том же бюджете токенов', amount: '5 задач', before: 'вместо 4' },
+      { label: 'Экономия времени', percent: 50, context: 'Время генерации', amount: '30 минут', before: 'вместо часа' },
+    ].map(({ label, percent, context, amount, before }) => (
       <div>
-        <dt>{label}</dt>
+        <dt class="roll"><span>{label}</span><span>{context}</span></dt>
         <dd>
-          <span class="value">{percent}<span>%</span></span>
-          <div class="scale" aria-hidden="true">
-            {Array.from({ length: 50 }, (_, index) => (
-              <span class:list={{ filled: index * 2 < 100 - percent }}></span>
-            ))}
+          <div class="roll">
+            <span class="value">{percent}<span>%</span></span>
+            <span class="example">{amount} <small>{before}</small></span>
           </div>
+          <div class="scale" aria-hidden="true" style={{ '--usage': (100 - percent) + '%' }}></div>
         </dd>
       </div>
     ))}
   </dl>
   <p>В 12 парных запусках с Radix&nbsp;UI, shadcn/ui, MUI и Ant&nbsp;Design на генерацию формы и таблицы с фильтрами
-    ушло на 21,37% меньше токенов и на 49,39% меньше времени</p>
+    ушло на 21,37% меньше токенов и на 49,39% меньше времени. Примеры рассчитаны для задач одинаковой сложности</p>
 </section>
 </section>
 </main>
@@ -115,7 +114,13 @@ const scroll = new Lenis({
   prevent: node => node.matches('dialog, [popover], [role="listbox"], [role="menu"]'),
 });
 const stopDepth = scrollDepth();
+const benchmark = document.querySelector('.benchmark')!;
+const visibility = new IntersectionObserver(([entry]) => {
+  benchmark.toggleAttribute('data-playing', entry?.isIntersecting);
+});
+visibility.observe(benchmark);
 if (import.meta.hot) import.meta.hot.dispose(() => {
+  visibility.disconnect();
   stopDepth();
   scroll.destroy();
 });
