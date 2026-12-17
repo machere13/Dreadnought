@@ -55,6 +55,7 @@ try {
     });
     await page.goto(url, { timeout: 90000 });
     await page.locator('[data-mute]').waitFor();
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
     assert.ok(await page.locator('#screens-title').evaluate(heading =>
       heading.getAnimations().some(animation => animation.animationName === 'silver-light')) === !mobile);
     assert.ok(!requests.includes('/demo/select.mp4'));
@@ -81,6 +82,7 @@ try {
     }
     await page.locator(mobile ? '[data-mute]' : '[data-enable]').click();
     await page.locator('.intro').waitFor({ state: 'detached' });
+    await page.waitForFunction(() => getComputedStyle(document.documentElement).overflowY !== 'hidden');
     if (!mobile) assert.ok(await page.evaluate(() => window.horizonCheck));
     assert.equal(await page.evaluate(() => sessionStorage.getItem('dreadnought.landing.sound')), mobile ? 'off' : 'on');
     requests.length = 0;

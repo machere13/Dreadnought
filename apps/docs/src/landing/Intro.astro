@@ -1,4 +1,8 @@
 <style is:inline>
+  html:has(body > .intro:not([hidden])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
   .intro:not([hidden]) {
     position: fixed;
     inset: 0;
