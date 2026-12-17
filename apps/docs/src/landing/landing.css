@@ -368,8 +368,8 @@ main {
   align-items: center;
   align-content: center;
   column-gap: 4vw;
-  min-height: clamp(220px, 35svh, 440px);
-  padding: 48px var(--edge) calc(48px + env(safe-area-inset-bottom));
+  --footer-space: clamp(28px, 2.2vw, 44px);
+  padding: var(--footer-space) var(--edge) calc(var(--footer-space) + env(safe-area-inset-bottom));
   font-size: clamp(15px, 1.15vw, 21px);
 }
 .landing-footer nav {
@@ -379,6 +379,7 @@ main {
 }
 .back-top {
   justify-self: end;
+  margin-right: max(0px, 80px - var(--edge));
   display: grid;
   place-items: center;
   width: 48px;
@@ -417,12 +418,14 @@ main {
   }
   .landing-footer nav {
     grid-column: 1 / -1;
+    margin-right: 56px;
     gap: 0 4vw;
     flex-wrap: wrap;
     font-size: clamp(13px, 3.8vw, 16px);
   }
   .back-top {
     grid-area: 1 / 2;
+    margin-right: 0;
   }
 }
 @media (max-width: 900px) {
