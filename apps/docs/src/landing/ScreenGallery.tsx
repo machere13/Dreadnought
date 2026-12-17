@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { drawScreenArc } from './screenArc';
 import { Button, Icon } from '@dreadnought/ui/react';
 import { play } from './sound';
 import styles from './ScreenGallery.module.css';
@@ -16,12 +17,30 @@ const count = screens.length;
 const wrap = (index: number) => ((index % count) + count) % count;
 
 export function ScreenGallery() {
+  const canvas = useRef<HTMLCanvasElement>(null);
   const wheelTime = useRef(-Infinity);
   const drag = useRef<{ start: number; position: number; width: number } | null>(null);
   const frame = useRef(0);
   const target = useRef(0);
   const [position, setPosition] = useState(0);
   const active = wrap(Math.round(position));
+  const current = useRef(position);
+
+  function draw() {
+    if (canvas.current) drawScreenArc(canvas.current, current.current);
+  }
+
+  useLayoutEffect(() => {
+    current.current = position;
+    draw();
+  }, [position]);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas.current!);
+    draw();
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
@@ -119,23 +138,28 @@ export function ScreenGallery() {
       >
         {screens.map(([slug, title], index) => {
           const offset = wrap(index - position + count / 2) - count / 2;
-          const angle = -offset * 36;
           return (
             <figure
               key={slug}
               aria-current={index === active ? 'true' : undefined}
               style={{
-                transform: `rotateY(${angle}deg)`,
-                opacity: Math.max(0, 1 - Math.abs(offset) * 0.48),
+                visibility: index === active ? 'visible' : 'hidden',
               }}
             >
               <picture>
                 <source media="(max-width: 640px)" srcSet={`/screens/${slug}-mobile.webp`} />
-                <img src={`/screens/${slug}.webp`} alt={`Снимок экрана «${title}»`} loading="lazy" draggable={false} />
+                <img
+                  src={`/screens/${slug}.webp`}
+                  alt={`Снимок экрана «${title}»`}
+                  loading={Math.abs(offset) < 2 ? 'eager' : 'lazy'}
+                  onLoad={draw}
+                  draggable={false}
+                />
               </picture>
             </figure>
           );
         })}
+        <canvas aria-hidden="true" ref={canvas} />
       </div>
     </>
   );

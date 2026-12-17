@@ -1,4 +1,6 @@
-.heading, .controls, .controls > span {
+.heading,
+.controls,
+.controls > span {
   display: flex;
   align-items: center;
 }
@@ -29,33 +31,46 @@
   color: #fafafa;
   font-weight: 500;
   font-size: clamp(18px, 1.5vw, 30px);
-  letter-spacing: -.04em;
+  letter-spacing: -0.04em;
 }
 .rail {
   --slide: min(52vw, 84svh, 1080px);
-  --radius: calc(var(--slide) * 1.61);
+  position: relative;
   display: grid;
   place-items: center;
-  perspective: calc(var(--slide) * 1.8);
   margin-inline: calc(-1 * var(--edge));
-  padding-block: clamp(38px, 5vw, 96px);
+  margin-block: clamp(24px, 2.8vw, 58px);
+  padding-block: min(7vw, 12svh);
   overflow: clip;
   cursor: grab;
   user-select: none;
   touch-action: pan-y pinch-zoom;
 }
-.rail:active { cursor: grabbing; }
-.rail:focus-visible { outline: none; }
-.rail:focus-visible [aria-current] img {
+.rail:active {
+  cursor: grabbing;
+}
+.rail:focus-visible {
+  outline: none;
+}
+.heading:has(+ .rail:focus-visible) .controls > span {
   outline: 2px solid currentColor;
-  outline-offset: 3px;
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.rail canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rail:has(canvas[width]) figure {
+  opacity: 0;
 }
 .rail figure {
   grid-area: 1 / 1;
   width: var(--slide);
   margin: 0;
-  transform-origin: center center var(--radius);
-  backface-visibility: hidden;
   pointer-events: none;
 }
 .rail img {
@@ -77,10 +92,18 @@
     gap: 8px;
     margin-right: 4px;
   }
-  .controls strong { white-space: normal; }
-  .rail { --slide: 62vw; }
+  .controls strong {
+    white-space: normal;
+  }
+  .rail {
+    --slide: 62vw;
+  }
 }
 @media (max-width: 640px) {
-  .rail { --slide: min(67vw, 43svh); }
-  .rail img { aspect-ratio: 42 / 59; }
+  .rail {
+    --slide: min(67vw, 43svh);
+  }
+  .rail img {
+    aspect-ratio: 42 / 59;
+  }
 }
