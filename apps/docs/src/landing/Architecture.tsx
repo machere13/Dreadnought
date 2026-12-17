@@ -12,13 +12,7 @@ export function Architecture() {
 
   return (
     <div className={styles.demo}>
-      <div className={styles.heading}>
-        <h2>Три слоя<br />одной библиотеки</h2>
-        <div>
-          <a href="/components/pagination/">Документация Pagination</a>
-          <p>Выберите страницу и проследите, как связаны логика, поведение и оформление компонента</p>
-        </div>
-      </div>
+      <h2 className={styles.heading}>Три слоя<br />Pagination</h2>
       <div className={styles.row}>
         <h3>UI</h3>
         <p>Готовые компоненты используют тему библиотеки. В Pagination она задаёт вид кнопок и выделение текущей страницы</p>
