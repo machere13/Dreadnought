@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { drawScreenArc } from './screenArc';
+import { waitForArcFrame } from './arcRenderer';
 import { reportGalleryReady } from './galleryReady';
 import { play } from './sound';
 import styles from './ScreenGallery.module.css';
@@ -45,7 +46,9 @@ export function ScreenGallery() {
   }
 
   useEffect(() => {
-    const observer = new ResizeObserver(draw);
+    let ready = false;
+    const redraw = () => { if (ready) draw(); };
+    const observer = new ResizeObserver(redraw);
     const surface = canvas.current!;
     observer.observe(surface);
     const images = surface.parentElement!.querySelectorAll('img');
@@ -58,18 +61,23 @@ export function ScreenGallery() {
     for (const image of images) {
       image.addEventListener('error', checkImages);
       image.addEventListener('load', checkImages);
+      image.addEventListener('load', redraw);
     }
-    void Promise.allSettled(Array.from(images, image => image.decode())).then(() => {
+    void Promise.allSettled(Array.from(images, image => image.decode())).then(async () => {
       if (canvas.current !== surface) return;
+      ready = true;
       draw();
+      await waitForArcFrame(surface);
+      if (canvas.current !== surface) return;
       reportGalleryReady(checkImages());
     });
-    draw();
     return () => {
+      ready = false;
       observer.disconnect();
       for (const image of images) {
         image.removeEventListener('error', checkImages);
         image.removeEventListener('load', checkImages);
+        image.removeEventListener('load', redraw);
       }
     };
   }, []);
@@ -171,7 +179,6 @@ export function ScreenGallery() {
                   src={`/screens/${slug}.webp`}
                   alt={`Снимок экрана «${title}»`}
                   loading="eager"
-                  onLoad={draw}
                   draggable={false}
                 />
               </picture>

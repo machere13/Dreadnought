@@ -35,6 +35,26 @@ void main() {
   color = vec4(mix(rgb, vec3(0.38), border) * alpha, alpha);
 }`;
 
+const contexts = new WeakMap<HTMLCanvasElement, WebGL2RenderingContext>();
+
+// Wait only for the first frame, without blocking the browser's main thread.
+export async function waitForArcFrame(canvas: HTMLCanvasElement) {
+  const gl = contexts.get(canvas);
+  if (!gl) return;
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!fence) return;
+  gl.flush();
+  const deadline = performance.now() + 1000;
+  try {
+    while (canvas.isConnected && performance.now() < deadline &&
+      gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+      await new Promise(requestAnimationFrame);
+    }
+  } finally {
+    gl.deleteSync(fence);
+  }
+}
+
 export function createArcRenderer(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
   if (!gl) return null;
@@ -56,6 +76,7 @@ export function createArcRenderer(canvas: HTMLCanvasElement) {
     return () => canvas.removeAttribute('width');
   }
   gl.useProgram(program);
+  contexts.set(canvas, gl);
   const viewport = gl.getUniformLocation(program, 'viewport');
   const slide = gl.getUniformLocation(program, 'slide');
   const pixelRatio = gl.getUniformLocation(program, 'pixelRatio');
@@ -73,7 +94,11 @@ export function createArcRenderer(canvas: HTMLCanvasElement) {
     gl.uniform2f(viewport, canvas.width, canvas.height);
     gl.uniform2f(slide, width, height);
     gl.uniform1f(pixelRatio, ratio);
-    const reach = 0.5 + canvas.width / (2 * width);
+    // Each draw uses a full-screen triangle. Only shade pixels inside this card's
+    // horizontal extent, including the antialiased edge.
+    const pitch = width + Math.max(12 * ratio, width * .035);
+    const reach = (canvas.width + width + 2) / (2 * pitch);
+    gl.enable(gl.SCISSOR_TEST);
     for (let i = Math.ceil(position - reach); i <= position + reach; i++) {
       const img = images[((i % images.length) + images.length) % images.length];
       if (!img.complete || !img.naturalWidth) continue;
@@ -89,7 +114,12 @@ export function createArcRenderer(canvas: HTMLCanvasElement) {
         textures.set(img, { url: img.currentSrc, texture });
       }
       gl.uniform1f(offset, i - position);
+      const center = canvas.width / 2 + (i - position) * pitch;
+      const left = Math.floor(center - width / 2 - 1);
+      const right = Math.ceil(center + width / 2 + 1);
+      gl.scissor(left, 0, right - left, canvas.height);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    gl.disable(gl.SCISSOR_TEST);
   };
 }
