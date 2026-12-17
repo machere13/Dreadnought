@@ -88,6 +88,18 @@ try {
     await page.locator('figure[aria-current] img[alt*="Файловый"]').waitFor();
     for (const id of ['layers', 'customization', 'ai']) {
       await page.locator('#' + id).evaluate(el => el.scrollIntoView({ block: 'center' }));
+      if (id === 'customization') {
+        const overflow = await page.locator('#customization [data-slot="scroll-container"]').evaluate(async el => {
+          let vertical = 0;
+          const start = performance.now();
+          do {
+            await new Promise(requestAnimationFrame);
+            vertical = Math.max(vertical, el.scrollHeight - el.clientHeight);
+          } while (performance.now() - start < 1200);
+          return { vertical, horizontal: el.scrollWidth > el.clientWidth };
+        });
+        assert.deepEqual(overflow, { vertical: 0, horizontal: mobile });
+      }
       await page.locator('#' + id + ' astro-island:not([ssr])').waitFor({ state: 'attached' });
     }
     await page.getByRole('tab', { name: 'Уведомления' }).click();

@@ -5,7 +5,7 @@ const targets = [
   '.chapter > .rule',
   '#layers h2, #layers h3, #layers p, #layers h3 ~ div',
   '#theme-title, #theme-title ~ *, #customization [data-ui="crud-view"] h3',
-  '#customization [data-slot="toolbar"], #customization table tr',
+  '#customization [data-slot="toolbar"], #customization [data-slot="table-container"]',
   '#ai .split h2, #ai .split p, #ai .split a, #ai [role="tablist"]',
   '.benchmark .roll',
 ].join(',');
@@ -33,8 +33,9 @@ export function textReveal() {
     if (intro?.isConnected && !intro.hasAttribute('data-chosen')) return;
     opening.disconnect();
     for (const node of document.querySelectorAll(targets)) {
+      const offset = node.matches('[data-slot="table-container"]') ? '28px' : '90%';
       const animation = node.animate([
-        { translate: '0 90%', clipPath: 'inset(0 -5% 90%)', opacity: 0 },
+        { translate: '0 ' + offset, clipPath: 'inset(0 -5% 90%)', opacity: 0 },
         { translate: '0 0%', clipPath: 'inset(0 -5% 0%)', opacity: 1 },
       ], { duration: 760, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
       animation.pause();

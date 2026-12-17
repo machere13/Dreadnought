@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { Button, CrudView } from '@dreadnought/ui/react';
 import styles from './Customization.module.css';
 
@@ -16,7 +16,7 @@ const projects = [
   { id: '5', name: 'Поиск по документации', team: 'Платформа', owner: 'Анна Орлова', status: 'Готово' },
 ];
 
-function Projects() {
+const Projects = memo(function Projects() {
   return (
     <CrudView
       title="Проекты"
@@ -39,30 +39,50 @@ function Projects() {
       })}
     />
   );
-}
+});
 
 export function Customization() {
   const [theme, setTheme] = useState(themes[0]!);
+  const workspace = useRef<HTMLDivElement>(null);
+  const previousHeight = useRef(0);
+
+  function choose(item: typeof theme) {
+    if (item === theme) return;
+    previousHeight.current = workspace.current?.getBoundingClientRect().height ?? 0;
+    setTheme(item);
+  }
+
+  useLayoutEffect(() => {
+    const node = workspace.current;
+    if (!node || !previousHeight.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Let the browser lay out the new density once, then interpolate on the compositor.
+    const ratio = previousHeight.current / node.offsetHeight;
+    if (!Number.isFinite(ratio) || ratio === 1) return;
+    const animation = node.animate(
+      [{ scale: '1 ' + ratio }, { scale: '1 1' }],
+      { duration: 360, easing: 'cubic-bezier(.22, 1, .36, 1)' },
+    );
+    return () => animation.cancel();
+  }, [theme]);
 
   return (
     <div className={styles.frame} data-theme={theme.id}>
       <div className={styles.copy} data-depth="">
         <h2 id="theme-title">Настройка оформления</h2>
-        <p>Дизайн-токены управляют цветами, формой кнопок и плотностью таблицы</p>
         <div className={styles.choices} role="group" aria-label="Тема интерфейса">
           {themes.map(item => (
             <Button
               key={item.id}
               aria-pressed={theme === item}
               variant={theme === item ? 'primary' : 'ghosted'}
-              onClick={() => setTheme(item)}
+              onClick={() => choose(item)}
             >
               {item.name}
             </Button>
           ))}
         </div>
       </div>
-      <div className={styles.workspace} data-depth="" data-dreadnought-surface={theme.id === 'paper' ? 'light' : undefined}>
+      <div ref={workspace} className={styles.workspace} data-depth="" data-dreadnought-surface={theme.id === 'paper' ? 'light' : undefined}>
         <Projects />
       </div>
     </div>
