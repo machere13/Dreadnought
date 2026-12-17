@@ -98,11 +98,20 @@ body::after {
   opacity: .65;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body::before { animation: graphite-light 9s ease-in-out infinite alternate; }
+  body::before {
+    --tilt: min(6deg, atan2(6svh, 50vw));
+    animation: graphite-light 5.5s cubic-bezier(.42, 0, .58, 1) infinite alternate;
+  }
 }
 @keyframes graphite-light {
-  from { transform: translate3d(-9vw, 9svh, 0) scale(1.02); opacity: .65; }
-  to { transform: translate3d(9vw, -9svh, 0) scale(1.12); opacity: 1; }
+  from {
+    transform: translate3d(-14vw, 15svh, 0) skewY(calc(-1 * var(--tilt))) scale(1.1, 1.24);
+    opacity: .72;
+  }
+  to {
+    transform: translate3d(14vw, -10svh, 0) skewY(var(--tilt)) scale(1.22, 1.14);
+    opacity: 1;
+  }
 }
 .landing-header {
   position: sticky;
