@@ -1,13 +1,24 @@
-html:has(.player[data-mode='open']) { overflow: hidden; }
+html:has(.player[data-mode='open']) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
 .player {
   position: fixed;
   inset: 0;
+  width: 100vw;
   z-index: 20;
   container-type: inline-size;
   pointer-events: none;
   display: grid;
   place-items: center;
-  transition: background-color 450ms;
+}
+.player::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #101010;
+  opacity: 0;
+  transition: opacity 450ms;
 }
 .player video {
   display: block;
@@ -17,26 +28,26 @@ html:has(.player[data-mode='open']) { overflow: hidden; }
   object-fit: cover;
   transform: translate(calc(var(--x) - 50cqw), calc(var(--y) - 50dvh)) scale(var(--scale));
   background: #101010;
-  transition: opacity 180ms, transform 550ms cubic-bezier(.22,.8,.2,1), clip-path 550ms;
-  clip-path: inset(0 round 3%);
+  transition: opacity 180ms, transform 550ms cubic-bezier(.22,.8,.2,1);
+  border-radius: 3%;
 }
 .player[data-mode='idle'] video { opacity: 0; }
-.player[data-mode='preview'] video { transition: opacity 180ms; }
+.player[data-mode='preview'] video { transition: opacity 180ms; will-change: transform; }
 .player[data-mode='open'] {
   pointer-events: auto;
-  background-color: #101010;
 }
+.player[data-mode='open']::before { opacity: 1; }
 .player[data-mode='open'] video {
   transform: translate(0,0) scale(1);
-  clip-path: inset(0 round 0);
-  transition-duration: 180ms, 720ms, 720ms;
+  border-radius: 0;
+  transition-duration: 180ms, 720ms;
 }
 @starting-style {
   .player[data-mode='preview'] video { opacity: 0; }
   .player[data-mode='open'] video {
     transform: translate(calc(var(--x) - 50cqw), calc(var(--y) - 50dvh)) scale(.02);
   }
-  .player[data-mode='open'] { background-color: transparent; }
+  .player[data-mode='open']::before { opacity: 0; }
 }
 .player button {
   width: 44px;
@@ -95,5 +106,5 @@ html:has(.player[data-mode='open']) { overflow: hidden; }
 .player p { position: relative; }
 @keyframes appear { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
-  .player, .player video, .player .close, .controls { animation: none; transition: none; }
+  .player::before, .player video, .player .close, .controls { animation: none; transition: none; }
 }

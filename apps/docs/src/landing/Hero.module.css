@@ -88,8 +88,8 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   .art i {
     animation: drift 10s ease-in-out infinite alternate;
   }
-  body:has(:global(.intro:not([hidden]))) .art i,
-  body:has(:global(.intro:not([hidden]))) .art::before {
+  body:has(> :global(.intro:not([hidden])), > [data-film-open]) .art i,
+  body:has(> :global(.intro:not([hidden])), > [data-film-open]) .art::before {
     animation-play-state: paused;
   }
   .art i:first-child {

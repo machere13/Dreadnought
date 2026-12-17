@@ -70,10 +70,20 @@ export function Film() {
     const film = video.current;
     if (!film) return;
     if (!open) return;
-    void film.play().catch(() => setPaused(true));
     const background = document.querySelectorAll<HTMLElement>('body > :is(header,main,footer,astro-island):not([inert])');
     background.forEach(node => node.inert = true);
     close.current?.focus({ preventScroll: true });
+    // Load in parallel, but keep the poster still until the preview fills the screen.
+    let pending = true;
+    const cancelStart = () => { pending = false; };
+    film.addEventListener('play', cancelStart, { once: true });
+    const expansion = film.getAnimations().find(animation =>
+      'transitionProperty' in animation && animation.transitionProperty === 'transform');
+    function start() {
+      if (pending) void film!.play().catch(() => setPaused(true));
+    }
+    if (expansion) void expansion.finished.then(start, start);
+    else start();
     function key(event: KeyboardEvent) {
       if (event.key === 'Escape') dismiss();
       if (event.target instanceof HTMLInputElement) return;
@@ -88,6 +98,8 @@ export function Film() {
     }
     document.addEventListener('keydown', key);
     return () => {
+      cancelStart();
+      film.removeEventListener('play', cancelStart);
       film.pause();
       film.load();
       document.removeEventListener('keydown', key);
@@ -108,8 +120,8 @@ export function Film() {
       Демо <small>0:46</small>
     </Button>
     {loaded && createPortal(
-      <div className={styles.player} data-mode={mode} aria-hidden={!open} data-lenis-prevent="">
-        <video ref={video} muted playsInline poster="/demo/select-preview.webp" src={open ? '/demo/select.mp4' : undefined}
+      <div className={styles.player} data-mode={mode} data-film-open={open || undefined} aria-hidden={!open} data-lenis-prevent="">
+        <video ref={video} muted playsInline preload="auto" poster="/demo/select-preview.webp" src={open ? '/demo/select.mp4' : undefined}
           aria-label="Поиск Select, перенос кода и изменение доступности участника"
           onClick={toggle} onError={() => setFailed(true)}
           onLoadedMetadata={e => setDuration(e.currentTarget.duration)}
