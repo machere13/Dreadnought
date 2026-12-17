@@ -23,6 +23,15 @@ export function LandingHeader() {
     let target = 0;
     let pivot = window.scrollY;
     let hidden = false;
+    let idle: number | undefined;
+    const screens = document.getElementById('screens');
+
+    function setHidden(value: boolean) {
+      if (hidden === value) return;
+      hidden = value;
+      pivot = window.scrollY;
+      element.toggleAttribute('data-hidden', value);
+    }
 
     function tick(time: number) {
       const elapsed = Math.min(64, time - previous);
@@ -35,12 +44,14 @@ export function LandingHeader() {
 
     function update() {
       const y = Math.max(0, window.scrollY);
-      pivot = hidden ? Math.max(pivot, y) : Math.min(pivot, y);
-      const hide = y > 220 && (hidden ? pivot - y < 8 : y - pivot > 24);
-      if (hide !== hidden) {
-        hidden = hide;
-        pivot = y;
-        element.toggleAttribute('data-hidden', hide);
+      clearTimeout(idle);
+      if (!screens || screens.getBoundingClientRect().top > 0) {
+        setHidden(false);
+        pivot = 0;
+      } else {
+        pivot = hidden ? Math.max(pivot, y) : Math.min(pivot, y);
+        setHidden(hidden ? pivot - y < 8 : y - pivot > 24);
+        if (!hidden) idle = window.setTimeout(() => setHidden(true), 1500);
       }
       const position = Math.min(1, y / 220);
       const next = reduced.matches ? Number(position > 0.25) : position * position * (3 - 2 * position);
@@ -55,9 +66,12 @@ export function LandingHeader() {
 
     update();
     window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
     reduced.addEventListener('change', update);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(idle);
+      window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update);
       reduced.removeEventListener('change', update);
     };
