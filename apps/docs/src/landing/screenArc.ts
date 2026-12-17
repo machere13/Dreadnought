@@ -26,41 +26,27 @@ export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
     return (rows - base * ratio - depth * scale) / 2;
   };
 
-  // Sample the continuous arc in viewport coordinates, independent of slide boundaries.
-  for (let x = 0; x < columns; x++) {
-    const offset = (x + 0.5 - center) / (pitch * ratio);
-    const nearest = Math.round(position + offset);
-    const u = (position + offset - nearest) * (pitch / slide) + 0.5;
-    if (u < 0 || u >= 1) continue;
-    const img = images[((nearest % images.length) + images.length) % images.length];
-    if (!img.complete || !img.naturalWidth) continue;
-    const y = top(x + 0.5);
-    const sample = img.naturalWidth / (slide * ratio);
-    ctx.globalAlpha = 1 - 0.55 * ((x - center) / center) ** 2;
-    ctx.drawImage(
-      img,
-      Math.max(0, u * img.naturalWidth - sample / 2),
-      0,
-      sample,
-      img.naturalHeight,
-      x,
-      y,
-      1,
-      rows - y * 2,
-    );
-  }
-  ctx.globalAlpha = 1;
   ctx.strokeStyle = '#ffffff38';
   ctx.lineWidth = ratio;
   const step = pitch * ratio;
   const half = (slide * ratio) / 2;
   const first = Math.ceil(position - (center + half) / step);
-  for (let mid = center + (first - position) * step; mid < columns + half; mid += step) {
+  for (let index = first; index < position + (center + half) / step; index++) {
+    const mid = center + (index - position) * step;
     const left = mid - half;
     const right = mid + half;
-    if (right < 0 || left > columns) continue;
+    const img = images[((index % images.length) + images.length) % images.length];
+    if (!img.complete || !img.naturalWidth) continue;
     const start = Math.max(0, left);
     const end = Math.min(columns, right);
+    const sample = img.naturalWidth / (2 * half);
+    ctx.globalAlpha = 1 - 0.38 * Math.min(1, Math.abs(index - position));
+    for (let x = Math.round(start); x < Math.round(end); x++) {
+      const y = top(x + 0.5);
+      const source = Math.max(0, Math.min(img.naturalWidth - sample, (x - left) * sample));
+      ctx.drawImage(img, source, 0, sample, img.naturalHeight, x, y, 1, rows - y * 2);
+    }
+    ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.moveTo(start, top(start));
     for (let x = start; x < end; x += 4) ctx.lineTo(x, top(x));
@@ -68,7 +54,7 @@ export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
     if (right > columns) ctx.moveTo(end, rows - top(end));
     for (let x = end; x > start; x -= 4) ctx.lineTo(x, rows - top(x));
     ctx.lineTo(start, rows - top(start));
-    if (left >= 0) ctx.closePath();
+    if (left >= 0) ctx.lineTo(start, top(start));
     ctx.stroke();
   }
 }
