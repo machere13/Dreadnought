@@ -45,6 +45,9 @@
   a[href]:not([aria-disabled='true']) {
     cursor: url('/brand/cursor-right.svg') 15 15, pointer;
   }
+  a.back-top[href] {
+    cursor: url('/brand/cursor-up.svg') 15 15, pointer;
+  }
   a[href][data-external]:not([aria-disabled='true']) {
     cursor: url('/brand/cursor-action.svg') 15 15, pointer;
   }
