@@ -24,11 +24,15 @@
   width: 152%;
   height: 100vw;
 }
+.art [data-horizon] > * {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-7deg);
+}
 .art i {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  transform: rotate(-7deg);
   background: var(--horizon-surface);
   box-shadow:
     0 -1px 1px #fffe,
@@ -36,17 +40,17 @@
     0 -9px 36px #fff5,
     0 -4vw 10vw #fff3;
 }
-.art i:first-child {
+.art [data-horizon] > i:first-child {
   translate: 0 -3vw;
   opacity: 0.26;
   background: transparent;
   box-shadow: 0 -1px 1px #fff9, 0 -1vw 5vw #fff4;
 }
-.art i:nth-child(2) {
+.art [data-surface] i:first-child {
   translate: 0 -.65vw;
   opacity: 0.5;
 }
-.art i:nth-child(3) {
+.art [data-surface] i:nth-child(2) {
   z-index: 1;
   background: transparent;
   box-shadow: 0 -1px 1px white, 0 -0.5vw 1.8vw white, 0 -2vw 6vw #fffb, 0 -4vw 14vw #fff6;
@@ -55,13 +59,13 @@
   opacity: 0.58;
   transition: opacity 1.6s ease;
 }
-body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
+body:has([data-sound-toggle][aria-pressed='true']) .art [data-surface] i:nth-child(2) {
   opacity: 1;
 }
-.art [data-surface] {
+.art [data-surface] i:last-child {
   box-shadow: 0 -1px 1px #fff, inset 0 5px 16px #fff2, inset 0 2vw 5vw #ffffff08;
 }
-.art i:last-child {
+.art [data-horizon] > i:last-child {
   translate: 0 1vw;
   background: transparent;
   box-shadow: 0 -1px 1px #ffffff38;
@@ -88,17 +92,17 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
     background: radial-gradient(ellipse closest-side, #ffffff52, transparent);
     animation: horizon-light 6s ease-in-out infinite alternate;
   }
-  .art i {
+  .art [data-horizon] > * {
     animation: drift 10s ease-in-out infinite alternate;
   }
-  body:has(> :global(.intro:not([hidden])), > [data-film-open]) .art i,
+  body:has(> :global(.intro:not([hidden])), > [data-film-open]) .art [data-horizon] > *,
   body:has(> :global(.intro:not([hidden])), > [data-film-open]) .art::before {
     animation-play-state: paused;
   }
-  .art i:first-child {
+  .art [data-horizon] > i:first-child {
     animation-delay: -5s;
   }
-  .art i:last-child {
+  .art [data-horizon] > i:last-child {
     animation-delay: -3s;
   }
 }

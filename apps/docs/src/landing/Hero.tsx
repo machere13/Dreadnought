@@ -17,9 +17,11 @@ export function Hero() {
       <div className={styles.art} aria-hidden="true">
         <div data-horizon="">
           <i />
-          <i />
-          <i />
-          <i data-surface="" />
+          <div data-surface="">
+            <i />
+            <i />
+            <i />
+          </div>
           <i />
         </div>
       </div>
