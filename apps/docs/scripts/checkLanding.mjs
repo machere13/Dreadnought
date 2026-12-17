@@ -65,19 +65,18 @@ try {
     }
     if (!mobile) {
       await page.evaluate(() => {
-        const horizon = document.querySelector('[data-horizon]');
-        const width = parseFloat(getComputedStyle(horizon).width);
+        const intro = document.querySelector('.intro');
         const observer = new MutationObserver(() => {
-          if (!horizon.querySelector('.iris')) return;
           observer.disconnect();
-          const motion = horizon.getAnimations().find(a => a.effect.getKeyframes().some(k => k.width));
-          const start = motion?.effect.getKeyframes()[0];
-          if (!start) return;
-          const matrix = new DOMMatrix(start.transform);
-          window.horizonCheck = parseFloat(start.width) < width &&
-            Math.abs(Math.hypot(matrix.a, matrix.b) - 1) < .001;
+          const loader = intro.querySelector('.iris').getBoundingClientRect();
+          const horizon = document.querySelector('[data-horizon]');
+          const surface = horizon.querySelector('[data-surface]').getBoundingClientRect();
+          const aligned = ['left', 'top', 'width', 'height'].every(key =>
+            Math.abs(loader[key] - surface[key]) < 1);
+          window.horizonCheck = aligned && horizon.getAnimations().some(animation =>
+            animation.effect.getKeyframes().every(frame => frame.transform && !frame.width && !frame.height));
         });
-        observer.observe(horizon, { childList: true });
+        observer.observe(intro, { attributes: true, attributeFilter: ['data-opening'] });
       });
     }
     await page.locator(mobile ? '[data-mute]' : '[data-enable]').click();

@@ -96,22 +96,15 @@
     background: var(--horizon-texture), var(--horizon-sky);
     opacity: 1;
   }
-  .intro[data-opening]::before { display: none; }
-  .intro-sky {
-    position: absolute;
-    inset: 0;
-    background: var(--horizon-texture), var(--horizon-sky);
+  .intro[data-opening] .corona { animation-play-state: paused; }
+  @media (prefers-reduced-motion: no-preference) {
+    .intro:not([hidden]) { will-change: opacity; }
+    .intro .iris { will-change: transform; }
   }
   body:has(.intro[data-opening]) [data-sound-toggle] {
     animation: sound-arrive 420ms ease 820ms backwards;
   }
   @keyframes sound-arrive { from { opacity: 0; } }
-  [data-horizon] > .iris {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-  }
   .iris .disc, .iris .corona, .iris .rim {
     position: absolute;
     inset: 0;
@@ -227,14 +220,13 @@
     }, { signal });
     // Hard deadline even when a chunk fails or resources keep trickling in.
     const timeout = setTimeout(dismiss, 8000);
-    const transition = [];
+    let motion;
     const iris = intro.querySelector('.iris');
     function dismiss() {
       clearTimeout(timeout);
       for (const element of background) element.inert = false;
       listeners.abort();
-      for (const animation of transition) animation.cancel();
-      iris.remove();
+      motion?.cancel();
       intro.remove();
     }
     intro.addEventListener('wheel', event => {
@@ -285,59 +277,36 @@
       window.addEventListener('scroll', () => {
         if (window.scrollY > 1) dismiss();
       }, { signal: listeners.signal });
-      // Grow the hero's actual horizon from the loader bounds. The endpoint
-      // is its underlying responsive CSS, including the paused drift angle.
+      // Map the whole scene onto the loader in one transform. The glow,
+      // contour and reflections stay registered at their native resolution.
       const bounds = iris.getBoundingClientRect();
-      const art = horizon.parentElement;
-      const frame = art.getBoundingClientRect();
-      const style = getComputedStyle(iris);
-      const width = parseFloat(style.width);
-      const height = parseFloat(style.height);
-      const cx = bounds.left + bounds.width / 2 - frame.left;
-      const cy = bounds.top + bounds.height / 2 - frame.top;
-      const start = {
-        offset: 0,
-        left: (cx - width / 2) + 'px',
-        top: (cy - height / 2) + 'px',
-        width: style.width,
-        height: style.height,
-        transform: style.transform,
-      };
-      // Keep the large blurred shadows at final resolution on the compositor.
-      const halos = [...art.children].filter(layer => layer !== horizon).map(layer => {
-        const box = getComputedStyle(layer);
-        const w = parseFloat(box.width);
-        const h = parseFloat(box.height);
-        const transform = new DOMMatrix()
-          .translate(cx - parseFloat(box.left) - w / 2, cy - parseFloat(box.top) - h / 2)
-          .multiply(new DOMMatrix(start.transform))
-          .scale(width / w, height / h);
-        return { layer, transform: transform.toString() };
-      });
-      const light = iris.querySelector('.corona');
-      light.style.setProperty('--intro-angle', getComputedStyle(light).getPropertyValue('--intro-angle'));
+      const target = horizon.getBoundingClientRect();
+      const source = getComputedStyle(iris);
+      const tilt = new DOMMatrix(source.transform);
+      const angle = Math.atan2(tilt.b, tilt.a);
+      const rotation = new DOMMatrix(getComputedStyle(horizon.querySelector('[data-surface]')).transform);
+      const rest = Math.atan2(rotation.b, rotation.a);
+      const dx = bounds.left + bounds.width / 2 - target.left - target.width / 2;
+      const dy = bounds.top + bounds.height / 2 - target.top - target.height / 2;
+      const sx = parseFloat(source.width) / target.width;
+      const sy = parseFloat(source.height) / target.height;
+      const pose = (x, y, a, w, h) =>
+        'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'rad) scale(' + w + ',' + h + ')';
+      // Undo the surface rotation before scaling along the ellipse's axes.
+      const align = ' rotate(' + -rest + 'rad)';
       intro.dataset.opening = '';
-      horizon.append(iris);
-
       const timing = { duration, easing: 'cubic-bezier(.52,0,.18,1)' };
-      const motion = horizon.animate([start, {}], timing);
-      transition.push(motion);
-      for (const { layer, transform } of halos) {
-        transition.push(layer.animate([{ transform }, {}], timing));
-        transition.push(layer.animate([{ opacity: 0 }, {}], {
-          delay: 780, duration: 740, easing: 'ease-in-out', fill: 'backwards',
-        }));
-      }
-      // Fade the original sky and surface together, keeping the grain at 1:1.
-      const sky = document.createElement('div');
-      sky.className = 'intro-sky';
-      art.prepend(sky);
-      signal.addEventListener('abort', () => sky.remove(), { once: true });
-      for (const surface of [sky, iris]) {
-        surface.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 840, easing: 'ease-in-out', fill: 'forwards',
-        });
-      }
+      motion = horizon.animate([
+        { transform: pose(dx, dy, angle, sx, sy) + align },
+        { transform: pose(0, 0, rest, 1, 1) + align },
+      ], timing);
+      iris.animate([
+        { transform: pose(0, 0, angle, 1, 1) },
+        { transform: pose(-dx, -dy, rest, 1 / sx, 1 / sy) },
+      ], timing);
+      intro.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 470, easing: 'ease-in-out', fill: 'forwards',
+      });
       intro.querySelector('svg').animate([
         { transform: 'scale(1)', opacity: 1 },
         { transform: 'scale(.72)', opacity: 0 },

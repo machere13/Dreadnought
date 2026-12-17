@@ -18,12 +18,16 @@
   background: var(--horizon-sky);
   mask-image: linear-gradient(black 88%, transparent);
 }
-.art i {
+.art [data-horizon] {
   position: absolute;
   top: 72%;
   left: -26%;
   width: 152%;
   height: 100vw;
+}
+.art i {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   transform: rotate(-7deg);
   background: var(--horizon-surface);
@@ -34,13 +38,13 @@
     0 -4vw 10vw #fff3;
 }
 .art i:first-child {
-  top: calc(72% - 3vw);
+  translate: 0 -3vw;
   opacity: 0.26;
   background: transparent;
   box-shadow: 0 -1px 1px #fff9, 0 -1vw 5vw #fff4;
 }
 .art i:nth-child(2) {
-  top: calc(72% - 0.65vw);
+  translate: 0 -.65vw;
   opacity: 0.5;
 }
 .art i:nth-child(3) {
@@ -55,11 +59,11 @@
 body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   opacity: 1;
 }
-.art [data-horizon] {
+.art [data-surface] {
   box-shadow: 0 -1px 1px #fff, inset 0 5px 16px #fff2, inset 0 2vw 5vw #ffffff08;
 }
 .art i:last-child {
-  top: calc(72% + 1vw);
+  translate: 0 1vw;
   background: transparent;
   box-shadow: 0 -1px 1px #ffffff38;
 }
@@ -70,13 +74,10 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   inset: 0;
   background: var(--horizon-texture);
 }
-.art:has([data-horizon] > :global(.iris))::after {
-  animation: texture-in 840ms ease-in-out;
-}
-@keyframes texture-in {
-  from { opacity: 0; }
-}
 @media (prefers-reduced-motion: no-preference) {
+  body:has(:global(.intro:not([hidden]))) .art [data-horizon] {
+    will-change: transform;
+  }
   .art::before {
     content: '';
     position: absolute;
@@ -106,7 +107,7 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   to { transform: translateY(3svh) rotate(-2deg); }
 }
 @media (max-aspect-ratio: 1/1) {
-  .art i { height: 160vw; }
+  .art [data-horizon] { height: 160vw; }
 }
 @media (max-height: 580px) {
   .art { bottom: -10%; }

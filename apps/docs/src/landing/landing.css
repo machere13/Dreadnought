@@ -100,6 +100,13 @@ body::after {
   opacity: .65;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* The intro and hero cover the animated background of the lower sections. */
+  body:has(.intro:not([hidden]))::before,
+  body:has(.intro:not([hidden])) .arc-light,
+  body:has(.intro:not([hidden])) .arc-light::before,
+  body:has(.intro:not([hidden])) .arc-light::after {
+    animation-play-state: paused;
+  }
   body::before, .arc-light {
     transform-origin: 30% 29%;
     animation: arc-drift 29s ease-in-out infinite;

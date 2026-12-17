@@ -15,11 +15,13 @@ export function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="product-name">
       <div className={styles.art} aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i data-horizon="" />
-        <i />
+        <div data-horizon="">
+          <i />
+          <i />
+          <i />
+          <i data-surface="" />
+          <i />
+        </div>
       </div>
       <div className={styles.center} data-depth="">
         <h1 id="product-name">Dreadnought</h1>
