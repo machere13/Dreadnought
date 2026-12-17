@@ -17,6 +17,7 @@ function Overview() {
       <div className={styles.overviewActions}>
         <Button href="/getting-started/" className={styles.overviewAction}>Начать работу</Button>
         <Button href="/components/button/" variant="secondary" className={styles.overviewAction}>Посмотреть Button</Button>
+        <Button href="/landing/" variant="ghosted" className={styles.overviewAction}>О библиотеке</Button>
       </div>
     </section>
   </article>;

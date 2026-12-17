@@ -15,6 +15,14 @@ import { Customization } from '../../landing/Customization';
 import { CatalogExamples } from '../../landing/CatalogExamples';
 import { getCatalogDoc } from '../../data/catalog/getCatalogDoc';
 
+const title = 'Dreadnought — библиотека UI-компонентов для разработчиков и LLM';
+const description = 'Собирайте интерфейсы из готовых компонентов, меняйте оформление через дизайн-токены и подключайте документацию к ИИ-агентам через MCP.';
+const canonical = Astro.site && new URL('/landing/', Astro.site);
+const preview = '/brand/landing-share.jpg';
+const image = Astro.site ? new URL(preview, Astro.site).href : preview;
+const savings = { tokens: 21.37, time: 49.39 };
+const percentText = (value: number) => value.toLocaleString('ru-RU') + '%';
+
 function exampleFor(key: string) {
   const code = getCatalogDoc(key).readyCode;
   if (!code) throw new Error(`Missing UI example for ${key}`);
@@ -29,8 +37,23 @@ function exampleFor(key: string) {
   <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />
 ))}
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Dreadnought — библиотека компонентов с машиночитаемой документацией для генерации интерфейсов с LLM." />
-<title>Dreadnought — библиотека интерфейсных компонентов</title>
+<meta name="description" content={description} />
+<title>{title}</title>
+<link rel="canonical" href={canonical ?? '/landing/'} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:site_name" content="Dreadnought" />
+{canonical && <meta property="og:url" content={canonical} />}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
 <link rel="icon" href="/brand/dreadnought-mark-light.svg" />
 </head>
 <body id="top">
@@ -68,8 +91,8 @@ function exampleFor(key: string) {
 <section class="benchmark" data-depth aria-label="Экономия при генерации">
   <dl>
     {[
-      { label: 'Экономия токенов', percent: 22, context: 'При том же бюджете токенов', amount: '5 задач', before: 'вместо 4' },
-      { label: 'Экономия времени', percent: 50, context: 'Время генерации', amount: '30 минут', before: 'вместо часа' },
+      { label: 'Экономия токенов', percent: Math.round(savings.tokens), context: 'При том же бюджете токенов', amount: '5 задач', before: 'вместо 4' },
+      { label: 'Экономия времени', percent: Math.round(savings.time), context: 'Время генерации', amount: '30 минут', before: 'вместо часа' },
     ].map(({ label, percent, context, amount, before }) => (
       <div>
         <dt class="roll"><span>{label}</span><span>{context}</span></dt>
@@ -84,7 +107,7 @@ function exampleFor(key: string) {
     ))}
   </dl>
   <p>В 12 парных запусках с Radix&nbsp;UI, shadcn/ui, MUI и Ant&nbsp;Design на генерацию формы и таблицы с фильтрами
-    ушло на 21,37% меньше токенов и на 49,39% меньше времени. Примеры рассчитаны для задач одинаковой сложности</p>
+    ушло на {percentText(savings.tokens)} меньше токенов и на {percentText(savings.time)} меньше времени. Примеры рассчитаны для задач одинаковой сложности</p>
 </section>
 </section>
 </main>

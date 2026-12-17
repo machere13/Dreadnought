@@ -14,6 +14,7 @@ type GridOptions<T extends object> = Omit<
 > & { searchBy?: DataGridAdapterProps<T>['searchBy'] };
 export type CrudViewAdapterProps<T extends object> = UseCrudViewOptions<T> & {
   title: string;
+  headingLevel?: 2 | 3;
   grid?: GridOptions<T>;
   columns?: readonly TableColumn<T>[];
   getLabel?: (row: T) => string;
@@ -32,6 +33,7 @@ export type CrudViewAdapterProps<T extends object> = UseCrudViewOptions<T> & {
 };
 
 export function CrudViewAdapter<T extends object>(props: CrudViewAdapterProps<T>) {
+  const Heading = props.headingLevel === 3 ? 'h3' : 'h2';
   const { fields, title, rowKey, grid, columns, renderDialog, renderGrid, actions, renderFields } =
     props;
   const {
@@ -159,7 +161,7 @@ export function CrudViewAdapter<T extends object>(props: CrudViewAdapterProps<T>
   );
   return (
     <section data-ui="crud-view" aria-label={title}>
-      <h2>{title}</h2>
+      <Heading>{title}</Heading>
       {loading ? (
         <div role="status">Загрузка…</div>
       ) : loadError ? (

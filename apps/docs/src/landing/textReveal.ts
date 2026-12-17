@@ -4,7 +4,7 @@ const targets = [
   '#screens-title, #screens-title + div',
   '.chapter > .rule',
   '#layers h2, #layers h3, #layers p, #layers h3 ~ div',
-  '#theme-title, #theme-title ~ *, #customization [data-ui="crud-view"] h2',
+  '#theme-title, #theme-title ~ *, #customization [data-ui="crud-view"] h3',
   '#customization [data-slot="toolbar"], #customization table tr',
   '#ai .split h2, #ai .split p, #ai .split a, #ai [role="tablist"]',
   '.benchmark .roll, .benchmark p',

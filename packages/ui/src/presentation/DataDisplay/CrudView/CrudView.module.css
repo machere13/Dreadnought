@@ -18,7 +18,8 @@
       padding: var(--dreadnought-spacing-x4);
     }
   }
-  .root h2 {
+  .root h2,
+  .root [data-ui='crud-view'] > h3 {
     font: 650 var(--dreadnought-font-size-h4) / 1.25 var(--dreadnought-font-family-ui);
     margin: 0 0 var(--dreadnought-spacing-x4);
   }

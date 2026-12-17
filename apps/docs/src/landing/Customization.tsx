@@ -20,6 +20,7 @@ function Projects() {
   return (
     <CrudView
       title="Проекты"
+      headingLevel={3}
       defaultRows={projects}
       rowKey={row => row.id}
       grid={{ scroll: { x: 880 } }}
