@@ -61,11 +61,17 @@ function exampleFor(key: string) {
   datepicker: exampleFor('datepicker'),
   switch: exampleFor('switch'),
 }} />
-<div class="numbers">
-  <div><strong>−21,37%</strong> токенов</div>
-  <div><strong>−49,39%</strong> времени</div>
-  <p>Суммарная экономия в 12 парных запусках с Radix UI, shadcn/ui, MUI и Ant Design. Задачи — форма и таблица с фильтрами. Замеры 14–15 декабря 2026 года</p>
-</div>
+<section class="benchmark" aria-labelledby="benchmark-title">
+  <div>
+    <h3 id="benchmark-title">Экономия при генерации</h3>
+    <p>В 12 парных запусках модель создавала форму и таблицу с фильтрами. Сравнивали Dreadnought с Radix&nbsp;UI, shadcn/ui, MUI и Ant&nbsp;Design</p>
+    <small>Итоги за 14–15 декабря 2026 года</small>
+  </div>
+  <dl>
+    <div><dt>Расход токенов</dt><dd>−21,37%</dd></div>
+    <div><dt>Время генерации</dt><dd>−49,39%</dd></div>
+  </dl>
+</section>
 </section>
 </main>
 <footer class="landing-footer">
