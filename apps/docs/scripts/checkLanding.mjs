@@ -20,7 +20,7 @@ assert.match(html, /name="twitter:image:alt" content="[^"]+"/);
 const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
 assert.equal(schema.name, html.match(/<title>([^<]+)<\/title>/)[1]);
 assert.equal(schema.mainEntity.name, 'Dreadnought');
-await access(resolve(root, 'brand/landing-share.jpg'));
+await access(resolve(root, 'brand/landing-share.png'));
 for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
   if (href.startsWith('#')) assert.ok(html.includes('id="' + href.slice(1) + '"'), href);
   if (href.startsWith('/')) await access(resolve(root, '.' + href + (href.endsWith('/') ? 'index.html' : '')));
@@ -29,7 +29,7 @@ assert.match(await readFile(resolve(root, 'index.html'), 'utf8'), /href="\/landi
 if (process.env.SITE_URL) {
   const canonical = new URL('/landing/', process.env.SITE_URL).href;
   assert.equal(schema.url, canonical);
-  assert.equal(schema.image, new URL('/brand/landing-share.jpg', canonical).href);
+  assert.equal(schema.image, new URL('/brand/landing-share.png', canonical).href);
   assert.ok(html.includes('property="og:url" content="' + canonical + '"'));
   assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
   assert.ok((await readFile(resolve(root, 'sitemap.xml'), 'utf8')).includes('<loc>' + canonical + '</loc>'));
