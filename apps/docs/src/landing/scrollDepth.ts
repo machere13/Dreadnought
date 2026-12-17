@@ -32,15 +32,22 @@ export function scrollDepth() {
     const strength = 0.009 + 0.038 * speed;
     const depth = (edge: number) => {
       const distance = Math.min(1.25, Math.abs(2 * edge / height - 1));
-      return strength * (distance ** 2 - 0.55);
+      return distance ** 2 - 0.55;
     };
     bounds.forEach(({ block, top: origin, size }) => {
       const top = origin - y;
       const bottom = top + size;
       if (!size || bottom < 0 || top > height) return;
-      const base = block.id === 'screen-list' ? 1 + strength * 0.55 : 1;
-      const start = base + depth(top);
-      const end = base + depth(bottom);
+      // The canvas already curves its own content. A second resampling softens text.
+      if (block.id === 'screen-list' && !speed) {
+        block.style.transform = '';
+        return;
+      }
+      const gallery = block.id === 'screen-list';
+      const amount = gallery ? 0.038 * speed : strength;
+      const base = gallery ? 1 + amount * 0.55 : 1;
+      const start = base + amount * depth(top);
+      const end = base + amount * depth(bottom);
       // Keep both horizontal edges at their layout Y while interpolating their widths.
       const ratio = start / end;
       block.style.transform = `matrix3d(${start},0,0,0, 0,${ratio},0,${(ratio - 1) / size}, 0,0,1,0, 0,0,0,1)`;

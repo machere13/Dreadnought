@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { drawScreenArc } from './screenArc';
-import { Button, Icon } from '@dreadnought/ui/react';
 import { reportGalleryReady } from './galleryReady';
 import { play } from './sound';
 import styles from './ScreenGallery.module.css';
@@ -112,25 +111,8 @@ export function ScreenGallery() {
     <>
       <div className={styles.heading} data-depth="">
         <h2 id="screens-title">Примеры интерфейсов</h2>
-        <div className={styles.controls}>
-          <span aria-live="polite" aria-atomic="true">
-            <strong>{screens[active][1]}</strong>
-            {active + 1} / {screens.length}
-          </span>
-          <Button
-            variant="outlined"
-            aria-label="Предыдущий экран"
-            aria-controls="screen-list"
-            icon={<Icon name="left" />}
-            onClick={() => move(target.current - 1)}
-          />
-          <Button
-            variant="outlined"
-            aria-label="Следующий экран"
-            aria-controls="screen-list"
-            icon={<Icon name="right" />}
-            onClick={() => move(target.current + 1)}
-          />
+        <div className={styles.caption} aria-live="polite" aria-atomic="true">
+          {screens[active][1]}
         </div>
       </div>
       <div

@@ -24,7 +24,11 @@ void main() {
   float rounding = clamp(slide.x * 0.02, 8.0 * pixelRatio, 20.0 * pixelRatio);
   vec2 d = abs(local) - size * 0.5 + rounding;
   float edge = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - rounding;
-  vec3 rgb = texture(screenshot, local / size + 0.5).rgb;
+  vec2 uv = local / size + 0.5;
+  // Recover fine strokes after mipmap filtering without sharpening the card edge.
+  vec3 rgb = texture(screenshot, uv, -0.35).rgb;
+  vec3 low = texture(screenshot, uv, 0.85).rgb;
+  rgb += clamp(0.55 * (rgb - low), -0.065, 0.065);
   if (edge > 0.5) discard;
   float border = smoothstep(-pixelRatio - 0.5, -pixelRatio + 0.5, edge);
   float alpha = (1.0 - smoothstep(-0.5, 0.5, edge)) * (1.0 - 0.38 * smoothstep(0.0, 1.0, abs(offset)));
