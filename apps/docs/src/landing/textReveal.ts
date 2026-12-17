@@ -8,7 +8,6 @@ const targets = [
   '#customization [data-slot="toolbar"], #customization table tr',
   '#ai .split h2, #ai .split p, #ai .split a, #ai [role="tablist"]',
   '.benchmark .roll',
-  '.landing-footer > *',
 ].join(',');
 
 export function textReveal() {

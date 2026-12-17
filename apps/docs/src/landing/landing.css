@@ -287,14 +287,35 @@ video {
   .benchmark dl { grid-template-columns: 1fr; gap: 36px; }
   .benchmark dd { font-size: 24cqw; }
 }
+.footer-reveal {
+  overflow: clip;
+  view-timeline-name: --footer-entry;
+  background: #101010;
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
+  @supports (animation-timeline: view()) {
+    .landing-footer {
+      animation-name: uncover-footer;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --footer-entry;
+      animation-range: entry 0% entry 100%;
+    }
+    .footer-reveal:has(:focus-visible) .landing-footer { animation: none; }
+  }
+}
+@keyframes uncover-footer {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
 .landing-footer {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 4vw;
-  margin: 0 var(--edge);
-  padding: clamp(36px, 4vw, 72px) 0 calc(84px + env(safe-area-inset-bottom));
-  border-top: 1px solid #393939;
+  min-height: clamp(220px, 35svh, 440px);
+  padding: clamp(52px, 6vw, 100px) var(--edge) calc(84px + env(safe-area-inset-bottom));
+  background: var(--grain, none), radial-gradient(ellipse 75% 100% at 48% 135%, #303030, transparent), #101010;
   font-size: clamp(15px, 1.15vw, 21px);
 }
 .landing-footer nav {
