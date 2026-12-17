@@ -145,7 +145,7 @@
 
     const fonts = Promise.race([
       document.fonts.load('460 32px "Inter Variable"', 'Dreadnought Библиотека').catch(() => []),
-      new Promise(resolve => setTimeout(resolve, 1800)),
+      new Promise(resolve => setTimeout(resolve, 4000)),
     ]);
     Promise.all([assembled, parsed, fonts]).then(() => {
       if (!intro.isConnected) return;
