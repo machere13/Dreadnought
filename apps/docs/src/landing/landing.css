@@ -262,7 +262,7 @@ video {
 }
 .benchmark .scale {
   margin: .19em 0 0;
-  height: clamp(18px, 2.2cqw, 36px);
+  height: clamp(14px, 1.65cqw, 27px);
   border-radius: 999px;
   background: #ffffff12;
 }
@@ -273,6 +273,16 @@ video {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(105deg, #777, #ccc 56%, #fafafa);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .benchmark .scale::before {
+    background: linear-gradient(105deg, #999 34%, #fafafa 50%, #999 66%) 100% 50% / 300% 100%;
+    animation: scale-light 5s cubic-bezier(.36, .12, .64, .88) infinite paused;
+  }
+  .benchmark[data-playing] .scale::before { animation-play-state: running; }
+}
+@keyframes scale-light {
+  to { background-position: 0% 50%; }
 }
 .benchmark p {
   max-width: 90ch;
