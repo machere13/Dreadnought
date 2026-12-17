@@ -37,7 +37,14 @@ export function ScreenGallery() {
 
   useEffect(() => {
     const observer = new ResizeObserver(draw);
-    observer.observe(canvas.current!);
+    const surface = canvas.current!;
+    observer.observe(surface);
+    const images = surface.parentElement!.querySelectorAll('img');
+    void Promise.allSettled(Array.from(images, image => image.decode())).then(() => {
+      if (canvas.current !== surface) return;
+      draw();
+      surface.dataset.rendered = '';
+    });
     draw();
     return () => observer.disconnect();
   }, []);
@@ -137,7 +144,6 @@ export function ScreenGallery() {
         }}
       >
         {screens.map(([slug, title], index) => {
-          const offset = wrap(index - position + count / 2) - count / 2;
           return (
             <figure
               key={slug}
@@ -151,7 +157,7 @@ export function ScreenGallery() {
                 <img
                   src={`/screens/${slug}.webp`}
                   alt={`Снимок экрана «${title}»`}
-                  loading={Math.abs(offset) < 2 ? 'eager' : 'lazy'}
+                  loading="eager"
                   onLoad={draw}
                   draggable={false}
                 />

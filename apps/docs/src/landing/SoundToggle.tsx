@@ -9,6 +9,19 @@ export function SoundToggle() {
 
   useEffect(() => {
     setReady(typeof AudioContext !== 'undefined');
+    const intro = document.querySelector<HTMLElement & { audioContext?: AudioContext }>('.intro');
+    function enableIntroSound() {
+      if (!intro?.audioContext) return;
+      const context = intro.audioContext;
+      delete intro.audioContext;
+      setEnabled(true);
+      void setSound(true, context).catch(() => {
+        setEnabled(false);
+        intro.removeAttribute('data-sound');
+      });
+    }
+    intro?.addEventListener('enable-sound', enableIntroSound);
+    enableIntroSound();
     function navigate(event: MouseEvent) {
       if (event.target instanceof Element && event.target.closest('a[href]')) play('navigate');
     }
@@ -22,6 +35,7 @@ export function SoundToggle() {
     document.addEventListener('visibilitychange', syncVisibility);
     document.addEventListener('click', navigate, true);
     return () => {
+      intro?.removeEventListener('enable-sound', enableIntroSound);
       document.removeEventListener('click', navigate, true);
       document.removeEventListener('pointerover', hover);
       document.removeEventListener('visibilitychange', syncVisibility);

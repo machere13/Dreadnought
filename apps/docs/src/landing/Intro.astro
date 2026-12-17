@@ -7,9 +7,48 @@
     place-items: center;
     overflow: hidden;
     touch-action: none;
+    cursor: url('/brand/cursor.svg') 7 7, pointer;
     --diameter: min(68vmin, 660px);
     --arrive: cubic-bezier(.16, 1, .3, 1);
   }
+  .intro-meter {
+    position: absolute;
+    bottom: 6svh;
+    width: min(52vw, 320px);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    font: 500 14px/1 'Inter Variable', sans-serif;
+    font-variant-numeric: tabular-nums;
+    transition: opacity 240ms;
+  }
+  .intro-meter progress {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 2px;
+    background: #555;
+    border: 0;
+  }
+  .intro-meter progress::-webkit-progress-bar { background: #555; }
+  .intro-meter progress::-webkit-progress-value { background: white; }
+  .intro-meter progress::-moz-progress-bar { background: white; }
+  .intro-meter span { width: 5ch; text-align: right; }
+  .intro-hint {
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #252525ed;
+    border: 1px solid #ffffff38;
+    border-radius: 24px;
+    padding: 9px 14px;
+    font: 500 14px/1.3 'Inter Variable', sans-serif;
+    pointer-events: none;
+    transition: opacity 240ms;
+  }
+  .intro[data-sound] .intro-hint,
+  .intro[data-opening] .intro-meter,
+  .intro[data-opening] .intro-hint { opacity: 0; }
   .intro .iris, .intro svg {
     grid-area: 1 / 1;
     width: var(--diameter);
@@ -116,6 +155,11 @@
       <path d="M27 47H37V57H27Z" />
     </g>
   </svg>
+  <div class="intro-meter">
+    <progress max="100" value="0" aria-label="Загрузка страницы"></progress>
+    <span aria-hidden="true">0%</span>
+  </div>
+  <span class="intro-hint" hidden>Нажать, чтобы включить звук</span>
 </div>
 <script is:inline>
   (() => {
@@ -124,8 +168,38 @@
     if (reduced.matches) return intro.remove();
 
     const listeners = new AbortController();
+    const { signal } = listeners;
+    const hint = intro.querySelector('.intro-hint');
+    if (typeof AudioContext !== 'undefined') {
+      function positionHint(event) {
+        if (event.pointerType !== 'mouse') return;
+        hint.hidden = false;
+        const x = Math.max(6, Math.min(event.clientX + 16, innerWidth - hint.offsetWidth - 8));
+        const y = event.clientY + hint.offsetHeight + 24 > innerHeight
+          ? event.clientY - hint.offsetHeight - 14 : event.clientY + 14;
+        hint.style.transform = `translate3d(${x}px,${y}px,0)`;
+      }
+      intro.addEventListener('pointerenter', positionHint, { signal });
+      intro.addEventListener('pointermove', positionHint, { signal });
+      intro.addEventListener('pointerleave', () => hint.hidden = true, { signal });
+      intro.addEventListener('click', event => {
+        if (event.button !== 0 || intro.hasAttribute('data-sound')) return;
+        const context = new AudioContext();
+        void context.resume();
+        intro.audioContext = context;
+        intro.dataset.sound = '';
+        intro.dispatchEvent(new Event('enable-sound'));
+      }, { signal });
+    }
+    let timeout = setTimeout(dismiss, 15000);
+    intro.addEventListener('progress', () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(dismiss, 15000);
+    }, { signal });
     let backdrop;
     function dismiss() {
+      clearTimeout(timeout);
+      void intro.audioContext?.close();
       listeners.abort();
       backdrop?.cancel();
       intro.remove();
@@ -143,12 +217,10 @@
       document.addEventListener('DOMContentLoaded', resolve, { once: true, signal: listeners.signal });
     });
 
-    const fonts = Promise.race([
-      document.fonts.load('460 32px "Inter Variable"', 'Dreadnought Библиотека').catch(() => []),
-      new Promise(resolve => setTimeout(resolve, 4000)),
-    ]);
-    Promise.all([assembled, parsed, fonts]).then(() => new Promise(requestAnimationFrame)).then(() => {
+    const ready = new Promise(resolve => intro.addEventListener('prepared', resolve, { once: true, signal }));
+    Promise.all([assembled, parsed, ready]).then(() => new Promise(requestAnimationFrame)).then(() => {
       if (!intro.isConnected) return;
+      clearTimeout(timeout);
       const horizon = document.querySelector('[data-horizon]');
       if (!horizon || window.scrollY > 1) {
         return intro.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -195,4 +267,42 @@
       return motion.finished;
     }).then(dismiss, dismiss);
   })();
+</script>
+<script>
+  import { audioTrack, preloadFilm } from './media';
+
+  const intro = document.querySelector<HTMLElement>('.intro');
+  const media = [audioTrack(), preloadFilm()];
+  if (intro) {
+    const meter = intro.querySelector('progress')!;
+    const label = intro.querySelector('.intro-meter span')!;
+    const canvas = document.querySelector('#screen-list canvas')!;
+    const frame = new Promise<void>(resolve => {
+      if (canvas.hasAttribute('data-rendered')) return resolve();
+      const observer = new MutationObserver(() => {
+        observer.disconnect();
+        resolve();
+      });
+      observer.observe(canvas, { attributes: true, attributeFilter: ['data-rendered'] });
+    });
+    const tasks = [
+      ...media,
+      ...Array.from(document.images, image => image.decode()),
+      ...Array.from(document.querySelectorAll('astro-island[ssr]'), island =>
+        new Promise(resolve => island.addEventListener('astro:hydrate', resolve, { once: true }))),
+      document.fonts.load('460 32px "Inter Variable"', 'Dreadnought Библиотека'),
+      frame,
+    ];
+    let completed = 0;
+    function advance() {
+      meter.value = Math.floor(++completed * 100 / tasks.length);
+      label.textContent = meter.value + '%';
+      intro.dispatchEvent(new Event('progress'));
+    }
+    Promise.all(tasks.map(task => task.then(advance, advance))).then(() => {
+      intro.dispatchEvent(new Event('prepared'));
+    });
+  } else {
+    void Promise.allSettled(media);
+  }
 </script>

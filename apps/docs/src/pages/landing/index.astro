@@ -42,14 +42,14 @@ function exampleFor(key: string) {
 <main>
 <Hero client:load />
 <section class="chapter" id="screens" aria-label="Примеры интерфейсов">
-  <ScreenGallery client:visible />
+  <ScreenGallery client:load />
 </section>
 <section class="chapter" id="layers">
 <div class="rule">Архитектура</div>
-<Architecture client:visible />
+<Architecture client:load />
 </section>
 <section class="chapter" id="customization" aria-labelledby="theme-title">
-  <Customization client:visible />
+  <Customization client:load />
 </section>
 <section class="chapter" id="ai">
 <div class="rule">Для ИИ</div>
@@ -60,7 +60,7 @@ function exampleFor(key: string) {
     <a href="/catalog.json">Открыть JSON-каталог</a>
   </div>
 </div>
-<CatalogExamples client:visible code={{
+<CatalogExamples client:load code={{
   slider: exampleFor('slider'),
   datepicker: exampleFor('datepicker'),
   switch: exampleFor('switch'),

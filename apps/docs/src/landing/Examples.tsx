@@ -1,5 +1,19 @@
 import { Button, Modal } from '@dreadnought/ui/react';
 import { playDisclosure } from './sound';
+import { demoSource } from './media';
+
+function DemoVideo() {
+  return (
+    <video
+      autoPlay
+      muted
+      controls
+      playsInline
+      aria-label="Поиск Select, перенос кода и изменение доступности участника"
+      src={demoSource()}
+    />
+  );
+}
 
 export function Film() {
   return (
@@ -7,16 +21,7 @@ export function Film() {
       title="Select в проекте"
       onOpenChange={playDisclosure}
       mountPolicy="unmount"
-      content={
-        <video
-          autoPlay
-          muted
-          controls
-          playsInline
-          aria-label="Поиск Select, перенос кода и изменение доступности участника"
-          src="/demo/select.mp4"
-        />
-      }
+      content={<DemoVideo />}
     >
       {(trigger) => (
         <Button {...trigger} className="watch">

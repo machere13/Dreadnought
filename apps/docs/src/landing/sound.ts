@@ -1,3 +1,5 @@
+import { audioTrack } from './media';
+
 const cues = {
   open: [0, 2.45, 0.55],
   close: [2.5, 2.45, 0.42],
@@ -59,7 +61,7 @@ export function play(cue: Cue, direction = 0) {
   trigger(player, cue, direction);
 }
 
-export async function setSound(enabled: boolean) {
+export async function setSound(enabled: boolean, unlocked?: AudioContext) {
   if (!enabled) {
     if (pending) void pending.close();
     pending = undefined;
@@ -83,15 +85,12 @@ export async function setSound(enabled: boolean) {
 
   void fading?.close();
   fading = undefined;
-  const context = new AudioContext();
+  const context = unlocked ?? new AudioContext();
   pending = context;
   try {
     const [, buffer] = await Promise.all([
       context.resume(),
-      fetch('/audio/abyss-bed.mp3').then(async response => {
-        if (!response.ok) throw new Error('Abyss audio unavailable');
-        return context.decodeAudioData(await response.arrayBuffer());
-      }),
+      audioTrack().then(async track => context.decodeAudioData(await track.arrayBuffer())),
     ]);
     if (pending !== context) return;
     pending = undefined;
