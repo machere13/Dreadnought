@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@dreadnought/ui/react';
-import { disposeSound, play, setSound, syncVisibility } from './sound';
+import { disposeSound, play, rememberSound, setSound, syncVisibility } from './sound';
 import styles from './SoundToggle.module.css';
 
 export function SoundToggle() {
@@ -12,7 +12,10 @@ export function SoundToggle() {
     const intro = document.querySelector('.intro');
     function enableIntroSound() {
       setEnabled(true);
-      void setSound(true).catch(() => setEnabled(false));
+      void setSound(true).catch(() => {
+        rememberSound(false);
+        setEnabled(false);
+      });
     }
     intro?.addEventListener('enable-sound', enableIntroSound, { once: true });
     function navigate(event: MouseEvent) {
@@ -37,7 +40,11 @@ export function SoundToggle() {
   }, []);
 
   function toggle() {
-    void setSound(!enabled).catch(() => setEnabled(false));
+    rememberSound(!enabled);
+    void setSound(!enabled).catch(() => {
+      rememberSound(false);
+      setEnabled(false);
+    });
     setEnabled(!enabled);
   }
 

@@ -16,6 +16,24 @@ let pending: AudioContext | undefined;
 let lastNavigation = -Infinity;
 let lastHover = -Infinity;
 
+const preference = 'dreadnought.landing.sound';
+
+export function soundChoice() {
+  try {
+    return sessionStorage.getItem(preference);
+  } catch {
+    return null;
+  }
+}
+
+export function rememberSound(enabled: boolean) {
+  try {
+    sessionStorage.setItem(preference, enabled ? 'on' : 'off');
+  } catch {
+    // Storage can be blocked even when audio is available.
+  }
+}
+
 function trigger({ context, buffer, mix }: Player, cue: Cue, direction: number) {
   const now = context.currentTime;
   const [offset, duration, level] = cues[cue];
@@ -87,6 +105,15 @@ export async function setSound(enabled: boolean) {
   fading = undefined;
   const context = new AudioContext();
   pending = context;
+  const unlock = new AbortController();
+  function resume() {
+    if (context.state === 'suspended') void context.resume();
+  }
+  window.addEventListener('pointerup', resume, { signal: unlock.signal });
+  window.addEventListener('keydown', resume, { signal: unlock.signal });
+  context.addEventListener('statechange', () => {
+    if (context.state === 'closed') unlock.abort();
+  }, { signal: unlock.signal });
   try {
     const [, buffer] = await Promise.all([
       context.resume(),
@@ -113,6 +140,8 @@ export async function setSound(enabled: boolean) {
     pending = undefined;
     void context.close();
     throw error;
+  } finally {
+    unlock.abort();
   }
 }
 

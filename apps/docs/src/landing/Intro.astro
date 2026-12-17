@@ -248,6 +248,13 @@
     Promise.all([assembled, parsed, ready]).then(() => new Promise(requestAnimationFrame)).then(() => {
       if (!intro.isConnected) return;
       clearTimeout(timeout);
+      if (intro.dataset.preference) {
+        intro.dataset.chosen = '';
+        if (intro.dataset.preference === 'on' && typeof AudioContext !== 'undefined') {
+          intro.dispatchEvent(new Event('enable-sound'));
+        }
+        return;
+      }
       choice.hidden = false;
       enable.hidden = typeof AudioContext === 'undefined';
       (enable.hidden ? mute : enable).focus({ preventScroll: true });
@@ -311,10 +318,15 @@
 </script>
 <script>
   import { audioTrack, preloadFilm } from './media';
+  import { rememberSound, soundChoice } from './sound';
 
   const intro = document.querySelector<HTMLElement>('.intro');
   const media = [audioTrack(), preloadFilm()];
   if (intro) {
+    const preference = soundChoice();
+    if (preference) intro.dataset.preference = preference;
+    intro.querySelector('[data-enable]')?.addEventListener('click', () => rememberSound(true));
+    intro.querySelector('[data-mute]')?.addEventListener('click', () => rememberSound(false));
     const meter = intro.querySelector('progress')!;
     const label = intro.querySelector('.intro-meter span')!;
     const canvas = document.querySelector('#screen-list canvas')!;
