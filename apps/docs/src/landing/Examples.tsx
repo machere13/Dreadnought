@@ -1,6 +1,5 @@
 import { Button, Modal } from '@dreadnought/ui/react';
 import { playDisclosure } from './sound';
-import { demoSource } from './media';
 
 function DemoVideo() {
   return (
@@ -10,7 +9,7 @@ function DemoVideo() {
       controls
       playsInline
       aria-label="Поиск Select, перенос кода и изменение доступности участника"
-      src={demoSource()}
+      src="/demo/select.mp4"
     />
   );
 }

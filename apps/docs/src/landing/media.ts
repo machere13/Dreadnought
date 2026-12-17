@@ -1,5 +1,3 @@
-const film = '/demo/select.mp4';
-let filmUrl = film;
 let soundtrack: Promise<Blob> | undefined;
 
 async function download(url: string) {
@@ -13,12 +11,4 @@ export function audioTrack() {
     soundtrack = undefined;
     throw error;
   });
-}
-
-export async function preloadFilm() {
-  filmUrl = URL.createObjectURL(await download(film));
-}
-
-export function demoSource() {
-  return filmUrl;
 }

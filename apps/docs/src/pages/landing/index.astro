@@ -46,10 +46,10 @@ function exampleFor(key: string) {
 </section>
 <section class="chapter" id="layers">
 <div class="rule" data-depth>Архитектура</div>
-<Architecture client:load />
+<Architecture client:visible={{ rootMargin: "720px" }} />
 </section>
 <section class="chapter" id="customization" aria-labelledby="theme-title">
-  <Customization client:load />
+  <Customization client:visible={{ rootMargin: "720px" }} />
 </section>
 <section class="chapter" id="ai">
 <div class="rule" data-depth>Для ИИ</div>
@@ -60,7 +60,7 @@ function exampleFor(key: string) {
     <a href="/catalog.json">Открыть JSON-каталог</a>
   </div>
 </div>
-<CatalogExamples client:load code={{
+<CatalogExamples client:visible={{ rootMargin: "720px" }} code={{
   slider: exampleFor('slider'),
   datepicker: exampleFor('datepicker'),
   switch: exampleFor('switch'),

@@ -317,11 +317,11 @@
   })();
 </script>
 <script>
-  import { audioTrack, preloadFilm } from './media';
+  import { audioTrack } from './media';
   import { rememberSound, soundChoice } from './sound';
 
   const intro = document.querySelector<HTMLElement>('.intro');
-  const media = [audioTrack(), preloadFilm()];
+  const media = soundChoice() === 'off' ? [] : [audioTrack()];
   if (intro) {
     const preference = soundChoice();
     if (preference) intro.dataset.preference = preference;
@@ -341,7 +341,7 @@
     const tasks = [
       ...media,
       ...Array.from(document.images, image => image.decode()),
-      ...Array.from(document.querySelectorAll('astro-island[ssr]'), island =>
+      ...Array.from(document.querySelectorAll('astro-island[ssr][client="load"]'), island =>
         new Promise(resolve => island.addEventListener('astro:hydrate', resolve, { once: true }))),
       document.fonts.load('460 32px "Inter Variable"', 'Dreadnought Библиотека'),
       frame,
