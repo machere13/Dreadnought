@@ -2,7 +2,7 @@ const cues = {
   open: [0, 2.45, 0.55],
   close: [2.5, 2.45, 0.42],
   navigate: [17, 0.65, 0.5],
-  turn: [17, 0.65, 0.78],
+  turn: [17, 0.65, 0.55],
   hover: [5, 0.96, 0.28],
 } as const;
 
@@ -20,18 +20,27 @@ function trigger({ context, buffer, mix }: Player, cue: Cue, direction: number) 
   const source = context.createBufferSource();
   const gain = context.createGain();
   source.buffer = buffer;
-  source.connect(gain);
+  const attack = cue === 'turn' ? 0.19 : 0;
   if (cue === 'turn') {
+    source.playbackRate.value = 0.76;
+    const filter = context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 580;
+    filter.Q.value = -3;
+    source.connect(filter).connect(gain);
     const pan = context.createStereoPanner();
     const side = Math.sign(direction);
-    pan.pan.setValueAtTime(-0.3 * side, now);
-    pan.pan.linearRampToValueAtTime(0.45 * side, now + 0.28);
+    pan.pan.setValueAtTime(-0.25 * side, now);
+    pan.pan.linearRampToValueAtTime(0.35 * side, now + 0.48);
     gain.connect(pan).connect(mix);
-  } else gain.connect(mix);
-  gain.gain.setValueAtTime(level, now);
+  } else source.connect(gain).connect(mix);
+  if (attack) {
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(level, now + attack);
+  } else gain.gain.setValueAtTime(level, now);
   const hover = cue === 'hover';
   const variant = hover ? Math.floor(Math.random() * 3) : 0;
-  const end = now + duration;
+  const end = now + duration / source.playbackRate.value;
   gain.gain.setValueAtTime(level, end - 0.12);
   gain.gain.linearRampToValueAtTime(0, end);
   source.start(now, offset + variant, duration);
