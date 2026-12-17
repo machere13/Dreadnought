@@ -89,7 +89,6 @@ body {
   z-index: -1;
   pointer-events: none;
 }
-/* Fade the moving arcs in below the hero without masking the full viewport. */
 body::after {
   content: '';
   position: absolute;
@@ -122,7 +121,6 @@ body::after {
   opacity: .65;
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* Pause background effects under full-screen overlays. */
   body:has(> .intro:not([hidden]), > [data-film-open]) .lower-sky::before,
   body:has(> .intro:not([hidden]), > [data-film-open]) .arc-light,
   body:has(> .intro:not([hidden]), > [data-film-open]) .arc-light::before,

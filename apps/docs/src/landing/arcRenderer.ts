@@ -25,7 +25,6 @@ void main() {
   vec2 d = abs(local) - size * 0.5 + rounding;
   float edge = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - rounding;
   vec2 uv = local / size + 0.5;
-  // Recover fine strokes after mipmap filtering without sharpening the card edge.
   vec3 rgb = texture(screenshot, uv, -0.35).rgb;
   vec3 low = texture(screenshot, uv, 0.85).rgb;
   rgb += clamp(0.55 * (rgb - low), -0.065, 0.065);
@@ -37,7 +36,6 @@ void main() {
 
 const contexts = new WeakMap<HTMLCanvasElement, WebGL2RenderingContext>();
 
-// Wait only for the first frame, without blocking the browser's main thread.
 export async function waitForArcFrame(canvas: HTMLCanvasElement) {
   const gl = contexts.get(canvas);
   if (!gl) return;
@@ -94,8 +92,6 @@ export function createArcRenderer(canvas: HTMLCanvasElement) {
     gl.uniform2f(viewport, canvas.width, canvas.height);
     gl.uniform2f(slide, width, height);
     gl.uniform1f(pixelRatio, ratio);
-    // Each draw uses a full-screen triangle. Only shade pixels inside this card's
-    // horizontal extent, including the antialiased edge.
     const pitch = width + Math.max(12 * ratio, width * .035);
     const reach = (canvas.width + width + 2) / (2 * pitch);
     gl.enable(gl.SCISSOR_TEST);

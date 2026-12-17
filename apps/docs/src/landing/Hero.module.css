@@ -81,7 +81,6 @@ body:has([data-sound-toggle][aria-pressed='true']) .art [data-surface] i:nth-chi
   body:has(:global(.intro:not([hidden]))) .art [data-horizon] {
     will-change: transform;
   }
-  /* Rasterize the entire rim while the opaque intro still covers it. */
   body:has(> :global(.intro:not([hidden], [data-opening]))) .art [data-horizon] {
     transform: translateY(calc(-22svh - 50%)) scale(.42);
   }

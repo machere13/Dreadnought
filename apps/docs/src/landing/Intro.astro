@@ -221,7 +221,6 @@
       if (['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)
           || (event.key === ' ' && !choice.contains(event.target))) event.preventDefault();
     }, { signal });
-    // Hard deadline even when a chunk fails or resources keep trickling in.
     const timeout = setTimeout(dismiss, 8000);
     let motion;
     const iris = intro.querySelector('.iris');
@@ -275,14 +274,11 @@
       }
 
       const duration = 1520;
-      // A suspended animation should not trap the page after the choice.
       const exitTimer = setTimeout(dismiss, duration + 1000);
       signal.addEventListener('abort', () => clearTimeout(exitTimer), { once: true });
       window.addEventListener('scroll', () => {
         if (window.scrollY > 1) dismiss();
       }, { signal: listeners.signal });
-      // Map the whole scene onto the loader in one transform. The glow,
-      // contour and reflections stay registered at their native resolution.
       const bounds = iris.getBoundingClientRect();
       const target = horizon.getBoundingClientRect();
       const source = getComputedStyle(iris);
@@ -296,7 +292,6 @@
       const sy = parseFloat(source.height) / target.height;
       const pose = (x, y, a, w, h) =>
         'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'rad) scale(' + w + ',' + h + ')';
-      // Undo the surface rotation before scaling along the ellipse's axes.
       const align = ' rotate(' + -rest + 'rad)';
       const timing = { duration, easing: 'cubic-bezier(.52,0,.18,1)' };
       motion = horizon.animate([

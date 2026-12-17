@@ -64,7 +64,6 @@ export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
     const end = Math.min(columns, right);
     const sample = img.naturalWidth / (2 * half);
     ctx.globalAlpha = 1 - 0.38 * Math.min(1, Math.abs(index - position));
-    // Combine neighbouring columns only in motion, with subpixel curvature error.
     const limit = Math.round(end);
     const moving = !Number.isInteger(position);
     for (let x = Math.round(start); x < limit;) {

@@ -10,7 +10,6 @@ export async function prepareLanding(intro: HTMLElement) {
 
   const meter = intro.querySelector('progress')!;
   const label = intro.querySelector('.intro-meter span')!;
-  // Only islands scheduled at startup can be required before the page unlocks.
   const islands = document.querySelectorAll('astro-island[ssr][client="load"]');
   const tasks = [
     ...(preference === 'off' ? [] : [audioTrack()]),

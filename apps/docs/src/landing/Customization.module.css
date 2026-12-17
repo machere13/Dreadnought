@@ -36,7 +36,6 @@
   table-layout: fixed;
   overflow-wrap: anywhere;
 }
-/* Keep the project grid stable even when the only row spans all five columns. */
 .workspace th:nth-child(1) { width: 25%; }
 .workspace th:nth-child(2) { width: 14%; }
 .workspace th:nth-child(3) { width: 20%; }

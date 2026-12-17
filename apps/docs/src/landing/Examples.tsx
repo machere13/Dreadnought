@@ -73,7 +73,6 @@ export function Film() {
     const background = document.querySelectorAll<HTMLElement>('body > :is(header,main,footer,astro-island):not([inert])');
     background.forEach(node => node.inert = true);
     close.current?.focus({ preventScroll: true });
-    // Let decoding overlap the last part of the ease-out, after the fast zoom.
     let pending = true;
     const cancelStart = () => { pending = false; };
     film.addEventListener('play', cancelStart, { once: true });

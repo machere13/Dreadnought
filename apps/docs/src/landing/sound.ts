@@ -30,7 +30,7 @@ export function rememberSound(enabled: boolean) {
   try {
     sessionStorage.setItem(preference, enabled ? 'on' : 'off');
   } catch {
-    // Storage can be blocked even when audio is available.
+    return;
   }
 }
 
@@ -150,7 +150,6 @@ async function syncContext(context: AudioContext, hidden: boolean) {
     if (hidden && context.state === 'running') await context.suspend();
     if (!hidden && context.state === 'suspended') await context.resume();
   } catch (error) {
-    // Navigation can close the context while suspend/resume is in flight.
     if (context.state !== 'closed') throw error;
   }
 }

@@ -17,7 +17,6 @@ export function SoundToggle() {
         setEnabled(false);
       });
     }
-    // A slow island can mount after the intro has already been dismissed.
     if (typeof AudioContext !== 'undefined' && soundChoice() === 'on') enableIntroSound();
     else intro?.addEventListener('enable-sound', enableIntroSound, { once: true });
     function navigate(event: MouseEvent) {

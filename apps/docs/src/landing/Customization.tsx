@@ -55,7 +55,6 @@ export function Customization() {
   useLayoutEffect(() => {
     const node = workspace.current;
     if (!node || !previousHeight.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // Let the browser lay out the new density once, then interpolate on the compositor.
     const ratio = previousHeight.current / node.offsetHeight;
     if (!Number.isFinite(ratio) || ratio === 1) return;
     const animation = node.animate(

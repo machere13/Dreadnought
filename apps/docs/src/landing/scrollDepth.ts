@@ -38,7 +38,6 @@ export function scrollDepth() {
       const top = origin - y;
       const bottom = top + size;
       if (!size || bottom < 0 || top > height) return;
-      // The canvas already curves its own content. A second resampling softens text.
       if (block.id === 'screen-list' && !speed) {
         block.style.transform = '';
         return;
@@ -48,7 +47,6 @@ export function scrollDepth() {
       const base = gallery ? 1 + amount * 0.55 : 1;
       const start = base + amount * depth(top);
       const end = base + amount * depth(bottom);
-      // Keep both horizontal edges at their layout Y while interpolating their widths.
       const ratio = start / end;
       block.style.transform = `matrix3d(${start},0,0,0, 0,${ratio},0,${(ratio - 1) / size}, 0,0,1,0, 0,0,0,1)`;
     });
