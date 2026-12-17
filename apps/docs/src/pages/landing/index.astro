@@ -11,6 +11,7 @@ import Cursor from '../../landing/Cursor.astro';
 import '../../landing/landing.css';
 
 import { Architecture } from '../../landing/Architecture';
+import { Customization } from '../../landing/Customization';
 import { CatalogExamples } from '../../landing/CatalogExamples';
 import { getCatalogDoc } from '../../data/catalog/getCatalogDoc';
 
@@ -46,6 +47,9 @@ function exampleFor(key: string) {
 <section class="chapter" id="layers">
 <div class="rule">Архитектура</div>
 <Architecture client:visible />
+</section>
+<section class="chapter" id="customization" aria-labelledby="theme-title">
+  <Customization client:visible />
 </section>
 <section class="chapter" id="ai">
 <div class="rule">Для ИИ</div>
