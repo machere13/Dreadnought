@@ -63,8 +63,26 @@ try {
       await page.getByText('Превью недоступно').waitFor();
       assert.ok(Number(await page.locator('.intro').getAttribute('data-failures')) > 0);
     }
+    if (!mobile) {
+      await page.evaluate(() => {
+        const horizon = document.querySelector('[data-horizon]');
+        const width = parseFloat(getComputedStyle(horizon).width);
+        const observer = new MutationObserver(() => {
+          if (!horizon.querySelector('.iris')) return;
+          observer.disconnect();
+          const motion = horizon.getAnimations().find(a => a.effect.getKeyframes().some(k => k.width));
+          const start = motion?.effect.getKeyframes()[0];
+          if (!start) return;
+          const matrix = new DOMMatrix(start.transform);
+          window.horizonCheck = parseFloat(start.width) < width &&
+            Math.abs(Math.hypot(matrix.a, matrix.b) - 1) < .001;
+        });
+        observer.observe(horizon, { childList: true });
+      });
+    }
     await page.locator(mobile ? '[data-mute]' : '[data-enable]').click();
     await page.locator('.intro').waitFor({ state: 'detached' });
+    if (!mobile) assert.ok(await page.evaluate(() => window.horizonCheck));
     assert.equal(await page.evaluate(() => sessionStorage.getItem('dreadnought.landing.sound')), mobile ? 'off' : 'on');
     requests.length = 0;
     await checkReload(page);

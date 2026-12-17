@@ -70,6 +70,12 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   inset: 0;
   background: var(--horizon-texture);
 }
+.art:has([data-horizon] > :global(.iris))::after {
+  animation: texture-in 840ms ease-in-out;
+}
+@keyframes texture-in {
+  from { opacity: 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .art::before {
     content: '';

@@ -96,38 +96,47 @@
     background: var(--horizon-texture), var(--horizon-sky);
     opacity: 1;
   }
-  .intro[data-opening]::before {
-    animation: abyss-reveal 600ms cubic-bezier(.4,0,.2,1) 420ms forwards;
+  .intro[data-opening]::before { display: none; }
+  .intro-sky {
+    position: absolute;
+    inset: 0;
+    background: var(--horizon-texture), var(--horizon-sky);
   }
-  @keyframes abyss-reveal {
-    to { opacity: 0; }
+  body:has(.intro[data-opening]) [data-sound-toggle] {
+    animation: sound-arrive 420ms ease 820ms backwards;
   }
-  .intro .disc, .intro .corona, .intro .rim {
+  @keyframes sound-arrive { from { opacity: 0; } }
+  [data-horizon] > .iris {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .iris .disc, .iris .corona, .iris .rim {
     position: absolute;
     inset: 0;
     border-radius: inherit;
   }
-  .intro .disc {
+  .iris .disc {
     background:
       var(--grain, none),
       radial-gradient(ellipse 75% 90% at 75% -18%, #ffffff38, transparent 80%),
       linear-gradient(155deg, #575757, #252525 35%, #171717 64%, #383838);
   }
-  .intro .corona {
+  @property --intro-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 25deg;
+  }
+  .iris .corona {
     inset: -35%;
     mask-image: radial-gradient(ellipse closest-side, transparent 58.7%, black 58.9%, #0007 65%, transparent 82%);
+    background: conic-gradient(from var(--intro-angle, 25deg), #fffc, transparent 16%, transparent 34%, #fff6 50%, transparent 68%, transparent 83%, #fffc);
   }
-  .intro .corona::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 100%;
-    aspect-ratio: 1;
-    translate: 0 -50%;
-    background: conic-gradient(from 25deg, #fffc, transparent 16%, transparent 34%, #fff6 50%, transparent 68%, transparent 83%, #fffc);
+  .intro .corona {
     animation: intro-light 16s linear infinite;
   }
-  .intro .rim {
+  .iris .rim {
     box-shadow: 0 -1px 1px #fffa, 0 -3px 12px #fff4, 0 1px 1px #fff3;
   }
   .intro svg {
@@ -147,7 +156,8 @@
     from { transform: rotate(var(--tilt)) scale(.58); }
   }
   @keyframes intro-light {
-    to { transform: rotate(360deg); }
+    from { --intro-angle: 25deg; }
+    to { --intro-angle: 385deg; }
   }
   @keyframes abyss-assemble {
     from { opacity: 0; transform: perspective(130px) var(--start); }
@@ -217,12 +227,14 @@
     }, { signal });
     // Hard deadline even when a chunk fails or resources keep trickling in.
     const timeout = setTimeout(dismiss, 8000);
-    let backdrop;
+    const transition = [];
+    const iris = intro.querySelector('.iris');
     function dismiss() {
       clearTimeout(timeout);
       for (const element of background) element.inert = false;
       listeners.abort();
-      backdrop?.cancel();
+      for (const animation of transition) animation.cancel();
+      iris.remove();
       intro.remove();
     }
     intro.addEventListener('wheel', event => {
@@ -230,7 +242,6 @@
     }, { signal: listeners.signal, passive: false });
     reduced.addEventListener('change', () => { if (intro.hasAttribute('data-chosen')) dismiss(); }, { signal });
     intro.hidden = false;
-    const iris = intro.querySelector('.iris');
     if (!iris.offsetWidth) return dismiss();
     const assembled = Promise.all(intro.querySelector('svg').getAnimations({ subtree: true }).map(a => a.finished));
     const parsed = new Promise(resolve => {
@@ -267,23 +278,6 @@
         }).finished;
       }
 
-      function frames() {
-        const end = horizon.getBoundingClientRect();
-        const dx = end.left + end.width / 2 - intro.clientWidth / 2;
-        const dy = end.top + end.height / 2 - intro.clientHeight / 2;
-        const style = getComputedStyle(horizon);
-        const sx = parseFloat(style.width) / iris.offsetWidth;
-        const sy = parseFloat(style.height) / iris.offsetHeight;
-        const matrix = new DOMMatrix(style.transform);
-        const angle = Math.atan2(matrix.b, matrix.a);
-        const target = `translate(${dx}px,${dy}px) rotate(${angle}rad) scale(${sx},${sy})`;
-        return [
-          { transform: 'translate(0,0) rotate(var(--tilt)) scale(1,1)', opacity: 1, easing: 'cubic-bezier(.48,0,.22,1)' },
-          { transform: target, opacity: 1, offset: 0.72, easing: 'cubic-bezier(.4,0,.2,1)' },
-          { transform: target, opacity: 0 },
-        ];
-      }
-
       const duration = 1520;
       // A suspended animation should not trap the page after the choice.
       const exitTimer = setTimeout(dismiss, duration + 1000);
@@ -291,21 +285,63 @@
       window.addEventListener('scroll', () => {
         if (window.scrollY > 1) dismiss();
       }, { signal: listeners.signal });
+      // Grow the hero's actual horizon from the loader bounds. The endpoint
+      // is its underlying responsive CSS, including the paused drift angle.
+      const bounds = iris.getBoundingClientRect();
+      const art = horizon.parentElement;
+      const frame = art.getBoundingClientRect();
+      const style = getComputedStyle(iris);
+      const width = parseFloat(style.width);
+      const height = parseFloat(style.height);
+      const cx = bounds.left + bounds.width / 2 - frame.left;
+      const cy = bounds.top + bounds.height / 2 - frame.top;
+      const start = {
+        offset: 0,
+        left: (cx - width / 2) + 'px',
+        top: (cy - height / 2) + 'px',
+        width: style.width,
+        height: style.height,
+        transform: style.transform,
+      };
+      // Keep the large blurred shadows at final resolution on the compositor.
+      const halos = [...art.children].filter(layer => layer !== horizon).map(layer => {
+        const box = getComputedStyle(layer);
+        const w = parseFloat(box.width);
+        const h = parseFloat(box.height);
+        const transform = new DOMMatrix()
+          .translate(cx - parseFloat(box.left) - w / 2, cy - parseFloat(box.top) - h / 2)
+          .multiply(new DOMMatrix(start.transform))
+          .scale(width / w, height / h);
+        return { layer, transform: transform.toString() };
+      });
+      const light = iris.querySelector('.corona');
+      light.style.setProperty('--intro-angle', getComputedStyle(light).getPropertyValue('--intro-angle'));
       intro.dataset.opening = '';
-      const motion = iris.animate(frames(), { duration, fill: 'forwards' });
-      backdrop = horizon.parentElement.animate([
-        { opacity: 0 },
-        { opacity: 0, offset: 0.59, easing: 'cubic-bezier(.4,0,.2,1)' },
-        { opacity: 1 },
-      ], { duration });
+      horizon.append(iris);
+
+      const timing = { duration, easing: 'cubic-bezier(.52,0,.18,1)' };
+      const motion = horizon.animate([start, {}], timing);
+      transition.push(motion);
+      for (const { layer, transform } of halos) {
+        transition.push(layer.animate([{ transform }, {}], timing));
+        transition.push(layer.animate([{ opacity: 0 }, {}], {
+          delay: 780, duration: 740, easing: 'ease-in-out', fill: 'backwards',
+        }));
+      }
+      // Fade the original sky and surface together, keeping the grain at 1:1.
+      const sky = document.createElement('div');
+      sky.className = 'intro-sky';
+      art.prepend(sky);
+      signal.addEventListener('abort', () => sky.remove(), { once: true });
+      for (const surface of [sky, iris]) {
+        surface.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 840, easing: 'ease-in-out', fill: 'forwards',
+        });
+      }
       intro.querySelector('svg').animate([
         { transform: 'scale(1)', opacity: 1 },
         { transform: 'scale(.72)', opacity: 0 },
       ], { duration: 390, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'forwards' });
-      const observer = new ResizeObserver(() => motion.effect.setKeyframes(frames()));
-      observer.observe(horizon.parentElement);
-      observer.observe(intro);
-      listeners.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
       return motion.finished;
     }).then(dismiss, dismiss);
   })();
