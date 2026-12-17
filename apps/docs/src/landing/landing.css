@@ -83,27 +83,23 @@ body::after {
   pointer-events: none;
 }
 body::before {
-  background: radial-gradient(ellipse 46% 38% at 42% 47%, #ffffff15, #ffffff08 47%, transparent 90%);
-  transform: skewY(-12deg);
-  transform-origin: 30% 47%;
+  inset: -10svh -10vw;
+  background: radial-gradient(ellipse 105% 110% at 30% 139%,
+    transparent 66%, #ffffff09 91%, #ffffff18 99.7%, #ffffff30 100%, #ffffff0a 100.3%, transparent 116%);
+  mask-image: linear-gradient(100deg, transparent 6%, #000 48%, transparent 94%);
+  mask-size: 180% 100%;
+  mask-position: 50% 50%;
 }
 body::after {
-  background:
-    var(--grain, none),
-    radial-gradient(ellipse 34% 64% at 82% 55%, #ffffff10, transparent 96%);
-  opacity: .7;
+  background: var(--grain, none);
+  opacity: .65;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body::before { animation: graphite-light 18s ease-in-out infinite alternate; }
-  body::after { animation: graphite-haze 13s ease-in-out infinite alternate; }
+  body::before { animation: graphite-light 17s ease-in-out infinite alternate; }
 }
 @keyframes graphite-light {
-  from { transform: translate(-8%, 20%) skewY(-12deg) scale(1.15, .75); }
-  to { transform: translate(17%, -15%) skewY(-22deg) scale(.8, 1.35); }
-}
-@keyframes graphite-haze {
-  from { transform: scale(1.1); opacity: .55; }
-  to { transform: scale(1.5, 1.12) translate(-15%, 4%); opacity: .9; }
+  from { mask-position: 100% 50%; transform: translateY(7svh); }
+  to { mask-position: 0% 50%; transform: translateY(-7svh); }
 }
 .landing-header {
   position: sticky;
