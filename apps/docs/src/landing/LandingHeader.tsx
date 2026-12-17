@@ -25,6 +25,12 @@ export function LandingHeader() {
     let hidden = false;
     let idle: number | undefined;
     const screens = document.getElementById('screens');
+    let screensTop = Infinity;
+
+    function measure() {
+      if (screens) screensTop = screens.getBoundingClientRect().top + window.scrollY;
+      update();
+    }
 
     function setHidden(value: boolean) {
       if (hidden === value) return;
@@ -45,7 +51,7 @@ export function LandingHeader() {
     function update() {
       const y = Math.max(0, window.scrollY);
       clearTimeout(idle);
-      if (!screens || screens.getBoundingClientRect().top > 0) {
+      if (y < screensTop) {
         setHidden(false);
         pivot = 0;
       } else {
@@ -64,14 +70,18 @@ export function LandingHeader() {
       }
     }
 
-    update();
+    const observer = new ResizeObserver(measure);
+    const hero = document.querySelector('[aria-labelledby="product-name"]');
+    if (hero) observer.observe(hero);
+    measure();
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', measure);
     reduced.addEventListener('change', update);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(idle);
-      window.removeEventListener('resize', update);
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', update);
       reduced.removeEventListener('change', update);
     };
