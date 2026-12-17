@@ -335,11 +335,11 @@
       frame,
     ];
     let completed = 0;
-    function advance() {
+    const advance = () => {
       meter.value = Math.floor(++completed * 100 / tasks.length);
       label.textContent = meter.value + '%';
       intro.dispatchEvent(new Event('progress'));
-    }
+    };
     Promise.all(tasks.map(task => task.then(advance, advance))).then(() => {
       intro.dispatchEvent(new Event('prepared'));
     });
