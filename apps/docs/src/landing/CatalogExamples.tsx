@@ -32,8 +32,11 @@ type Props = { code: Record<(typeof examples)[number]['key'], string> };
 function Conversation({ example, code }: { example: (typeof examples)[number]; code: string }) {
   const { prompt, answer, preview } = example;
   const message = useRef<HTMLParagraphElement>(null);
-  const [length, setLength] = useState(0);
-  const [ready, setReady] = useState(false);
+  const [typed, setTyped] = useState(0);
+  const length = Math.min(typed, prompt.length);
+  const replyLength = typed - length;
+  const ready = replyLength === answer.length;
+  const total = prompt.length + answer.length;
 
   useEffect(() => {
     const element = message.current;
@@ -54,18 +57,15 @@ function Conversation({ example, code }: { example: (typeof examples)[number]; c
       loader.disconnect();
       window.clearTimeout(timer);
       if (reduced.matches) {
-        setLength(prompt.length);
-        setReady(true);
+        setTyped(total);
         return;
       }
       let count = 0;
       function type() {
-        setLength(++count);
-        if (count < prompt.length) {
-          timer = window.setTimeout(type, 22);
-        } else {
-          timer = window.setTimeout(() => setReady(true), 480);
-        }
+        setTyped(++count);
+        if (count === total) return;
+        const delay = count === prompt.length ? 480 : count < prompt.length ? 22 : 16;
+        timer = window.setTimeout(type, delay);
       }
       type();
     }
@@ -79,7 +79,7 @@ function Conversation({ example, code }: { example: (typeof examples)[number]; c
       reduced.removeEventListener('change', start);
       window.clearTimeout(timer);
     };
-  }, [prompt]);
+  }, [prompt, total]);
 
   return (
     <div className={styles.chat}>
@@ -89,15 +89,19 @@ function Conversation({ example, code }: { example: (typeof examples)[number]; c
       <div className={styles.author} data-ready={length === prompt.length}>
         <img src="/brand/dreadnought-mark-light.svg" alt="" width="24" height="24" />
         Dreadnought
-        {!ready && length === prompt.length && (
+        {typed === prompt.length && (
           <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
         )}
       </div>
-      <div className={styles.reply} data-ready={ready}>
-        <p aria-live="polite">{ready ? answer : <span aria-hidden="true">{answer}</span>}</p>
-        <div className={styles.preview}>{preview}</div>
-        <CodeBlock code={code} language="tsx"
-          copyLabels={{ copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' }} />
+      <div className={styles.reply}>
+        <p aria-live="polite" aria-busy={!ready} aria-atomic="true" data-typing={replyLength > 0}>
+          {answer.slice(0, replyLength)}<span aria-hidden="true" className={styles.remaining}>{answer.slice(replyLength)}</span>
+        </p>
+        <div className={styles.result} data-ready={ready}>
+          <div className={styles.preview}>{preview}</div>
+          <CodeBlock code={code} language="tsx"
+            copyLabels={{ copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' }} />
+        </div>
       </div>
     </div>
   );
