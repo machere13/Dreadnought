@@ -16,8 +16,8 @@
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(ellipse 75% 65% at 50% 35%, #15151500 20%, #050505 98%),
-    linear-gradient(#101010, #070707);
+    radial-gradient(ellipse 75% 65% at 50% 35%, #2220 20%, #151515 98%),
+    linear-gradient(#242424, #191919);
   mask-image: linear-gradient(black 88%, transparent);
 }
 .art i {
@@ -28,7 +28,7 @@
   height: 100vw;
   border-radius: 50%;
   transform: rotate(-7deg);
-  background: #070707;
+  background: #141414;
   box-shadow:
     0 -1px 1px #fffe,
     0 -4px 10px #fff8,
@@ -70,7 +70,7 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   z-index: 2;
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, #070707eb, transparent 66%, #07070777), var(--grain, none);
+  background: linear-gradient(105deg, #191919d9, transparent 66%, #18181866), var(--grain, none);
 }
 @media (prefers-reduced-motion: no-preference) {
   .art i {
