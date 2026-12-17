@@ -41,7 +41,7 @@ export function Architecture() {
         <p>Ядро вычисляет границы выборки и определяет, куда можно перейти дальше</p>
         <div className={styles.preview}>
           <output aria-live="polite">{page.offset + 1}–{page.end} <span>из {page.total}</span></output>
-          <code>previous: {page.previous ?? '—'} · next: {page.next ?? '—'}</code>
+          <code>{`previous: ${page.previous}, next: ${page.next}`}</code>
         </div>
       </div>
     </div>
