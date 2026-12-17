@@ -76,3 +76,14 @@
   --dreadnought-button-primary-bg-hover: #b6ea54;
   --dreadnought-button-primary-fg: #151515;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .workspace :is([data-ui='card'], [data-ui='table'], table, th, td, [data-ui='button'],
+    [data-ui='input'], [data-ui='select'], input) {
+    transition:
+      padding-block 560ms cubic-bezier(.22, 1, .36, 1),
+      border-radius 560ms cubic-bezier(.22, 1, .36, 1),
+      background-color 380ms ease,
+      border-color 380ms ease,
+      color 380ms ease;
+  }
+}
