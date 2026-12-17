@@ -61,16 +61,27 @@ function exampleFor(key: string) {
   datepicker: exampleFor('datepicker'),
   switch: exampleFor('switch'),
 }} />
-<section class="benchmark" aria-labelledby="benchmark-title">
-  <div>
-    <h3 id="benchmark-title">Экономия при генерации</h3>
-    <p>В 12 парных запусках модель создавала форму и таблицу с фильтрами. Сравнивали Dreadnought с Radix&nbsp;UI, shadcn/ui, MUI и Ant&nbsp;Design</p>
-    <small>Итоги за 14–15 декабря 2026 года</small>
-  </div>
+<section class="benchmark" aria-label="Экономия при генерации">
   <dl>
-    <div><dt>Расход токенов</dt><dd>−21,37%</dd></div>
-    <div><dt>Время генерации</dt><dd>−49,39%</dd></div>
+    {[
+      { label: 'Экономия токенов', percent: 22 },
+      { label: 'Экономия времени', percent: 50 },
+    ].map(({ label, percent }) => (
+      <div>
+        <dt>{label}</dt>
+        <dd>
+          <span class="value">{percent}<span>%</span></span>
+          <div class="scale" aria-hidden="true">
+            {Array.from({ length: 50 }, (_, index) => (
+              <span class:list={{ filled: index * 2 < 100 - percent }}></span>
+            ))}
+          </div>
+        </dd>
+      </div>
+    ))}
   </dl>
+  <p>В 12 парных запусках с Radix&nbsp;UI, shadcn/ui, MUI и Ant&nbsp;Design на генерацию формы и таблицы с фильтрами
+    ушло на 21,37% меньше токенов и на 49,39% меньше времени</p>
 </section>
 </section>
 </main>
