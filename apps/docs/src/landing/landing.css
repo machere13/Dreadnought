@@ -328,6 +328,7 @@ main {
 }
 @media (prefers-reduced-motion: no-preference) {
   .benchmark .scale::before {
+    will-change: transform;
     background: linear-gradient(105deg, #999 34%, #fafafa 50%, #999 66%) 100% 50% / 300% 100%;
     animation: scale-light 5s cubic-bezier(.36, .12, .64, .88) infinite paused;
   }
@@ -348,6 +349,7 @@ main {
 @media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
   @supports (animation-timeline: view()) {
     .landing-footer {
+      will-change: transform;
       animation-name: uncover-footer;
       animation-timing-function: linear;
       animation-fill-mode: both;

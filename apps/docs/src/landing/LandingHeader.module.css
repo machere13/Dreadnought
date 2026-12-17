@@ -31,7 +31,11 @@
   border-radius: 100px;
   background: linear-gradient(#323232eb, #212121ed);
   backdrop-filter: blur(24px);
+  will-change: opacity;
   box-shadow: 0 8px 26px #0003;
+}
+body:has(> :global(.intro:not([hidden], [data-opening]))) .bar::before {
+  opacity: .01;
 }
 .logo,
 .actions,
