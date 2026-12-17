@@ -2,7 +2,7 @@
   --collapse: 0;
   --expanded: calc(1 - var(--collapse));
   --full-width: calc(100vw - 2 * var(--edge));
-  --compact-width: 610px;
+  --compact-width: 562px;
   position: relative;
   isolation: isolate;
   pointer-events: auto;
@@ -55,14 +55,6 @@
 }
 .actions {
   gap: 8px;
-}
-.bar .sound {
-  width: 40px;
-  min-height: 40px;
-  padding: 0;
-}
-.sound svg {
-  display: block;
 }
 .bar .docs {
   font-size: inherit;

@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import { Button, Dropdown, Icon } from '@dreadnought/ui/react';
 import styles from './LandingHeader.module.css';
 import { playDisclosure } from './sound';
-import { SoundToggle } from './SoundToggle';
 
 const sections = [
   { value: 'screens', label: 'Примеры' },
@@ -66,7 +65,6 @@ export function LandingHeader() {
         ))}
       </div>
       <div className={styles.actions}>
-        <SoundToggle />
         <Button href="/getting-started/" className={styles.docs}>
           Документация
         </Button>

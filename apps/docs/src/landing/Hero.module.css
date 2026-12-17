@@ -54,7 +54,7 @@
   opacity: 0.58;
   transition: opacity 1.6s ease;
 }
-body:has(:global(.landing-header) [aria-pressed='true']) .art i:nth-child(3) {
+body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   opacity: 1;
 }
 .art [data-horizon] {

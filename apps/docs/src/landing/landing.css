@@ -231,7 +231,7 @@ footer {
   margin: 28px 0 0;
 }
 footer {
-  padding-bottom: 60px;
+  padding-bottom: calc(86px + env(safe-area-inset-bottom));
 }
 footer a:first-child {
   margin-right: auto;

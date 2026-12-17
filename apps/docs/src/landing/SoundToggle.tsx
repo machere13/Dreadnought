@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@dreadnought/ui/react';
 import { disposeSound, play, setSound, syncVisibility } from './sound';
-import styles from './LandingHeader.module.css';
+import styles from './SoundToggle.module.css';
 
 export function SoundToggle() {
   const [enabled, setEnabled] = useState(false);
@@ -37,17 +37,21 @@ export function SoundToggle() {
   return (
     <Button
       className={styles.sound}
+      data-sound-toggle=""
       variant="ghosted"
       disabled={!ready}
       aria-label="Звуки интерфейса"
       aria-pressed={enabled}
-      title={enabled ? 'Выключить звуки' : 'Включить звуки'}
       onClick={toggle}
     >
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor"
-        strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M2 8h4l5-4v14l-5-4H2z" />
-        <path d={enabled ? 'M14 8q3 3 0 6M17 5q6 6 0 12' : 'M15 9l4 4m0-4-4 4'} />
+      <span className={styles.label} aria-hidden="true">
+        Звук {enabled ? 'вкл' : 'выкл'}
+      </span>
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="16" cy="16" r="15" opacity=".42" />
+        <circle className={styles.rim} cx="16" cy="16" r="15" pathLength="1" />
+        <path className={styles.wave} strokeWidth="1.5" strokeLinecap="round"
+          d="M7 16Q8.5 16 10 16T13 16T16 16T19 16T22 16T25 16" />
       </svg>
     </Button>
   );

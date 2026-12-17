@@ -2,6 +2,7 @@
 import '@dreadnought/themes/default.css';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import interCyrillic from '@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2?url';
+import { SoundToggle } from '../../landing/SoundToggle';
 import { Hero } from '../../landing/Hero';
 import { ScreenGallery } from '../../landing/ScreenGallery';
 import { LandingHeader } from '../../landing/LandingHeader';
@@ -60,6 +61,7 @@ const layers = [
 </section>
 <footer><a href="/getting-started/">Начать работу</a><a href="/">Документация</a><a href="#top">Наверх</a></footer>
 </main>
+<SoundToggle client:load />
 <script>
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
