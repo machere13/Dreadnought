@@ -11,6 +11,7 @@ export interface CommandPaletteAdapterProps {
   placeholder?: string;
   resultsLabel?: string;
   closeLabel?: string;
+  closeIcon?: ReactNode;
   items: readonly CommandPaletteItem[];
   query?: string;
   defaultQuery?: string;
@@ -38,6 +39,7 @@ export function CommandPaletteAdapter({
   placeholder,
   resultsLabel = 'Результаты',
   closeLabel = 'Закрыть',
+  closeIcon,
   items,
   query: controlledQuery,
   defaultQuery = '',
@@ -185,8 +187,8 @@ export function CommandPaletteAdapter({
               onKeyDown={(event) => handleInputKey(event, close)}
               data-slot="query"
             />
-            <button type="button" onClick={close} data-slot="close">
-              {closeLabel}
+            <button type="button" onClick={close} data-slot="close" aria-label={closeLabel}>
+              {closeIcon ?? closeLabel}
             </button>
           </div>
           <div data-slot="results">

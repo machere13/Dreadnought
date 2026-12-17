@@ -62,6 +62,9 @@ it('shows ranked results in the palette and returns to regular navigation on Esc
     </>,
   );
   const search = openSearch();
+  expect(screen.getByRole('group', { name: 'Быстрые переходы' })).toBeTruthy();
+  expect(screen.getByRole('option', { name: 'Тема и токены' }).getAttribute('href')).toBe('/theming/');
+  expect(screen.getByRole('button', { name: 'Закрыть' })).toBeTruthy();
   await user.type(search, 'Input');
   const results = screen.getByRole('listbox', { name: 'Результаты поиска' });
   const options = within(results).getAllByRole('option');
@@ -73,6 +76,16 @@ it('shows ranked results in the palette and returns to regular navigation on Esc
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByRole('navigation', { name: 'Обычная навигация' })).toBeTruthy();
   expect((openSearch() as HTMLInputElement).value).toBe('');
+});
+
+it('lists a repeated destination once without exposing the raw contract', () => {
+  const duplicates = Array.from({ length: 10 }, (_, i) => ({
+    ...entries[0]!, id: 'catalog:input:react-ui:example:' + i, text: 'Contract 1, branch 1',
+  }));
+  render(<DocsSearch knowledge={{ entries: [...duplicates, ...entries], loading: false, error: null, retry: vi.fn() }} />);
+  fireEvent.change(openSearch(), { target: { value: 'Input' } });
+  expect(screen.getAllByRole('option')).toHaveLength(2);
+  expect(screen.queryByText(/Contract 1/)).toBeNull();
 });
 
 it('navigates to the selected documentation anchor', () => {
