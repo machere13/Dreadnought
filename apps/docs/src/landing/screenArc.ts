@@ -64,10 +64,19 @@ export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
     const end = Math.min(columns, right);
     const sample = img.naturalWidth / (2 * half);
     ctx.globalAlpha = 1 - 0.38 * Math.min(1, Math.abs(index - position));
-    for (let x = Math.round(start); x < Math.round(end); x++) {
-      const y = top(x + 0.5);
-      const source = Math.max(0, Math.min(img.naturalWidth - sample, (x - left) * sample));
-      ctx.drawImage(img, source, 0, sample, img.naturalHeight, x, y, 1, rows - y * 2);
+    // Combine neighbouring columns only in motion, with subpixel curvature error.
+    const limit = Math.round(end);
+    const moving = !Number.isInteger(position);
+    for (let x = Math.round(start); x < limit;) {
+      let span = 1;
+      if (moving) {
+        const firstY = top(x + 0.5);
+        while (span < 4 && x + span < limit && Math.abs(top(x + span + 0.5) - firstY) < 0.4) span++;
+      }
+      const y = top(x + span / 2);
+      const source = Math.max(0, Math.min(img.naturalWidth - sample * span, (x - left) * sample));
+      ctx.drawImage(img, source, 0, sample * span, img.naturalHeight, x, y, span, rows - y * 2);
+      x += span;
     }
     ctx.globalAlpha = 1;
     ctx.beginPath();

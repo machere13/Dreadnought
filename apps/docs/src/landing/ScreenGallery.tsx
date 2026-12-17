@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { drawScreenArc } from './screenArc';
 import { Button, Icon } from '@dreadnought/ui/react';
 import { play } from './sound';
@@ -22,18 +22,26 @@ export function ScreenGallery() {
   const drag = useRef<{ start: number; position: number; width: number } | null>(null);
   const frame = useRef(0);
   const target = useRef(0);
-  const [position, setPosition] = useState(0);
-  const active = wrap(Math.round(position));
-  const current = useRef(position);
+  const [active, setActive] = useState(0);
+  const current = useRef(0);
+  const pending = useRef<number | null>(null);
 
   function draw() {
     if (canvas.current) drawScreenArc(canvas.current, current.current);
   }
 
-  useLayoutEffect(() => {
+  function setPosition(position: number) {
+    const changed = Math.round(current.current) !== Math.round(position);
     current.current = position;
+    if (changed) setActive(wrap(Math.round(position)));
     draw();
-  }, [position]);
+  }
+
+  function flushDrag() {
+    if (pending.current === null) return;
+    setPosition(pending.current);
+    pending.current = null;
+  }
 
   useEffect(() => {
     const observer = new ResizeObserver(draw);
@@ -54,7 +62,7 @@ export function ScreenGallery() {
   function move(destination: number) {
     cancelAnimationFrame(frame.current);
     const start = performance.now();
-    const distance = destination - position;
+    const distance = destination - current.current;
     if (target.current !== destination) play('turn', destination - target.current);
     target.current = destination;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -71,6 +79,9 @@ export function ScreenGallery() {
 
   function release() {
     if (!drag.current) return;
+    cancelAnimationFrame(frame.current);
+    flushDrag();
+    const position = current.current;
     const origin = Math.round(drag.current.position);
     const distance = position - drag.current.position;
     drag.current = null;
@@ -118,16 +129,17 @@ export function ScreenGallery() {
         aria-labelledby="screens-title"
         tabIndex={0}
         onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0) return;
+          if (drag.current || !event.isPrimary || event.button !== 0) return;
           const node = event.currentTarget;
           cancelAnimationFrame(frame.current);
           node.setPointerCapture(event.pointerId);
-          drag.current = { start: event.clientX, position, width: node.children[0].clientWidth };
+          drag.current = { start: event.clientX, position: current.current, width: node.children[0].clientWidth };
         }}
         onPointerMove={(event) => {
           const start = drag.current;
           if (!start || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
-          setPosition(start.position + (start.start - event.clientX) / start.width);
+          if (pending.current === null) frame.current = requestAnimationFrame(flushDrag);
+          pending.current = start.position + (start.start - event.clientX) / start.width;
         }}
         onLostPointerCapture={release}
         onKeyDown={(event) => {
