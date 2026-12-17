@@ -133,9 +133,9 @@ body::after {
     animation: arc-drift 29s ease-in-out infinite;
   }
   .arc-light {
-    inset: 45svh -10vw 0;
-    transform-origin: 30% -20.2svh;
-    mask-image: radial-gradient(ellipse 105% 132svh at 30% 111.8svh,
+    inset: 14svh -10vw 0;
+    transform-origin: 30% 10.8svh;
+    mask-image: radial-gradient(ellipse 105% 132svh at 30% 142.8svh,
       transparent 84%, #0002 97%, #0006 99.6%, black 100%, #0003 100.3%, transparent 107%);
   }
   .arc-light::before, .arc-light::after {
