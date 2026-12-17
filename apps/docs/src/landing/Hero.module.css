@@ -16,7 +16,6 @@
   pointer-events: none;
   z-index: -1;
   background: var(--horizon-sky);
-  mask-image: linear-gradient(black 88%, transparent);
 }
 .art [data-horizon] {
   position: absolute;
@@ -72,11 +71,15 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   z-index: 2;
   position: absolute;
   inset: 0;
-  background: var(--horizon-texture);
+  background: var(--horizon-shade), var(--grain, none), linear-gradient(transparent 88%, #151515);
 }
 @media (prefers-reduced-motion: no-preference) {
   body:has(:global(.intro:not([hidden]))) .art [data-horizon] {
     will-change: transform;
+  }
+  /* Rasterize the entire rim while the opaque intro still covers it. */
+  body:has(> :global(.intro:not([hidden], [data-opening]))) .art [data-horizon] {
+    transform: translateY(calc(-22svh - 50%)) scale(.42);
   }
   .art::before {
     content: '';

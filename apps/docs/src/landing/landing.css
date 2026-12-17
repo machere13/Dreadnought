@@ -62,10 +62,12 @@ html { scrollbar-gutter: stable; }
   }
 }
 body {
+  position: relative;
   --horizon-sky:
     radial-gradient(ellipse 75% 65% at 50% 35%, #2220 20%, #151515 98%),
     linear-gradient(#242424, #191919);
-  --horizon-texture: linear-gradient(105deg, #191919d9, transparent 66%, #18181866), var(--grain, none);
+  --horizon-shade: linear-gradient(105deg, #191919d9, transparent 66%, #18181866);
+  --horizon-texture: var(--horizon-shade), var(--grain, none);
   --horizon-surface: #141414;
   --arc: ellipse 105% 110% at 30% 139%;
   isolation: isolate;
@@ -80,16 +82,34 @@ body {
   --edge: 5vw;
   --bar: clamp(72px, 10svh, 108px);
 }
-.arc-light,
-body::before,
+.lower-sky {
+  position: absolute;
+  inset: 100svh 0 0;
+  clip-path: inset(0);
+  z-index: -1;
+  pointer-events: none;
+}
+/* Fade the moving arcs in below the hero without masking the full viewport. */
 body::after {
+  content: '';
+  position: absolute;
+  inset: 100svh 0 auto;
+  height: 12svh;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--horizon-texture), #151515;
+  mask-image: linear-gradient(black, transparent);
+}
+.arc-light,
+.lower-sky::before,
+.lower-sky::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
-body::before {
+.lower-sky::before {
   inset: -10svh -10vw;
   background: radial-gradient(var(--arc),
     transparent 66%, #ffffff06 91%, #ffffff10 99.7%, #ffffff23 100%, #ffffff08 100.3%, transparent 116%);
@@ -97,20 +117,20 @@ body::before {
   mask-size: 180% 100%;
   mask-position: 50% 50%;
 }
-body::after {
+.lower-sky::after {
   background: var(--grain, none);
   opacity: .65;
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Pause background effects under full-screen overlays. */
-  body:has(> .intro:not([hidden]), > [data-film-open])::before,
+  body:has(> .intro:not([hidden]), > [data-film-open]) .lower-sky::before,
   body:has(> .intro:not([hidden]), > [data-film-open]) .arc-light,
   body:has(> .intro:not([hidden]), > [data-film-open]) .arc-light::before,
   body:has(> .intro:not([hidden]), > [data-film-open]) .arc-light::after {
     animation-play-state: paused;
   }
-  body:has(> [data-film-open]) #product-name { animation-play-state: paused; }
-  body::before, .arc-light {
+  body:has(> .intro:not([hidden]), > [data-film-open]) #product-name { animation-play-state: paused; }
+  .lower-sky::before, .arc-light {
     transform-origin: 30% 29%;
     animation: arc-drift 29s ease-in-out infinite;
   }

@@ -267,6 +267,7 @@
     }).then(() => {
       if (!intro.isConnected || reduced.matches) return;
       const horizon = document.querySelector('[data-horizon]');
+      intro.dataset.opening = '';
       if (!horizon || window.scrollY > 1) {
         return intro.animate([{ opacity: 1 }, { opacity: 0 }], {
           duration: 480, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards',
@@ -297,7 +298,6 @@
         'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'rad) scale(' + w + ',' + h + ')';
       // Undo the surface rotation before scaling along the ellipse's axes.
       const align = ' rotate(' + -rest + 'rad)';
-      intro.dataset.opening = '';
       const timing = { duration, easing: 'cubic-bezier(.52,0,.18,1)' };
       motion = horizon.animate([
         { transform: pose(dx, dy, angle, sx, sy) + align },
