@@ -1,24 +1,35 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@dreadnought/ui/react';
-import { disposeSound, play, setSound } from './sound';
+import { disposeSound, play, setSound, syncVisibility } from './sound';
 import styles from './LandingHeader.module.css';
 
 export function SoundToggle() {
   const [enabled, setEnabled] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    setReady(typeof AudioContext !== 'undefined');
     function navigate(event: MouseEvent) {
       if (event.target instanceof Element && event.target.closest('a[href]')) play('navigate');
     }
+    function hover(event: PointerEvent) {
+      if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+      const item = event.target.closest('a[href], button:enabled');
+      if (item && !(event.relatedTarget instanceof Node && item.contains(event.relatedTarget))) play('hover');
+    }
+    document.addEventListener('pointerover', hover);
+    document.addEventListener('visibilitychange', syncVisibility);
     document.addEventListener('click', navigate, true);
     return () => {
       document.removeEventListener('click', navigate, true);
+      document.removeEventListener('pointerover', hover);
+      document.removeEventListener('visibilitychange', syncVisibility);
       disposeSound();
     };
   }, []);
 
   function toggle() {
-    setSound(!enabled);
+    void setSound(!enabled).catch(() => setEnabled(false));
     setEnabled(!enabled);
   }
 
@@ -26,6 +37,7 @@ export function SoundToggle() {
     <Button
       className={styles.sound}
       variant="ghosted"
+      disabled={!ready}
       aria-label="Звуки интерфейса"
       aria-pressed={enabled}
       title={enabled ? 'Выключить звуки' : 'Включить звуки'}

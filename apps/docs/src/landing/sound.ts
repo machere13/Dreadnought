@@ -1,71 +1,121 @@
 const cues = {
-  enable:   { from: 63, to: 108, duration: 1.15, level: 0.091 },
-  disable:  { from: 108, to: 48, duration: 0.62, level: 0.082 },
-  on:       { from: 105, to: 145, duration: 0.36, level: 0.055 },
-  off:      { from: 145, to: 85, duration: 0.32, level: 0.055 },
-  open:     { from: 76, to: 114, duration: 0.55, level: 0.067 },
-  close:    { from: 114, to: 71, duration: 0.42, level: 0.063 },
-  select:   { from: 162, to: 154, duration: 0.21, level: 0.046 },
-  remove:   { from: 129, to: 93, duration: 0.24, level: 0.048 },
-  clear:    { from: 150, to: 65, duration: 0.4, level: 0.054 },
-  navigate: { from: 93, to: 87, duration: 0.38, level: 0.061 },
+  enable: [0, 2.45, 1],
+  disable: [7.5, 2.45, 0.75],
+  open: [2.5, 2.45, 0.7],
+  close: [5, 2.45, 0.52],
+  navigate: [2.5, 2.45, 0.48],
+  hover: [10, 0.96, 0.36],
 } as const;
 
 type Cue = keyof typeof cues;
-let audio: AudioContext | undefined;
+type Player = { context: AudioContext; buffer: AudioBuffer; mix: GainNode };
+let fading: AudioContext | undefined;
+let player: Player | undefined;
+let pending: AudioContext | undefined;
 let lastNavigation = -Infinity;
+let lastHover = -Infinity;
 
-export function play(cue: Cue) {
-  const context = audio;
-  if (!context) return;
-  const start = context.currentTime;
-  if (cue === 'navigate') {
-    if (start - lastNavigation < 0.09) return;
-    lastNavigation = start;
-  }
-
-  const { from, to, duration, level } = cues[cue];
-  const resonance = (base: number, end: number, volume: number, attack: number, length: number, delay = 0) => {
-    const at = start + delay;
-    const tone = context.createOscillator();
-    const gain = context.createGain();
-    tone.frequency.setValueAtTime(base, at);
-    tone.frequency.exponentialRampToValueAtTime(end, at + length * 0.56);
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(level * volume, at + attack);
-    gain.gain.exponentialRampToValueAtTime(0.00001, at + length);
-    gain.gain.linearRampToValueAtTime(0, at + length + 0.005);
-    tone.connect(gain).connect(context.destination);
-    tone.start(at);
-    tone.stop(at + length + 0.005);
-    return tone;
-  };
-
-  resonance(from, to, 1, 0.012, duration);
-  resonance(from * 2, to * 2, 0.49, 0.014, duration * 0.84);
-  resonance(to * 7.13, to * 6.97, 0.21, 0.002, 0.085);
-  resonance(to * 11.6, to * 11.5, 0.09, 0.002, 0.048);
-  const ring = to * 3.17;
-  resonance(ring, ring * 0.98, 0.25, 0.016, duration * 0.9);
-  const echo = resonance(ring + 3, ring * 0.97, 0.11, 0.045, duration, duration * 0.22);
-  if (cue === 'disable') echo.onended = () => void context.close();
+function trigger({ context, buffer, mix }: Player, cue: Cue) {
+  const now = context.currentTime;
+  const [offset, duration, level] = cues[cue];
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  source.connect(gain).connect(cue === 'disable' ? context.destination : mix);
+  gain.gain.setValueAtTime(level, now);
+  const hover = cue === 'hover';
+  const variant = hover ? Math.floor(Math.random() * 3) : 0;
+  source.playbackRate.value = cue === 'navigate' ? 0.96 + Math.random() * 0.08 : 1;
+  const end = now + duration / source.playbackRate.value;
+  gain.gain.setValueAtTime(level, end - 0.12);
+  gain.gain.linearRampToValueAtTime(0, end);
+  source.start(now, offset + variant, duration);
+  return source;
 }
 
-export function setSound(enabled: boolean) {
-  if (enabled === Boolean(audio)) return;
-  if (enabled) {
-    audio = new AudioContext();
-    lastNavigation = -Infinity;
-    play('enable');
+export function play(cue: Cue) {
+  if (!player || document.hidden) return;
+  const now = player.context.currentTime;
+  if (cue === 'hover') {
+    if (now - lastHover < 0.18 || now - lastNavigation < 0.3) return;
+    lastHover = now;
   } else {
-    play('disable');
-    audio = undefined;
+    if (cue === 'navigate' && now - lastNavigation < 0.15) return;
+    lastNavigation = now;
   }
+  trigger(player, cue);
+}
+
+export async function setSound(enabled: boolean) {
+  if (!enabled) {
+    if (pending) void pending.close();
+    pending = undefined;
+    if (player) {
+      const current = player;
+      player = undefined;
+      const { context, mix } = current;
+      mix.gain.setTargetAtTime(0, context.currentTime, 0.04);
+      if (context.state === 'running') {
+        fading = context;
+        trigger(current, 'disable').onended = () => {
+          if (fading !== context) return;
+          fading = undefined;
+          void context.close();
+        };
+      } else void context.close();
+    }
+    return;
+  }
+
+  void fading?.close();
+  fading = undefined;
+  const context = new AudioContext();
+  pending = context;
+  try {
+    const [, buffer] = await Promise.all([
+      context.resume(),
+      fetch('/audio/abyss.mp3').then(async response => {
+        if (!response.ok) throw new Error('Abyss audio unavailable');
+        return context.decodeAudioData(await response.arrayBuffer());
+      }),
+    ]);
+    if (pending !== context) return;
+    pending = undefined;
+    const bed = context.createBufferSource();
+    bed.buffer = buffer;
+    bed.loop = true;
+    bed.loopStart = 13.5;
+    bed.loopEnd = 21.5;
+    const mix = context.createGain();
+    const ambient = context.createGain();
+    ambient.gain.value = 0;
+    ambient.gain.setTargetAtTime(0.65, context.currentTime, 0.4);
+    bed.connect(ambient).connect(mix).connect(context.destination);
+    bed.start(0, bed.loopStart);
+    player = { context, buffer, mix };
+    lastNavigation = lastHover = -Infinity;
+    play('enable');
+    syncVisibility();
+  } catch (error) {
+    if (pending !== context) return;
+    pending = undefined;
+    void context.close();
+    throw error;
+  }
+}
+
+export function syncVisibility() {
+  if (!player) return;
+  if (document.hidden) void player.context.suspend();
+  else void player.context.resume();
 }
 
 export function disposeSound() {
-  void audio?.close();
-  audio = undefined;
+  void fading?.close();
+  fading = undefined;
+  void pending?.close();
+  void player?.context.close();
+  pending = player = undefined;
 }
 
 export function playDisclosure(open: boolean) {
