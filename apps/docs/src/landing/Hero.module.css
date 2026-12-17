@@ -100,9 +100,6 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
   letter-spacing: -0.085em;
   margin: 0 0 0 -0.065em;
   padding-bottom: 0.08em;
-  background: linear-gradient(110deg, #999, #fff 28%, #fff 61%, #878787 98%);
-  background-clip: text;
-  color: transparent;
 }
 .center p {
   font-size: clamp(20px, 1.75vw, 39px);
@@ -165,10 +162,5 @@ body:has([data-sound-toggle][aria-pressed='true']) .art i:nth-child(3) {
 @media (max-width: 410px) {
   .actions [data-ui='button'] {
     font-size: 13px;
-  }
-}
-@media (forced-colors: active) {
-  .center h1 {
-    color: CanvasText;
   }
 }
