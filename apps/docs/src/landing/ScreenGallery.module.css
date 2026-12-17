@@ -1,0 +1,110 @@
+.heading,
+.controls {
+  display: flex;
+  align-items: center;
+}
+.heading {
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: clamp(24px, 3vw, 56px);
+}
+.heading h2 {
+  margin: 0;
+  font-size: clamp(38px, 5.5vw, 120px);
+  font-weight: 450;
+  letter-spacing: -0.075em;
+  line-height: 1;
+}
+.controls {
+  flex: none;
+  gap: 8px;
+}
+.controls > span {
+  margin-right: 12px;
+  color: #bcbcbc;
+  font-variant-numeric: tabular-nums;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.rail {
+  --slide: min(76vw, 1440px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--slide);
+  gap: clamp(18px, 2vw, 44px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--edge));
+  padding-inline: var(--edge) calc(100% + var(--edge) - var(--slide));
+  scroll-padding-inline-start: var(--edge);
+}
+.rail:focus-visible {
+  outline: none;
+}
+.rail:focus-visible [aria-current] img {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.rail figure:not([aria-current]) img {
+  opacity: 0.53;
+}
+.rail figure:not([aria-current]) figcaption {
+  opacity: 0;
+}
+.rail figure {
+  margin: 0;
+  scroll-snap-align: start;
+}
+.rail img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(12px, 1.4vw, 28px);
+  border: 1px solid #414141;
+  background: #181818;
+}
+.rail figcaption {
+  display: grid;
+  gap: 5px;
+  padding-top: 20px;
+  color: #bbb;
+}
+.rail strong {
+  font-size: clamp(22px, 2vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  color: #fafafa;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail img, .rail figcaption {
+    transition: opacity 240ms cubic-bezier(.25, 1, .5, 1);
+  }
+  .rail {
+    scroll-behavior: smooth;
+  }
+}
+@media (max-width: 640px) {
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .controls {
+    width: 100%;
+  }
+  .controls > span {
+    margin-right: auto;
+  }
+  .rail {
+    --slide: 83vw;
+  }
+  .rail img {
+    aspect-ratio: 42 / 59;
+  }
+}

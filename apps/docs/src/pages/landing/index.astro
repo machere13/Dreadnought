@@ -1,6 +1,7 @@
 ---
 import '@dreadnought/themes/default.css';
 import { Hero } from '../../landing/Hero';
+import { ScreenGallery } from '../../landing/ScreenGallery';
 import { LandingHeader } from '../../landing/LandingHeader';
 import Intro from '../../landing/Intro.astro';
 import Cursor from '../../landing/Cursor.astro';
@@ -29,6 +30,9 @@ const layers = [
 </header>
 <main>
 <Hero client:load />
+<section class="chapter" id="screens" aria-label="Примеры интерфейсов">
+  <ScreenGallery client:visible />
+</section>
 <section class="chapter" id="layers">
 <div class="rule">Архитектура</div>
 <div class="spread">
