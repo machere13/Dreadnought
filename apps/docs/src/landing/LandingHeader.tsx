@@ -68,7 +68,7 @@ export function LandingHeader() {
       <div className={styles.actions}>
         <SoundToggle />
         <Button href="/getting-started/" className={styles.docs}>
-          Документация <span aria-hidden="true">↗</span>
+          Документация
         </Button>
       </div>
       <div className={styles.mobile}>

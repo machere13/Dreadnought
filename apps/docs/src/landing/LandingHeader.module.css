@@ -111,7 +111,4 @@
   .bar .docs {
     padding-inline: 8px;
   }
-  .docs span[aria-hidden] {
-    display: none;
-  }
 }
