@@ -99,6 +99,21 @@ try {
           return { vertical, horizontal: el.scrollWidth > el.clientWidth };
         });
         assert.deepEqual(overflow, { vertical: 0, horizontal: mobile });
+        const projects = page.locator('#customization');
+        const search = projects.getByPlaceholder('Поиск', { exact: true });
+        const columns = () => projects.locator('thead th').evaluateAll(cells =>
+          cells.map(cell => [cell.offsetLeft, cell.offsetWidth]));
+        const initial = await columns();
+        assert.equal(initial.length, 5);
+        await search.fill('x');
+        await projects.getByText('Нет записей').waitFor();
+        assert.deepEqual(await columns(), initial);
+        await search.fill('Редактор');
+        await projects.getByText('Редактор тем', { exact: true }).waitFor();
+        assert.deepEqual(await columns(), initial);
+        await search.fill('');
+        await projects.locator('tbody tr').nth(4).waitFor();
+        assert.deepEqual(await columns(), initial);
       }
       await page.locator('#' + id + ' astro-island:not([ssr])').waitFor({ state: 'attached' });
     }

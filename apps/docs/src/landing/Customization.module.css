@@ -32,6 +32,15 @@
   --dreadnought-card-radius: 20px;
   --dreadnought-table-cell-padding-block-small: 10px;
 }
+.workspace table {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+/* Keep the project grid stable even when the only row spans all five columns. */
+.workspace th:nth-child(1) { width: 25%; }
+.workspace th:nth-child(2) { width: 14%; }
+.workspace th:nth-child(3) { width: 20%; }
+.workspace th:nth-child(4) { width: 14%; }
 .frame[data-theme='paper'] .workspace {
   --dreadnought-card-bg: #f4f1e9;
   --dreadnought-card-border: #ded8cb;
