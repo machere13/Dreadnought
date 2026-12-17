@@ -107,12 +107,13 @@
     animation: sound-arrive 420ms ease 820ms backwards;
   }
   @keyframes sound-arrive { from { opacity: 0; } }
-  .iris .disc, .iris .corona, .iris .rim {
+  .iris .disc, .iris .corona {
     position: absolute;
     inset: 0;
     border-radius: inherit;
   }
   .iris .disc {
+    box-shadow: 0 -1px 1px #fffa, 0 -3px 12px #fff4, 0 1px 1px #fff3;
     background:
       var(--grain, none),
       radial-gradient(ellipse 75% 90% at 75% -18%, #ffffff38, transparent 80%),
@@ -123,9 +124,6 @@
     width: 140%;
     height: 140%;
     border-radius: 0;
-  }
-  .iris .rim {
-    box-shadow: 0 -1px 1px #fffa, 0 -3px 12px #fff4, 0 1px 1px #fff3;
   }
   .intro svg {
     width: calc(var(--diameter) * .32);
@@ -152,7 +150,6 @@
   <div class="iris" aria-hidden="true">
     <div class="disc"></div>
     <canvas class="corona"></canvas>
-    <div class="rim"></div>
   </div>
   <svg viewBox="0 0 64 64" aria-hidden="true">
     <defs>
