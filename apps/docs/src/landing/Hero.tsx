@@ -26,8 +26,8 @@ export function Hero() {
         </div>
       </div>
       <div className={styles.center} data-depth="">
-        <h1 id="product-name">Dreadnought</h1>
-        <p>Библиотека UI-компонентов для&nbsp;разработчиков и&nbsp;LLM</p>
+        <p id="product-name">Dreadnought</p>
+        <h1>Библиотека UI-компонентов для&nbsp;разработчиков и&nbsp;LLM</h1>
         <Actions />
       </div>
     </section>

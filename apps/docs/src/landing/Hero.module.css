@@ -118,7 +118,7 @@ body:has([data-sound-toggle][aria-pressed='true']) .art [data-surface] i:nth-chi
 @media (max-height: 580px) {
   .art { bottom: -10%; }
 }
-.center h1 {
+.center p {
   font-size: 13.6vw;
   line-height: 1.14;
   font-weight: 460;
@@ -126,7 +126,8 @@ body:has([data-sound-toggle][aria-pressed='true']) .art [data-surface] i:nth-chi
   margin: 0 0 0 -0.065em;
   padding-bottom: 0.08em;
 }
-.center p {
+.center h1 {
+  font-weight: inherit;
   font-size: clamp(20px, 1.75vw, 39px);
   line-height: 1.18;
   letter-spacing: -0.05em;
@@ -173,10 +174,10 @@ body:has([data-sound-toggle][aria-pressed='true']) .art [data-surface] i:nth-chi
   .hero {
     padding-bottom: max(9em, 22svh);
   }
-  .center h1 {
+  .center p {
     font-size: 16.9vw;
   }
-  .center p {
+  .center h1 {
     margin: 12px auto;
     max-width: 24ch;
   }

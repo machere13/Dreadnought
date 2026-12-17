@@ -11,6 +11,8 @@ const origin = 'http://127.0.0.1:4402';
 const url = origin + '/landing/';
 const html = await readFile(resolve(root, 'landing/index.html'), 'utf8');
 assert.equal(html.match(/<h1\b/g)?.length, 1);
+assert.match(html.replaceAll('&nbsp;', ' ').replaceAll('\u00a0', ' '),
+  /<h1>Библиотека UI-компонентов для разработчиков и LLM<\/h1>/);
 assert.ok(html.includes('<h3>Проекты</h3>'), 'Rebuild @dreadnought/react before building docs');
 assert.match(html, /property="og:image"/);
 assert.match(html, /name="twitter:card"/);
