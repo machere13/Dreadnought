@@ -58,7 +58,6 @@
   .intro:not([data-keyboard]) .intro-choice button:focus { outline: none; }
   .intro[data-chosen] .intro-choice, .intro[data-chosen] .intro-meter { opacity: 0; }
   @keyframes enter-choice { from { opacity: 0; transform: translateY(6px); } }
-  @keyframes slow-orbit { from { rotate: 0deg; } to { rotate: 360deg; } }
   @media (max-width: 620px) and (max-aspect-ratio: 3/4) {
     .intro-choice:not([hidden]) { top: calc(50% + 34vmin + 24px); }
   }
@@ -80,8 +79,15 @@
     position: relative;
   }
   .intro .iris {
+    --tilt: -14deg;
+    width: min(89vw, 103svh, 1040px);
+    aspect-ratio: 1.85;
+    transform: rotate(var(--tilt));
     border-radius: 50%;
     animation: abyss-approach 960ms var(--arrive) backwards;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .intro .iris { aspect-ratio: 1.55; }
   }
   .intro::before {
     content: '';
@@ -102,33 +108,27 @@
     border-radius: inherit;
   }
   .intro .disc {
-    background: radial-gradient(circle at 54% 37%, #242424, var(--horizon-surface) 72%);
-  }
-  .intro .corona, .intro .rim {
-    animation: abyss-orbit 2850ms cubic-bezier(.3,.55,.42,1) both, slow-orbit 45s linear 2850ms infinite;
+    background:
+      var(--grain, none),
+      radial-gradient(ellipse 75% 90% at 75% -18%, #ffffff38, transparent 80%),
+      linear-gradient(155deg, #575757, #252525 35%, #171717 64%, #383838);
   }
   .intro .corona {
     inset: -35%;
-    background:
-      radial-gradient(ellipse 34% 18% at 50% 20%, #fff9, #fff2 40%, transparent 100%),
-      radial-gradient(ellipse 32% 14% at 50% 80%, #ffffff45, transparent);
-    mask-image: radial-gradient(circle, transparent 41.5%, black 41.7%, #0007 46%, transparent 58%);
+    mask-image: radial-gradient(ellipse closest-side, transparent 58.7%, black 58.9%, #0007 65%, transparent 82%);
   }
-  .intro .rim {
-    box-shadow: 0 -1px 1px #fff, 0 -3px 8px #fff9, 0 -8px 26px #fff4, 0 1px 1px #ffffff52;
-  }
-  .intro .rim::before, .intro .rim::after {
+  .intro .corona::before {
     content: '';
     position: absolute;
-    inset: -1.6%;
-    border-radius: inherit;
-    border-top: 1px solid #ffffff73;
-    transform: rotate(17deg);
+    top: 50%;
+    width: 100%;
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    background: conic-gradient(from 25deg, #fffc, transparent 16%, transparent 34%, #fff6 50%, transparent 68%, transparent 83%, #fffc);
+    animation: intro-light 16s linear infinite;
   }
-  .intro .rim::after {
-    inset: -4%;
-    border-color: #ffffff25;
-    transform: rotate(-15deg);
+  .intro .rim {
+    box-shadow: 0 -1px 1px #fffa, 0 -3px 12px #fff4, 0 1px 1px #fff3;
   }
   .intro svg {
     width: calc(var(--diameter) * .32);
@@ -144,13 +144,10 @@
   .intro path:nth-child(3) { --start: translateX(44px) rotateY(85deg); --delay: 145ms; }
   .intro path:nth-child(4) { --start: translateY(36px) scale(.1); --delay: 235ms; }
   @keyframes abyss-approach {
-    from { transform: scale(.58); }
-    to { transform: scale(1); }
+    from { transform: rotate(var(--tilt)) scale(.58); }
   }
-  @keyframes abyss-orbit {
-    from { transform: rotate(-135deg); opacity: 0; }
-    22% { opacity: 1; }
-    to { transform: rotate(83deg); opacity: 1; }
+  @keyframes intro-light {
+    to { transform: rotate(360deg); }
   }
   @keyframes abyss-assemble {
     from { opacity: 0; transform: perspective(130px) var(--start); }
@@ -281,7 +278,7 @@
         const angle = Math.atan2(matrix.b, matrix.a);
         const target = `translate(${dx}px,${dy}px) rotate(${angle}rad) scale(${sx},${sy})`;
         return [
-          { transform: 'translate(0,0) rotate(0rad) scale(1,1)', opacity: 1, easing: 'cubic-bezier(.48,0,.22,1)' },
+          { transform: 'translate(0,0) rotate(var(--tilt)) scale(1,1)', opacity: 1, easing: 'cubic-bezier(.48,0,.22,1)' },
           { transform: target, opacity: 1, offset: 0.72, easing: 'cubic-bezier(.4,0,.2,1)' },
           { transform: target, opacity: 0 },
         ];
