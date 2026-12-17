@@ -10,11 +10,7 @@ import Intro from '../../landing/Intro.astro';
 import Cursor from '../../landing/Cursor.astro';
 import '../../landing/landing.css';
 
-const layers = [
-  ['Логика и API', 'Core', 'Состояние, выбор значений и поиск без привязки к фреймворку', '/core/components/'],
-  ['Структура и адаптация', 'Adapters', 'Готовая разметка, управление с клавиатуры и фокус. Стили остаются за проектом', '/components/select/#select-layers'],
-  ['Дизайн-система', 'UI', 'Компоненты с готовым оформлением. Цвета, размеры и отступы задаются токенами', '/theming/'],
-];
+import { Architecture } from '../../landing/Architecture';
 ---
 <!doctype html>
 <html lang="ru">
@@ -41,11 +37,7 @@ const layers = [
 </section>
 <section class="chapter" id="layers">
 <div class="rule">Архитектура</div>
-<div class="spread">
-<div class="field" aria-hidden="true"><i></i><i></i><i></i></div>
-<h2>Три уровня<br/>одной библиотеки</h2>
-</div>
-{layers.map(([title,scope,description,href])=><a class="layer" href={href}><small>{scope}</small><strong>{title}</strong><span>{description}</span></a>)}
+<Architecture client:visible />
 </section>
 <section class="chapter" id="ai">
 <div class="rule">Для ИИ</div>
