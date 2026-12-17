@@ -54,7 +54,7 @@ export function scrollDepth() {
   }
 
   function schedule() {
-    if (!frame && !reduced.matches && !intro?.isConnected) frame = requestAnimationFrame(draw);
+    if (!frame && !reduced.matches) frame = requestAnimationFrame(draw);
   }
 
   function reset() {
@@ -69,13 +69,6 @@ export function scrollDepth() {
     schedule();
   }
 
-  const intro = document.querySelector('.intro');
-  const opening = new MutationObserver(() => {
-    if (intro?.isConnected) return;
-    opening.disconnect();
-    sync();
-  });
-  if (intro) opening.observe(document.body, { childList: true });
   const observer = new ResizeObserver(measure);
   observer.observe(document.body);
   for (const block of blocks) observer.observe(block);
@@ -85,7 +78,6 @@ export function scrollDepth() {
   schedule();
   return () => {
     observer.disconnect();
-    opening.disconnect();
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', measure);
     reduced.removeEventListener('change', sync);

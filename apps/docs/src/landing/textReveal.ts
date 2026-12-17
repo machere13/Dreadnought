@@ -29,9 +29,7 @@ export function textReveal() {
     }
   });
 
-  function start() {
-    if (intro?.isConnected && !intro.hasAttribute('data-chosen')) return;
-    opening.disconnect();
+  function prepare() {
     for (const node of document.querySelectorAll(targets)) {
       const offset = node.matches('[data-slot="table-container"]') ? '28px' : '90%';
       const animation = node.animate([
@@ -41,8 +39,15 @@ export function textReveal() {
       animation.pause();
       animation.onfinish = () => active.delete(node);
       active.set(node, animation);
-      observer.observe(node);
     }
+  }
+
+  function start() {
+    if (intro?.isConnected && !intro.hasAttribute('data-chosen')) return;
+    opening.disconnect();
+    intro?.removeEventListener('prepared', prepare);
+    if (!active.size) prepare();
+    for (const node of active.keys()) observer.observe(node);
   }
 
   function revealFocused(event: FocusEvent) {
@@ -52,6 +57,7 @@ export function textReveal() {
   }
 
   function dispose() {
+    intro?.removeEventListener('prepared', prepare);
     opening.disconnect();
     observer.disconnect();
     for (const animation of active.values()) animation.cancel();
@@ -62,6 +68,7 @@ export function textReveal() {
 
   const opening = new MutationObserver(start);
   if (intro) {
+    intro.addEventListener('prepared', prepare, { once: true });
     opening.observe(intro, { attributes: true, attributeFilter: ['data-chosen'] });
     opening.observe(document.body, { childList: true });
   }

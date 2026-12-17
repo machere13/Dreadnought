@@ -99,7 +99,7 @@
     background: var(--horizon-texture), var(--horizon-sky);
     opacity: 1;
   }
-  .intro[data-opening] .corona { animation-play-state: paused; }
+  .intro[data-opening] .corona::before { animation-play-state: paused; }
   @media (prefers-reduced-motion: no-preference) {
     .intro:not([hidden]) { will-change: opacity; }
     .intro .iris { will-change: transform; }
@@ -119,17 +119,19 @@
       radial-gradient(ellipse 75% 90% at 75% -18%, #ffffff38, transparent 80%),
       linear-gradient(155deg, #575757, #252525 35%, #171717 64%, #383838);
   }
-  @property --intro-angle {
-    syntax: '<angle>';
-    inherits: false;
-    initial-value: 25deg;
-  }
   .iris .corona {
-    inset: -35%;
-    mask-image: radial-gradient(ellipse closest-side, transparent 58.7%, black 58.9%, #0007 65%, transparent 82%);
-    background: conic-gradient(from var(--intro-angle, 25deg), #fffc, transparent 16%, transparent 34%, #fff6 50%, transparent 68%, transparent 83%, #fffc);
+    inset: -20%;
+    mask-image: radial-gradient(ellipse closest-side, transparent 71.27857%, black 71.52143%, #0007 78.92857%, transparent 99.57143%);
+    overflow: hidden;
   }
-  .intro .corona {
+  .iris .corona::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    aspect-ratio: 1;
+    top: 50%;
+    translate: 0 -50%;
+    background: conic-gradient(from 25deg, #fffc, transparent 16%, transparent 34%, #fff6 50%, transparent 68%, transparent 83%, #fffc);
     animation: intro-light 16s linear infinite;
   }
   .iris .rim {
@@ -152,8 +154,7 @@
     from { transform: rotate(var(--tilt)) scale(.58); }
   }
   @keyframes intro-light {
-    from { --intro-angle: 25deg; }
-    to { --intro-angle: 385deg; }
+    to { transform: rotate(1turn); }
   }
   @keyframes abyss-assemble {
     from { opacity: 0; transform: perspective(130px) var(--start); }
@@ -298,12 +299,13 @@
         { transform: pose(dx, dy, angle, sx, sy) + align },
         { transform: pose(0, 0, rest, 1, 1) + align },
       ], timing);
+      const fadeDuration = 470;
       iris.animate([
         { transform: pose(0, 0, angle, 1, 1) },
         { transform: pose(-dx, -dy, rest, 1 / sx, 1 / sy) },
-      ], timing);
+      ], { ...timing, iterations: fadeDuration / duration, fill: 'forwards' });
       intro.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 470, easing: 'ease-in-out', fill: 'forwards',
+        duration: fadeDuration, easing: 'ease-in-out', fill: 'forwards',
       });
       intro.querySelector('svg').animate([
         { transform: 'scale(1)', opacity: 1 },
