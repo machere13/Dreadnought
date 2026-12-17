@@ -20,7 +20,7 @@ export function drawScreenArc(canvas: HTMLCanvasElement, position: number) {
   const pitch = slide + gap;
   const center = columns / 2;
   const radius = center * 1.06;
-  const scale = (rows - base * ratio - 4) / (radius - Math.sqrt(radius ** 2 - center ** 2));
+  const scale = (0.84 * (rows - base * ratio - 4)) / (radius - Math.sqrt(radius ** 2 - center ** 2));
   const top = (x: number) => {
     const depth = radius - Math.sqrt(radius ** 2 - (x - center) ** 2);
     return (rows - base * ratio - depth * scale) / 2;
