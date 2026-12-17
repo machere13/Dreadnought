@@ -39,7 +39,10 @@
   body {
     cursor: url('/brand/cursor.svg') 7 7, auto;
   }
-  :is(a[href], button:enabled, [role='option'], [role='switch']):not([aria-disabled='true']) {
+  :is(button:enabled, [role='option'], [role='switch'], label):not([aria-disabled='true']) {
+    cursor: url('/brand/cursor.svg') 7 7, pointer;
+  }
+  a[href]:not([aria-disabled='true']) {
     cursor: url('/brand/cursor-right.svg') 15 15, pointer;
   }
   a[href][data-external]:not([aria-disabled='true']) {

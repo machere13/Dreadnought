@@ -23,6 +23,9 @@
     opacity: 0;
     transform: scale(.4);
   }
+  :global(body[data-pointer="control"]) circle {
+    r: 8px;
+  }
   :global(body[data-pointer="action"]) circle,
   :global(body[data-pointer="external"]) circle {
     r: 13px;
@@ -62,9 +65,14 @@
 
     cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
     const action = target.closest('a[href], button, [role="option"], [role="switch"], label');
-    const mode = action
-      ? action.hasAttribute('data-external') ? 'external' : 'action'
-      : target.closest('h1, h2, p, pre, code') ? 'text' : 'dot';
+    let mode = 'dot';
+    if (action instanceof HTMLAnchorElement) {
+      mode = action.hasAttribute('data-external') ? 'external' : 'action';
+    } else if (action) {
+      mode = 'control';
+    } else if (target.closest('h1, h2, p, pre, code')) {
+      mode = 'text';
+    }
     if (document.body.dataset.pointer !== mode) document.body.dataset.pointer = mode;
   }
 
