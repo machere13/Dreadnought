@@ -18,7 +18,7 @@ export function Hero() {
         <i />
         <i />
         <i />
-        <i />
+        <i data-horizon="" />
         <i />
       </div>
       <div className={styles.center}>

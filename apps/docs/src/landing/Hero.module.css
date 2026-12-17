@@ -57,7 +57,7 @@
 body:has(:global(.landing-header) [aria-pressed='true']) .art i:nth-child(3) {
   opacity: 1;
 }
-.art i:nth-child(4) {
+.art [data-horizon] {
   box-shadow: 0 -1px 1px #fff, inset 0 5px 16px #fff2, inset 0 2vw 5vw #ffffff08;
 }
 .art i:last-child {
@@ -75,6 +75,13 @@ body:has(:global(.landing-header) [aria-pressed='true']) .art i:nth-child(3) {
 @media (prefers-reduced-motion: no-preference) {
   .art i {
     animation: drift 18s ease-in-out infinite alternate;
+  }
+  body:has(:global(.intro:not([hidden]))) .art i {
+    animation-play-state: paused;
+    visibility: hidden;
+  }
+  body:has(:global(.intro[data-landed])) .art i {
+    visibility: visible;
   }
   .art i:first-child {
     animation-delay: -5s;
