@@ -30,7 +30,8 @@
   border: 1px solid #ffffff30;
   border-radius: 100px;
   background: linear-gradient(#323232eb, #212121ed);
-  backdrop-filter: blur(24px);
+  --blur-pass: calc(24px / sqrt(2));
+  backdrop-filter: blur(var(--blur-pass)) blur(var(--blur-pass));
   will-change: opacity;
   box-shadow: 0 8px 26px #0003;
 }
