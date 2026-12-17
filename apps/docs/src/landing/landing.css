@@ -256,6 +256,10 @@ footer a:first-child {
   }
 }
 
+#screens {
+  padding-top: 40px;
+  padding-bottom: 3vw;
+}
 #layers .rule {
   margin: 0;
   position: relative;
