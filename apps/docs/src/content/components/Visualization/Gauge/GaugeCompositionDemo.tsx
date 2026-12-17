@@ -8,7 +8,7 @@ function Reading() {
   const { layout, active, formatValue } = useGauge();
   return (
     <p>
-      Показание: {layout.value === null ? 'Нет данных' : formatValue(layout.value)} ·{' '}
+      Показание: {layout.value === null ? 'Нет данных' : formatValue(layout.value)}{' '}
       {active?.label}
     </p>
   );

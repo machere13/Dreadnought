@@ -82,7 +82,7 @@ describe('documentation assistant', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     const example = {
-      ...entry, id: 'catalog:component:input:react-ui:example:basic', title: 'Input · пример пароля',
+      ...entry, id: 'catalog:component:input:react-ui:example:basic', title: 'Input — пример пароля',
       code: ['import { Input } from \'@dreadnought/ui/react\';\n<Input type="password" />'],
     };
     mocked.search.mockReturnValue([entry, example]);

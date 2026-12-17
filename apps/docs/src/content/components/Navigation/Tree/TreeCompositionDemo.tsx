@@ -26,8 +26,8 @@ export function TreeCompositionDemo() {
             {...tree.contentProps}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
           >
-            <span {...tree.indicatorProps}>
-              {row.expandable ? (row.expanded ? '−' : '+') : '·'}
+            <span {...tree.indicatorProps} style={{ width: '1em' }}>
+              {row.expandable ? (row.expanded ? '−' : '+') : null}
             </span>
             <Checkbox {...tree.getCheckboxProps(row.key)} />
             <strong>{row.record.id}</strong>

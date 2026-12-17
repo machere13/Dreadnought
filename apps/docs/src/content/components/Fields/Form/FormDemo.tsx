@@ -37,7 +37,7 @@ export function FormDemo() {
       form={form}
       onFinish={(values) => {
         const roleLabel = values.role === 'editor' ? 'Редактор' : 'Читатель';
-        setSaved(`Сохранено: ${values.name} · Роль: ${roleLabel} · Согласие: да`);
+        setSaved(`Сохранено: ${values.name}. Роль: ${roleLabel}. Согласие: да`);
       }}
       onReset={() => setSaved('')}
       style={{ maxWidth: '32rem', width: '100%' }}

@@ -86,7 +86,7 @@ export function WaterfallChartCompositionDemo() {
             <span data-ui="waterfall-step-label">
               {step.label}
               <span>
-                {labels[step.kind]} · после: {formatValue(step.after)}
+                {labels[step.kind]}, после: {formatValue(step.after)}
               </span>
             </span>
           </>

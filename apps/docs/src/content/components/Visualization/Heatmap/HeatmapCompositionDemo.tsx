@@ -15,7 +15,7 @@ function Controls() {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
       <p>
-        {layout.cells.length} ячеек · таблица: {page.page} из {page.count}
+        {layout.cells.length} ячеек, таблица: {page.page} из {page.count}
       </p>
       <Button
         variant="secondary"

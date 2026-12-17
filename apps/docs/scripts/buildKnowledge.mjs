@@ -89,7 +89,7 @@ export function catalogChunks(catalog, pages) {
     for (const binding of entity.bindings) {
       const prefix = `${sourceId}:${binding.id}`;
       const publicName = [binding.exportName, ...(binding.propertyPath || [])].join('.');
-      const title = `${entity.name} · ${publicName}`;
+      const title = entity.name === publicName ? publicName : `${entity.name} — ${publicName}`;
       const importCode = `import { ${binding.exportName} } from '${binding.importPath}';`;
       const description = binding.description || entity.description || '';
       const context = binding.layer === 3 ? `${usageProps(binding)}\n${description}` : description;
@@ -98,7 +98,7 @@ export function catalogChunks(catalog, pages) {
       for (const [contractIndex, contract] of (binding.contracts || []).entries()) {
         const parameters = (contract.parameters || []).map(parameter => `${parameter.name}${parameter.optional ? '?' : ''}: ${parameter.type}`).join(', ');
         if (parameters && parameters.length < 1500 && (binding.layer === 1 || (contract.variants || []).every(variant => !variant.properties.length))) entries.push({ ...base, ...facts, id: `${prefix}:signature:${contractIndex + 1}`,
-          title: `${title} · сигнатура ${contractIndex + 1}`, text: `${publicName}(${parameters})${contract.returnType?.length < 800 ? `: ${contract.returnType}` : ''}`,
+          title: `${title} — сигнатура ${contractIndex + 1}`, text: `${publicName}(${parameters})${contract.returnType?.length < 800 ? `: ${contract.returnType}` : ''}`,
           code: [importCode], keywords: [entity.name, publicName, ...(contract.parameters || []).map(parameter => parameter.name)] });
         const variants = contract.variants || [];
         const libraryNames = [...new Set(variants.flatMap(variant => variant.properties.filter(prop => prop.origin !== 'dependency').map(prop => prop.name)))];
@@ -115,7 +115,7 @@ export function catalogChunks(catalog, pages) {
             if (prop.origin === 'dependency' && !binding.propertyDescriptions?.[prop.name]) continue;
             const line = `${prop.name}${prop.optional ? '?' : ''}: ${prop.type}. ${binding.propertyDescriptions?.[prop.name] || ''}${Object.hasOwn(binding.defaults || {}, prop.name) ? ` Default: ${JSON.stringify(binding.defaults[prop.name])}.` : ''}`;
             entries.push({ ...base, ...facts, id: `${prefix}:contract:${contractIndex + 1}:branch:${variantIndex + 1}:property:${prop.name}`,
-              title: `${title} · ${prop.name}${variants.length > 1 ? ` · ветвь ${variantIndex + 1}` : ''}`, text: `${publicName}. ${branch}${line}`,
+              title: `${title} — ${prop.name}${variants.length > 1 ? ` — ветвь ${variantIndex + 1}` : ''}`, text: `${publicName}. ${branch}${line}`,
               code: [importCode], keywords: [entity.name, publicName, prop.name] });
           }
         }
@@ -124,15 +124,15 @@ export function catalogChunks(catalog, pages) {
         const url = example.docsUrl ?? entity.docsUrl;
         validateLink(url, pages);
         entries.push({ ...base, ...facts, url, id: `${prefix}:example:${example.id}`,
-          title: `${title} · ${example.id}`,
+          title: `${title} — ${example.id}`,
           text: [context, example.summary || example.description || example.title || example.id,
             ...(example.guarantees || []), ...(example.responsibilities || [])].join('\n'),
           code: [example.code], keywords: [entity.name, publicName, example.id] });
       }
     }
-    if (entity.constraints?.length) entries.push({ ...base, id: `${sourceId}:constraints`, title: `${entity.name} · ограничения`,
+    if (entity.constraints?.length) entries.push({ ...base, id: `${sourceId}:constraints`, title: `${entity.name} — ограничения`,
       text: entity.constraints.join('\n'), code: [], keywords: [entity.name, 'constraints', 'ограничения'] });
-    if (entity.tokens?.length || entity.parts?.length) entries.push({ ...base, id: `${sourceId}:styling`, title: `${entity.name} · оформление`,
+    if (entity.tokens?.length || entity.parts?.length) entries.push({ ...base, id: `${sourceId}:styling`, title: `${entity.name} — оформление`,
       text: [...(entity.parts || []).map(part => `${part.name}: ${part.description}`), ...(entity.tokens || []).map(token => `${token.name}: ${token.value}`)].join('\n'), code: [], keywords: [entity.name, 'theme', 'tokens', 'стили', 'оформление'] });
   }
   return entries;

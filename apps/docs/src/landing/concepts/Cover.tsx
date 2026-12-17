@@ -47,7 +47,7 @@ function Access() {
               <Select
                 controlSize="compact"
                 variant="borderless"
-                aria-label={'Роль • ' + name}
+                aria-label={'Роль — ' + name}
                 options={roles}
                 value={values[i]}
                 onValueChange={(v) => {
@@ -85,7 +85,7 @@ function Access() {
           </div>
         </Card>
         <a href="/components/select/" className="foot">
-          Select · Avatar · Switch · Button <span>↗</span>
+          Select, Avatar, Switch, Button <span>↗</span>
         </a>
       </div>
     </div>

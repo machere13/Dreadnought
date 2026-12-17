@@ -4,7 +4,7 @@ import { DocsPage } from './helpers/DocsPage.tsx';
 import { InputPage } from '../src/content/components/Fields/Input/InputDoc.tsx';
 
 vi.mock('../src/data/knowledge/useKnowledge.ts', () => {
-  const state = { entries: [{ id: 'catalog:table:sticky', sourceKind: 'catalog', sourceId: 'catalog:table', title: 'Table · sticky', url: '/components/table/#table-api', text: 'sticky: закреплённая шапка', code: [] }], loading: false, error: null, retry: vi.fn() };
+  const state = { entries: [{ id: 'catalog:table:sticky', sourceKind: 'catalog', sourceId: 'catalog:table', title: 'Table — sticky', url: '/components/table/#table-api', text: 'sticky: закреплённая шапка', code: [] }], loading: false, error: null, retry: vi.fn() };
   return { useKnowledge: () => state };
 });
 
@@ -100,7 +100,7 @@ describe('documentation pages', () => {
       expect(table.getAttribute('data-bordered')).toBe('true');
     }
     expect(screen.queryByText('Готовый компонент')).toBeNull();
-    expect(screen.queryByText('Один контракт · три уровня')).toBeNull();
+    expect(screen.queryByText('Один контракт — три уровня')).toBeNull();
   });
 
   it('does not add a component outline to guides', () => {

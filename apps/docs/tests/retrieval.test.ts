@@ -10,7 +10,7 @@ function componentSources(name: string): KnowledgeEntry[] {
     id: `catalog:component:${slug}:react-ui`,
     sourceId: `catalog:component:${slug}`,
     sourceKind: 'catalog',
-    title: `${name} · ${name}`,
+    title: `${name} — ${name}`,
     url: `/components/${slug}/#${slug}-api`,
     text: `Готовый React-компонент ${name}.`,
     code: [`import { ${name} } from '@dreadnought/ui/react';`],
@@ -29,7 +29,7 @@ function componentSources(name: string): KnowledgeEntry[] {
     {
       ...base,
       id: `catalog:component:${slug}:core:example:custom`,
-      title: `${name} · custom`,
+      title: `${name} — custom`,
       text: 'Собственный компонент на core.',
       code: ["import { getButtonState } from '@dreadnought/core';"],
       keywords: [name, 'custom', 'core'],
@@ -37,7 +37,7 @@ function componentSources(name: string): KnowledgeEntry[] {
     {
       ...base,
       id: `${base.id}:contract:1:branch:1:property:disabled`,
-      title: `${name} · ${name} · disabled`,
+      title: `${name} — ${name} — disabled`,
       text: 'disabled: boolean',
     },
     base,
@@ -46,7 +46,7 @@ function componentSources(name: string): KnowledgeEntry[] {
           {
             ...base,
             id: `${base.id}:example:number`,
-            title: 'Input · Input · number',
+            title: 'Input — Input — number',
             code: ['<Input type="number" />'],
           },
         ]
@@ -54,7 +54,7 @@ function componentSources(name: string): KnowledgeEntry[] {
     {
       ...base,
       id: `${base.id}:example:${name === 'Input' ? 'usage' : 'basic'}`,
-      title: `${name} · ${name} · ${name === 'Input' ? 'usage' : 'basic'}`,
+      title: `${name} — ${name} — ${name === 'Input' ? 'usage' : 'basic'}`,
       code: [`import { ${name} } from '@dreadnought/ui/react';\nconst example = <${name} />;`],
     },
   ];

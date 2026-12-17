@@ -67,7 +67,7 @@ export function RadarCompositionDemo() {
       <RadarChart.Legend>
         {({ series, visible }) => (
           <span>
-            {series.label} · {visible ? 'видна' : 'скрыта'}
+            {series.label} — {visible ? 'видна' : 'скрыта'}
           </span>
         )}
       </RadarChart.Legend>

@@ -38,7 +38,7 @@ export function FunnelChartPlotAdapter({ children, tooltipContent }: FunnelChart
             <div data-ui="funnel-stage-label">
               <span>{stage.label}</span>
               <span>
-                {formatValue(stage.value)} · {labels.fromFirst}:{' '}
+                {formatValue(stage.value)} — {labels.fromFirst}:{' '}
                 {stage.fromFirst === null ? '—' : formatPercent(stage.fromFirst)}
               </span>
             </div>

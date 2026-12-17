@@ -15,7 +15,7 @@ const defaultLabels: TransferLabels = {
   empty: 'Нет записей',
   noResults: 'Ничего не найдено',
   formatCount: ({ selected, visible, total }) =>
-    `Отмечено ${selected} · Показано ${visible} из ${total}`,
+    `Отмечено ${selected}, показано ${visible} из ${total}`,
 };
 
 const defaultControls: TransferControls = {

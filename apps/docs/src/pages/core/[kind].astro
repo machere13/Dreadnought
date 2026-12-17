@@ -13,7 +13,7 @@ const { kind } = Astro.props as { kind: CoreSection };
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={`Справочник ${coreTitles[kind]} из @dreadnought/core: параметры, результат и примеры`} />
-    <title>{coreTitles[kind]} · Core · Dreadnought</title>
+    <title>{coreTitles[kind]} — Core — Dreadnought</title>
   </head>
   <body>
     <CoreReferencePage kind={kind} client:load />

@@ -10,7 +10,7 @@ function DemoHeader({ section }: { section: string }) {
       <span className={styles.brand}><span className={styles.brandMark} aria-hidden="true">D</span>Dreadnought</span>
       <span className={styles.headerDivider} aria-hidden="true" />
       <span className={styles.headerSection}>{section}</span>
-      <span className={styles.headerMeta}>UI · 0.1</span>
+      <span className={styles.headerMeta}>UI 0.1</span>
     </div>
   </Layout.Header>;
 }
@@ -19,7 +19,7 @@ function DemoFooter() {
   return <Layout.Footer>
     <div className={styles.footerContent}>
       <span>Dreadnought UI</span>
-      <span>Структура · Поведение · Тема</span>
+      <span>Структура, поведение, тема</span>
     </div>
   </Layout.Footer>;
 }

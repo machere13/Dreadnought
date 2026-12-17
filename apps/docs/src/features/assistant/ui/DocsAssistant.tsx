@@ -87,7 +87,7 @@ export function DocsAssistant({
                 onClick={loadModel}
                 disabled={!gpu || !hits.length || !validQuestion(currentQuestion)}
               >
-                Загрузить модель · ≈1 ГБ
+                Загрузить модель (≈1 ГБ)
               </Button>
             )}
             {phase === 'ready' && (
