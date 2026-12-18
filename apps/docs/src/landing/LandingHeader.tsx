@@ -1,16 +1,48 @@
-import { useEffect, useRef } from 'react';
-import { Button, Dropdown, Icon } from '@dreadnought/ui/react';
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '@dreadnought/ui/react';
 import styles from './LandingHeader.module.css';
 import { playDisclosure } from './sound';
 
-const sections = [
+const mobileSections = [
   { value: 'screens', label: 'Примеры' },
   { value: 'layers', label: 'Архитектура' },
+  { value: 'customization', label: 'Оформление' },
   { value: 'ai', label: 'Для ИИ' },
+  { value: 'faq', label: 'Частые вопросы' },
 ].map((section) => ({ ...section, href: '#' + section.value }));
+
+const sections = mobileSections.filter(({ value }) => value !== 'customization' && value !== 'faq');
 
 export function LandingHeader() {
   const bar = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const wide = matchMedia('(min-width: 681px)');
+    const close = () => setOpen(false);
+    function outside(event: Event) {
+      if (!bar.current?.contains(event.target as Node)) close();
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      close();
+      toggle.current?.focus({ preventScroll: true });
+    }
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    window.addEventListener('scroll', close, { passive: true });
+    wide.addEventListener('change', close);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+      window.removeEventListener('scroll', close);
+      wide.removeEventListener('change', close);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!bar.current) return;
@@ -88,7 +120,10 @@ export function LandingHeader() {
   }, []);
 
   return (
-    <nav ref={bar} aria-label="Основная навигация" className={styles.bar}>
+    <nav ref={bar} aria-label="Основная навигация" className={styles.bar}
+      onClick={event => {
+        if (open && (event.target as Element).closest('a')) setOpen(false);
+      }}>
       <a href="#top" className={styles.logo} aria-label="Dreadnought — наверх">
         <img width="30" height="30" src="/brand/dreadnought-mark-light.svg" alt="" />
         <span>Dreadnought</span>
@@ -104,12 +139,16 @@ export function LandingHeader() {
         </Button>
       </div>
       <div className={styles.mobile}>
-        <Dropdown onOpenChange={playDisclosure} items={sections} placement="bottomRight" aria-label="Разделы страницы">
-          {(trigger) => (
-            <Button {...trigger} aria-controls={trigger['aria-expanded'] ? trigger['aria-controls'] : undefined}
-              variant="ghosted" icon={<Icon name="menu" />} aria-label="Меню" />
-          )}
-        </Dropdown>
+        <button ref={toggle} type="button" aria-expanded={open} aria-controls="mobile-links"
+          aria-label="Меню" onClick={() => {
+            playDisclosure(!open);
+            setOpen(!open);
+          }} />
+        <div id="mobile-links" className={styles.panel} inert={!open}>
+          <div>
+            {mobileSections.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}
+          </div>
+        </div>
       </div>
     </nav>
   );

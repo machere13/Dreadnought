@@ -215,6 +215,9 @@
       listeners.abort();
       motion?.cancel();
       intro.remove();
+      if (location.hash && window.scrollY === 0) {
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      }
     }
     intro.addEventListener('wheel', event => {
       if (!event.ctrlKey) event.preventDefault();

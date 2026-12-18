@@ -87,10 +87,15 @@ body:has(> :global(.intro:not([hidden], [data-opening]))) .bar::before {
 @media (max-width: 680px) {
   .bar {
     --compact-width: min(460px, var(--full-width));
-    padding: 6px calc(9px * var(--collapse)) 6px calc(17px * var(--collapse));
+    padding: 6px 6px 6px 16px;
     gap: 10px;
     font-size: 14px;
   }
+  .bar::before {
+    backdrop-filter: none;
+    background: #222;
+  }
+  .logo img { width: 30px; }
   .links {
     display: none;
   }
@@ -102,10 +107,66 @@ body:has(> :global(.intro:not([hidden], [data-opening]))) .bar::before {
   }
   .mobile {
     display: flex;
-    margin-block: -6px;
   }
   .mobile button {
-    min-height: 56px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    border-radius: 50%;
+  }
+  .mobile button::before, .mobile button::after {
+    content: '';
+    grid-area: 1 / 1;
+    width: 21px;
+    height: 2px;
+    background: currentColor;
+    transform: translateY(-4px);
+  }
+  .mobile button::after { transform: translateY(4px); }
+  .mobile button[aria-expanded=true]::before { transform: rotate(45deg); }
+  .mobile button[aria-expanded=true]::after { transform: rotate(-45deg); }
+  .panel {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    display: grid;
+    grid-template-rows: 1fr;
+    padding: 56px 0 12px;
+    background: linear-gradient(#292929, #1d1d1d);
+    box-shadow: 0 16px 40px #0005;
+    border-radius: 26px;
+    overflow: hidden;
+  }
+  .panel > div {
+    min-height: 0;
+    max-height: calc(100dvh - var(--bar) - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .panel a {
+    display: block;
+    padding: 12px 18px;
+    font-size: clamp(22px, 6vw, 28px);
+    letter-spacing: -.05em;
+    line-height: 1.2;
+  }
+  .panel a:focus-visible { outline-offset: -4px; }
+  .panel[inert] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .panel {
+      transition: grid-template-rows .38s cubic-bezier(.22, 1, .36, 1), opacity .24s, visibility .38s;
+    }
+    .mobile button::before, .mobile button::after {
+      transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+    }
   }
 }
 @media (max-width: 360px) {
