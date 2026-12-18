@@ -1,1 +1,0 @@
-import{t as e}from"./Documentation.module.Be7j6Vj6.js";import{t}from"./jsx-runtime.BzgyUtJl.js";var n=t();function r({title:t,description:r}){return(0,n.jsxs)(`div`,{className:e.pageHeading,children:[(0,n.jsx)(`h1`,{className:e.title,children:t}),(0,n.jsx)(`p`,{className:e.lead,children:r})]})}export{r as t};

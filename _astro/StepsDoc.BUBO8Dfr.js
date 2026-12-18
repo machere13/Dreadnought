@@ -1,0 +1,12 @@
+import{n as e,t}from"./ComponentPage.DjsrwVlv.js";import{t as n}from"./jsx-runtime.BzgyUtJl.js";import{n as r,r as i,t as a}from"./StepsProjectDemo.C8Lkt7-T.js";var o=n(),s=[{id:`accepted`,title:`Заказ принят`},{id:`delivery`,title:`В пути`,description:`Курьер забрал заказ со склада.`},{id:`received`,title:`Получен`}];function c(){return(0,o.jsx)(i,{"aria-label":`Статус доставки`,items:s,current:2,orientation:`vertical`})}var l=`import { Steps } from '@dreadnought/ui/react';\r
+\r
+const delivery = [\r
+  { id: 'accepted', title: 'Заказ принят' },\r
+  { id: 'delivery', title: 'В пути', description: 'Курьер забрал заказ со склада.' },\r
+  { id: 'received', title: 'Получен' },\r
+];\r
+\r
+export function StepsStatusDemo() {\r
+  return <Steps aria-label="Статус доставки" items={delivery} current={2} orientation="vertical" />;\r
+}\r
+`,u={...e(`steps`),title:`Steps`,description:`Показывает текущий этап и порядок прохождения процесса.`,usage:`Добавьте Steps к заявке, настройке или другому процессу с известным порядком этапов. Для просмотра хода процесса достаточно передать текущий этап. Для переходов передайте onChange.`,primaryProps:[`items`,`current`,`onChange`,`orientation`],adapterDescription:`StepsAdapter отображает нумерованный список и помечает текущий этап через aria-current="step". Доступные для перехода этапы становятся кнопками.`,logicDescription:`getStepsState рассчитывает номер, статус и возможность активации каждого этапа.`,notes:[`Нумерация current и onChange начинается с 1. В items каждому этапу нужен устойчивый id.`,`Приложение хранит текущий этап и данные формы. Чтобы потребовать заполнения полей при переходе вперёд, пометьте будущие этапы disabled и меняйте current после успешной проверки.`,`После перехода переведите фокус к содержимому нового этапа. В примере он переходит на заголовок формы.`,`Горизонтальный вариант перестраивается в столбик в узком контейнере.`],examples:[{id:`project`,title:`Заявка на проект в три шага`,description:`Нажмите «Далее» с пустыми полями, затем заполните их. Вернитесь на первый этап через Steps или кнопку «Назад» и проверьте, что введённое осталось. Перед отправкой Descriptions показывает введённые данные. Отправка работает внутри демо.`,demo:(0,o.jsx)(r,{}),code:a},{id:`status`,title:`Статус доставки`,description:`Без onChange компонент показывает ход доставки. На этапы нельзя нажать.`,demo:(0,o.jsx)(c,{}),code:l}]};function d(){return(0,o.jsx)(t,{component:`steps`,doc:u})}export{d as StepsPage,u as stepsDoc};

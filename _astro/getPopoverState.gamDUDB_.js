@@ -1,1 +1,0 @@
-import{t as e}from"./getDisclosureState.DJNGrcsh.js";function t(t){let n=e({...t,open:!!t.open&&!t.disabled});return{open:n.open,triggerProps:{...n.triggerProps,"aria-haspopup":`dialog`},contentProps:{...n.panelProps,role:`dialog`,"aria-modal":!1}}}export{t};
