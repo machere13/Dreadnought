@@ -57,6 +57,8 @@ try {
   for (const mobile of [false, true]) {
     const page = await browser.newPage({
       viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      hasTouch: mobile,
+      isMobile: mobile,
       reducedMotion: mobile ? 'reduce' : 'no-preference',
     });
     const errors = [];
@@ -122,7 +124,23 @@ try {
     await checkReload(page);
     assert.equal(await page.locator('main').evaluate(el => el.inert), false);
     assert.equal(await page.locator('[data-sound-toggle]').getAttribute('aria-pressed'), String(!mobile));
-    if (mobile) assert.ok(!requests.includes('/audio/abyss-bed.mp3'));
+    if (mobile) {
+      assert.ok(!requests.includes('/audio/abyss-bed.mp3'));
+      assert.equal(await page.locator('html.lenis, .page-scroll').count(), 0);
+      const menu = page.getByRole('button', { name: 'Меню', exact: true });
+      const links = page.locator('#mobile-links');
+      await menu.tap();
+      await links.waitFor();
+      await menu.press('Tab');
+      assert.ok(await links.locator('a').first().evaluate(el => el === document.activeElement));
+      await page.keyboard.press('Escape');
+      await links.waitFor({ state: 'hidden' });
+      assert.ok(await menu.evaluate(el => el === document.activeElement));
+      await menu.tap();
+      await links.locator('a[href="#faq"]').tap();
+      await links.waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => location.hash === '#faq' && document.querySelector('#faq').getBoundingClientRect().top < innerHeight);
+    }
     if (!mobile) {
       for (const enabled of [false, true, false, true]) {
         await page.locator('[data-sound-toggle]').click();

@@ -1,4 +1,5 @@
 .demo {
+  overflow-anchor: none;
   margin-bottom: clamp(56px, 6vw, 100px);
 }
 .demo [role='tab'] {
@@ -14,6 +15,7 @@
   line-height: 1.5;
 }
 .chat p { margin: 0; }
+.chat p > :global(.visually-hidden) { user-select: none; }
 .prompt {
   justify-self: end;
   max-width: min(80%, 48ch);
@@ -26,16 +28,8 @@
   color: transparent;
   user-select: none;
 }
-[data-typing='true'] .remaining:not(:empty)::before,
-.prompt .remaining:not(:empty)::before {
-  content: '';
-  display: inline-block;
-  vertical-align: text-bottom;
-  width: 0;
-  height: 1.15em;
+.caret {
   box-shadow: 1px 0 #fff;
-  border-left: 1px solid #fff;
-  margin-right: -1px;
 }
 .author {
   display: flex;

@@ -1,5 +1,5 @@
 export function scrollDepth() {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce), (max-width: 680px)');
   const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-depth]'));
   let frame = 0;
   let lastTime = performance.now();

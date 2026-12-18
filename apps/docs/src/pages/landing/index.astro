@@ -160,15 +160,29 @@ import { scrollDepth } from '../../landing/scrollDepth';
 import { textReveal } from '../../landing/textReveal';
 import 'lenis/dist/lenis.css';
 
-const scroll = new Lenis({
-  autoRaf: true,
-  lerp: 0.14,
-  anchors: true,
-  autoToggle: true,
-  prevent: node => node.matches('dialog, [popover], [role="listbox"], [role="menu"]'),
-});
-const stopBar = pageScroll(scroll);
-const stopDepth = scrollDepth();
+const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+let stopScroll: (() => void) | undefined;
+function setupScroll() {
+  stopScroll?.();
+  stopScroll = undefined;
+  if (!mouse.matches) return;
+  const scroll = new Lenis({
+    autoRaf: true,
+    lerp: 0.14,
+    anchors: true,
+    autoToggle: true,
+    prevent: node => node.matches('dialog, [popover], [role="listbox"], [role="menu"]'),
+  });
+  const stopBar = pageScroll(scroll);
+  const stopDepth = scrollDepth();
+  stopScroll = () => {
+    stopBar();
+    stopDepth();
+    scroll.destroy();
+  };
+}
+setupScroll();
+mouse.addEventListener('change', setupScroll);
 const stopReveal = textReveal();
 const visibility = new IntersectionObserver(entries => {
   for (const { target, isIntersecting } of entries) {
@@ -188,10 +202,9 @@ document.querySelectorAll('.benchmark, #product-name, #screens-title, h2[data-de
   .forEach(element => visibility.observe(element));
 if (import.meta.hot) import.meta.hot.dispose(() => {
   visibility.disconnect();
-  stopBar();
-  stopDepth();
+  mouse.removeEventListener('change', setupScroll);
+  stopScroll?.();
   stopReveal();
-  scroll.destroy();
 });
 
 const grain = document.createElement('canvas');

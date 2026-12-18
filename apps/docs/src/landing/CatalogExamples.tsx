@@ -29,6 +29,20 @@ const examples = [
 
 type Props = { code: Record<(typeof examples)[number]['key'], string> };
 
+function TypedText({ text, length }: { text: string; length: number }) {
+  return (
+    <>
+      <span className="visually-hidden">{text}</span>
+      <span aria-hidden="true">
+        {text.split('').map((letter, index) => (
+          <span key={index} className={index >= length ? styles.remaining :
+            index + 1 === length && length < text.length ? styles.caret : undefined}>{letter}</span>
+        ))}
+      </span>
+    </>
+  );
+}
+
 function Conversation({ example, code }: { example: (typeof examples)[number]; code: string }) {
   const { prompt, answer, preview } = example;
   const message = useRef<HTMLParagraphElement>(null);
@@ -84,7 +98,7 @@ function Conversation({ example, code }: { example: (typeof examples)[number]; c
   return (
     <div className={styles.chat}>
       <p className={styles.prompt} ref={message}>
-        {prompt.slice(0, length)}<span className={styles.remaining}>{prompt.slice(length)}</span>
+        <TypedText text={prompt} length={length} />
       </p>
       <div className={styles.author} data-ready={length === prompt.length}>
         <img src="/brand/dreadnought-mark-light.svg" alt="" width="24" height="24" />
@@ -94,8 +108,8 @@ function Conversation({ example, code }: { example: (typeof examples)[number]; c
         )}
       </div>
       <div className={styles.reply}>
-        <p aria-live="polite" aria-busy={!ready} aria-atomic="true" data-typing={replyLength > 0}>
-          {answer.slice(0, replyLength)}<span aria-hidden="true" className={styles.remaining}>{answer.slice(replyLength)}</span>
+        <p aria-live="polite" aria-busy={!ready} aria-atomic="true">
+          <TypedText text={answer} length={replyLength} />
         </p>
         <div className={styles.result} data-ready={ready}>
           <div className={styles.preview}>{preview}</div>

@@ -63,7 +63,7 @@ export function textReveal() {
 
   function prepare() {
     for (const node of document.querySelectorAll(targets)) {
-      const offset = node.matches('[data-slot="table-container"]') ? '28px' : '90%';
+      const offset = node.matches('[data-slot="table-container"]') ? '28px' : 'min(90%, 6vw)';
       const animation = node.animate([
         { translate: '0 ' + offset, clipPath: 'inset(0 -5% 90%)', opacity: 0 },
         { translate: '0 0%', clipPath: 'inset(0 -5% 0%)', opacity: 1 },
