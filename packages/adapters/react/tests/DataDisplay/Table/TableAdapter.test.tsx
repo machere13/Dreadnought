@@ -234,13 +234,18 @@ describe('TableAdapter', () => {
     const ages = () => screen.getAllByRole('cell').map((cell) => cell.textContent);
     const header = screen.getByRole('columnheader', { name: /Возраст/ });
     const sort = screen.getByRole('button', { name: 'Сортировать Возраст' });
+    const indicator = () => sort.querySelector('[data-slot="sort-indicator"] svg');
+    expect(indicator()?.getAttribute('stroke')).toBe('currentColor');
+    expect(sort.textContent).toBe('Возраст');
     expect(ages()).toEqual(['42', '18']);
     fireEvent.click(sort);
     expect(ages()).toEqual(['18', '42']);
     expect(header.getAttribute('aria-sort')).toBe('ascending');
+    expect(indicator()).not.toBeNull();
     fireEvent.click(sort);
     expect(ages()).toEqual(['42', '18']);
     expect(header.getAttribute('aria-sort')).toBe('descending');
+    expect(indicator()).not.toBeNull();
     fireEvent.click(sort);
     expect(ages()).toEqual(['42', '18']);
     expect(header.getAttribute('aria-sort')).toBe('none');

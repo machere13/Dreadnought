@@ -126,7 +126,13 @@ export function TableHead<RecordType extends object>({
           >
             {column.title}
             <span data-slot="sort-indicator" aria-hidden="true">
-              {order === 'ascend' ? '↑' : order === 'descend' ? '↓' : '↕'}
+              <svg width=".8em" height="1em" viewBox="0 0 12 16" fill="none"
+                stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"
+                style={{ display: 'block' }}>
+                <path d="M6 2v12" />
+                {order !== 'descend' && <path d="m3 5 3-3 3 3" />}
+                {order !== 'ascend' && <path d="m3 11 3 3 3-3" />}
+              </svg>
             </span>
           </button>
         ) : column.ellipsis ? (
