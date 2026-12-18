@@ -21,7 +21,6 @@
   color: #bdbdbd;
 }
 .row {
-  border-top: 1px solid #393939;
   padding-block: clamp(28px, 3vw, 64px);
 }
 .row h3 {
