@@ -29,7 +29,9 @@ export function Faq() {
       {questions.map(({ id, question, answer }) => (
         <Accordion.Item key={id} value={id} className="question">
           <Accordion.Trigger>{question}</Accordion.Trigger>
-          <Accordion.Panel className="answer">{answer}</Accordion.Panel>
+          <Accordion.Panel className="answer">
+            <div><p>{answer}</p></div>
+          </Accordion.Panel>
         </Accordion.Item>
       ))}
     </Accordion>
