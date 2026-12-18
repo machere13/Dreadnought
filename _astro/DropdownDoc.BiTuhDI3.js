@@ -1,0 +1,88 @@
+import{i as e,t}from"./react.DB-4Zxce.js";import{n,t as r}from"./ComponentPage.DY2cLGcz.js";import{t as i}from"./jsx-runtime.BzgyUtJl.js";import{t as a}from"./Button.COqypZuO.js";import{t as o}from"./Dropdown.DQnIWKgM.js";var s=e(t(),1),c=i(),l=[{value:`edit`,label:`Редактировать`},{value:`download`,label:`Скачать`},{value:`delete`,label:`Удалить`,disabled:!0}];function u(){let[e,t]=(0,s.useState)(``);return(0,c.jsxs)(`div`,{style:{display:`grid`,gap:16,justifyItems:`start`},children:[(0,c.jsx)(o,{items:l,onAction:e=>t(l.find(t=>t.value===e)?.label??``),children:e=>(0,c.jsx)(a,{...e,children:`Действия с файлом`})}),(0,c.jsx)(`span`,{role:`status`,children:e?`Выбрано: ${e}`:`Выберите действие`})]})}var d=`import { useState } from 'react';\r
+import { Button, Dropdown } from '@dreadnought/ui/react';\r
+\r
+const items = [\r
+  { value: 'edit', label: 'Редактировать' },\r
+  { value: 'download', label: 'Скачать' },\r
+  { value: 'delete', label: 'Удалить', disabled: true },\r
+];\r
+\r
+export function DropdownActionsDemo() {\r
+  const [chosen, setChosen] = useState('');\r
+  return (\r
+    <div style={{ display: 'grid', gap: 16, justifyItems: 'start' }}>\r
+      <Dropdown\r
+        items={items}\r
+        onAction={(value) => setChosen(items.find((item) => item.value === value)?.label ?? '')}\r
+      >\r
+        {(trigger) => <Button {...trigger}>Действия с файлом</Button>}\r
+      </Dropdown>\r
+      <span role="status">{chosen ? \`Выбрано: \${chosen}\` : 'Выберите действие'}</span>\r
+    </div>\r
+  );\r
+}\r
+`,f=[{value:`pdf`,label:`PDF`},{value:`csv`,label:`CSV`}];function p(){let[e,t]=(0,s.useState)(!1),[n,r]=(0,s.useState)(`pdf`);return(0,c.jsxs)(`div`,{style:{display:`grid`,gap:16,justifyItems:`start`},children:[(0,c.jsxs)(`div`,{style:{display:`flex`,gap:12,flexWrap:`wrap`},children:[(0,c.jsx)(o,{items:f,open:e,onOpenChange:t,selectedValue:n,onAction:r,children:e=>(0,c.jsx)(a,{...e,children:`Формат экспорта`})}),(0,c.jsx)(a,{variant:`secondary`,onClick:()=>t(!0),children:`Открыть извне`})]}),(0,c.jsxs)(`span`,{role:`status`,children:[`Формат: `,n.toUpperCase(),`. Меню `,e?`открыто`:`закрыто`,`.`]})]})}var m=`import { useState } from 'react';\r
+import { Button, Dropdown } from '@dreadnought/ui/react';\r
+\r
+const items = [\r
+  { value: 'pdf', label: 'PDF' },\r
+  { value: 'csv', label: 'CSV' },\r
+];\r
+\r
+export function DropdownControlledDemo() {\r
+  const [open, setOpen] = useState(false);\r
+  const [format, setFormat] = useState('pdf');\r
+  return (\r
+    <div style={{ display: 'grid', gap: 16, justifyItems: 'start' }}>\r
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>\r
+        <Dropdown\r
+          items={items}\r
+          open={open}\r
+          onOpenChange={setOpen}\r
+          selectedValue={format}\r
+          onAction={setFormat}\r
+        >\r
+          {(trigger) => <Button {...trigger}>Формат экспорта</Button>}\r
+        </Dropdown>\r
+        <Button variant="secondary" onClick={() => setOpen(true)}>\r
+          Открыть извне\r
+        </Button>\r
+      </div>\r
+      <span role="status">\r
+        Формат: {format.toUpperCase()}. Меню {open ? 'открыто' : 'закрыто'}.\r
+      </span>\r
+    </div>\r
+  );\r
+}\r
+`,h=[{value:`confirm`,label:`Подтвердить`}];function g(){let[e,t]=(0,s.useState)(``);return(0,c.jsxs)(`div`,{style:{display:`grid`,gap:16,justifyItems:`start`},children:[(0,c.jsxs)(`div`,{style:{display:`flex`,gap:12,flexWrap:`wrap`},children:[(0,c.jsx)(o,{items:h,placement:`topRight`,arrow:!0,onAction:()=>t(`Сверху справа`),children:e=>(0,c.jsx)(a,{...e,children:`Сверху справа`})}),(0,c.jsx)(o,{items:h,placement:`bottomLeft`,arrow:!0,onAction:()=>t(`Снизу слева`),children:e=>(0,c.jsx)(a,{...e,children:`Снизу слева`})})]}),(0,c.jsx)(`span`,{role:`status`,children:e?`Подтверждено: ${e}`:`Откройте любое меню`})]})}var _=`import { useState } from 'react';\r
+import { Button, Dropdown } from '@dreadnought/ui/react';\r
+\r
+const items = [{ value: 'confirm', label: 'Подтвердить' }];\r
+\r
+export function DropdownPlacementDemo() {\r
+  const [chosen, setChosen] = useState('');\r
+  return (\r
+    <div style={{ display: 'grid', gap: 16, justifyItems: 'start' }}>\r
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>\r
+        <Dropdown\r
+          items={items}\r
+          placement="topRight"\r
+          arrow\r
+          onAction={() => setChosen('Сверху справа')}\r
+        >\r
+          {(trigger) => <Button {...trigger}>Сверху справа</Button>}\r
+        </Dropdown>\r
+        <Dropdown\r
+          items={items}\r
+          placement="bottomLeft"\r
+          arrow\r
+          onAction={() => setChosen('Снизу слева')}\r
+        >\r
+          {(trigger) => <Button {...trigger}>Снизу слева</Button>}\r
+        </Dropdown>\r
+      </div>\r
+      <span role="status">{chosen ? \`Подтверждено: \${chosen}\` : 'Откройте любое меню'}</span>\r
+    </div>\r
+  );\r
+}\r
+`,v={...n(`dropdown`),title:`Dropdown`,usage:`Для списка команд под кнопкой, например «Ещё». Для выбора значения формы используйте Select, для произвольного содержимого — Popover.`,primaryProps:[`items`,`onAction`,`selectedValue`,`open`,`onOpenChange`,`placement`,`disabled`],description:`Меню команд, открывающееся по нажатию на кнопку.`,adapterDescription:`DropdownAdapter связывает MenuAdapter и usePopover без оформления. Отдельные core и useDropdown не нужны: для собственной композиции используйте существующие behaviors, MenuAdapter и usePopover.`,notes:[(0,c.jsx)(c.Fragment,{children:`Передайте все свойства trigger одной кнопке.`}),(0,c.jsx)(c.Fragment,{children:`ArrowDown открывает меню с первого доступного пункта, ArrowUp — с последнего; Escape закрывает его и возвращает фокус.`}),(0,c.jsx)(c.Fragment,{children:`Открытие по наведению и вложенные подменю не поддерживаются.`}),(0,c.jsx)(c.Fragment,{children:`Для произвольного содержимого используйте Popover.`})],examples:[{id:`dropdown-actions`,title:`Действия с файлом`,description:`Откройте меню и выберите команду. «Удалить» недоступно. Пример показывает вызов onAction и закрытие меню: файл не скачивается и не изменяется.`,demo:(0,c.jsx)(u,{}),code:d},{id:`dropdown-controlled`,title:`Управление открытием и выбором`,description:`Кнопка «Открыть извне» меняет open из приложения. Выберите PDF или CSV: selectedValue отмечает текущий формат, onAction обновляет его, а onOpenChange закрывает меню. Экспорт здесь не запускается.`,demo:(0,c.jsx)(p,{}),code:m},{id:`dropdown-placement`,title:`Расположение и стрелка`,description:`Откройте оба меню по очереди. placement задаёт предпочтительное расположение, arrow добавляет стрелку. Если у края экрана места недостаточно, меню может изменить положение автоматически.`,demo:(0,c.jsx)(g,{}),code:_}]};function y(){return(0,c.jsx)(r,{component:`dropdown`,doc:v})}export{y as DropdownPage,v as dropdownDoc};

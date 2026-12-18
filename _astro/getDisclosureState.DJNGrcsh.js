@@ -1,0 +1,1 @@
+function e({open:e=!1,disabled:t=!1,triggerId:n,panelId:r}){if(!n||!r||/[\t\n\f\r ]/.test(n)||/[\t\n\f\r ]/.test(r)||n===r)throw Error(`Disclosure needs distinct nonempty IDs without ASCII whitespace.`);return{open:e,disabled:t,triggerProps:{id:n,type:`button`,disabled:t,"aria-expanded":e,"aria-controls":r},panelProps:{id:r,hidden:!e,"aria-labelledby":n}}}export{e as t};

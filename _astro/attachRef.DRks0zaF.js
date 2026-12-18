@@ -1,0 +1,1 @@
+function e(e,t,n){let r;return typeof t==`function`?r=t(e):t&&(t.current=e),()=>{n(),typeof r==`function`?r():typeof t==`function`?t(null):t&&(t.current=null)}}export{e as t};
