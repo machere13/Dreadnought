@@ -77,8 +77,9 @@ try {
     });
     await page.goto(url, { timeout: 90000 });
     assert.deepEqual(await page.locator('main :is(h1,h2,h3,h4,h5,h6)').evaluateAll(headings =>
-      headings.map(el => el.tagName)), ['H1', 'H2', 'H2', 'H3', 'H3', 'H3', 'H2', 'H3', 'H2', 'H3']);
-    assert.equal(await page.locator('#ai-title').textContent(), 'Документация для моделей');
+      headings.map(el => el.tagName)), ['H1', 'H2', 'H2', 'H3', 'H3', 'H3', 'H2', 'H3', 'H2', 'H3',
+      'H2', 'H3', 'H3', 'H3', 'H3', 'H2']);
+    assert.equal(await page.locator('#ai-title').textContent(), 'Документация для моделей');
     assert.deepEqual(await page.locator('main .chapter, main .benchmark').evaluateAll(sections =>
       sections.filter(section => !section.querySelector('h2[id], h3[id]')?.id ||
         section.getAttribute('aria-labelledby') !== section.querySelector('h2[id], h3[id]').id)
@@ -176,6 +177,12 @@ try {
     await page.locator('#customization [data-theme="studio"]').waitFor();
     await page.locator('#layers button').filter({ hasText: /^3$/ }).first().click();
     await page.locator('#layers output').filter({ hasText: '21–30' }).waitFor();
+    const question = page.locator('#faq h3 button').first();
+    await question.press('Enter');
+    await page.locator('#faq .answer').first().waitFor();
+    await question.press('Space');
+    await page.locator('#faq .answer').first().waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.start a').getAttribute('href'), '/getting-started/');
     const film = page.waitForRequest('**/demo/select.mp4');
     const watch = page.getByRole('button', { name: 'Демо 0:46', exact: true });
     const video = page.locator('video[poster="/demo/select-preview.webp"]');

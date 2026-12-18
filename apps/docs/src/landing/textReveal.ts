@@ -8,6 +8,7 @@ const targets = [
   '#customization [data-slot="toolbar"], #customization [data-slot="table-container"]',
   '#ai .split h2, #ai .split p, #ai .split a, #ai [role="tablist"]',
   '.benchmark .roll',
+  '#faq-title, #faq .question, #start-title, .start a',
 ].join(',');
 
 function cacheWrappedGradient(heading: HTMLElement) {

@@ -11,6 +11,8 @@ import Cursor from '../../landing/Cursor.astro';
 import '../../landing/landing.css';
 
 import { Architecture } from '../../landing/Architecture';
+import { Faq } from '../../landing/Faq';
+import { Button } from '@dreadnought/ui/react';
 import { Customization } from '../../landing/Customization';
 import { CatalogExamples } from '../../landing/CatalogExamples';
 import { getCatalogDoc } from '../../data/catalog/getCatalogDoc';
@@ -87,11 +89,11 @@ function exampleFor(key: string) {
   <Customization client:load />
 </section>
 <section class="chapter" id="ai" aria-labelledby="ai-title">
-<div class="rule" data-depth>Для ИИ</div>
+<div class="rule" data-depth>Для ИИ</div>
 <div class="split" data-depth>
-  <h2 id="ai-title">Документация{' '}<br/>для моделей</h2>
+  <h2 id="ai-title">Документация{' '}<br/>для моделей</h2>
   <div>
-    <p>Через MCP агент находит в JSON-каталоге свойства и примеры для установленной версии библиотеки</p>
+    <p>Через MCP агент находит в JSON-каталоге свойства и примеры для установленной версии библиотеки</p>
     <a href="/catalog.json">Открыть JSON-каталог</a>
   </div>
 </div>
@@ -104,8 +106,8 @@ function exampleFor(key: string) {
   <h3 class="visually-hidden" id="benchmark-title">Экономия при генерации</h3>
   <dl>
     {[
-      { label: 'Экономия токенов', percent: Math.round(savings.tokens), context: 'При том же бюджете токенов', amount: '5 задач', before: 'вместо 4' },
-      { label: 'Экономия времени', percent: Math.round(savings.time), context: 'Время генерации', amount: '30 минут', before: 'вместо часа' },
+      { label: 'Экономия токенов', percent: Math.round(savings.tokens), context: 'При том же бюджете токенов', amount: '5 задач', before: 'вместо 4' },
+      { label: 'Экономия времени', percent: Math.round(savings.time), context: 'Время генерации', amount: '30 минут', before: 'вместо часа' },
     ].map(({ label, percent, context, amount, before }) => (
       <div>
         <dt class="roll"><span>{label}</span><span aria-hidden="true">{context}</span></dt>
@@ -121,6 +123,14 @@ function exampleFor(key: string) {
     ))}
   </dl>
 </section>
+</section>
+<section class="chapter split" id="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title" data-depth>Частые вопросы</h2>
+  <Faq client:load />
+</section>
+<section class="chapter start" aria-labelledby="start-title">
+  <h2 id="start-title" data-depth>Соберите первый интерфейс</h2>
+  <Button href="/getting-started/">Начать работу</Button>
 </section>
 </main>
 <footer class="footer-reveal">

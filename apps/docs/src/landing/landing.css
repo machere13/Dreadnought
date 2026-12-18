@@ -231,7 +231,7 @@ main {
   align-items: center;
   margin-bottom: clamp(36px, 4vw, 80px);
 }
-.split h2 {
+.split h2, .start h2 {
   font-size: clamp(38px, 5.5vw, 120px);
   font-weight: 450;
   letter-spacing: -0.075em;
@@ -250,6 +250,49 @@ main {
   margin-top: 16px;
   border-bottom: 1px solid #888;
   padding-bottom: 4px;
+}
+#faq {
+  align-items: start;
+  margin-bottom: 0;
+}
+.questions {
+  --dreadnought-accordion-root-gap: 0;
+  --dreadnought-accordion-bg: transparent;
+  --dreadnought-accordion-radius: 0px;
+  --dreadnought-accordion-border-width: 0px;
+  --dreadnought-accordion-trigger-padding-x: 0px;
+  --dreadnought-accordion-trigger-padding-y: clamp(20px, 1.7vw, 32px);
+  --dreadnought-accordion-trigger-bg-hover: transparent;
+  min-width: 0;
+}
+.question {
+  border-bottom: 1px solid #ffffff30;
+}
+.question button {
+  font-size: clamp(18px, 1.5vw, 28px);
+  font-weight: 450;
+  letter-spacing: -.04em;
+  line-height: 1.25;
+}
+.question button:hover { color: #ccc; }
+.question .answer {
+  padding: 0 1.5em 1.5em 0;
+  font-size: clamp(16px, 1.1vw, 21px);
+  line-height: 1.5;
+  color: #bababa;
+  overflow-wrap: anywhere;
+}
+.start {
+  display: grid;
+  justify-items: center;
+  gap: clamp(24px, 3vw, 48px);
+  padding-top: 4vw;
+  text-align: center;
+  text-wrap: balance;
+}
+.start [data-ui="button"] {
+  padding: .85em 1.4em;
+  font-size: clamp(16px, 1.2vw, 22px);
 }
 .visually-hidden {
   position: absolute;

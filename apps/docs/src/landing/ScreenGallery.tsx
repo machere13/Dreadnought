@@ -10,8 +10,8 @@ const screens = [
   ['board', 'Канбан'],
   ['analytics', 'Аналитика'],
   ['crud', 'Участники'],
-  ['dependent-form', 'Заявка на проект'],
-  ['chat', 'Чат с источниками'],
+  ['dependent-form', 'Заявка на проект'],
+  ['chat', 'Чат с источниками'],
 ];
 
 const count = screens.length;
