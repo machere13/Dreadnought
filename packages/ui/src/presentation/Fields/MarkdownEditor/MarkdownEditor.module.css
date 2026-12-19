@@ -2,6 +2,7 @@
   .root {
     transition: border-color var(--dreadnought-motion-duration-fast)
       var(--dreadnought-motion-easing-state);
+    container-type: inline-size;
     min-width: 0;
     overflow: hidden;
     border: var(--dreadnought-markdown-editor-border-width)
@@ -21,6 +22,7 @@
 
   .toolbar {
     flex-wrap: wrap;
+    column-gap: var(--dreadnought-spacing-x4);
     --dreadnought-toolbar-bg: var(--dreadnought-markdown-editor-toolbar-bg);
     --dreadnought-toolbar-radius: var(--dreadnought-border-radius-square);
     --dreadnought-button-compact-min-height: var(--dreadnought-size-control-compact-min-height);
@@ -50,7 +52,7 @@
     gap: var(--dreadnought-markdown-editor-toolbar-gap);
   }
 
-  .toolbarGroup:last-child {
+  .toolbarGroup:nth-last-child(2) {
     margin-inline-start: auto;
   }
 
@@ -69,16 +71,21 @@
     padding: var(--dreadnought-markdown-editor-padding-y)
       var(--dreadnought-markdown-editor-padding-x);
   }
-  .toolbar [aria-pressed='true'] {
-    position: relative;
-    --dreadnought-button-ghosted-bg: var(--dreadnought-markdown-editor-mode-selected-bg);
+  @container (max-width: 26rem) {
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+      column-gap: var(--dreadnought-spacing-x2);
+    }
+    .toolbarGroup {
+      gap: 0;
+    }
+    .toolbarGroup:nth-last-child(2) {
+      margin-inline-start: 0;
+    }
   }
-  .toolbar [aria-pressed='true']::after {
-    content: '';
-    position: absolute;
-    inset-inline: 33%;
-    bottom: var(--dreadnought-spacing-x1);
-    height: var(--dreadnought-border-width-x2);
-    background: currentColor;
+  .toolbar .toolbarGroup [data-ui='button'][aria-pressed='true'] {
+    background: var(--dreadnought-markdown-editor-mode-selected-bg);
+    color: var(--dreadnought-color-text-primary);
   }
 }

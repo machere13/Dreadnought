@@ -19,7 +19,7 @@ function FormatButton({
       {...itemProps}
       type="button"
       size="compact"
-      variant={pressed ? 'primary' : 'secondary'}
+      variant={pressed === undefined ? 'ghosted' : pressed ? 'primary' : 'secondary'}
       aria-pressed={pressed}
       onClick={onClick}
     >

@@ -16,43 +16,56 @@ import { MarkdownPreview } from '../../DataDisplay/MarkdownPreview/index.ts';
 import { Alert } from '../../Feedback/Alert/index.ts';
 import { Tooltip } from '../../Overlays/Tooltip/index.ts';
 
-const actions = [
-  { id: 'bold', label: 'Жирный', icon: 'bold', command: { type: 'bold' } },
-  { id: 'italic', label: 'Курсив', icon: 'italic', command: { type: 'italic' } },
-  {
-    id: 'strikethrough',
-    label: 'Зачёркнутый',
-    icon: 'strikethrough',
-    command: { type: 'strikethrough' },
-  },
-  { id: 'heading', label: 'Заголовок H2', icon: 'heading', command: { type: 'heading', level: 2 } },
-  { id: 'quote', label: 'Цитата', icon: 'quote', command: { type: 'quote' } },
-  {
-    id: 'unorderedList',
-    label: 'Маркированный список',
-    icon: 'unordered-list',
-    command: { type: 'list', style: 'unordered' },
-  },
-  {
-    id: 'orderedList',
-    label: 'Нумерованный список',
-    icon: 'ordered-list',
-    command: { type: 'list', style: 'ordered' },
-  },
-  { id: 'inlineCode', label: 'Код в строке', icon: 'code', command: { type: 'inlineCode' } },
-  { id: 'codeBlock', label: 'Блок кода', icon: 'code-block', command: { type: 'codeBlock' } },
-  { id: 'link', label: 'Ссылка', icon: 'link', command: { type: 'link' } },
-  { id: 'image', label: 'Изображение', icon: 'image', command: { type: 'image' } },
-  { id: 'table', label: 'Таблица', icon: 'table', command: { type: 'table' } },
-] as const satisfies readonly {
+const groups = [
+  [
+    { id: 'bold', label: 'Жирный', icon: 'bold', command: { type: 'bold' } },
+    { id: 'italic', label: 'Курсив', icon: 'italic', command: { type: 'italic' } },
+    {
+      id: 'strikethrough',
+      label: 'Зачёркнутый',
+      icon: 'strikethrough',
+      command: { type: 'strikethrough' },
+    },
+  ],
+  [
+    {
+      id: 'heading',
+      label: 'Заголовок H2',
+      icon: 'heading',
+      command: { type: 'heading', level: 2 },
+    },
+    { id: 'quote', label: 'Цитата', icon: 'quote', command: { type: 'quote' } },
+    {
+      id: 'unorderedList',
+      label: 'Маркированный список',
+      icon: 'unordered-list',
+      command: { type: 'list', style: 'unordered' },
+    },
+    {
+      id: 'orderedList',
+      label: 'Нумерованный список',
+      icon: 'ordered-list',
+      command: { type: 'list', style: 'ordered' },
+    },
+  ],
+  [
+    { id: 'inlineCode', label: 'Код в строке', icon: 'code', command: { type: 'inlineCode' } },
+    { id: 'codeBlock', label: 'Блок кода', icon: 'code-block', command: { type: 'codeBlock' } },
+  ],
+  [
+    { id: 'link', label: 'Ссылка', icon: 'link', command: { type: 'link' } },
+    { id: 'image', label: 'Изображение', icon: 'image', command: { type: 'image' } },
+    { id: 'table', label: 'Таблица', icon: 'table', command: { type: 'table' } },
+  ],
+] as const satisfies readonly (readonly {
   id: string;
   label: string;
   icon: IconName;
   command: Parameters<MarkdownEditorControls['execute']>[0];
-}[];
+}[])[];
 
 export type MarkdownEditorLabels = Record<
-  | (typeof actions)[number]['id']
+  | (typeof groups)[number][number]['id']
   | 'toolbar'
   | 'undo'
   | 'redo'
@@ -143,6 +156,11 @@ export function MarkdownEditor({
       <MarkdownEditorAdapter
         {...props}
         rows={rows}
+        minRows={
+          props.autoSize && props.minRows === undefined
+            ? Math.min(5, props.maxRows ?? 5)
+            : props.minRows
+        }
         style={bounds}
         className={[textAreaPresentation.root, markdownEditorPresentation.field, className]
           .filter(Boolean)
@@ -158,31 +176,39 @@ export function MarkdownEditor({
                     className={markdownEditorPresentation.toolbar}
                     aria-label={labels?.toolbar ?? 'Форматирование Markdown'}
                   >
-                    <div role="group" className={markdownEditorPresentation.toolbarGroup}>
-                      {actions.map((action) => (
-                        <ToolbarButton
-                          key={action.id}
-                          id={action.id}
-                          label={labels?.[action.id] ?? action.label}
-                          icon={action.icon}
-                          onClick={() => {
-                            if (action.id === 'image') {
-                              void controls.insertImage();
-                            } else {
-                              controls.execute(action.command);
+                    {groups.map((actions) => (
+                      <div
+                        key={actions[0].id}
+                        role="group"
+                        className={markdownEditorPresentation.toolbarGroup}
+                      >
+                        {actions.map((action) => (
+                          <ToolbarButton
+                            key={action.id}
+                            id={action.id}
+                            label={labels?.[action.id] ?? action.label}
+                            icon={action.icon}
+                            onClick={() => {
+                              if (action.id === 'image') {
+                                void controls.insertImage();
+                              } else {
+                                controls.execute(action.command);
+                              }
+                            }}
+                            loading={
+                              action.id === 'image' &&
+                              (controls.imageUploadState === 'selecting' ||
+                                controls.imageUploadState === 'uploading')
                             }
-                          }}
-                          loading={
-                            action.id === 'image' &&
-                            (controls.imageUploadState === 'selecting' ||
-                              controls.imageUploadState === 'uploading')
-                          }
-                          disabled={
-                            controls.disabled || controls.readOnly || controls.preview === 'preview'
-                          }
-                        />
-                      ))}
-                    </div>
+                            disabled={
+                              controls.disabled ||
+                              controls.readOnly ||
+                              controls.preview === 'preview'
+                            }
+                          />
+                        ))}
+                      </div>
+                    ))}
                     <div role="group" className={markdownEditorPresentation.toolbarGroup}>
                       <ToolbarButton
                         id="undo"
@@ -207,6 +233,8 @@ export function MarkdownEditor({
                           onClick={controls.cancelImageUpload}
                         />
                       )}
+                    </div>
+                    <div role="group" className={markdownEditorPresentation.toolbarGroup}>
                       <ToolbarButton
                         id="edit"
                         label={labels?.edit ?? 'Редактирование'}

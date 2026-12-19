@@ -10,7 +10,7 @@ export function MarkdownEditingDemo() {
         value={value}
         onValueChange={setValue}
         autoSize
-        minRows={4}
+        minRows={6}
         maxRows={10}
       />
       <p role="status">Длина Markdown: {value.length}</p>
