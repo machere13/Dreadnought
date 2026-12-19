@@ -28,22 +28,22 @@
   }
 
   .link {
-    transition: color var(--dreadnought-motion-duration-fast)
-      var(--dreadnought-motion-easing-state);
+    transition: color var(--dreadnought-motion-duration-fast) var(--dreadnought-motion-easing-state);
     color: var(--dreadnought-breadcrumb-link-fg);
     text-decoration: none;
   }
 
   .link:hover {
     color: var(--dreadnought-breadcrumb-link-fg-hover);
-    text-decoration: underline;
+    text-decoration: none;
   }
   .link:focus-visible {
+    outline-offset: var(--dreadnought-border-width-x2);
     outline: var(--dreadnought-breadcrumb-focus-width) solid
       var(--dreadnought-breadcrumb-focus-ring);
   }
   .current {
-    font-weight: var(--dreadnought-font-weight-label-1);
+    font-weight: var(--dreadnought-font-weight-breadcrumb-current);
     color: var(--dreadnought-breadcrumb-current-fg);
   }
 }

@@ -1,7 +1,7 @@
 @layer dreadnought {
   .root:where([data-ui='modal']) {
     width: var(--dreadnought-command-palette-width, 38rem);
-    padding: var(--dreadnought-spacing-x4);
+    padding: var(--dreadnought-modal-padding);
   }
 
   .root [data-slot='palette'] {
@@ -27,11 +27,15 @@
   .root [data-slot='query'],
   .root [data-slot='close'] {
     padding: var(--dreadnought-spacing-x2);
-    border: 1px solid var(--dreadnought-color-border-subtle);
+    box-sizing: border-box;
+    min-height: var(--dreadnought-size-control-min-height);
+    border: var(--dreadnought-border-width-outline) solid var(--dreadnought-color-border-faint);
     border-radius: var(--dreadnought-modal-radius);
-    background: var(--dreadnought-color-surface-canvas);
+    background: var(--dreadnought-color-surface-wash);
     color: inherit;
-    font: inherit;
+    font: var(--dreadnought-font-size-field)/var(--dreadnought-line-height-body-2)
+      var(--dreadnought-font-family-ui);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
   }
 
   .root [data-slot='query'] {
@@ -41,8 +45,8 @@
 
   .root [data-slot='query']:focus-visible,
   .root [data-slot='close']:focus-visible {
-    outline: 2px solid var(--dreadnought-color-focus-ring);
-    outline-offset: -2px;
+    outline: var(--dreadnought-border-width-outline) solid var(--dreadnought-color-focus-ring);
+    outline-offset: -1px;
   }
 
   .root [data-slot='close'] {
@@ -60,7 +64,7 @@
   .root [data-slot='group-label'],
   .root [data-slot='status'] {
     color: var(--dreadnought-color-text-placeholder);
-    font-size: var(--dreadnought-font-size-caption-1);
+    font-size: var(--dreadnought-font-size-caption-2);
   }
 
   .root [data-slot='group-label'],
@@ -81,8 +85,8 @@
   }
 
   .root [data-slot='option'][aria-selected='true'] {
-    box-shadow: inset 3px 0 currentColor;
-    background: var(--dreadnought-color-popup-selected);
+    box-shadow: inset var(--dreadnought-border-width-x2) 0 currentColor;
+    background: var(--dreadnought-color-surface-pressed);
     color: var(--dreadnought-color-text-primary);
   }
 
@@ -96,5 +100,16 @@
       outline: 1px solid Highlight;
       outline-offset: -1px;
     }
+  }
+
+  .root [data-slot='close']:hover {
+    background: var(--dreadnought-color-surface-pressed);
+  }
+  .root [data-slot='query']::placeholder {
+    color: var(--dreadnought-color-text-placeholder);
+  }
+  .root [data-slot='results'] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dreadnought-color-border-subtle) transparent;
   }
 }

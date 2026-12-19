@@ -1,6 +1,10 @@
 @layer dreadnought {
   .root {
     container-type: inline-size;
+    font: var(--dreadnought-font-size-body-2)/var(--dreadnought-line-height-body-2)
+      var(--dreadnought-font-family-ui);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
+    color: var(--dreadnought-color-text-primary);
     display: flex;
     inline-size: 100%;
     gap: var(--dreadnought-steps-gap);
@@ -36,10 +40,9 @@
     inline-size: 100%;
     gap: var(--dreadnought-steps-gap);
     align-items: flex-start;
-    inline-size: 100%;
     padding: var(--dreadnought-steps-gap);
     border: 0;
-    border-radius: var(--dreadnought-spacing-x1);
+    border-radius: var(--dreadnought-border-radius-x1);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -53,7 +56,7 @@
   }
 
   .root button[data-slot='step']:hover {
-    background: var(--dreadnought-color-surface-hover);
+    background: var(--dreadnought-color-surface-pressed);
   }
 
   .root button[data-slot='step']:focus-visible {
@@ -69,7 +72,7 @@
     place-items: center;
     inline-size: var(--dreadnought-steps-number-size);
     block-size: var(--dreadnought-steps-number-size);
-    border-radius: 50%;
+    border-radius: var(--dreadnought-border-radius-compact);
     background: var(--dreadnought-steps-number-background, var(--dreadnought-color-surface-subtle));
     color: var(--dreadnought-steps-number-color, inherit);
     font-size: var(--dreadnought-font-size-label-2);
@@ -114,7 +117,16 @@
     flex-wrap: wrap;
   }
   .root > [data-status='current'] [data-slot='title'] {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-weight: var(--dreadnought-font-weight-label-1);
+  }
+
+  .root [data-slot='description'] {
+    font-size: var(--dreadnought-font-size-body-3);
+  }
+  .root > [data-status='current'] [data-slot='step']:not(:hover) {
+    background: var(--dreadnought-color-surface-wash);
+  }
+  .root [data-slot='complete-indicator'] {
+    color: var(--dreadnought-color-phase-done);
   }
 }

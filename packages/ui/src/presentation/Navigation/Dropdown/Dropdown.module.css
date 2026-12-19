@@ -7,6 +7,10 @@
     --dreadnought-menu-item-bg-selected: var(--dreadnought-color-popup-selected);
     max-height: var(--dreadnought-dropdown-max-height);
     border: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dreadnought-color-border-subtle) transparent;
+    --dreadnought-menu-item-radius: var(--dreadnought-border-radius-compact);
+    --dreadnought-font-size-menu-item: var(--dreadnought-font-size-body-3);
     background: transparent;
     overflow: auto;
     overscroll-behavior: contain;
