@@ -1,6 +1,6 @@
 :root {
-  --dreadnought-modal-bg: var(--dreadnought-color-surface-panel);
+  --dreadnought-modal-bg: var(--dreadnought-color-surface-canvas);
   --dreadnought-modal-text: var(--dreadnought-color-text-primary);
-  --dreadnought-modal-border: var(--dreadnought-color-border-subtle);
+  --dreadnought-modal-border: var(--dreadnought-color-border-faint);
   --dreadnought-modal-backdrop: var(--dreadnought-color-surface-overlay);
 }

@@ -1,4 +1,5 @@
 :root {
+  --dreadnought-color-surface-sidebar: rgb(18 19 22 / 100%);
   --dreadnought-color-surface-overlay: rgb(14 15 18 / 60%);
   --dreadnought-color-surface-popup: rgb(28 29 33 / 95%);
   --dreadnought-color-popup-hover: rgb(38 39 44 / 100%);

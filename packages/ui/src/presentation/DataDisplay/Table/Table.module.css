@@ -321,9 +321,7 @@
   .root td > [data-ui='progress'] {
     --dreadnought-progress-label-align: start;
     --dreadnought-progress-track-max: 4.25rem;
-    --dreadnought-progress-height: 0.3125rem;
     --dreadnought-progress-gap: 0.625rem;
-    --dreadnought-progress-track: var(--dreadnought-color-border-faint);
     color: inherit;
   }
   .root

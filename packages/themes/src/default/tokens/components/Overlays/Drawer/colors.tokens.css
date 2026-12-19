@@ -1,6 +1,6 @@
 :root {
-  --dreadnought-drawer-bg: var(--dreadnought-color-surface-panel);
+  --dreadnought-drawer-bg: var(--dreadnought-color-surface-canvas);
   --dreadnought-drawer-text: var(--dreadnought-color-text-primary);
-  --dreadnought-drawer-border: var(--dreadnought-color-border-subtle);
+  --dreadnought-drawer-border: var(--dreadnought-color-border-faint);
   --dreadnought-drawer-backdrop: var(--dreadnought-color-surface-overlay);
 }

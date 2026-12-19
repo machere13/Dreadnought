@@ -17,7 +17,7 @@
   }
   .fill {
     height: 100%;
-    border-radius: var(--dreadnought-progress-fill-radius, inherit);
+    border-radius: var(--dreadnought-progress-fill-radius, var(--dreadnought-border-radius-square));
     background: var(--dreadnought-progress-fill);
     transition:
       width var(--dreadnought-motion-duration-state) var(--dreadnought-motion-easing-state),

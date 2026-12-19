@@ -1,4 +1,4 @@
 :root {
-  --dreadnought-modal-padding: var(--dreadnought-spacing-x4);
+  --dreadnought-modal-padding: var(--dreadnought-spacing-dialog);
   --dreadnought-modal-gutter: var(--dreadnought-spacing-x4);
 }

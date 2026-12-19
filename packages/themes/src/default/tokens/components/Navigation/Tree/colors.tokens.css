@@ -1,8 +1,8 @@
 :root {
   --dreadnought-tree-bg: transparent;
   --dreadnought-tree-fg: var(--dreadnought-color-text-primary);
-  --dreadnought-tree-row-bg-hover: var(--dreadnought-color-surface-hover);
-  --dreadnought-tree-row-bg-selected: var(--dreadnought-color-surface-hover);
+  --dreadnought-tree-row-bg-hover: var(--dreadnought-color-surface-wash);
+  --dreadnought-tree-row-bg-selected: var(--dreadnought-color-surface-pressed);
   --dreadnought-tree-row-fg-selected: var(--dreadnought-color-text-primary);
   --dreadnought-tree-focus-ring: var(--dreadnought-color-focus-ring);
 }

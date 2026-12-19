@@ -1,8 +1,4 @@
 body {
-  --dreadnought-modal-padding: 26px;
-  --dreadnought-modal-radius: 8px;
-  --dreadnought-modal-bg: var(--dreadnought-color-surface-canvas);
-  --dreadnought-modal-border: var(--dreadnought-color-border-faint);
   margin: 0;
   background: var(--dreadnought-color-surface-canvas);
   color: var(--dreadnought-color-text-primary);
@@ -18,7 +14,7 @@ body {
   --pad: 3vw;
 }
 aside {
-  background: #121316;
+  background: var(--dreadnought-color-surface-sidebar);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -126,9 +122,6 @@ sup {
   margin-left: auto;
 }
 .grid {
-  --dreadnought-table-header-radius: 0px;
-  --dreadnought-progress-fill-radius: 0px;
-  --dreadnought-phase-weight: 400;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
@@ -205,9 +198,6 @@ main {
   min-width: 0;
 }
 
-.workspace {
-  --dreadnought-progress-fill: var(--dreadnought-color-ink-soft);
-}
 .filters {
   --dreadnought-button-padding-x: 11px;
   --dreadnought-button-ghosted-fg: var(--sub);
@@ -322,6 +312,7 @@ main {
 .filters {
   --dreadnought-font-size-badge: 14px;
   --dreadnought-font-weight-button: 470;
+  --dreadnought-phase-weight: 470;
 }
 @media (max-width: 900px) {
   .filters {

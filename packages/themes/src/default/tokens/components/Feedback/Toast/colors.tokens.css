@@ -1,7 +1,7 @@
 :root {
-  --dreadnought-toast-bg: var(--dreadnought-color-surface-default);
+  --dreadnought-toast-bg: var(--dreadnought-color-surface-panel);
   --dreadnought-toast-fg: var(--dreadnought-color-text-primary);
-  --dreadnought-toast-border: var(--dreadnought-color-border-subtle);
+  --dreadnought-toast-border: var(--dreadnought-color-border-muted);
   --dreadnought-toast-description-fg: var(--dreadnought-color-text-placeholder);
   --dreadnought-toast-info: var(--dreadnought-color-status-info);
   --dreadnought-toast-success: var(--dreadnought-color-status-success);

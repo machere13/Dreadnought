@@ -4,7 +4,7 @@
   --dreadnought-tabs-tab-bg-hover: var(--dreadnought-color-surface-hover);
   --dreadnought-tabs-tab-bg-selected: var(--dreadnought-color-surface-selected);
   --dreadnought-tabs-tab-bg-selected-hover: var(--dreadnought-color-surface-selected-hover);
-  --dreadnought-tabs-tab-fg: var(--dreadnought-color-text-primary);
+  --dreadnought-tabs-tab-fg: var(--dreadnought-color-text-placeholder);
   --dreadnought-tabs-tab-fg-selected: var(--dreadnought-color-text-primary);
   --dreadnought-tabs-focus-ring: var(--dreadnought-color-focus-ring);
 }
