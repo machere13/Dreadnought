@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DocsShell } from '../../app/DocsShell.tsx';
-import { Breadcrumb, Button, Card, CodeBlock, Input, Table } from '@dreadnought/ui/react';
+import { Avatar, Badge, Breadcrumb, Button, Card, CodeBlock, Icon, Input, Table } from '@dreadnought/ui/react';
 import styles from '../../shared/Documentation.module.css';
 
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
@@ -31,9 +31,9 @@ import styles from './Navigation.module.css';
 <Breadcrumb items={items} slotClassNames={{ current: styles.current }} />`;
 
 const projects = [
-  { id: 1, name: 'Редактор тем', status: 'В работе' },
-  { id: 2, name: 'Командная палитра', status: 'На проверке' },
-  { id: 3, name: 'Таблица данных', status: 'Готово' },
+  { id: 1, name: 'Редактор тем', status: 'В работе', phase: 'active', tone: 'violet' },
+  { id: 2, name: 'Командная палитра', status: 'На проверке', phase: 'review', tone: 'blue' },
+  { id: 3, name: 'Таблица данных', status: 'Готово', phase: 'done', tone: 'amber' },
 ];
 
 function GraphiteDemo() {
@@ -48,14 +48,25 @@ function GraphiteDemo() {
       <Card>
         <div className={styles.demoStack}>
           <div className={styles.demoRow}>
-            <Input aria-label="Поиск проектов" placeholder="Поиск проектов" value={query} onChange={event => setQuery(event.target.value)} />
+            <Input prefix={<Icon name="search" />} aria-label="Поиск проектов" placeholder="Поиск проектов" value={query} onChange={event => setQuery(event.target.value)} />
             <Button onClick={() => setLight(!light)}>{light ? 'Тёмный фон' : 'Светлый фон'}</Button>
           </div>
           <Table aria-label="Проекты" rowKey="id" dataSource={visible} pagination={false} bordered={false}
-            columns={[{ key: 'name', title: 'Проект', dataIndex: 'name' }, { key: 'status', title: 'Статус', dataIndex: 'status' }]} />
+            columns={[
+              { key: 'name', title: 'Проект', render: (_, project) => (
+                <span className={styles.projectTitle}>
+                  <Avatar name={project.name} decorative size="compact" shape="square" data-tone={project.tone} />
+                  <span>{project.name}</span>
+                </span>
+              ) },
+              { key: 'status', title: 'Статус', width: 108, render: (_, project) => (
+                <Badge appearance="ghosted" data-phase={project.phase}>{project.status}</Badge>
+              ) },
+            ]} />
         </div>
       </Card>
     </div>
+    <p className={styles.bodyText}>У Avatar атрибут <code>data-tone</code> задаёт оттенок фона и инициалов. Доступны violet, blue, amber, mint и rose. У Badge с <code>appearance="ghosted"</code> атрибут <code>data-phase</code> меняет заполнение индикатора. Значения planned, active, review и done соответствуют этапам работы.</p>
   </section>;
 }
 

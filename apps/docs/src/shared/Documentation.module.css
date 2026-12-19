@@ -252,3 +252,5 @@
   .title { font-size: var(--dreadnought-font-size-h4); line-height: var(--dreadnought-line-height-h4); }
   .demo { padding: var(--dreadnought-spacing-x4); }
 }
+
+.projectTitle { display: inline-flex; align-items: center; gap: var(--dreadnought-spacing-x2); overflow-wrap: anywhere; }
