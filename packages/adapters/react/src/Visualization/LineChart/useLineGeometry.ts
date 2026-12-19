@@ -26,16 +26,34 @@ export function useLineGeometry({
   const axes = useChartAxes(width, 48);
   const left = axes.left;
   const top = 16;
-  const layout = useMemo(
-    () =>
-      sampleLineLayout(
-        source,
-        Math.max(1, width - left - 16),
-        Math.max(1, height - top - 32),
-        xDomain,
-      ),
-    [source, width, height, left, xDomain[0], xDomain[1]],
+  const integerSeries = useMemo(
+    () => series.every((item) => item.data.every((point) => Number.isSafeInteger(point.x))),
+    [series],
   );
+  const layout = useMemo(() => {
+    const plot = sampleLineLayout(
+      source,
+      Math.max(1, width - left - 16),
+      Math.max(1, height - top - 32),
+      xDomain,
+    );
+    const [start, end] = xDomain;
+    const span = end - start;
+    if (
+      !integerSeries ||
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      !Number.isSafeInteger(span) ||
+      !plot.xTicks.some((tick) => !Number.isInteger(tick.value))
+    )
+      return plot;
+    const intervals = Math.min(span, Math.max(1, Math.floor(plot.width / 76)));
+    const xTicks = Array.from({ length: intervals + 1 }, (_, index) => {
+      const offset = Math.round((index * span) / intervals);
+      return { value: start + offset, position: plot.width * (offset / span) };
+    });
+    return { ...plot, xTicks };
+  }, [source, integerSeries, width, height, left, xDomain[0], xDomain[1]]);
   const indexes = useMemo(
     () => new Map(source.series.map((item) => [item.id, item.segments.flat()])),
     [source],

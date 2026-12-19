@@ -4,6 +4,29 @@ import * as ui from '@dreadnought/ui/react';
 import { LineChartAdapter } from '@dreadnought/react/unstyled';
 
 afterEach(cleanup);
+
+it('labels whole days without fractional ticks', () => {
+  const { container } = render(
+    <ui.LineChart
+      {...props}
+      width={600}
+      height={300}
+      xDomain={[1, 6]}
+      series={[
+        {
+          id: 'days',
+          label: 'Days',
+          data: Array.from({ length: 6 }, (_, index) => ({ x: index + 1, y: 1 })),
+        },
+      ]}
+      formatX={(x) => String(x)}
+    />,
+  );
+  const labels = Array.from(container.querySelectorAll('[data-chart-axis="x"]'), (tick) =>
+    Number(tick.textContent),
+  );
+  expect(labels).toEqual([1, 2, 3, 4, 5, 6]);
+});
 it('themes composed parts and exposes their shared context', () => {
   function Summary() {
     const { visible } = ui.useLineChart();
