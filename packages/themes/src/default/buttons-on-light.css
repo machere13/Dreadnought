@@ -1,19 +1,19 @@
 [data-dreadnought-buttons='light'],
 [data-dreadnought-surface='light'] {
-  --dreadnought-button-primary-bg: #1759cf;
+  --dreadnought-button-primary-bg: #1b1c20;
   --dreadnought-button-primary-fg: #fff;
-  --dreadnought-button-primary-bg-hover: #1147ac;
-  --dreadnought-button-primary-border-color: #1759cf;
-  --dreadnought-button-primary-focus-ring: #103c8a;
+  --dreadnought-button-primary-bg-hover: #34353c;
+  --dreadnought-button-primary-border-color: #1b1c20;
+  --dreadnought-button-primary-focus-ring: #303139;
   --dreadnought-button-primary-focus-halo-color: #fff;
-  --dreadnought-button-secondary-bg: #e4ecfa;
-  --dreadnought-button-secondary-fg: #193868;
-  --dreadnought-button-secondary-bg-hover: #d3e2fb;
-  --dreadnought-button-secondary-border-color: #75839b;
-  --dreadnought-button-outlined-fg: #233e68;
-  --dreadnought-button-outlined-border-color: #75839b;
-  --dreadnought-button-outlined-bg-hover: #eaf1ff;
-  --dreadnought-button-ghosted-fg: #174eae;
-  --dreadnought-button-ghosted-bg-hover: #eaf1ff;
-  --dreadnought-button-focus-ring: #103c8a;
+  --dreadnought-button-secondary-bg: #ebecf0;
+  --dreadnought-button-secondary-fg: #25262b;
+  --dreadnought-button-secondary-bg-hover: #dadbe0;
+  --dreadnought-button-secondary-border-color: #797a84;
+  --dreadnought-button-outlined-fg: #303139;
+  --dreadnought-button-outlined-border-color: #797a84;
+  --dreadnought-button-outlined-bg-hover: #eeeef1;
+  --dreadnought-button-ghosted-fg: #26272d;
+  --dreadnought-button-ghosted-bg-hover: #eeeef1;
+  --dreadnought-button-focus-ring: #303139;
 }

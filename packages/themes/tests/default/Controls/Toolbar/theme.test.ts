@@ -27,7 +27,7 @@ it('resolves Toolbar defaults through the theme entry and lets a shared scale ch
   };
   expect(resolveValue('--dreadnought-toolbar-gap')).toBe('0.5rem');
   expect(resolveValue('--dreadnought-toolbar-border-width')).toBe('0px');
-  expect(resolveValue('--dreadnought-toolbar-bg')).toBe('rgb(23 23 23 / 100%)');
+  expect(resolveValue('--dreadnought-toolbar-bg')).toBe('rgb(24 25 28 / 100%)');
   tokens.set('--dreadnought-spacing-x2', '1rem');
   expect(resolveValue('--dreadnought-toolbar-gap')).toBe('1rem');
 });
