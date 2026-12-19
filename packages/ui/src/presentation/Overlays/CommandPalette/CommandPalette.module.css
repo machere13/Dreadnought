@@ -120,7 +120,6 @@
   }
 
   .root [data-slot='option'][aria-selected='true'] {
-    box-shadow: inset var(--dreadnought-border-width-x2) 0 currentColor;
     background: var(--dreadnought-color-surface-pressed);
     color: var(--dreadnought-color-text-primary);
   }
