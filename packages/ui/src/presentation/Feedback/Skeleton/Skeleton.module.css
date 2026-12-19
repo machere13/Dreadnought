@@ -25,11 +25,18 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .root > [data-slot='shape'] {
-      animation: skeleton-pulse calc(2 * var(--dreadnought-motion-duration-standard)) ease-in-out 2;
+      background-image: linear-gradient(
+        105deg,
+        transparent 35%,
+        var(--dreadnought-color-surface-wash) 50%,
+        transparent 65%
+      );
+      background-size: 250% 100%;
+      animation: skeleton-sweep calc(2 * var(--dreadnought-motion-duration-standard)) ease-in-out 2;
     }
   }
 
-  @keyframes skeleton-pulse {
+  @keyframes skeleton-sweep {
     from {
       background-position: 100% 0;
     }

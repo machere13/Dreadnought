@@ -4,12 +4,15 @@
     max-width: 680px;
     margin-inline: auto;
     padding: clamp(12px, 4vw, 24px);
-    background: var(--dreadnought-table-bg);
+    background: var(--dreadnought-color-surface-canvas);
     color: var(--dreadnought-card-text);
     font: var(--dreadnought-font-size-body-2)/var(--dreadnought-line-height-body-2)
       var(--dreadnought-font-family-ui);
     letter-spacing: var(--dreadnought-font-tracking-ui);
     overflow-wrap: anywhere;
+  }
+  :global([data-dreadnought-surface='light']) .view {
+    background: var(--dreadnought-card-bg);
   }
   .view h1 {
     font-size: clamp(24px, 5vw, 32px);

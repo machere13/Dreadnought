@@ -1,5 +1,6 @@
 @layer dreadnought {
   .root {
+    letter-spacing: var(--dreadnought-font-tracking-ui);
     color: var(--dreadnought-breadcrumb-current-fg);
   }
 

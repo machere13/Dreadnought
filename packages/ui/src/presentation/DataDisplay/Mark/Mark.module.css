@@ -18,6 +18,10 @@
 
   .mark[data-shape='circle'] {
     box-shadow: 0 0 0 var(--dreadnought-border-width-x2)
-      color-mix(in srgb, currentColor 12%, transparent);
+      color-mix(
+        in srgb,
+        var(--dreadnought-mark-color, var(--dreadnought-mark-color-default)) 14%,
+        transparent
+      );
   }
 }

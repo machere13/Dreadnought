@@ -12,6 +12,8 @@
     color: var(--dreadnought-avatar-fg);
     font-size: calc(var(--dreadnought-avatar-size) * 0.36);
     font-family: var(--dreadnought-font-family-ui);
+    box-shadow: inset 0 0 0 var(--dreadnought-border-width-outline)
+      var(--dreadnought-color-border-faint);
     font-weight: var(--dreadnought-font-weight-h6);
     letter-spacing: var(--dreadnought-font-tracking-ui);
     line-height: 1;
