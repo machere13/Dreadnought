@@ -25,6 +25,7 @@ export type CrudViewAdapterProps<T extends object> = UseCrudViewOptions<T> & {
   controls?: {
     Button?: typeof ButtonAdapter;
     RowButton?: typeof ButtonAdapter;
+    DeleteAction?: ComponentType<{ label: string; onDelete: () => void }>;
     CancelButton?: typeof ButtonAdapter;
     Field?: typeof FormFieldAdapter;
     Input?: ComponentType<InputAdapterProps>;
@@ -39,6 +40,7 @@ export function CrudViewAdapter<T extends object>(props: CrudViewAdapterProps<T>
   const {
     Button = ButtonAdapter,
     RowButton = Button,
+    DeleteAction,
     CancelButton = Button,
     Field = FormFieldAdapter,
     Input = InputAdapter,
@@ -77,13 +79,17 @@ export function CrudViewAdapter<T extends object>(props: CrudViewAdapterProps<T>
         >
           Изменить
         </RowButton>
-        <RowButton
-          type="button"
-          aria-label={'Удалить ' + getLabel(record)}
-          onClick={() => model.remove(record)}
-        >
-          Удалить
-        </RowButton>
+        {DeleteAction ? (
+          <DeleteAction label={getLabel(record)} onDelete={() => model.remove(record)} />
+        ) : (
+          <RowButton
+            type="button"
+            aria-label={'Удалить ' + getLabel(record)}
+            onClick={() => model.remove(record)}
+          >
+            Удалить
+          </RowButton>
+        )}
       </div>
     ),
   };

@@ -1,5 +1,7 @@
 import { Children, cloneElement, isValidElement, type ReactNode } from 'react';
 import { CrudViewAdapter, type CrudViewAdapterProps } from '@dreadnought/react/unstyled';
+import { Dropdown } from '../../Navigation/Dropdown/Dropdown.tsx';
+import { Icon } from '../Icon/Icon.tsx';
 import { Card } from '../../Surfaces/Card/Card.tsx';
 import { Button, type ButtonProps } from '../../Controls/Button/Button.tsx';
 import { Input } from '../../Fields/Input/Input.tsx';
@@ -26,6 +28,24 @@ function prepareEditor(editor: HTMLDivElement | null) {
 function RowButton(props: ButtonProps) {
   return <Button {...props} variant="ghosted" size="compact" />;
 }
+function DeleteMenu({ label, onDelete }: { label: string; onDelete: () => void }) {
+  return (
+    <Dropdown items={[{ value: 'delete', label: 'Удалить' }]} onAction={onDelete}>
+      {(trigger) => (
+        <Button
+          {...trigger}
+          type="button"
+          variant="ghosted"
+          size="compact"
+          aria-label={'Действия: ' + label}
+        >
+          <Icon name="ellipsis" />
+        </Button>
+      )}
+    </Dropdown>
+  );
+}
+
 function CancelButton(props: ButtonProps) {
   return <Button {...props} variant="outlined" />;
 }
@@ -47,6 +67,7 @@ export function CrudView<T extends object>({
         actions={actions && ((model) => secondaryActions(actions(model)))}
         controls={{
           Button,
+          DeleteAction: controls?.Button || controls?.RowButton ? undefined : DeleteMenu,
           RowButton: controls?.Button ?? RowButton,
           CancelButton: controls?.Button ?? CancelButton,
           Input,
