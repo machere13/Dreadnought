@@ -51,6 +51,41 @@
 
   .root [data-slot='close'] {
     cursor: pointer;
+    min-width: var(--dreadnought-size-control-min-height);
+  }
+
+  .closeHint {
+    display: grid;
+    place-items: center;
+  }
+  .closeHint > :last-child {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .closeHint > kbd {
+      display: none;
+    }
+    .closeHint > :last-child {
+      display: inline-flex;
+    }
+  }
+  .root [data-slot='close'] kbd {
+    font: inherit;
+    font-size: var(--dreadnought-font-size-caption-1);
+  }
+
+  .root [data-slot='option'] > [data-slot='label'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dreadnought-spacing-x3);
+  }
+
+  @media (pointer: fine) {
+    .root [data-slot='option'][aria-selected='true'] > [data-slot='label']::after {
+      content: '↵' / '';
+      color: var(--dreadnought-color-text-placeholder);
+    }
   }
 
   .root [data-slot='results'] {

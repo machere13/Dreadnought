@@ -20,6 +20,29 @@
     overscroll-behavior: contain;
     overflow-wrap: anywhere;
   }
+  .root:has(> [data-slot='drawer-header'], > [data-slot='drawer-footer'])[open] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dreadnought-spacing-x4);
+  }
+  .root > :is([data-slot='drawer-header'], [data-slot='drawer-footer']) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--dreadnought-spacing-x2);
+    flex: none;
+  }
+  .root > [data-slot='drawer-header'] {
+    justify-content: space-between;
+  }
+  .root > [data-slot='drawer-footer'] {
+    justify-content: flex-end;
+  }
+  .root > [data-slot='drawer-body'] {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
   .right {
     margin: 0 0 0 auto;
     --dreadnought-drawer-enter-offset: 16px 0;
