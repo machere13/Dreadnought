@@ -30,7 +30,7 @@ export const inputDoc: ComponentDoc = {
       id: 'appearance',
       title: 'Оформление и компактный размер',
       description:
-        'Введите текст в любое поле. outlined показывает рамку, filled — заполненный фон, borderless — поле без рамки. Среднее поле также использует controlSize="compact": размер не меняет смысл ввода.',
+        'По умолчанию поле с заливкой (filled). Для рамки задайте outlined, для поля без рамки и фона — borderless. Размер меняется отдельно через controlSize.',
       demo: <InputAppearanceDemo />,
       code: appearanceCode,
     },

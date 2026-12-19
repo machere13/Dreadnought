@@ -49,7 +49,7 @@ export const textareaDoc: ComponentDoc = {
       id: 'appearance',
       title: 'Компактное поле и поле без рамки',
       description:
-        'Первое поле сочетает compact, filled и авторазмер до четырёх строк. Второе использует borderless и начальную высоту две строки. Это те же многострочные поля с разным оформлением, не отдельные типы данных.',
+        'По умолчанию TextArea использует заливку (filled). Первое поле растёт до четырёх строк. Второе начинается с двух строк и использует borderless.',
       demo: <TextAreaAppearanceDemo />,
       code: appearanceCode,
     },

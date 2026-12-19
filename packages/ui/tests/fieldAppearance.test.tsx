@@ -4,6 +4,23 @@ import { Input, Select, TextArea } from '../src/adapters/react/index.ts';
 
 afterEach(cleanup);
 
+it('uses Graphite fields by default and preserves explicit outlines', () => {
+  for (const variant of [undefined, 'outlined'] as const) {
+    const view = render(
+      <>
+        <Input aria-label="Input" variant={variant} />
+        <TextArea aria-label="TextArea" variant={variant} />
+        <Select aria-label="Select" variant={variant} options={[]} />
+      </>,
+    );
+    for (const field of [...screen.getAllByRole('textbox'), screen.getByRole('combobox')]) {
+      const surface = field.tagName === 'TEXTAREA' ? field : field.closest('[data-ui]')!;
+      expect(surface.className.includes('filled')).toBe(variant === undefined);
+    }
+    view.unmount();
+  }
+});
+
 it.each(['filled', 'borderless'] as const)(
   'applies %s and compact styling without leaking visual props to native fields',
   (variant) => {

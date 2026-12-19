@@ -84,7 +84,7 @@ export const selectDoc: ComponentDoc = {
       id: 'appearance',
       title: 'Размер и оформление',
       description:
-        'Сравните компактное заполненное поле и вариант без рамки. Эти настройки меняют оформление, а не способ выбора.',
+        'По умолчанию Select использует заливку (filled). В первом примере высота уменьшена через controlSize="compact", во втором убраны фон и рамка через variant="borderless".',
       demo: <SelectAppearanceDemo />,
       code: appearanceCode,
     },
