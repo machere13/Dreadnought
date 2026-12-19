@@ -2,11 +2,13 @@
 import '@dreadnought/themes/default.css';
 import '@fontsource-variable/inter';
 import { Workspace } from '../../directions/Workspace';
-import '../../directions/workspace.css';
+import prototype from '../../directions/workspace.css?inline';
+import layout from '../../directions/graphite.css?inline';
 
 export function getStaticPaths() {
-  return import.meta.env.DEV ? [{params:{preview:'projects'}}] : [];
+  return import.meta.env.DEV ? ['projects','graphite'].map(preview=>({params:{preview}})) : [];
 }
+const library = Astro.params.preview === 'graphite';
 ---
 <!doctype html>
 <html lang="ru">
@@ -14,6 +16,7 @@ export function getStaticPaths() {
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Проекты — Dreadnought</title>
+  <style is:inline set:html={library ? layout : prototype}></style>
 </head>
-<body><Workspace client:load /></body>
+<body><Workspace library={library} client:load /></body>
 </html>

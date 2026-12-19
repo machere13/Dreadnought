@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, Input, Modal, Select, Table } from '@dreadnought/ui/react';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Icon,
+  Input,
+  Modal,
+  Progress,
+  Select,
+  Slider,
+  Table,
+} from '@dreadnought/ui/react';
 
 const states = ['В плане', 'В работе', 'На проверке', 'Готово'];
 const owners = ['Анна Орлова', 'Марк Серов', 'Даша Волкова', 'Илья Ким', 'Вера Белова'];
@@ -59,7 +70,23 @@ function Glyph({ path }: { path: string }) {
     </svg>
   );
 }
-function Person({ name }: { name: string }) {
+const tones = ['violet', 'blue', 'amber', 'mint', 'rose'];
+const phases = ['planned', 'active', 'review', 'done'];
+function Phase({ index }: { index: number }) {
+  return (
+    <Badge appearance="ghosted" data-phase={phases[index]}>
+      {states[index]}
+    </Badge>
+  );
+}
+function Person({ name, library }: { name: string; library: boolean }) {
+  if (library)
+    return (
+      <span className="person">
+        <Avatar decorative name={name} size="compact" data-tone={tones[owners.indexOf(name)]} />
+        {name}
+      </span>
+    );
   return (
     <span className="person">
       <b className={'avatar dye' + owners.indexOf(name)}>{name.split(' ').map((s) => s[0])}</b>
@@ -68,22 +95,35 @@ function Person({ name }: { name: string }) {
   );
 }
 const choices = (values: string[]) => values.map((value) => ({ value, label: value }));
-export function Workspace() {
+export function Workspace({ library = false }: { library?: boolean }) {
   const [mode, setMode] = useState(1);
   const [items, setItems] = useState(seed);
   const [query, search] = useState('');
   const [team, setTeam] = useState('');
   const [status, setStatus] = useState(-1);
   const [draft, edit] = useState<Project | null>(null);
-  const [sort, order] = useState(0);
+  const grid = useRef<HTMLDivElement>(null);
+  const [available, setAvailable] = useState(1100);
+  useEffect(() => {
+    if (!library || !grid.current) return;
+    const observer = new ResizeObserver(([entry]) => setAvailable(entry.contentRect.width));
+    observer.observe(grid.current);
+    return () => observer.disconnect();
+  }, [library]);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const sync = () =>
-      setMode([2, 3].includes(+location.hash.slice(1)) ? +location.hash.slice(1) : 1);
+      setMode(!library && [2, 3].includes(+location.hash.slice(1)) ? +location.hash.slice(1) : 1);
     sync();
     window.addEventListener('hashchange', sync);
     const key = (e: KeyboardEvent) => {
-      if (!draft && e.key === '/' && !e.ctrlKey && !e.altKey) {
+      if (
+        !draft &&
+        !(e.target instanceof HTMLInputElement) &&
+        e.key === '/' &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
         e.preventDefault();
         box.current?.querySelector('input')?.focus();
       }
@@ -93,7 +133,7 @@ export function Workspace() {
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('keydown', key);
     };
-  }, [draft]);
+  }, [draft, library]);
   useEffect(() => {
     document.documentElement.dataset.mode = String(mode);
     document.documentElement.dataset.dreadnoughtSurface = mode === 2 ? 'light' : 'dark';
@@ -103,20 +143,39 @@ export function Workspace() {
       (!team || p.team === team) &&
       [p.name, p.owner].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
   );
-  const rows = base
-    .filter((p) => status < 0 || stage(p.progress) === status)
-    .sort((a, b) => sort * (a.day - b.day));
+  const rows = base.filter((p) => status < 0 || stage(p.progress) === status);
   const reset = () => {
     setTeam('');
     search('');
     setStatus(-1);
   };
-  const filters = ['Все проекты', ...states].map((s, i) => (
-    <button key={s} aria-pressed={i === status + 1} onClick={() => setStatus(i - 1)}>
-      {i ? <i className={'dot s' + (i - 1)} /> : <Glyph path={paths[7]} />} {s}
-      <em>{i ? base.filter((p) => stage(p.progress) === i - 1).length : base.length}</em>
-    </button>
-  ));
+  const filters = ['Все проекты', ...states].map((s, i) =>
+    library ? (
+      <Button
+        key={s}
+        variant="ghosted"
+        aria-pressed={i === status + 1}
+        onClick={() => setStatus(i - 1)}
+      >
+        <span className="filterContent">
+          {i ? (
+            <Phase index={i - 1} />
+          ) : (
+            <span className="person">
+              <Glyph path={paths[7]} />
+              {s}
+            </span>
+          )}
+          <em>{i ? base.filter((p) => stage(p.progress) === i - 1).length : base.length}</em>
+        </span>
+      </Button>
+    ) : (
+      <button key={s} aria-pressed={i === status + 1} onClick={() => setStatus(i - 1)}>
+        {i ? <i className={'dot s' + (i - 1)} /> : <Glyph path={paths[7]} />} {s}
+        <em>{i ? base.filter((p) => stage(p.progress) === i - 1).length : base.length}</em>
+      </button>
+    ),
+  );
   const brand = (
     <strong className="brand">
       <img
@@ -140,6 +199,7 @@ export function Workspace() {
   const add = (
     <Button
       variant="primary"
+      icon={<Glyph path="M12 4v16M4 12h16" />}
       onClick={() =>
         edit({
           id: items.length + 1,
@@ -151,7 +211,6 @@ export function Workspace() {
         })
       }
     >
-      <Glyph path="M12 4v16M4 12h16" />
       Новый проект
     </Button>
   );
@@ -159,66 +218,113 @@ export function Workspace() {
     {
       key: 'name',
       title: 'Проект',
-      render: (_: unknown, p: Project) => (
-        <button className="project" onClick={() => edit(p)}>
-          {mode === 3 ? (
-            <small>DN-{100 + p.id}</small>
-          ) : (
-            <b className={'symbol dye' + ((p.id - 1) % 5)}>
-              <Glyph path={paths[(p.id - 1) % paths.length]} />
-            </b>
-          )}
-          {p.name}
-        </button>
-      ),
+      render: (_: unknown, p: Project) =>
+        library ? (
+          <button className="project" onClick={() => edit(p)}>
+            <Avatar
+              decorative
+              name={p.name}
+              size="compact"
+              shape="square"
+              data-tone={tones[(p.id - 1) % tones.length]}
+              fallback={<Glyph path={paths[(p.id - 1) % paths.length]} />}
+            />
+            {p.name}
+          </button>
+        ) : (
+          <button className="project" onClick={() => edit(p)}>
+            {mode === 3 ? (
+              <small>DN-{100 + p.id}</small>
+            ) : (
+              <b className={'symbol dye' + ((p.id - 1) % 5)}>
+                <Glyph path={paths[(p.id - 1) % paths.length]} />
+              </b>
+            )}
+            {p.name}
+          </button>
+        ),
     },
     { key: 'team', title: 'Команда', dataIndex: 'team' as const },
     {
       key: 'owner',
       title: 'Ответственный',
-      render: (_: unknown, p: Project) => <Person name={p.owner} />,
+      render: (_: unknown, p: Project) => <Person library={library} name={p.owner} />,
     },
     {
       key: 'state',
       title: 'Статус',
-      render: (_: unknown, p: Project) => (
-        <span className={'state s' + stage(p.progress)}>
-          <i className="dot" />
-          {states[stage(p.progress)]}
-        </span>
-      ),
+      render: (_: unknown, p: Project) =>
+        library ? (
+          <Phase index={stage(p.progress)} />
+        ) : (
+          <span className={'state s' + stage(p.progress)}>
+            <i className="dot" />
+            {states[stage(p.progress)]}
+          </span>
+        ),
     },
     {
       key: 'progress',
       title: 'Прогресс',
-      render: (_: unknown, p: Project) => (
-        <span className="meter">
-          <i>
-            <b style={{ width: p.progress + '%' }} />
-          </i>
-          {p.progress}%
-        </span>
-      ),
+      render: (_: unknown, p: Project) =>
+        library ? (
+          <Progress value={p.progress} aria-label={p.name} />
+        ) : (
+          <span className="meter">
+            <i>
+              <b style={{ width: p.progress + '%' }} />
+            </i>
+            {p.progress}%
+          </span>
+        ),
     },
     {
       key: 'day',
-      title: (
-        <button onClick={() => order(sort === 1 ? -1 : 1)}>
-          Срок {sort === -1 ? '↑' : sort ? '↓' : '↕'}
-        </button>
-      ),
+      title: 'Срок',
+      sorter: (a: Project, b: Project) => a.day - b.day,
       render: (_: unknown, p: Project) => p.day + ' июн',
     },
     {
       key: 'edit',
       title: '',
-      render: (_: unknown, p: Project) => (
-        <button className="edit" aria-label={'Изменить ' + p.name} onClick={() => edit(p)}>
-          <Glyph path="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4" />
-        </button>
-      ),
+      render: (_: unknown, p: Project) =>
+        library ? (
+          <Button
+            size="compact"
+            variant="ghosted"
+            aria-label={'Изменить ' + p.name}
+            onClick={() => edit(p)}
+            icon={<Glyph path="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4" />}
+          />
+        ) : (
+          <button className="edit" aria-label={'Изменить ' + p.name} onClick={() => edit(p)}>
+            <Glyph path="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4" />
+          </button>
+        ),
     },
   ];
+  const widths: Record<string, number> = {
+    team: 116,
+    owner: 152,
+    state: available < 520 ? 108 : 134,
+    progress: 126,
+    day: 76,
+    edit: 36,
+  };
+  const minimum: Record<string, number> = {
+    name: 0,
+    team: 1010,
+    owner: 710,
+    state: 0,
+    progress: 864,
+    day: 520,
+    edit: 520,
+  };
+  const visibleColumns = library
+    ? columns
+        .filter((c) => available >= minimum[c.key])
+        .map((c) => ({ ...c, width: widths[c.key] }))
+    : columns;
   return (
     <div className="workspace">
       {mode === 1 && (
@@ -234,7 +340,7 @@ export function Workspace() {
             </button>
           ))}
           <footer>
-            <Person name={owners[0]} />
+            <Person library={library} name={owners[0]} />
           </footer>
         </aside>
       )}
@@ -247,7 +353,7 @@ export function Workspace() {
           ) : (
             brand
           )}
-          {tabs}
+          {library ? <a href="../projects/">Сравнить с прототипом</a> : tabs}
         </header>
         <section>
           <div className="heading">
@@ -259,14 +365,16 @@ export function Workspace() {
           {mode !== 1 && <div className="filters">{filters}</div>}
           <div className="tools">
             <div className="search" ref={box}>
-              <Glyph path="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6" />
+              {!library && <Glyph path="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6" />}
               <Input
+                prefix={library ? <Icon name="search" /> : undefined}
+                suffix={library && available >= 520 ? <kbd>/</kbd> : undefined}
                 aria-label="Поиск"
-                placeholder="Поиск по проектам"
+                placeholder={library && available < 520 ? 'Поиск' : 'Поиск по проектам'}
                 value={query}
                 onChange={(e) => search(e.target.value)}
               />
-              <kbd>/</kbd>
+              {!library && <kbd>/</kbd>}
             </div>
             <div className="select">
               <Select
@@ -278,15 +386,21 @@ export function Workspace() {
                 onValueChange={(v) => setTeam(v || '')}
               />
             </div>
-            {(query || team || status >= 0) && <button onClick={reset}>Сбросить</button>}
+            {(query || team || status >= 0) && (
+              <Button variant="ghosted" size="compact" onClick={reset}>
+                Сбросить
+              </Button>
+            )}
             <span className="month">
               <Glyph path="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4" />
               Июнь 2026
             </span>
           </div>
-          <div className="grid">
+          <div className="grid" ref={grid}>
             <Table
-              columns={columns}
+              aria-label="Проекты"
+              style={library ? { tableLayout: 'fixed' } : undefined}
+              columns={visibleColumns}
               rowKey="id"
               dataSource={rows}
               bordered={false}
@@ -347,10 +461,10 @@ export function Workspace() {
               </label>
               <label>
                 Прогресс {draft.progress}% — {states[stage(draft.progress)]}
-                <input
-                  type="range"
+                <Slider
+                  aria-label="Прогресс"
                   value={draft.progress}
-                  onChange={(e) => edit({ ...draft, progress: +e.target.value })}
+                  onValueChange={(progress) => edit({ ...draft, progress })}
                 />
               </label>
             </form>
@@ -358,7 +472,9 @@ export function Workspace() {
         }
         footer={
           <>
-            <Button onClick={() => edit(null)}>Отмена</Button>
+            <Button variant="ghosted" onClick={() => edit(null)}>
+              Отмена
+            </Button>
             <Button variant="primary" type="submit" form="project">
               Сохранить
             </Button>

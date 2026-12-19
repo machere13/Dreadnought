@@ -1,0 +1,237 @@
+body {
+  margin: 0;
+  background: var(--dreadnought-color-surface-canvas);
+  color: var(--dreadnought-color-text-primary);
+  font: var(--dreadnought-font-size-body-2) var(--dreadnought-font-family-ui);
+  letter-spacing: -0.02em;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  min-height: 100dvh;
+  --line: var(--dreadnought-color-border-muted);
+  --sub: var(--dreadnought-color-text-placeholder);
+  --pad: 3vw;
+}
+aside {
+  background: color-mix(in srgb, var(--dreadnought-color-surface-canvas) 75%, black);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 0 14px;
+}
+.brand,
+header,
+.heading,
+.tools,
+.person,
+.project,
+.month,
+.filterContent,
+aside button:not([data-ui]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand {
+  height: 68px;
+  padding: 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.055em;
+}
+header,
+.heading,
+.filterContent {
+  justify-content: space-between;
+}
+header {
+  height: 67px;
+  padding-inline: var(--pad);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 500;
+}
+header small {
+  margin: 0 10px;
+  color: var(--sub);
+}
+header a {
+  color: var(--sub);
+  text-decoration: none;
+}
+aside label {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+  margin: 32px 12px 12px;
+}
+.filters {
+  display: grid;
+  gap: 2px;
+}
+.filterContent {
+  width: 172px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+em {
+  font: normal 12px var(--dreadnought-font-family-ui);
+  color: var(--sub);
+}
+footer {
+  margin-top: auto;
+  padding: 20px 10px;
+  border-top: 1px solid var(--line);
+}
+section {
+  padding: 32px var(--pad);
+}
+h1 {
+  font-size: 32px;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+  margin: 0;
+}
+sup {
+  font: 500 14px var(--dreadnought-font-family-ui);
+  color: var(--sub);
+  margin-left: 10px;
+  letter-spacing: 0;
+}
+.tools {
+  flex-wrap: wrap;
+  margin: 26px 0 18px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.search,
+.select {
+  display: grid;
+  min-width: 0;
+}
+.search {
+  width: 260px;
+}
+.select {
+  width: 180px;
+}
+.month {
+  margin-left: auto;
+}
+.grid {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.project,
+aside button:not([data-ui]) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+aside button:not([data-ui]) {
+  padding: 10px 12px;
+  color: var(--sub);
+  border-radius: var(--dreadnought-border-radius-x1);
+}
+aside button:not([data-ui]):is(:hover, [aria-pressed='true']) {
+  background: var(--dreadnought-color-surface-default);
+  color: var(--dreadnought-color-text-primary);
+}
+.project {
+  font-size: 14px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.project:hover,
+header a:hover {
+  color: var(--dreadnought-color-surface-inverse);
+}
+#project,
+#project > * {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+#project {
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --dreadnought-select-width: 100%;
+}
+#project > label:first-child,
+#project > label:last-child {
+  grid-column: 1/-1;
+}
+@media (max-width: 560px) {
+  #project {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 1100px) {
+  .workspace {
+    display: block;
+    --pad: 16px;
+  }
+  aside {
+    padding: 0 16px;
+  }
+  aside > label,
+  aside > button:not([data-ui]),
+  footer,
+  header span {
+    display: none;
+  }
+  .brand {
+    height: 56px;
+    padding: 0;
+  }
+  .filters {
+    display: flex;
+    overflow: auto;
+    scrollbar-width: none;
+    padding-bottom: 8px;
+  }
+  .filterContent {
+    width: auto;
+  }
+  header {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 56px;
+    font-size: 12px;
+    border: 0;
+  }
+  section {
+    padding-top: 20px;
+  }
+  .tools {
+    margin: 18px 0;
+  }
+  .month {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .search,
+  .select {
+    width: calc(50% - 5px);
+  }
+  .brand {
+    font-size: 14px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  header a {
+    max-width: 105px;
+    text-align: right;
+  }
+}
