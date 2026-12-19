@@ -20,7 +20,10 @@
     border-radius: var(--dreadnought-timepicker-radius);
     background: var(--dreadnought-timepicker-field-bg);
   }
-  .root:not([data-disabled]) .field:where(:hover, :focus-within, :has([aria-expanded='true'])) {
+  .root:not([data-disabled]) .field:where(:hover) {
+    border-color: var(--dreadnought-input-border-default);
+  }
+  .root:not([data-disabled]) .field:where(:focus-within, :has([aria-expanded='true'])) {
     border-color: var(--dreadnought-timepicker-focus);
   }
   .root[data-invalid] .field,
@@ -102,12 +105,12 @@
   }
   .option {
     width: 100%;
+    font-variant-numeric: tabular-nums;
     flex: none;
     min-width: 0;
   }
   .option[aria-selected='true'] {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-weight: var(--dreadnought-font-weight-label-1);
     --dreadnought-button-ghosted-bg: var(--dreadnought-timepicker-selected-bg);
     --dreadnought-button-ghosted-bg-hover: var(--dreadnought-timepicker-selected-hover-bg);
     --dreadnought-button-ghosted-fg: var(--dreadnought-timepicker-selected-text);

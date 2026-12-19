@@ -29,7 +29,10 @@
     border-radius: var(--dreadnought-datepicker-radius);
     background: var(--dreadnought-datepicker-field-bg);
   }
-  .root:not([data-disabled]) .fields:where(:hover, :focus-within, :has([aria-expanded='true'])) {
+  .root:not([data-disabled]) .fields:where(:hover) {
+    border-color: var(--dreadnought-input-border-default);
+  }
+  .root:not([data-disabled]) .fields:where(:focus-within, :has([aria-expanded='true'])) {
     border-color: var(--dreadnought-datepicker-focus);
   }
   .root[data-invalid] .fields,
@@ -90,10 +93,18 @@
   }
   .header {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) calc(var(--dreadnought-datepicker-day-size) * 3) auto;
+    grid-template-columns: auto minmax(0, 1fr) calc(var(--dreadnought-datepicker-day-size) * 2.5) auto;
     gap: var(--dreadnought-datepicker-gap);
     align-items: center;
     margin-block-end: var(--dreadnought-datepicker-padding);
+  }
+  .header [data-ui='select'] {
+    --dreadnought-select-gap: 0px;
+    --dreadnought-select-padding-x: var(--dreadnought-spacing-x1);
+  }
+  .header > button {
+    --dreadnought-button-compact-padding-x: 0;
+    width: var(--dreadnought-size-control-compact-min-height);
   }
   .header [data-ui='input'],
   .header [data-ui='select'] {
@@ -101,8 +112,12 @@
     min-width: 0;
   }
   .popup [data-slot='month-status'] {
-    display: block;
-    margin-block-end: var(--dreadnought-datepicker-gap);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .grid [role='row'] {
     display: grid;
