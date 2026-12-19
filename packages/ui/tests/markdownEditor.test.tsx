@@ -299,11 +299,11 @@ it('localizes accessible toolbar labels and supports arrow navigation', () => {
 it('separates formatting from editor controls without breaking keyboard navigation', () => {
   render(<ui.MarkdownEditor aria-label="Notes" />);
   const groups = screen.getAllByRole('group');
-  expect(groups).toHaveLength(2);
+  expect(groups.map((group) => group.querySelectorAll('button').length)).toEqual([3, 4, 2, 3, 2, 3]);
   expect(groups[0].contains(screen.getByRole('button', { name: 'Жирный' }))).toBe(true);
-  expect(groups[0].contains(screen.getByRole('button', { name: 'Таблица' }))).toBe(true);
-  expect(groups[1].contains(screen.getByRole('button', { name: 'Отменить' }))).toBe(true);
-  expect(groups[1].contains(screen.getByRole('button', { name: 'Предпросмотр' }))).toBe(true);
+  expect(groups[3].contains(screen.getByRole('button', { name: 'Таблица' }))).toBe(true);
+  expect(groups[4].contains(screen.getByRole('button', { name: 'Отменить' }))).toBe(true);
+  expect(groups[5].contains(screen.getByRole('button', { name: 'Предпросмотр' }))).toBe(true);
   const table = screen.getByRole('button', { name: 'Таблица' });
   table.focus();
   fireEvent.keyDown(table, { key: 'ArrowRight' });
