@@ -69,32 +69,35 @@
   }
 
   .ghosted[data-mode='standalone'][data-phase] {
-    gap: var(--dreadnought-spacing-x2);
+    gap: 0.625rem;
     padding: 0;
-    font-weight: var(--dreadnought-font-weight-body-3);
+    font-size: var(--dreadnought-font-size-badge);
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
     color: var(--dreadnought-badge-ghosted-fg);
   }
   .ghosted[data-mode='standalone'][data-phase]::before {
     content: '';
     box-sizing: border-box;
-    inline-size: 1em;
-    block-size: 1em;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
     border-radius: var(--dreadnought-border-radius-circle);
-    color: var(--phase-color, var(--dreadnought-color-text-placeholder));
+    color: var(--phase-color, var(--dreadnought-color-phase-planned));
     border: var(--dreadnought-border-width-outline) solid currentColor;
     background: conic-gradient(currentColor var(--phase-fill, 0%), transparent 0) content-box;
     padding: var(--dreadnought-border-width-x2);
   }
   .ghosted[data-phase='active'] {
-    --phase-color: var(--dreadnought-color-status-warning);
+    --phase-color: var(--dreadnought-color-phase-active);
     --phase-fill: 50%;
   }
   .ghosted[data-phase='review'] {
-    --phase-color: var(--dreadnought-color-chart-series-4);
+    --phase-color: var(--dreadnought-color-phase-review);
     --phase-fill: 75%;
   }
   .ghosted[data-phase='done'] {
-    --phase-color: var(--dreadnought-color-status-success);
+    --phase-color: var(--dreadnought-color-phase-done);
     --phase-fill: 100%;
   }
 }

@@ -319,7 +319,11 @@
     color: var(--dreadnought-table-text);
   }
   .root td > [data-ui='progress'] {
-    min-inline-size: 7rem;
+    --dreadnought-progress-label-align: start;
+    --dreadnought-progress-track-max: 4.25rem;
+    --dreadnought-progress-height: 0.3125rem;
+    --dreadnought-progress-gap: 0.625rem;
+    --dreadnought-progress-track: var(--dreadnought-color-border-faint);
     color: inherit;
   }
   .root
@@ -329,5 +333,23 @@
       :focus-visible
     ) {
     color: inherit;
+  }
+
+  .root[data-bordered='false'][data-size='default'][data-sticky='false']:not(:has([data-fixed])) {
+    border-collapse: collapse;
+  }
+  .root[data-bordered='false'][data-size='default'] {
+    --dreadnought-table-active-padding-block: var(--dreadnought-spacing-x2);
+    --dreadnought-table-border: var(--dreadnought-color-border-faint);
+    line-height: 1.35;
+    letter-spacing: inherit;
+  }
+  .root[data-bordered='false'][data-size='default'] > thead > tr > th {
+    box-sizing: border-box;
+    height: 2.375rem;
+  }
+  .root[data-bordered='false'][data-size='default'] > tbody > tr > td {
+    box-sizing: border-box;
+    height: 3.4375rem;
   }
 }

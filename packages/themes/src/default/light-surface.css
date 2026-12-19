@@ -96,11 +96,17 @@
   --dreadnought-button-ghosted-fg: #454650;
 }
 
-[data-dreadnought-surface='light'] :is([data-ui='avatar'], [data-ui='badge']) {
-  --dreadnought-color-chart-series-4: var(--dreadnought-color-chart-series-4-on-light);
-  --dreadnought-color-chart-series-6: var(--dreadnought-color-chart-series-6-on-light);
-  --dreadnought-color-status-info: var(--dreadnought-color-chart-series-1-on-light);
-  --dreadnought-color-status-warning: var(--dreadnought-color-chart-series-2-on-light);
-  --dreadnought-color-status-success: var(--dreadnought-color-chart-series-3-on-light);
-  --dreadnought-color-text-placeholder: var(--dreadnought-input-placeholder-text);
+[data-dreadnought-surface='light'] {
+  --dreadnought-color-portrait-violet: var(--dreadnought-color-chart-series-4-on-light);
+  --dreadnought-color-portrait-rose: var(--dreadnought-color-chart-series-6-on-light);
+  --dreadnought-color-portrait-blue: var(--dreadnought-color-chart-series-1-on-light);
+  --dreadnought-color-portrait-amber: var(--dreadnought-color-chart-series-2-on-light);
+  --dreadnought-color-portrait-mint: var(--dreadnought-color-chart-series-3-on-light);
+  --dreadnought-color-phase-planned: var(--dreadnought-input-placeholder-text);
+  --dreadnought-color-phase-review: var(--dreadnought-color-portrait-violet);
+  --dreadnought-color-phase-active: var(--dreadnought-color-portrait-amber);
+  --dreadnought-color-phase-done: var(--dreadnought-color-portrait-mint);
+  --dreadnought-color-border-faint: #dedee3;
+  --dreadnought-color-surface-wash: #f5f5f7;
+  --dreadnought-color-surface-pressed: #e2e3e8;
 }

@@ -69,29 +69,34 @@
   }
 
   .root[data-tone='violet'] {
-    --portrait: var(--dreadnought-color-chart-series-4);
+    --portrait: var(--dreadnought-color-portrait-violet);
   }
   .root[data-tone='blue'] {
-    --portrait: var(--dreadnought-color-status-info);
+    --portrait: var(--dreadnought-color-portrait-blue);
   }
   .root[data-tone='amber'] {
-    --portrait: var(--dreadnought-color-status-warning);
+    --portrait: var(--dreadnought-color-portrait-amber);
   }
   .root[data-tone='mint'] {
-    --portrait: var(--dreadnought-color-status-success);
+    --portrait: var(--dreadnought-color-portrait-mint);
   }
   .root[data-tone='rose'] {
-    --portrait: var(--dreadnought-color-chart-series-6);
+    --portrait: var(--dreadnought-color-portrait-rose);
   }
   .root[data-tone] {
     color: var(--portrait, var(--dreadnought-avatar-fg));
     background: color-mix(in srgb, currentColor 14%, transparent);
   }
   .root[data-size='compact'] {
-    font-size: calc(var(--dreadnought-avatar-size) * 0.42);
+    font-size: 0.625rem;
+    font-weight: 620;
   }
   .root > svg {
-    inline-size: 64%;
-    block-size: 64%;
+    inline-size: 65.385%;
+    block-size: 65.385%;
+  }
+
+  .root[data-shape='square'][data-size='compact']:has(> svg) {
+    --dreadnought-avatar-size: 1.625rem;
   }
 }

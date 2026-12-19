@@ -8,6 +8,7 @@
   }
   .track {
     flex: 1;
+    max-inline-size: var(--dreadnought-progress-track-max, none);
     min-width: 0;
     height: var(--dreadnought-progress-height);
     border-radius: var(--dreadnought-progress-radius);
@@ -28,7 +29,7 @@
     font-variant-numeric: tabular-nums;
     font-size: var(--dreadnought-font-size-caption-2);
     min-inline-size: 4.5ch;
-    text-align: end;
+    text-align: var(--dreadnought-progress-label-align, end);
   }
   .root[data-status='success'] {
     --dreadnought-progress-fill: var(--dreadnought-progress-success);

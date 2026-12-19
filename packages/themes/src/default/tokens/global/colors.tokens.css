@@ -43,4 +43,18 @@
   --dreadnought-color-chart-series-4-on-light: rgb(117 52 174 / 100%);
   --dreadnought-color-chart-series-5-on-light: rgb(107 94 12 / 100%);
   --dreadnought-color-chart-series-6-on-light: rgb(168 42 83 / 100%);
+  --dreadnought-color-surface-table: rgb(34 35 38 / 100%);
+  --dreadnought-color-surface-wash: rgb(255 255 255 / 4.31%);
+  --dreadnought-color-border-faint: rgb(255 255 255 / 7.45%);
+  --dreadnought-color-surface-pressed: rgb(255 255 255 / 7.06%);
+  --dreadnought-color-ink-soft: rgb(236 236 241 / 100%);
+  --dreadnought-color-portrait-violet: rgb(181 162 255 / 100%);
+  --dreadnought-color-portrait-blue: rgb(139 191 255 / 100%);
+  --dreadnought-color-portrait-amber: rgb(247 174 137 / 100%);
+  --dreadnought-color-portrait-mint: rgb(115 215 188 / 100%);
+  --dreadnought-color-portrait-rose: rgb(232 164 201 / 100%);
+  --dreadnought-color-phase-planned: rgb(151 153 163 / 100%);
+  --dreadnought-color-phase-active: rgb(239 194 100 / 100%);
+  --dreadnought-color-phase-review: rgb(171 151 255 / 100%);
+  --dreadnought-color-phase-done: rgb(105 200 167 / 100%);
 }
