@@ -1,7 +1,7 @@
 :root {
   --dreadnought-table-secondary-text: var(--dreadnought-color-text-placeholder);
   --dreadnought-table-text: var(--dreadnought-color-text-primary);
-  --dreadnought-table-header-text: var(--dreadnought-color-text-placeholder);
+  --dreadnought-table-header-text: var(--dreadnought-color-text-primary);
   --dreadnought-table-border: var(--dreadnought-color-border-muted);
   --dreadnought-table-bg: var(--dreadnought-color-surface-canvas);
   --dreadnought-table-header-bg: var(--dreadnought-color-surface-table);

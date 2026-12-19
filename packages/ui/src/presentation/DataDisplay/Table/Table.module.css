@@ -109,7 +109,19 @@
     cursor: pointer;
   }
   .root [data-slot='sort-indicator'] {
-    color: var(--dreadnought-table-header-text);
+    flex: none;
+    width: 1em;
+    display: inline-flex;
+    justify-content: center;
+  }
+  .root
+    [aria-sort='none']
+    [data-slot='sort-trigger']:not(:hover, :focus-visible)
+    [data-slot='sort-indicator'] {
+    opacity: 0.6;
+  }
+  .root :is([aria-sort='ascending'], [aria-sort='descending']) [data-slot='sort-trigger'] {
+    color: var(--dreadnought-table-text);
   }
   .root [data-slot='filter-trigger'][data-filtered='true'] {
     color: var(--dreadnought-table-text);

@@ -18,7 +18,21 @@ export function FilterBar({
       {...props}
       className={[styles.root, className].filter(Boolean).join(' ')}
       renderSearch={
-        renderSearch ?? ((control) => <Input {...control} allowClear clearLabel="Очистить поиск" />)
+        renderSearch ??
+        ((control) => (
+          <Input
+            {...control}
+            prefix={
+              control.value ? (
+                <span className={styles.queryLabel}>
+                  {control.placeholder || control['aria-label']}
+                </span>
+              ) : null
+            }
+            allowClear
+            clearLabel="Очистить поиск"
+          />
+        ))
       }
       renderFilter={renderFilter ?? ((control) => <Select {...control} />)}
       renderAction={

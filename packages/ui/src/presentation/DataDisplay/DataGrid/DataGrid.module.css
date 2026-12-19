@@ -1,4 +1,12 @@
 @layer dreadnought {
+  .selection {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--dreadnought-spacing-x2);
+    font-size: var(--dreadnought-font-size-label-2);
+    min-height: var(--dreadnought-size-control-min-height);
+  }
   .root,
   .root > [data-ui='data-grid'] {
     min-width: 0;

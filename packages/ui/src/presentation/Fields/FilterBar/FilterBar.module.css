@@ -1,4 +1,16 @@
 @layer dreadnought {
+  .root [data-slot='search'] [data-slot='prefix'] {
+    max-width: 40%;
+    min-width: 0;
+  }
+  .queryLabel {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--dreadnought-color-text-placeholder);
+    font-size: var(--dreadnought-font-size-caption-2);
+  }
   .root {
     min-width: 0;
   }
