@@ -44,7 +44,11 @@ export function ListFeedbackDemo({ initialStatus = 'empty' }: { initialStatus?: 
         loadingContent={
           <div style={{ display: 'grid', gap: 12, textAlign: 'start' }}>
             <span>Загружаем файлы…</span>
-            <Skeleton count={3} width="72%" />
+            {files.map((file, index) => (
+              <div key={file.id} style={{ display: 'grid', alignItems: 'center', minHeight: '2rem' }}>
+                <Skeleton width={['62%', '43%', '55%'][index]} />
+              </div>
+            ))}
           </div>
         }
         emptyContent={

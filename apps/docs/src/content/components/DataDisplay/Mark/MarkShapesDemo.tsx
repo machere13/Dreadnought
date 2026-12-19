@@ -8,11 +8,11 @@ export function MarkShapesDemo() {
     >
       <li style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <Mark shape="circle" />
-        <span>circle — цвет темы</span>
+        <span>Ожидает проверки</span>
       </li>
       <li style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <Mark shape="square" color="var(--dreadnought-color-status-success)" />
-        <span>square — зелёный цвет статуса</span>
+        <span>Проверено</span>
       </li>
     </ul>
   );

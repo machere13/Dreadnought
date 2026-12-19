@@ -37,6 +37,19 @@
     letter-spacing: normal;
   }
 
+  .code [data-token='keyword'] {
+    font-weight: 600;
+    color: var(--dreadnought-color-text-primary);
+  }
+
+  .code [data-token='literal'] {
+    color: color-mix(in srgb, var(--dreadnought-code-block-text) 68%, var(--dreadnought-color-status-success));
+  }
+
+  .code [data-token='comment'] {
+    color: var(--dreadnought-code-block-muted-text);
+  }
+
   .copyButton {
     margin-inline-start: auto;
   }

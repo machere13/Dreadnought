@@ -7,7 +7,7 @@ export function MarkStatusDemo() {
         Готово
       </Badge>
       <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
-        <Mark shape="square" color="#e5ad5b" />В очереди
+        <Mark shape="square" color="var(--dreadnought-color-status-warning)" />В очереди
       </span>
     </div>
   );

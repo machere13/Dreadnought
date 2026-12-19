@@ -28,7 +28,12 @@
     flex-wrap: wrap;
     gap: var(--dreadnought-card-header-gap);
     padding: var(--dreadnought-card-padding);
-    border-bottom: var(--dreadnought-card-border-width) solid var(--dreadnought-color-border-faint);
+    padding-block-end: 0;
+    border-bottom: var(--dreadnought-card-divider-width, 0px) solid var(--dreadnought-color-border-faint);
+  }
+
+  .header + .body {
+    padding-block-start: var(--dreadnought-spacing-x2);
   }
 
   .title {

@@ -31,7 +31,6 @@ export function DescriptionsOrderDrawerDemo() {
             aria-label="Детали заказа"
             columns={2}
             layout="vertical"
-            bordered
             items={[
               {
                 id: 'status',

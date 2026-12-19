@@ -5,6 +5,7 @@ import { useCodeBlockCopy } from './useCodeBlockCopy.ts';
 export type CodeBlockAdapterProps = Omit<ComponentPropsWithRef<'div'>, 'children' | 'onCopy'> & {
   code: string;
   language?: string;
+  renderCode?: (code: string, language?: string) => ReactNode;
   copyable?: boolean;
   copyLabels?: { copy: string; copied: string; error: string };
   copyIcons?: Partial<Record<'copy' | 'copied' | 'error', ReactNode>>;
@@ -18,6 +19,7 @@ const defaultLabels = { copy: 'Copy', copied: 'Copied', error: 'Copy failed' };
 export function CodeBlockAdapter({
   code,
   language,
+  renderCode,
   copyable = true,
   copyLabels = defaultLabels,
   copyIcons,
@@ -57,7 +59,7 @@ export function CodeBlockAdapter({
       )}
       <pre data-slot="pre" className={slotClassNames?.pre}>
         <code data-slot="code" className={slotClassNames?.code}>
-          {code}
+          {renderCode ? renderCode(code, language) : code}
         </code>
       </pre>
     </div>
