@@ -17,6 +17,26 @@
     margin: 0;
     color: var(--dreadnought-pie-chart-muted);
   }
+  .root > [data-ui='pie-breakdown'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--dreadnought-pie-chart-gap);
+  }
+  [data-ui='pie-breakdown'] > .plotContainer {
+    flex: 0 1 19rem;
+    margin: 0;
+  }
+  [data-ui='pie-breakdown'] > .legend {
+    display: grid;
+    flex: 0 1 16rem;
+    min-width: 0;
+  }
+  .legendButton [data-slot='share'] {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
   .plotContainer {
     width: 100%;
     max-width: var(--dreadnought-pie-chart-max-width);

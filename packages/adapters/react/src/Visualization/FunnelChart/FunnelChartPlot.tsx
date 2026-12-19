@@ -40,6 +40,7 @@ export function FunnelChartPlotAdapter({ children, tooltipContent }: FunnelChart
               <span>
                 {formatValue(stage.value)} — {labels.fromFirst}:{' '}
                 {stage.fromFirst === null ? '—' : formatPercent(stage.fromFirst)}
+                {stage.drop !== null && <span> / {labels.drop}: {formatValue(stage.drop)}</span>}
               </span>
             </div>
             <FunnelStageView

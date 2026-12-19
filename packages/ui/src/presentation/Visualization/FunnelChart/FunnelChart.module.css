@@ -15,7 +15,7 @@
   }
   .plot {
     display: grid;
-    gap: var(--dreadnought-funnel-chart-gap);
+    gap: var(--dreadnought-spacing-x1);
     min-width: 0;
     container-type: inline-size;
   }
@@ -27,7 +27,7 @@
     display: flex;
     justify-content: space-between;
     gap: var(--dreadnought-spacing-x2);
-    padding-block-end: var(--dreadnought-spacing-x2);
+    padding-block-end: var(--dreadnought-spacing-x1);
   }
   .plot [data-ui='funnel-stage-label'] > span:last-child {
     color: var(--dreadnought-funnel-chart-muted);

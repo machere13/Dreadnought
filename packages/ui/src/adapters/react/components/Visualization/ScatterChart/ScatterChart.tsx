@@ -15,6 +15,7 @@ function ScatterChartRoot({ className, slotProps = {}, ...props }: ScatterChartP
   return (
     <ScatterChartAdapter
       {...props}
+      pointRadius={props.pointRadius ?? (props.series.reduce((count, series) => count + series.data.length, 0) <= 12 ? 7 : 5)}
       className={classes(appearance.root, className)}
       slotProps={{
         ...slotProps,

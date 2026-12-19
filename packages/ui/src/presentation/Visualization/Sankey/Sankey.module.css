@@ -55,14 +55,23 @@
       var(--dreadnought-motion-easing-state);
     stroke-opacity: 0.4;
   }
-  .item[data-kind='link']:is(:hover, :focus) path {
+  .item[data-kind='link']:is(:hover, :focus, [data-connected]) path {
     stroke-opacity: 0.85;
   }
   .item:focus-visible {
     outline: 2px solid var(--dreadnought-sankey-focus);
     outline-offset: 2px;
   }
+  .item[data-connected] [data-ui='sankey-node-label'] {
+    font-weight: 600;
+  }
+  .item [data-ui='sankey-node-label'] > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .item [data-ui='sankey-node-label'] {
+    display: flex;
+    gap: var(--dreadnought-spacing-x1);
     color: var(--dreadnought-sankey-text);
     font-size: var(--dreadnought-font-size-caption-2);
     text-shadow: 0 1px 3px var(--dreadnought-sankey-bg);
@@ -71,7 +80,7 @@
     white-space: nowrap;
   }
   .item [data-ui='sankey-node-label'][data-side='left'] {
-    text-align: end;
+    justify-content: flex-end;
   }
   .tooltip {
     max-width: min(26rem, calc(100vw - 24px));

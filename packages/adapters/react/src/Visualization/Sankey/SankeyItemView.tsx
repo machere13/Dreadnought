@@ -14,6 +14,7 @@ interface Props {
   }) => ReactNode;
   item: SankeyItem;
   itemKey: string;
+  connected: boolean;
   layoutWidth: number;
   tabIndex: number;
   statistics: SankeyStatisticsProps;
@@ -27,6 +28,7 @@ export function SankeyItemView({
   drawing,
   item,
   itemKey,
+  connected,
   layoutWidth,
   tabIndex,
   statistics,
@@ -92,7 +94,7 @@ export function SankeyItemView({
               : { left: 'calc(100% + 8px)' }),
           }}
         >
-          {item.label}
+          <span>{item.label}</span> <strong>{formatValue(item.value)}</strong>
         </span>
       )}
     </>
@@ -108,6 +110,7 @@ export function SankeyItemView({
           aria-label={`${sankeyItemLabel(item)}: ${formatValue(item.value)}`}
           data-ui="sankey-item"
           data-kind={item.kind}
+          data-connected={connected || undefined}
           data-color={(node ? item.index : item.sourceIndex) % 6}
           style={{
             ...slot.style,

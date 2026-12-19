@@ -176,3 +176,17 @@ it('honors consumer cancellation and prevents stale hover from replacing focused
     vi.useRealTimers();
   }
 });
+
+it('highlights only the upstream and downstream paths through the focused node', () => {
+  render(
+    <adapters.SankeyAdapter
+      label="Переходы"
+      nodes={[...nodes, { id: 'd', label: 'Оплата' }]}
+      links={[...links, { id: 'bd', source: 'b', target: 'd', value: 60 }]}
+    />,
+  );
+  act(() => screen.getByRole('img', { name: 'Заказ: 60' }).focus());
+  expect(document.querySelectorAll('[data-connected][data-kind="link"]')).toHaveLength(2);
+  expect(screen.getByRole('img', { name: 'Оплата: 60' }).hasAttribute('data-connected')).toBe(true);
+  expect(screen.getByRole('img', { name: 'Выход: 40' }).hasAttribute('data-connected')).toBe(false);
+});

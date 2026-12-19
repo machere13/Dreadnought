@@ -95,3 +95,15 @@ it('keeps the same color for slices, legend and tooltip through reordering', () 
     within(screen.getByRole('table', { name: /Все исходные данные/ })).getByText('Beta'),
   ).toBeTruthy();
 });
+
+it('recalculates legend shares when a category is hidden', () => {
+  const data = [
+    { id: 'a', label: 'Поиск', value: 30 },
+    { id: 'b', label: 'Почта', value: 10 },
+  ];
+  render(<PieChart label="Каналы" data={data} />);
+  const search = screen.getByRole('button', { name: 'Поиск' });
+  expect(search.textContent).toContain('75%');
+  fireEvent.click(screen.getByRole('button', { name: 'Почта' }));
+  expect(search.textContent).toContain('100%');
+});

@@ -106,9 +106,11 @@ function PieChartRootAdapter({
       <PieChartContext.Provider value={context}>
         {children === undefined ? (
           <>
-            <PieChartPlotAdapter />
-            <PieChartEmptyAdapter />
-            <PieChartLegendAdapter />
+            <div data-ui="pie-breakdown">
+              <PieChartPlotAdapter />
+              <PieChartEmptyAdapter />
+              <PieChartLegendAdapter />
+            </div>
             <PieChartTableAdapter />
           </>
         ) : (

@@ -135,8 +135,9 @@
   .legendButton::before {
     content: '';
     width: var(--dreadnought-bar-chart-swatch-width);
-    border-block-start: var(--dreadnought-bar-chart-series-width) var(--bar-series-border)
-      var(--bar-series-color);
+    height: var(--dreadnought-spacing-x3);
+    background: var(--bar-series-color);
+    border-radius: 2px;
     flex-shrink: 0;
   }
   .legendButton:hover {

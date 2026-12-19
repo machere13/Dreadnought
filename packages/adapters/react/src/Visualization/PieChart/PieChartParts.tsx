@@ -35,7 +35,8 @@ export function PieChartEmptyAdapter() {
   return layout.slices.length ? null : <p role="status">{labels.empty}</p>;
 }
 export function PieChartLegendAdapter({ children }: PieChartLegendProps) {
-  const { data, visible, toggle, labels, slotProps } = usePieChart();
+  const { data, visible, toggle, labels, slotProps, layout } = usePieChart();
+  const shares = new Map(layout.slices.map((slice) => [slice.id, slice.share]));
   return (
     <div {...native(slotProps.legend)} role="group" aria-label={labels.legend} data-ui="pie-legend">
       {data.map((item) => {
@@ -64,6 +65,9 @@ export function PieChartLegendAdapter({ children }: PieChartLegendProps) {
                   defaultContent: item.label || item.id,
                 })
               : item.label || item.id}
+            {!children && shares.has(item.id) && (
+              <span aria-hidden="true" data-slot="share">{Number((shares.get(item.id)! * 100).toFixed(2))}%</span>
+            )}
           </button>
         );
       })}

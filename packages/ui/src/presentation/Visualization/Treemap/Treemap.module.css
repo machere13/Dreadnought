@@ -80,13 +80,18 @@
     white-space: nowrap;
     font-size: var(--dreadnought-font-size-caption-2);
   }
-  @container (max-width: 5rem) {
+  @container (max-width: 6rem) or (max-height: 3.5rem) {
+    .tile [data-ui='treemap-tile-label'] > span {
+      display: none;
+    }
+  }
+  @container (max-width: 3rem) {
     .tile [data-ui='treemap-tile-label'],
     .tile [data-ui='treemap-preview'] > span > span {
       display: none;
     }
   }
-  @container (max-height: 3rem) {
+  @container (max-height: 2.25rem) {
     .tile [data-ui='treemap-tile-label'],
     .tile [data-ui='treemap-preview'] > span > span {
       display: none;
