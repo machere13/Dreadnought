@@ -1,7 +1,7 @@
 :root {
   --dreadnought-badge-icon-size: var(--dreadnought-size-inline-graphic);
-  --dreadnought-badge-radius: var(--dreadnought-border-radius-pill);
+  --dreadnought-badge-radius: var(--dreadnought-border-radius-compact);
   --dreadnought-badge-solid-border-width: var(--dreadnought-border-width-x1);
-  --dreadnought-badge-outline-border-width: var(--dreadnought-border-width-x2);
+  --dreadnought-badge-outline-border-width: var(--dreadnought-border-width-outline);
   --dreadnought-badge-ghosted-border-width: var(--dreadnought-border-width-x1);
 }

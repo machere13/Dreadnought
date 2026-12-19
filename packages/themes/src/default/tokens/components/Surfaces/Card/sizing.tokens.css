@@ -1,4 +1,4 @@
 :root {
-  --dreadnought-card-radius: var(--dreadnought-border-radius-x1);
+  --dreadnought-card-radius: var(--dreadnought-border-radius-panel);
   --dreadnought-card-border-width: var(--dreadnought-border-width-outline);
 }
