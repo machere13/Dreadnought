@@ -1,4 +1,6 @@
 :root {
+  --dreadnought-font-tracking-ui: -0.02em;
+  --dreadnought-font-size-field: 0.8125rem;
   --dreadnought-font-size-h1: 3rem;
   --dreadnought-font-size-h2: 2.5rem;
   --dreadnought-font-size-h3: 2rem;
@@ -8,7 +10,7 @@
   --dreadnought-font-size-body-1: 1.125rem;
   --dreadnought-font-size-body-2: 0.875rem;
   --dreadnought-font-size-body-3: 0.8125rem;
-  --dreadnought-font-size-label-1: 0.875rem;
+  --dreadnought-font-size-label-1: 0.8125rem;
   --dreadnought-font-size-label-2: 0.8125rem;
   --dreadnought-font-size-caption-1: 0.875rem;
   --dreadnought-font-size-caption-2: 0.75rem;
@@ -22,7 +24,7 @@
   --dreadnought-font-weight-body-1: 400;
   --dreadnought-font-weight-body-2: 400;
   --dreadnought-font-weight-body-3: 400;
-  --dreadnought-font-weight-label-1: 600;
+  --dreadnought-font-weight-label-1: 580;
   --dreadnought-font-weight-label-2: 500;
   --dreadnought-font-weight-caption-1: 400;
   --dreadnought-font-weight-caption-2: 400;
@@ -52,6 +54,7 @@
 
 @media (pointer: coarse) {
   :root {
+    --dreadnought-font-size-field: 1rem;
     --dreadnought-font-size-body-2: 1rem;
   }
 }

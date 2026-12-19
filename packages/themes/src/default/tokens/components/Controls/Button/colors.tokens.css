@@ -16,7 +16,7 @@
   --dreadnought-button-ghosted-bg: transparent;
   --dreadnought-button-ghosted-fg: var(--dreadnought-color-text-primary);
   --dreadnought-button-ghosted-border-color: transparent;
-  --dreadnought-button-ghosted-bg-hover: var(--dreadnought-color-surface-default);
+  --dreadnought-button-ghosted-bg-hover: var(--dreadnought-color-surface-pressed);
   --dreadnought-button-focus-ring: var(--dreadnought-color-focus-ring);
   --dreadnought-button-spinner-border-color: currentColor;
   --dreadnought-button-spinner-border-right-color: transparent;

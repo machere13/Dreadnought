@@ -2,13 +2,13 @@
   --dreadnought-font-size-tabs-tab: var(--dreadnought-font-size-label-1);
   --dreadnought-font-weight-tabs-tab: var(--dreadnought-font-weight-label-1);
   --dreadnought-line-height-tabs-tab: var(--dreadnought-line-height-label-1);
-  --dreadnought-font-letter-spacing-tabs-tab: normal;
+  --dreadnought-font-letter-spacing-tabs-tab: var(--dreadnought-font-tracking-ui);
   --dreadnought-font-style-tabs-tab: normal;
   --dreadnought-font-text-transform-tabs-tab: none;
   --dreadnought-font-size-tabs-panel: var(--dreadnought-font-size-body-2);
   --dreadnought-font-weight-tabs-panel: var(--dreadnought-font-weight-body-2);
   --dreadnought-line-height-tabs-panel: var(--dreadnought-line-height-body-2);
-  --dreadnought-font-letter-spacing-tabs-panel: normal;
+  --dreadnought-font-letter-spacing-tabs-panel: var(--dreadnought-font-tracking-ui);
   --dreadnought-font-style-tabs-panel: normal;
   --dreadnought-font-text-transform-tabs-panel: none;
 }

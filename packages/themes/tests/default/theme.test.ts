@@ -122,8 +122,8 @@ describe('default theme', () => {
     expect(names.has('--dreadnought-font-weight-x1')).toBe(false);
     expect(names.has('--dreadnought-line-height-x1')).toBe(false);
     const values = new Map(globalTokens.map(([, name, value]) => [name, value.trim()]));
-    expect(values.get('--dreadnought-font-size-label-1')).toBe('0.875rem');
-    expect(values.get('--dreadnought-font-weight-label-1')).toBe('600');
+    expect(values.get('--dreadnought-font-size-label-1')).toBe('0.8125rem');
+    expect(values.get('--dreadnought-font-weight-label-1')).toBe('580');
     expect(values.get('--dreadnought-line-height-label-1')).toBe('1.25');
     expect(globalTokens.filter(([, name]) => name === '--dreadnought-font-size-body-2').map(([, , value]) => value.trim())).toEqual(['0.875rem', '1rem']);
     expect(values.get('--dreadnought-font-weight-body-2')).toBe('400');
@@ -339,7 +339,7 @@ describe('default theme', () => {
       expect(buttonEffects).toContain(`--dreadnought-button-${token}:`);
     }
     expect(buttonSizing).toContain(
-      '--dreadnought-button-icon-size: var(--dreadnought-size-inline-graphic)',
+      '--dreadnought-button-icon-size: var(--dreadnought-size-action-graphic)',
     );
     expect(buttonMotion).toContain(
       '--dreadnought-button-spinner-duration: var(--dreadnought-motion-duration-standard)',
@@ -353,7 +353,7 @@ describe('default theme', () => {
     expect(buttonTypography).toContain(
       '--dreadnought-line-height-button: var(--dreadnought-line-height-label-1)',
     );
-    expect(buttonTypography).toMatch(/--dreadnought-font-letter-spacing-button:\s*normal/);
+    expect(buttonTypography).toContain('--dreadnought-font-letter-spacing-button: var(--dreadnought-font-tracking-ui)');
     expect(typography).toMatch(/letter-spacing:\s*var\(--dreadnought-font-letter-spacing-button\)/);
     expect(buttonTypography).toContain('--dreadnought-font-style-button: normal');
     expect(typography).toContain('font-style: var(--dreadnought-font-style-button)');

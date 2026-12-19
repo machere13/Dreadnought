@@ -215,22 +215,8 @@ main {
 .workspace {
   --dreadnought-progress-fill: var(--dreadnought-color-ink-soft);
 }
-.heading {
-  --dreadnought-button-primary-bg: var(--dreadnought-color-ink-soft);
-  --dreadnought-button-primary-border-color: var(--dreadnought-color-ink-soft);
-  --dreadnought-button-primary-fg: #19191b;
-  --dreadnought-button-padding-x: 11.5px;
-  --dreadnought-button-padding-y: 0;
-  --dreadnought-button-gap: 7px;
-  --dreadnought-button-icon-size: 17px;
-  --dreadnought-font-size-button: 13px;
-  --dreadnought-font-weight-button: 580;
-  --dreadnought-font-letter-spacing-button: -0.28px;
-}
 .filters {
   --dreadnought-button-padding-x: 11px;
-  --dreadnought-button-padding-y: 0;
-  --dreadnought-button-ghosted-bg-hover: var(--dreadnought-color-surface-pressed);
   --dreadnought-button-ghosted-fg: var(--sub);
   --dreadnought-badge-ghosted-fg: currentColor;
   --dreadnought-button-radius: 7px;
@@ -244,14 +230,8 @@ main {
 }
 .grid {
   --dreadnought-button-compact-min-height: 28px;
-  --dreadnought-button-icon-size: 17px;
 }
-@media (pointer: fine) {
-  .heading,
-  .filters {
-    --dreadnought-button-min-height: 37px;
-  }
-}
+
 @media (max-width: 1100px) {
   .workspace {
     grid-template-columns: 190px minmax(0, 1fr);

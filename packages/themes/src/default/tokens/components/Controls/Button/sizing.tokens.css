@@ -8,7 +8,7 @@
       var(--dreadnought-border-width-outline)
   );
   --dreadnought-button-border-width: var(--dreadnought-border-width-outline);
-  --dreadnought-button-icon-size: var(--dreadnought-size-inline-graphic);
+  --dreadnought-button-icon-size: var(--dreadnought-size-action-graphic);
   --dreadnought-button-spinner-size: var(--dreadnought-size-inline-graphic);
   --dreadnought-button-spinner-border-width: var(--dreadnought-border-width-x2);
   --dreadnought-button-spinner-radius: var(--dreadnought-border-radius-circle);
