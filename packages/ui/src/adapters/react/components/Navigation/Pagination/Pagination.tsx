@@ -17,7 +17,12 @@ export function Pagination({ className, slotClassNames, slotProps, ...props }: P
       slotClassNames={slots}
       slotProps={{
         renderSizeChanger: (selectProps) => <Select {...selectProps} controlSize="compact" />,
-        renderQuickJumper: (inputProps) => <Input {...inputProps} controlSize="compact" />,
+        renderQuickJumper: (inputProps) => (
+          <>
+            <span>К странице</span>
+            <Input {...inputProps} controlSize="compact" />
+          </>
+        ),
         ...slotProps,
       }}
       className={[paginationPresentation.root, className].filter(Boolean).join(' ')}
