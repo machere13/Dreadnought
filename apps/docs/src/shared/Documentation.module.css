@@ -33,7 +33,7 @@
 .outlineLinks a {
   display: block;
   padding: var(--dreadnought-spacing-x2);
-  border-inline-start: var(--dreadnought-border-width-x2) solid transparent;
+  border-radius: var(--dreadnought-border-radius-compact);
   color: var(--dreadnought-color-text-placeholder);
   text-decoration: none;
 }
@@ -42,7 +42,7 @@
 
 .outlineLinks a[aria-current='location'] {
   color: var(--dreadnought-color-text-primary);
-  border-inline-start-color: currentColor;
+  background: var(--dreadnought-color-surface-pressed);
 }
 
 .outlineLinks a:focus-visible { outline: var(--dreadnought-border-width-x2) solid var(--dreadnought-color-focus-ring); }
