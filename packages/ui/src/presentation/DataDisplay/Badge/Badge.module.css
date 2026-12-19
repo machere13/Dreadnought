@@ -67,4 +67,34 @@
     width: 100%;
     height: 100%;
   }
+
+  .ghosted[data-mode='standalone'][data-phase] {
+    gap: var(--dreadnought-spacing-x2);
+    padding: 0;
+    font-weight: var(--dreadnought-font-weight-body-3);
+    color: var(--dreadnought-badge-ghosted-fg);
+  }
+  .ghosted[data-mode='standalone'][data-phase]::before {
+    content: '';
+    box-sizing: border-box;
+    inline-size: 1em;
+    block-size: 1em;
+    border-radius: var(--dreadnought-border-radius-circle);
+    color: var(--phase-color, var(--dreadnought-color-text-placeholder));
+    border: var(--dreadnought-border-width-outline) solid currentColor;
+    background: conic-gradient(currentColor var(--phase-fill, 0%), transparent 0) content-box;
+    padding: var(--dreadnought-border-width-x2);
+  }
+  .ghosted[data-phase='active'] {
+    --phase-color: var(--dreadnought-color-status-warning);
+    --phase-fill: 50%;
+  }
+  .ghosted[data-phase='review'] {
+    --phase-color: var(--dreadnought-color-chart-series-4);
+    --phase-fill: 75%;
+  }
+  .ghosted[data-phase='done'] {
+    --phase-color: var(--dreadnought-color-status-success);
+    --phase-fill: 100%;
+  }
 }

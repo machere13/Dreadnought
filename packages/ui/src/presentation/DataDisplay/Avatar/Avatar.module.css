@@ -67,4 +67,31 @@
     align-items: center;
     gap: var(--dreadnought-spacing-x2);
   }
+
+  .root[data-tone='violet'] {
+    --portrait: var(--dreadnought-color-chart-series-4);
+  }
+  .root[data-tone='blue'] {
+    --portrait: var(--dreadnought-color-status-info);
+  }
+  .root[data-tone='amber'] {
+    --portrait: var(--dreadnought-color-status-warning);
+  }
+  .root[data-tone='mint'] {
+    --portrait: var(--dreadnought-color-status-success);
+  }
+  .root[data-tone='rose'] {
+    --portrait: var(--dreadnought-color-chart-series-6);
+  }
+  .root[data-tone] {
+    color: var(--portrait, var(--dreadnought-avatar-fg));
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .root[data-size='compact'] {
+    font-size: calc(var(--dreadnought-avatar-size) * 0.42);
+  }
+  .root > svg {
+    inline-size: 64%;
+    block-size: 64%;
+  }
 }

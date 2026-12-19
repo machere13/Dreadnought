@@ -26,6 +26,9 @@
   .label {
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
+    font-size: var(--dreadnought-font-size-caption-2);
+    min-inline-size: 4.5ch;
+    text-align: end;
   }
   .root[data-status='success'] {
     --dreadnought-progress-fill: var(--dreadnought-progress-success);
