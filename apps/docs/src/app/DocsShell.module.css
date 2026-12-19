@@ -70,6 +70,16 @@
 
 .sidebarBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 
+@media (max-width: 40rem) {
+  .sidebar[data-mobile='false'] {
+    width: var(--dreadnought-layout-sidebar-collapsed-width);
+  }
+
+  .sidebar[data-mobile='false'] > .sidebarBody {
+    display: none;
+  }
+}
+
 .sidebar[data-mobile='true'] {
   position: sticky;
   z-index: 1;
