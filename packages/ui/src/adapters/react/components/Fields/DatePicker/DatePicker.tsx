@@ -42,7 +42,7 @@ export function DatePicker({ className, slotClassNames, ...props }: DatePickerPr
         ),
       }}
       renderField={(field) => (
-        <Input {...field} controlSize={field.type === 'number' ? 'compact' : 'default'} />
+        <Input {...field} variant="borderless" controlSize={field.type === 'number' ? 'compact' : 'default'} />
       )}
       renderAction={(action) => <DatePickerAction {...action} />}
       renderMonthSelect={({ onChange, ...select }) => (

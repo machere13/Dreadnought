@@ -12,7 +12,7 @@ export type InputProps = ComponentPropsWithRef<typeof InputAdapter> & {
 export function Input({
   className,
   controlSize = 'default',
-  variant = 'outlined',
+  variant = 'filled',
   ...props
 }: InputProps) {
   const classes = [

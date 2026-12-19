@@ -1,5 +1,5 @@
 :root {
-  --dreadnought-font-size-input: var(--dreadnought-font-size-body-2);
+  --dreadnought-font-size-input: var(--dreadnought-font-size-field);
   --dreadnought-font-weight-input: var(--dreadnought-font-weight-body-2);
   --dreadnought-line-height-input: var(--dreadnought-line-height-body-2);
   --dreadnought-font-letter-spacing-input: var(--dreadnought-font-tracking-ui);

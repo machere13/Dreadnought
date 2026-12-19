@@ -1,5 +1,5 @@
 :root {
-  --dreadnought-font-size-text-area: var(--dreadnought-font-size-body-2);
+  --dreadnought-font-size-text-area: var(--dreadnought-font-size-field);
   --dreadnought-font-weight-text-area: var(--dreadnought-font-weight-body-2);
   --dreadnought-line-height-text-area: var(--dreadnought-line-height-body-2);
   --dreadnought-font-letter-spacing-text-area: var(--dreadnought-font-tracking-ui);

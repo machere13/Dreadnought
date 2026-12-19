@@ -59,8 +59,8 @@
   }
 
   .textArea.filled {
-    background: var(--dreadnought-color-surface-subtle);
-    border-color: transparent;
+    background: var(--dreadnought-control-filled-bg, var(--dreadnought-color-surface-wash));
+    border-color: var(--dreadnought-color-border-faint);
   }
 
   .textArea.borderless {

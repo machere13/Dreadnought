@@ -37,7 +37,7 @@ export function TimePicker({ className, slotClassNames, ...props }: TimePickerPr
           ]),
         ),
       }}
-      renderField={(field) => <Input {...field} type="text" />}
+      renderField={(field) => <Input {...field} variant="borderless" type="text" />}
       renderAction={(action) => <TimeAction {...action} />}
     />
   );

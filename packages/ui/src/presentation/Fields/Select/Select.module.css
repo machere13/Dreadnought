@@ -29,8 +29,8 @@
     );
   }
   .root.filled {
-    background: var(--dreadnought-control-filled-bg, var(--dreadnought-color-surface-subtle));
-    border-color: transparent;
+    background: var(--dreadnought-control-filled-bg, var(--dreadnought-color-surface-wash));
+    border-color: var(--dreadnought-color-border-faint);
   }
   .root.borderless {
     background: transparent;
@@ -218,18 +218,5 @@
   .popup [data-slot='loading'] {
     padding: var(--dreadnought-select-option-padding-y) var(--dreadnought-select-option-padding-x);
     color: var(--dreadnought-select-placeholder);
-  }
-
-  .root.filled:not([data-open], [data-invalid], :hover, :focus-within) {
-    background: var(--dreadnought-control-filled-bg, var(--dreadnought-color-surface-wash));
-    border-color: var(--dreadnought-color-border-faint);
-  }
-  @media (pointer: fine) {
-    .root.filled:not(.compact) {
-      --dreadnought-select-min-height: 2.3125rem;
-      --dreadnought-select-action-size: 1.8125rem;
-      font-size: var(--dreadnought-font-size-body-3);
-      letter-spacing: inherit;
-    }
   }
 }

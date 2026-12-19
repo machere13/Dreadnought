@@ -25,7 +25,7 @@
       },
       "defaults": {
         "controlSize": "default",
-        "variant": "outlined",
+        "variant": "filled",
         "rows": 2,
         "autoSize": false,
         "allowClear": false,

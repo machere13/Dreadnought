@@ -251,8 +251,10 @@ describe('default theme', () => {
               : 'body-2';
       for (const property of ['font-size', 'font-weight', 'line-height']) {
         const name = `--dreadnought-${property}-${suffix}`;
+        const fieldSize = property === 'font-size' &&
+          ['Input', 'Select', 'TextArea', 'TimePicker', 'TreeSelect'].includes(component);
         expect(componentDeclarations.find(([, token]) => token === name)?.[2].trim()).toBe(
-          `var(--dreadnought-${property}-${role})`,
+          `var(--dreadnought-${property}-${fieldSize ? 'field' : role})`,
         );
       }
       for (const [, name, value] of componentDeclarations) {

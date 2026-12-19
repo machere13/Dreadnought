@@ -49,7 +49,7 @@
       },
       "defaults": {
         "controlSize": "default",
-        "variant": "outlined",
+        "variant": "filled",
         "placement": "bottomLeft",
         "autoAdjustOverflow": true,
         "virtual": true,

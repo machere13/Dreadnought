@@ -39,7 +39,7 @@
         "max": "Нативная верхняя граница числового поля.",
         "step": "Нативный шаг; по умолчанию 1. any отключает кнопки шага."
       },
-      "defaults": { "controlSize": "default", "variant": "outlined" },
+      "defaults": { "controlSize": "default", "variant": "filled" },
       "examples": [
         {
           "id": "appearance",

@@ -8,5 +8,5 @@
   --dreadnought-select-popup-radius: var(--dreadnought-border-radius-x1);
   --dreadnought-select-popup-border-width: var(--dreadnought-border-width-outline);
   --dreadnought-select-popup-height: var(--dreadnought-size-x3);
-  --dreadnought-select-option-radius: var(--dreadnought-border-radius-choice);
+  --dreadnought-select-option-radius: var(--dreadnought-border-radius-compact);
 }

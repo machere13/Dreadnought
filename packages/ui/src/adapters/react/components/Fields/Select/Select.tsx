@@ -13,7 +13,7 @@ export function Select({
   slotProps,
   optionRender,
   controlSize = 'default',
-  variant = 'outlined',
+  variant = 'filled',
   ...props
 }: SelectProps) {
   return (

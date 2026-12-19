@@ -12,7 +12,7 @@ export function TextArea({
   className,
   style,
   controlSize = 'default',
-  variant = 'outlined',
+  variant = 'filled',
   ...props
 }: TextAreaProps) {
   const classes = [

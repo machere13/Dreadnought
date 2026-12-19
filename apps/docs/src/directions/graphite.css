@@ -106,9 +106,6 @@ sup {
   letter-spacing: 0;
 }
 .tools {
-  --dreadnought-input-padding-x: 10px;
-  --dreadnought-input-gap: 6px;
-  --dreadnought-select-padding-x: 10px;
   flex-wrap: wrap;
   margin: 26px 0 18px;
   font-size: 13px;
@@ -176,10 +173,6 @@ header a:hover {
 #project {
   gap: 18px;
   grid-template-columns: 1fr;
-  --dreadnought-input-bg: var(--dreadnought-color-surface-wash);
-  --dreadnought-select-bg: var(--dreadnought-color-surface-wash);
-  --dreadnought-input-border-default: var(--dreadnought-color-border-faint);
-  --dreadnought-select-border: var(--dreadnought-color-border-faint);
 }
 #project > label:first-child,
 #project > label:last-child {

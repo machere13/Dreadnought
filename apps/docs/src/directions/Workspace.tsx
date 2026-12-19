@@ -372,7 +372,7 @@ export function Workspace({ library: useLibrary = false }: { library?: boolean }
             <div className="search" ref={box}>
               {!library && <Glyph path="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6" />}
               <Input
-                variant={library ? 'filled' : 'outlined'}
+                variant={library ? undefined : 'outlined'}
                 prefix={
                   library ? (
                     <Glyph path="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6" />
@@ -388,7 +388,7 @@ export function Workspace({ library: useLibrary = false }: { library?: boolean }
             </div>
             <div className="select">
               <Select
-                variant={library ? 'filled' : 'outlined'}
+                variant={library ? undefined : 'outlined'}
                 aria-label="Команда"
                 options={choices(teams)}
                 placeholder="Все команды"
