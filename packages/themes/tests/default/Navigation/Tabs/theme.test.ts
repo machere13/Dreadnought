@@ -7,13 +7,13 @@ const tokenRoot = `${themeRoot}/tokens/components/Navigation/Tabs`;
 const read = (path: string) => readFileSync(resolve(path), 'utf8');
 
 describe('default Tabs theme', () => {
-  it('uses the shared pill radius for list and tabs', () => {
+  it('uses nested radii for the tab list and its items', () => {
     const sizing = read(`${tokenRoot}/sizing.tokens.css`);
     expect(sizing).toContain(
-      '--dreadnought-tabs-list-radius: var(--dreadnought-border-radius-pill)',
+      '--dreadnought-tabs-list-radius: var(--dreadnought-border-radius-x1)',
     );
     expect(sizing).toContain(
-      '--dreadnought-tabs-tab-radius: var(--dreadnought-border-radius-pill)',
+      '--dreadnought-tabs-tab-radius: var(--dreadnought-border-radius-compact)',
     );
   });
   it('defines every variable used by Tabs CSS or component tokens', () => {

@@ -1,8 +1,8 @@
 :root {
   --dreadnought-avatar-ring: var(--dreadnought-color-surface-panel);
   --dreadnought-avatar-overlap: var(--dreadnought-spacing-x2);
-  --dreadnought-avatar-size: var(--dreadnought-size-control-compact-min-height);
-  --dreadnought-avatar-compact-size: var(--dreadnought-font-size-h4);
+  --dreadnought-avatar-size: var(--dreadnought-size-portrait);
+  --dreadnought-avatar-compact-size: var(--dreadnought-size-portrait-small);
   --dreadnought-avatar-large-size: 4rem;
   --dreadnought-avatar-radius: var(--dreadnought-border-radius-compact);
   --dreadnought-avatar-bg: var(--dreadnought-color-surface-subtle);

@@ -24,7 +24,7 @@
   --dreadnought-scatter-chart-page-input-width: var(--dreadnought-size-x2);
   --dreadnought-scatter-chart-plot-max-width: var(--dreadnought-size-x4);
   --dreadnought-scatter-chart-legend-min-height: var(--dreadnought-size-control-compact-min-height);
-  --dreadnought-scatter-chart-legend-radius: var(--dreadnought-border-radius-pill);
+  --dreadnought-scatter-chart-legend-radius: var(--dreadnought-border-radius-compact);
   --dreadnought-scatter-chart-swatch-width: var(--dreadnought-spacing-x3);
   --dreadnought-scatter-chart-border-width: var(--dreadnought-border-width-outline);
   --dreadnought-scatter-chart-grid-width: var(--dreadnought-border-width-outline);

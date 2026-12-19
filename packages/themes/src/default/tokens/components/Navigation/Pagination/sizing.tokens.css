@@ -2,7 +2,7 @@
   --dreadnought-pagination-size: var(--dreadnought-size-control-compact-min-height);
   --dreadnought-pagination-size-changer-width: 8rem;
   --dreadnought-pagination-quick-jumper-width: 4.5rem;
-  --dreadnought-pagination-radius: var(--dreadnought-border-radius-pill);
+  --dreadnought-pagination-radius: var(--dreadnought-border-radius-compact);
   --dreadnought-pagination-focus-width: var(--dreadnought-border-width-x2);
   --dreadnought-pagination-focus-offset: calc(-1 * var(--dreadnought-pagination-focus-width));
 }
