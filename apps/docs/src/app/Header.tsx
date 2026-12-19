@@ -5,11 +5,10 @@ import styles from './DocsShell.module.css';
 export function Header({ children }: { children?: ReactNode }) {
   return (
     <Layout.Header className={styles.header}>
-      <h4 className={styles.brand}>
-        <a href="/" title="На главную">
-          Dreadnought
-        </a>
-      </h4>
+      <a className={styles.brand} href="/" title="На главную">
+        <img src="/brand/dreadnought-mark-light.svg" alt="" width="28" height="28" />
+        Dreadnought
+      </a>
       {children}
     </Layout.Header>
   );
