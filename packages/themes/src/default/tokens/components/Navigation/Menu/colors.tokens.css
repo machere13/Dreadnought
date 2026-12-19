@@ -1,9 +1,9 @@
 :root {
-  --dreadnought-menu-bg: var(--dreadnought-color-surface-default);
+  --dreadnought-menu-bg: var(--dreadnought-color-surface-popup);
   --dreadnought-menu-fg: var(--dreadnought-color-text-primary);
   --dreadnought-menu-group-fg: var(--dreadnought-color-text-placeholder);
-  --dreadnought-menu-border: var(--dreadnought-color-border-default);
-  --dreadnought-menu-item-bg-hover: var(--dreadnought-color-surface-hover);
-  --dreadnought-menu-item-bg-selected: var(--dreadnought-color-surface-selected);
+  --dreadnought-menu-border: var(--dreadnought-color-border-subtle);
+  --dreadnought-menu-item-bg-hover: var(--dreadnought-color-popup-hover);
+  --dreadnought-menu-item-bg-selected: var(--dreadnought-color-popup-selected);
   --dreadnought-menu-focus-ring: var(--dreadnought-color-focus-ring);
 }

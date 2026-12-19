@@ -1,6 +1,6 @@
 :root {
   --dreadnought-tooltip-max-width: var(--dreadnought-size-x3);
-  --dreadnought-tooltip-radius: var(--dreadnought-border-radius-x1);
+  --dreadnought-tooltip-radius: var(--dreadnought-border-radius-compact);
   --dreadnought-tooltip-border-width: var(--dreadnought-border-width-outline);
   --dreadnought-tooltip-arrow-size: var(--dreadnought-spacing-x2);
   --dreadnought-tooltip-arrow-radius: var(--dreadnought-border-radius-square);
