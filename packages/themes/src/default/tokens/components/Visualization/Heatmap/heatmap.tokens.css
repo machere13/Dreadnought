@@ -5,10 +5,10 @@
   --dreadnought-heatmap-border: var(--dreadnought-color-border-default);
   --dreadnought-heatmap-focus-color: var(--dreadnought-color-focus-ring);
   --dreadnought-heatmap-low: #243849;
-  --dreadnought-heatmap-high: #72dde0;
-  --dreadnought-heatmap-negative: #4a9ce8;
-  --dreadnought-heatmap-middle: #e2e8f0;
-  --dreadnought-heatmap-positive: #f2a65a;
+  --dreadnought-heatmap-high: var(--dreadnought-color-portrait-mint);
+  --dreadnought-heatmap-negative: var(--dreadnought-color-portrait-blue);
+  --dreadnought-heatmap-middle: var(--dreadnought-color-ink-soft);
+  --dreadnought-heatmap-positive: var(--dreadnought-color-portrait-amber);
   --dreadnought-heatmap-text-on-light: #000000;
   --dreadnought-heatmap-text-on-dark: #ffffff;
   --dreadnought-heatmap-gap: var(--dreadnought-spacing-x4);

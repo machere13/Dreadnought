@@ -55,9 +55,9 @@
     max-width: 100%;
     overflow-wrap: anywhere;
     padding: var(--dreadnought-pie-chart-small-gap) var(--dreadnought-pie-chart-gap);
-    border: var(--dreadnought-pie-chart-border-width) solid var(--dreadnought-color-border-default);
-    border-radius: var(--dreadnought-border-radius-pill);
-    background: var(--dreadnought-color-surface-default);
+    border: var(--dreadnought-pie-chart-border-width) solid var(--dreadnought-color-border-muted);
+    border-radius: var(--dreadnought-border-radius-compact);
+    background: var(--dreadnought-color-surface-wash);
     color: inherit;
     font: inherit;
     font-variation-settings: var(--dreadnought-font-variation-wide);

@@ -3,9 +3,9 @@
   --dreadnought-bar-chart-scrollbar-track: var(--dreadnought-color-surface-canvas);
   --dreadnought-bar-chart-text: var(--dreadnought-color-text-primary);
   --dreadnought-bar-chart-description-text: var(--dreadnought-color-text-placeholder);
-  --dreadnought-bar-chart-grid-color: var(--dreadnought-color-border-subtle);
+  --dreadnought-bar-chart-grid-color: var(--dreadnought-color-border-muted);
   --dreadnought-bar-chart-border: var(--dreadnought-color-border-default);
-  --dreadnought-bar-chart-legend-bg: var(--dreadnought-color-surface-default);
+  --dreadnought-bar-chart-legend-bg: var(--dreadnought-color-surface-wash);
   --dreadnought-bar-chart-legend-bg-hover: var(--dreadnought-color-surface-hover);
   --dreadnought-bar-chart-focus-color: var(--dreadnought-color-focus-ring);
   --dreadnought-bar-chart-bar-border: var(--dreadnought-color-surface-default);

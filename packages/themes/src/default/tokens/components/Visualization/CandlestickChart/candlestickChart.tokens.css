@@ -5,7 +5,7 @@
   --dreadnought-candlestick-chart-border: var(--dreadnought-color-border-default);
   --dreadnought-candlestick-chart-focus: var(--dreadnought-color-focus-ring);
   --dreadnought-candlestick-chart-gap: var(--dreadnought-spacing-x4);
-  --dreadnought-candlestick-chart-up: #72dde0;
-  --dreadnought-candlestick-chart-down: #edbc72;
-  --dreadnought-candlestick-chart-flat: #b6b6b6;
+  --dreadnought-candlestick-chart-up: var(--dreadnought-color-phase-done);
+  --dreadnought-candlestick-chart-down: var(--dreadnought-color-portrait-rose);
+  --dreadnought-candlestick-chart-flat: var(--dreadnought-color-text-placeholder);
 }

@@ -4,7 +4,7 @@
   --dreadnought-funnel-chart-bg: var(--dreadnought-color-surface-default);
   --dreadnought-funnel-chart-border: var(--dreadnought-color-border-default);
   --dreadnought-funnel-chart-focus: var(--dreadnought-color-focus-ring);
-  --dreadnought-funnel-chart-color: #72dde0;
+  --dreadnought-funnel-chart-color: var(--dreadnought-color-chart-series-1);
   --dreadnought-funnel-chart-gap: var(--dreadnought-spacing-x4);
   --dreadnought-funnel-chart-radius: var(--dreadnought-border-radius-choice);
 }
