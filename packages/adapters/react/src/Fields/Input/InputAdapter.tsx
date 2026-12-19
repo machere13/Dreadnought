@@ -68,7 +68,12 @@ export const InputAdapter = forwardRef<HTMLInputElement, InputAdapterProps>(func
       )}
       {suffix != null && <span data-slot="suffix">{suffix}</span>}
       {options.showCount && (
-        <span data-slot="count">
+        <span
+          data-slot="count"
+          data-near-limit={
+            (options.maxLength !== undefined && count >= options.maxLength * 0.9) || undefined
+          }
+        >
           {count}
           {options.maxLength === undefined ? '' : ` / ${options.maxLength}`}
         </span>

@@ -26,7 +26,7 @@ export function Input({
   return (
     <InputAdapter
       {...props}
-      clearContent={props.clearContent ?? <Icon name="close-circle" />}
+      clearContent={props.clearContent ?? <Icon name="close" />}
       passwordVisibilityContent={
         props.passwordVisibilityContent ?? {
           show: <Icon name="eye" />,

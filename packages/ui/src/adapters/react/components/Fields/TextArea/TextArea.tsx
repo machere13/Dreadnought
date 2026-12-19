@@ -34,7 +34,8 @@ export function TextArea({
   return (
     <TextAreaAdapter
       {...props}
-      clearContent={props.clearContent ?? <Icon name="close-circle" />}
+      data-clearable={props.allowClear || undefined}
+      clearContent={props.clearContent ?? <Icon name="close" />}
       style={bounds}
       className={classes}
     />

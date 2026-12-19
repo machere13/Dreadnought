@@ -132,7 +132,13 @@
   .input [data-slot='count'] {
     color: var(--dreadnought-input-placeholder-text);
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
     font-size: 0.8em;
+  }
+
+  .input [data-slot='count'][data-near-limit] {
+    color: var(--dreadnought-color-status-warning);
+    font-weight: 600;
   }
 
   .input [data-slot='visibility-toggle'],
@@ -141,6 +147,10 @@
     align-items: center;
     justify-content: center;
     flex: none;
+    min-width: 24px;
+    min-height: 24px;
+    margin-block: -2px;
+    border-radius: var(--dreadnought-border-radius-choice);
     padding: var(--dreadnought-input-toggle-padding);
     border: none;
     background: transparent;
@@ -149,7 +159,11 @@
     cursor: var(--dreadnought-input-toggle-cursor);
   }
 
-  .input [data-slot='clear']:focus-visible {
+  .input :is([data-slot='clear'], [data-slot='visibility-toggle']):hover:not(:disabled) {
+    background: var(--dreadnought-color-popup-hover);
+  }
+
+  .input :is([data-slot='clear'], [data-slot='visibility-toggle']):focus-visible {
     outline: var(--dreadnought-input-border-width) solid var(--dreadnought-input-border-focus);
     outline-offset: -1px;
   }

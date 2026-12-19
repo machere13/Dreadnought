@@ -55,6 +55,15 @@ it('clears through input events, keeps form data and returns focus without submi
   expect(screen.queryByRole('button', { name: 'Clear input' })).toBeNull();
 });
 
+it('updates the limit warning when the input crosses 90% in either direction', async () => {
+  render(<InputAdapter aria-label="Name" showCount maxLength={10} />);
+  const field = screen.getByRole('textbox');
+  await userEvent.type(field, '123456789');
+  expect(screen.getByText('9 / 10').hasAttribute('data-near-limit')).toBe(true);
+  await userEvent.keyboard('{Backspace}');
+  expect(screen.getByText('8 / 10').hasAttribute('data-near-limit')).toBe(false);
+});
+
 it.each([true, false])('preserves controlled ownership when accepted=%s', async (accept) => {
   const changes: string[] = [];
   function Demo() {
