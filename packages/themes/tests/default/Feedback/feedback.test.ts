@@ -32,10 +32,17 @@ it.each(['Toast', 'Loader', 'Progress'])(
   },
 );
 
-it('keeps Progress motion-free', () => {
+it('limits Progress transitions to tokens respecting reduced motion', () => {
   const css = readFileSync(
     'packages/ui/src/presentation/Feedback/Progress/Progress.module.css',
     'utf8',
   );
-  expect(css).not.toMatch(/animation|transition|!important/);
+  expect(css).not.toMatch(/animation|!important/);
+  const motion = readFileSync('packages/themes/src/default/tokens/global/motion.tokens.css', 'utf8');
+  const reduced = motion.split('@media (prefers-reduced-motion: reduce)')[1];
+  for (const [property, duration] of [['width', 'state'], ['background-color', 'fast']]) {
+    const token = '--dreadnought-motion-duration-' + duration;
+    expect(css).toContain(property + ' var(' + token + ')');
+    expect(reduced).toContain(token + ': 0ms');
+  }
 });
