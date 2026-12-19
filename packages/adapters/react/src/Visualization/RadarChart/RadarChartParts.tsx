@@ -26,13 +26,25 @@ export function RadarChartPlotAdapter(props: RadarChartPlotProps) {
     [consumerRef],
   );
   const viewport = useChartViewport(width, height, plotRef);
-  const drawing =
-    viewport && width === undefined
-      ? { width: Math.max(400, viewport.width), height: Math.max(320, viewport.height) }
-      : viewport;
+  const compact = width === undefined && viewport !== undefined && viewport.width < 400;
   return (
     <div {...native(slotProps.plotContainer)} ref={attachPlot} data-ui="radar-plot-container">
-      {drawing && <RadarPlot {...context} {...drawing} {...props} />}
+      {viewport && (
+        <RadarPlot
+          {...context}
+          {...viewport}
+          height={compact ? viewport.width : viewport.height}
+          compact={compact}
+          {...props}
+        />
+      )}
+      {compact && (
+        <ol data-ui="radar-axis-key">
+          {context.metrics.map((metric) => (
+            <li key={metric.id}>{metric.label || metric.id}</li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

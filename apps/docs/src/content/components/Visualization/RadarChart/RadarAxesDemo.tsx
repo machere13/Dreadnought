@@ -41,14 +41,12 @@ export function RadarAxesDemo() {
           </Button>
         ))}
       </div>
-      <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
+      <div style={{ maxWidth: 560, minWidth: 0 }}>
         <RadarChart
           label="Количество осей"
           description="Один показатель создаёт одну ось. Оценки условные, от 0 до 100 баллов."
           metrics={metrics}
           series={series}
-          width={560}
-          height={320}
         />
       </div>
     </div>

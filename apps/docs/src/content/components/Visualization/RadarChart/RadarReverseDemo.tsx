@@ -12,14 +12,12 @@ const series = [
 
 export function RadarReverseDemo() {
   return (
-    <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
+    <div style={{ maxWidth: 560, minWidth: 0 }}>
       <RadarChart
         label="Сравнение сервисов"
         description="Условные показатели сервисов: качество и покрытие лучше при росте, задержка — при снижении."
         metrics={metrics}
         series={series}
-        width={560}
-        height={320}
       />
     </div>
   );

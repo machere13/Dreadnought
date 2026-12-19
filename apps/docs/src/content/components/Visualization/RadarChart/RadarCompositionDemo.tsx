@@ -22,7 +22,7 @@ function Controls() {
     </div>
   );
 }
-function Drawing({ layout, visible }: RadarChartDrawingContext) {
+function Drawing({ layout, visible, width }: RadarChartDrawingContext) {
   const { slotProps } = useRadarChart();
   return (
     <>
@@ -34,16 +34,16 @@ function Drawing({ layout, visible }: RadarChartDrawingContext) {
           <line key={axis.id} x1="0" y1="0" x2={axis.x} y2={axis.y} />
         ))}
       </g>
-      {layout.axes.map((axis) => (
+      {layout.axes.map((axis, index) => (
         <text
           key={axis.id}
           x={axis.x * 1.15}
           y={axis.y * 1.15}
           textAnchor="middle"
           fill="currentColor"
-          fontSize="9"
+          fontSize={width < 400 ? 15 : 9}
         >
-          {axis.label}
+          {width < 400 ? index + 1 : axis.label}
         </text>
       ))}
       {layout.seriesPoints.map(

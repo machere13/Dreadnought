@@ -39,14 +39,16 @@ export function RadarDataTable({ metrics, series, label, labels, tableProps }: P
             <TableAdapter.HeaderCell scope="row">
               {metric.label || metric.id}
             </TableAdapter.HeaderCell>
-            <TableAdapter.Cell>
+            <TableAdapter.Cell data-label={labels.domain}>
               {metric.domain[0]} — {metric.domain[1]}
             </TableAdapter.Cell>
-            <TableAdapter.Cell>
+            <TableAdapter.Cell data-label={labels.direction}>
               {metric.reverse ? labels.decreasing : labels.increasing}
             </TableAdapter.Cell>
             {series.map((item) => (
-              <TableAdapter.Cell key={item.id}>{item.values[metric.id]}</TableAdapter.Cell>
+              <TableAdapter.Cell key={item.id} data-label={item.label || item.id}>
+                {item.values[metric.id]}
+              </TableAdapter.Cell>
             ))}
           </TableAdapter.Row>
         ))}

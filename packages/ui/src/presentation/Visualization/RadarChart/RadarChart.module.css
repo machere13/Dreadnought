@@ -23,6 +23,21 @@
   .plot {
     display: block;
   }
+  .plot[data-compact] .axisLabel {
+    font-size: 15px;
+  }
+  .plotContainer > [data-ui='radar-axis-key'] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: var(--dreadnought-spacing-x1) var(--dreadnought-spacing-x2);
+    padding: 0;
+    margin: 0;
+    font-size: var(--dreadnought-font-size-body-3);
+    overflow-wrap: anywhere;
+  }
+  .plotContainer > [data-ui='radar-axis-key'] li {
+    margin-inline-start: 1.6em;
+  }
   .grid {
     fill: none;
     stroke: var(--dreadnought-radar-chart-grid-color);
@@ -44,8 +59,7 @@
     stroke-dasharray: var(--radar-series-dash);
   }
   .point {
-    transition: r var(--dreadnought-motion-duration-fast)
-      var(--dreadnought-motion-easing-state);
+    transition: r var(--dreadnought-motion-duration-fast) var(--dreadnought-motion-easing-state);
     r: var(--dreadnought-radar-chart-point-radius);
     fill: var(--radar-series-color);
     stroke: var(--dreadnought-radar-chart-point-border);
@@ -132,6 +146,7 @@
     outline-offset: var(--dreadnought-radar-chart-focus-offset);
   }
   .table {
+    container: radar-data / inline-size;
     display: block;
     max-width: 100%;
     overflow-x: auto;
@@ -185,6 +200,45 @@
   }
   .table thead th:last-child {
     border-start-end-radius: var(--dreadnought-table-header-radius);
+  }
+  @container radar-data (max-width: 32rem) {
+    .table caption,
+    .table tbody,
+    .table tbody tr,
+    .table tbody th {
+      display: block;
+    }
+    .table thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .table tbody th {
+      background: var(--dreadnought-table-header-bg);
+      text-align: start;
+    }
+    .table tbody td {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--dreadnought-spacing-x2);
+      padding-block: var(--dreadnought-spacing-x1);
+      text-align: end;
+    }
+    .table tbody td::before {
+      content: attr(data-label);
+      flex-shrink: 0;
+      max-width: 50%;
+      color: var(--dreadnought-color-text-placeholder);
+      text-align: start;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .table tbody :is(th, td) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
   @media (forced-colors: active) {
     .series {

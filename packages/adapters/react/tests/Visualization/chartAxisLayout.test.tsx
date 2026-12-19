@@ -38,8 +38,12 @@ it('keeps adaptive radar labels at a readable scale in a narrow container', () =
     ),
   );
   const plot = container.querySelector('svg')!;
-  expect(Number(plot.getAttribute('height'))).toBeGreaterThanOrEqual(280);
-  expect(Number(plot.getAttribute('width'))).toBeGreaterThan(250);
+  expect(plot.getAttribute('height')).toBe('250');
+  expect(plot.getAttribute('width')).toBe('250');
+  const labels = () =>
+    Array.from(plot.querySelectorAll('[data-ui="radar-axis-label"]'), (el) => el.textContent);
+  expect(labels()).toEqual(['1', '2', '3']);
+  expect(container.querySelector('[data-ui="radar-axis-key"]')?.textContent).toBe('abc');
   act(() =>
     callback(
       [{ target, contentRect: { width: 640 } }] as ResizeObserverEntry[],
@@ -47,6 +51,8 @@ it('keeps adaptive radar labels at a readable scale in a narrow container', () =
     ),
   );
   expect(plot.getAttribute('width')).toBe('640');
+  expect(labels()).toEqual(['a', 'b', 'c']);
+  expect(container.querySelector('[data-ui="radar-axis-key"]')).toBeNull();
 });
 
 function textBox(element: Element) {

@@ -14,6 +14,7 @@ type Props = {
   series: readonly RadarSeries[];
   visible: readonly string[];
   slotProps: RadarChartSlotProps;
+  compact: boolean;
   width: number;
   height: number;
 };
@@ -24,6 +25,7 @@ export function RadarPlot({
   series,
   visible,
   slotProps,
+  compact,
   width,
   height,
   children,
@@ -96,12 +98,15 @@ export function RadarPlot({
           />
           <text
             {...radarNativeProps(slotProps.axisLabel?.(metrics[index]))}
-            x={axis.x * 1.12}
-            y={axis.y * 1.12}
-            textAnchor={Math.abs(axis.x) < 1e-8 ? 'middle' : axis.x > 0 ? 'start' : 'end'}
+            x={axis.x * (compact ? 1.17 : 1.12)}
+            y={axis.y * (compact ? 1.17 : 1.12)}
+            dominantBaseline={compact ? 'central' : undefined}
+            textAnchor={
+              compact || Math.abs(axis.x) < 1e-8 ? 'middle' : axis.x > 0 ? 'start' : 'end'
+            }
             data-ui="radar-axis-label"
           >
-            {axis.label || axis.id}
+            {compact ? index + 1 : axis.label || axis.id}
           </text>
         </g>
       ))}
@@ -133,6 +138,7 @@ export function RadarPlot({
           height={height}
           viewBox="-140 -140 280 280"
           preserveAspectRatio="xMidYMid meet"
+          data-compact={compact || undefined}
           data-ui="radar-plot"
         >
           {children ? (
