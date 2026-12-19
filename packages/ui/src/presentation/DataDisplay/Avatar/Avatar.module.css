@@ -11,7 +11,9 @@
     background: var(--dreadnought-avatar-bg);
     color: var(--dreadnought-avatar-fg);
     font-size: calc(var(--dreadnought-avatar-size) * 0.36);
-    font-weight: 600;
+    font-family: var(--dreadnought-font-family-ui);
+    font-weight: var(--dreadnought-font-weight-h6);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
     line-height: 1;
   }
   .more[data-avatar-size='compact'],
@@ -48,7 +50,7 @@
     min-block-size: var(--dreadnought-avatar-size);
     min-inline-size: var(--dreadnought-avatar-size);
     padding: 0 var(--dreadnought-spacing-x2);
-    border-radius: 999px;
+    border-radius: var(--dreadnought-border-radius-pill);
     font-size: calc(var(--dreadnought-avatar-size) * 0.36);
   }
   .group > .more[data-shape='square'] {
@@ -98,5 +100,11 @@
 
   .root[data-shape='square'][data-size='compact']:has(> svg) {
     --dreadnought-avatar-size: 1.625rem;
+  }
+
+  .popup li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--dreadnought-font-size-body-3);
   }
 }

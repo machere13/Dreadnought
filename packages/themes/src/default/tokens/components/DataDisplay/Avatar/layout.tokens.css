@@ -5,6 +5,6 @@
   --dreadnought-avatar-compact-size: var(--dreadnought-size-portrait-small);
   --dreadnought-avatar-large-size: 4rem;
   --dreadnought-avatar-radius: var(--dreadnought-border-radius-compact);
-  --dreadnought-avatar-bg: var(--dreadnought-color-surface-subtle);
+  --dreadnought-avatar-bg: var(--dreadnought-color-surface-pressed);
   --dreadnought-avatar-fg: var(--dreadnought-color-text-primary);
 }

@@ -7,10 +7,12 @@
     width: var(--dreadnought-icon-size);
     height: var(--dreadnought-icon-size);
     color: var(--dreadnought-icon-color);
-    vertical-align: middle;
+    vertical-align: -0.125em;
+    line-height: 1;
   }
 
   .icon svg {
+    display: block;
     width: 100%;
     height: 100%;
   }

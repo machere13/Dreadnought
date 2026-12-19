@@ -3,6 +3,19 @@
     display: table;
     width: 100%;
     table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--dreadnought-font-size-body-3);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
     overflow-wrap: anywhere;
+  }
+
+  .root .table th {
+    background: var(--dreadnought-table-header-bg);
+    color: var(--dreadnought-table-header-text);
+    font-size: var(--dreadnought-font-size-caption-2);
+  }
+  .root .table :is(th, td) {
+    border-block-end: var(--dreadnought-table-border-width) solid
+      var(--dreadnought-color-border-faint);
   }
 }

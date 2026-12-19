@@ -1,5 +1,9 @@
 @layer dreadnought {
   .root {
+    font: var(--dreadnought-font-size-body-2)/var(--dreadnought-line-height-body-2)
+      var(--dreadnought-font-family-ui);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
+    color: var(--dreadnought-color-text-primary);
     padding: 0;
     margin: 0;
     list-style: none;
@@ -35,7 +39,9 @@
     box-sizing: border-box;
     inline-size: var(--dreadnought-timeline-dot-size);
     block-size: var(--dreadnought-timeline-dot-size);
-    border: 1px solid currentColor;
+    border: var(--dreadnought-border-width-outline) solid currentColor;
+    background: currentColor content-box;
+    padding: var(--dreadnought-border-width-x2);
     border-radius: 50%;
   }
 
@@ -51,6 +57,7 @@
 
   .root > [data-slot='event'] > [data-slot='content'] > [data-slot='time'] {
     color: var(--dreadnought-timeline-muted-text);
-    font-size: var(--dreadnought-font-size-caption-1);
+    font-size: var(--dreadnought-font-size-caption-2);
+    font-variant-numeric: tabular-nums;
   }
 }

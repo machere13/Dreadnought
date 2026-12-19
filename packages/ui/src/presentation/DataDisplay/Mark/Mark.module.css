@@ -6,6 +6,7 @@
     height: var(--dreadnought-mark-size);
     background: var(--dreadnought-mark-color, var(--dreadnought-mark-color-default));
     vertical-align: middle;
+    box-sizing: border-box;
   }
 
   .mark[data-shape='circle'] {
@@ -13,5 +14,10 @@
   }
   .mark[data-shape='square'] {
     border-radius: var(--dreadnought-mark-square-radius);
+  }
+
+  .mark[data-shape='circle'] {
+    box-shadow: 0 0 0 var(--dreadnought-border-width-x2)
+      color-mix(in srgb, currentColor 12%, transparent);
   }
 }
