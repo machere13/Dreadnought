@@ -404,6 +404,18 @@ describe('documentation pages', () => {
     expect(screen.getByRole('link', { name: 'Настроить тему' }).getAttribute('href')).toBe('/theming/');
   });
 
+  it('keeps Graphite project filtering local across surface changes', () => {
+    render(<DocsPage section="theming" />);
+    const table = screen.getByRole('table', { name: 'Проекты' });
+    fireEvent.change(screen.getByPlaceholderText('Поиск проектов'), { target: { value: 'редактор' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Светлый фон' }));
+    expect(table.closest('[data-dreadnought-surface="light"]')).toBeTruthy();
+    expect(within(table).getByText('Редактор тем')).toBeTruthy();
+    expect(within(table).queryByText('Таблица данных')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Тёмный фон' }));
+    expect(table.closest('[data-dreadnought-surface="light"]')).toBeNull();
+  });
+
   it('explains global, component and instance token scopes with a live Button example', () => {
     const { container } = render(<DocsPage section="theming" />);
 

@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { DocsShell } from '../../app/DocsShell.tsx';
-import { Breadcrumb, Button, Card, CodeBlock } from '@dreadnought/ui/react';
+import { Breadcrumb, Button, Card, CodeBlock, Input, Table } from '@dreadnought/ui/react';
 import styles from '../../shared/Documentation.module.css';
 
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
@@ -29,6 +30,35 @@ import styles from './Navigation.module.css';
 
 <Breadcrumb items={items} slotClassNames={{ current: styles.current }} />`;
 
+const projects = [
+  { id: 1, name: 'Редактор тем', status: 'В работе' },
+  { id: 2, name: 'Командная палитра', status: 'На проверке' },
+  { id: 3, name: 'Таблица данных', status: 'Готово' },
+];
+
+function GraphiteDemo() {
+  const [light, setLight] = useState(false);
+  const [query, setQuery] = useState('');
+  const visible = projects.filter(project => project.name.toLowerCase().includes(query.trim().toLowerCase()));
+
+  return <section data-knowledge className={styles.section} aria-labelledby="graphite">
+    <h2 id="graphite" className={styles.sectionTitle}>Стандартная тема «Графит»</h2>
+    <p className={styles.bodyText}>У кнопок и полей общий радиус 8 px. Минимальная высота обычного поля составляет 38 px, на устройствах с основным сенсорным вводом — 44 px. Для светлого блока задайте контейнеру <code>data-dreadnought-surface="light"</code>.</p>
+    <div data-dreadnought-surface={light ? 'light' : undefined}>
+      <Card>
+        <div className={styles.demoStack}>
+          <div className={styles.demoRow}>
+            <Input aria-label="Поиск проектов" placeholder="Поиск проектов" value={query} onChange={event => setQuery(event.target.value)} />
+            <Button onClick={() => setLight(!light)}>{light ? 'Тёмный фон' : 'Светлый фон'}</Button>
+          </div>
+          <Table aria-label="Проекты" rowKey="id" dataSource={visible} pagination={false} bordered={false}
+            columns={[{ key: 'name', title: 'Проект', dataIndex: 'name' }, { key: 'status', title: 'Статус', dataIndex: 'status' }]} />
+        </div>
+      </Card>
+    </div>
+  </section>;
+}
+
 function TokenDemo() {
   return <Card className={styles.demo}>
     <div className={styles.themeDemoScope}>
@@ -47,6 +77,8 @@ export function ThemingGuide() {
       <h1 className={styles.title}>Тема и токены</h1>
       <p className={styles.lead}>Настраивайте внешний вид на нужном уровне: общая роль дизайн-системы, токен компонента или один экземпляр.</p>
     </div>
+
+    <GraphiteDemo />
 
     <section data-knowledge className={styles.section} aria-labelledby="library-settings">
       <h2 id="library-settings" className={styles.sectionTitle}>Настройки библиотеки</h2>
