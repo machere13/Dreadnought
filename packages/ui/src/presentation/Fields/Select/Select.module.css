@@ -100,7 +100,10 @@
     pointer-events: none;
     color: var(--dreadnought-select-placeholder);
   }
-  .root:not([data-disabled]):where(:hover, :focus-within, [data-open]) {
+  .root:not([data-disabled], [data-invalid], .borderless):where(:hover) {
+    border-color: var(--dreadnought-input-border-default);
+  }
+  .root:not([data-disabled], [data-invalid]):where(:focus-within, [data-open]) {
     border-color: var(--dreadnought-select-focus);
   }
   .root:has([data-slot='control']:focus-visible):not([data-disabled], [data-invalid]) {
@@ -167,6 +170,12 @@
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--dreadnought-select-border) transparent;
+  }
+  @media (max-width: 40rem) {
+    .popup {
+      width: min-content;
+      row-gap: var(--dreadnought-spacing-x1);
+    }
   }
   .popup[hidden] {
     display: none;

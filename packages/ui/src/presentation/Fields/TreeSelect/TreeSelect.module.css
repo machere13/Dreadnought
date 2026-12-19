@@ -21,7 +21,10 @@
     color: var(--dreadnought-treeselect-text);
     cursor: pointer;
   }
-  .root:not([data-disabled]) .field:where(:hover, :focus-within, :has([aria-expanded='true'])) {
+  .root:not([data-disabled]) .field:where(:hover) {
+    border-color: var(--dreadnought-input-border-default);
+  }
+  .root:not([data-disabled]) .field:where(:focus-within, :has([aria-expanded='true'])) {
     border-color: var(--dreadnought-treeselect-focus);
   }
   .root[data-invalid] .field {
