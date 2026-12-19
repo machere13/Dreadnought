@@ -35,6 +35,7 @@
   }
   .root[data-size='small'] {
     --dreadnought-loader-size: var(--dreadnought-loader-small-size);
+    --dreadnought-loader-border-width: var(--dreadnought-border-width-x3);
   }
   .root[data-size='large'] {
     --dreadnought-loader-size: var(--dreadnought-loader-large-size);

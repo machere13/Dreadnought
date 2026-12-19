@@ -12,7 +12,21 @@
   .separator {
     transition: background-color var(--dreadnought-motion-duration-fast)
       var(--dreadnought-motion-easing-state);
+    display: grid;
+    place-items: center;
     background: var(--dreadnought-splitter-divider);
+  }
+  .separator::before {
+    content: '';
+    width: 2px;
+    height: min(2rem, 70%);
+    border-radius: var(--dreadnought-border-radius-pill);
+    background: var(--dreadnought-color-text-primary);
+    pointer-events: none;
+  }
+  .separator[aria-orientation='horizontal']::before {
+    width: min(2rem, 70%);
+    height: 2px;
   }
   .separator:hover:not([aria-disabled='true']),
   .root[data-resizing] > .separator {

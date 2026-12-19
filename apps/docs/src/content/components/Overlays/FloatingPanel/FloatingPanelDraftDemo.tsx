@@ -5,7 +5,7 @@ export function FloatingPanelDraftDemo() {
     <FloatingPanel
       title="Обратная связь"
       rootStyle={{ bottom: 96 }}
-      content={<TextArea aria-label="Сообщение" placeholder="Ваше сообщение" />}
+      content={<div style={{ display: 'grid' }}><TextArea rows={4} aria-label="Сообщение" placeholder="Ваше сообщение" /></div>}
       footer={({ close }) => <Button onClick={close}>Готово</Button>}
     >
       {(trigger) => <Button {...trigger}>Обратная связь</Button>}

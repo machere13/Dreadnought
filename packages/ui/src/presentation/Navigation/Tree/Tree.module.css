@@ -42,10 +42,20 @@
   }
 
   .group {
+    position: relative;
     margin: 0;
     padding: 0;
     padding-inline-start: var(--dreadnought-tree-indent);
     list-style: none;
+  }
+  .group::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--dreadnought-spacing-x1);
+    inset-inline-start: calc(var(--dreadnought-tree-padding-x) + var(--dreadnought-tree-indicator-size) / 2);
+    width: 1px;
+    background: var(--dreadnought-color-border-subtle);
+    pointer-events: none;
   }
   .content > [data-slot='tree-checkbox'] {
     display: inline-flex;

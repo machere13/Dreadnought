@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Dropdown } from '@dreadnought/ui/react';
+import { Button, Dropdown, Icon } from '@dreadnought/ui/react';
 
 const items = [
   { value: 'edit', label: 'Редактировать' },
@@ -15,7 +15,7 @@ export function DropdownActionsDemo() {
         items={items}
         onAction={(value) => setChosen(items.find((item) => item.value === value)?.label ?? '')}
       >
-        {(trigger) => <Button {...trigger}>Действия с файлом</Button>}
+        {(trigger) => <Button {...trigger} icon={<Icon name="down" />} iconPosition="end">Действия с файлом</Button>}
       </Dropdown>
       <span role="status">{chosen ? `Выбрано: ${chosen}` : 'Выберите действие'}</span>
     </div>

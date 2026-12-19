@@ -29,7 +29,6 @@
   }
 
   .root > [data-status='current'] {
-    --dreadnought-steps-track: var(--dreadnought-steps-current);
     --dreadnought-steps-number-background: var(--dreadnought-steps-current);
     --dreadnought-steps-number-color: var(--dreadnought-steps-current-text);
   }
@@ -122,9 +121,6 @@
 
   .root [data-slot='description'] {
     font-size: var(--dreadnought-font-size-body-3);
-  }
-  .root > [data-status='current'] [data-slot='step']:not(:hover) {
-    background: var(--dreadnought-color-surface-wash);
   }
   .root [data-slot='complete-indicator'] {
     color: var(--dreadnought-color-phase-done);
