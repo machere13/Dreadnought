@@ -16,10 +16,14 @@ export function UploadLimitsDemo() {
         dropzone
         data-testid="docs-upload-limits"
       />
-      <p>Принято файлов: {upload.items.length} из 3. Максимум 10 МиБ на файл.</p>
-      <Button variant="ghosted" size="compact" onClick={upload.clear}>
-        Очистить список
-      </Button>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+        <p style={{ margin: 0 }}>Принято файлов: {upload.items.length} из 3. Максимум 10 МиБ на файл.</p>
+        {upload.items.length > 0 && (
+          <Button variant="ghosted" size="compact" onClick={upload.clear}>
+            Очистить список
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

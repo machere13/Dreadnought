@@ -6,10 +6,14 @@ export function UploadDemo() {
   return (
     <div style={{ display: 'grid', gap: '1rem', width: '100%' }}>
       <Upload upload={upload} label="Выбрать файлы" dropzone data-testid="docs-upload" />
-      <Button variant="ghosted" size="compact" onClick={upload.clear}>
-        Очистить список
-      </Button>
-      <p>В списке файлов: {upload.items.length}. Файлы не отправляются на сервер.</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+        <p style={{ margin: 0 }}>В списке файлов: {upload.items.length}. Файлы не отправляются на сервер.</p>
+        {upload.items.length > 0 && (
+          <Button variant="ghosted" size="compact" onClick={upload.clear}>
+            Очистить список
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import type { TransferControls, TransferLabels } from './transfer.types.ts';
 
 type TransferPanelProps = {
   title: string;
+  direction: 'add' | 'remove';
   action: string;
   query: string;
   panel: TransferPanelState;
@@ -16,6 +17,7 @@ type TransferPanelProps = {
 
 export function TransferPanel({
   title,
+  direction,
   action,
   query,
   panel,
@@ -33,6 +35,13 @@ export function TransferPanel({
     <section aria-labelledby={titleId} data-slot="panel">
       <div id={titleId} data-slot="title">
         {title}
+      </div>
+      <div role="status" data-slot="count">
+        {labels.formatCount({
+          selected: selected.size,
+          visible: panel.items.length,
+          total: panel.total,
+        })}
       </div>
       <Search
         ref={search}
@@ -66,15 +75,9 @@ export function TransferPanel({
         )}
       </div>
       <div data-slot="footer">
-        <div role="status" data-slot="count">
-          {labels.formatCount({
-            selected: selected.size,
-            visible: panel.items.length,
-            total: panel.total,
-          })}
-        </div>
         <Action
           type="button"
+          data-direction={direction}
           disabled={selected.size === 0}
           onClick={() => {
             onMove();

@@ -25,6 +25,12 @@
     border: var(--dreadnought-border-width-outline) solid var(--dreadnought-card-border);
     gap: var(--dreadnought-form-gap);
   }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dreadnought-spacing-x3);
+    align-items: center;
+  }
   .panel label {
     display: grid;
     gap: var(--dreadnought-form-field-gap);

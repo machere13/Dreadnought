@@ -25,6 +25,7 @@ it('pairs each upload scenario with its complete portable source', () => {
 it('selects files without offering upload and clears the local list', async () => {
   const user = userEvent.setup();
   render(<UploadDemo />);
+  expect(screen.queryByRole('button', { name: 'Очистить список' })).toBeNull();
   fireEvent.drop(screen.getByTestId('docs-upload'), {
     dataTransfer: { types: ['Files'], files: [new File(['x'], 'notes.txt')] },
   });

@@ -21,6 +21,8 @@
     flex-direction: column;
     justify-content: center;
     padding: var(--dreadnought-upload-padding);
+    min-block-size: 7rem;
+    box-sizing: border-box;
     border: 1px dashed var(--dreadnought-upload-border);
     border-radius: var(--dreadnought-upload-radius);
     background: var(--dreadnought-upload-background);

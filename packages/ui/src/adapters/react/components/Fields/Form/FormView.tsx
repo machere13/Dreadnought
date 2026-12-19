@@ -173,20 +173,22 @@ function FormSession<Result>({
             {error}
           </div>
         )}
-        <Button type="submit" disabled={busy} data-testid={testIds ? 'submit' : undefined}>
-          {busy ? 'Отправка…' : 'Отправить'}
-        </Button>
-        <Button
-          type="button"
-          variant="outlined"
-          data-testid={testIds ? 'reset' : undefined}
-          onClick={() => {
-            clear();
-            reset();
-          }}
-        >
-          Сбросить
-        </Button>
+        <div className={styles.actions}>
+          <Button type="submit" disabled={busy} data-testid={testIds ? 'submit' : undefined}>
+            {busy ? 'Отправка…' : 'Отправить'}
+          </Button>
+          <Button
+            type="button"
+            variant="ghosted"
+            data-testid={testIds ? 'reset' : undefined}
+            onClick={() => {
+              clear();
+              reset();
+            }}
+          >
+            Сбросить
+          </Button>
+        </div>
       </Form>
       {result && renderResult && (
         <output data-testid={testIds ? 'result' : undefined}>{renderResult(result.value)}</output>

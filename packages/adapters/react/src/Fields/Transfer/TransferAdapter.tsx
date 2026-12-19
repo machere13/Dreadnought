@@ -69,6 +69,7 @@ export function TransferAdapter({
           <TransferPanel
             key={side}
             title={title}
+            direction={direction}
             action={action}
             query={query[side]}
             panel={state[side]}

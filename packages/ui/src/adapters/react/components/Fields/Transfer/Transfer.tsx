@@ -13,7 +13,9 @@ export type TransferProps = TransferAdapterProps;
 const styledControls: TransferControls = {
   Search: (props) => <Input {...props} controlSize="compact" />,
   Checkbox,
-  Action: (props) => <Button {...props} variant="outlined" size="compact" />,
+  Action: (props) => (
+    <Button {...props} variant={props.disabled ? 'outlined' : 'primary'} size="compact" />
+  ),
 };
 
 export function Transfer({ className, controls, ...props }: TransferProps) {

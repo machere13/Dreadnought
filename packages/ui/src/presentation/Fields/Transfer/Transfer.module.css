@@ -15,7 +15,7 @@
     min-inline-size: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto auto 1fr auto;
     gap: var(--dreadnought-spacing-x3);
     padding: var(--dreadnought-transfer-padding);
     border: 1px solid var(--dreadnought-transfer-border);
@@ -27,6 +27,14 @@
     font-weight: var(--dreadnought-font-weight-label-1);
   }
 
+  .root [data-slot='count'] {
+    font-variant-numeric: tabular-nums;
+    margin-top: calc(-1 * var(--dreadnought-spacing-x2));
+  }
+  .root [data-slot='footer'] > button {
+    width: 100%;
+    white-space: normal;
+  }
   .root [data-slot='entries'] {
     min-block-size: min(7rem, var(--dreadnought-transfer-list-height));
     max-block-size: var(--dreadnought-transfer-list-height);
@@ -83,7 +91,25 @@
     border-block-start: 1px solid var(--dreadnought-transfer-border);
   }
 
+  .root [data-direction='add']::after,
+  .root [data-direction='remove']::before {
+    content: '';
+    width: 0.4em;
+    height: 0.4em;
+    border-block-start: 1.5px solid;
+    border-inline-end: 1.5px solid;
+    transform: rotate(45deg);
+  }
+  .root [data-direction='remove']::before {
+    transform: rotate(-135deg);
+  }
   @container dreadnought-transfer (max-width: 35rem) {
+    .root [data-direction='add']::after {
+      transform: rotate(135deg);
+    }
+    .root [data-direction='remove']::before {
+      transform: rotate(-45deg);
+    }
     .root > [data-slot='panels'] {
       grid-template-columns: minmax(0, 1fr);
     }
