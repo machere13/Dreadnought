@@ -20,7 +20,7 @@
   }
   .root h2,
   .root [data-ui='crud-view'] > h3 {
-    font: 650 var(--dreadnought-font-size-h4) / 1.25 var(--dreadnought-font-family-ui);
+    font: var(--dreadnought-font-weight-h4) var(--dreadnought-font-size-h4) / 1.25 var(--dreadnought-font-family-ui);
     margin: 0 0 var(--dreadnought-spacing-x4);
   }
   .root [data-slot='commands'],
@@ -37,12 +37,9 @@
     font-weight: 500;
     padding-inline: var(--dreadnought-spacing-x2);
   }
-  .root [data-ui='data-grid'] > [data-slot='toolbar'] > [data-ui='button'] {
-    --dreadnought-button-min-height: 2.75rem;
-  }
   .root [data-ui='data-grid'] > [data-slot='toolbar'] >
     [data-ui='button']:not([data-variant='primary']) {
-    font-size: 0.875rem;
+    font-size: var(--dreadnought-font-size-button);
     font-weight: 450;
     --dreadnought-button-padding-x: var(--dreadnought-spacing-x4);
   }
@@ -80,12 +77,12 @@
     }
     .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] [data-ui='button'] {
       --dreadnought-button-padding-x: var(--dreadnought-spacing-x3);
-      font-size: 0.875rem;
+      font-size: var(--dreadnought-font-size-button);
     }
     .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] > [data-ui='button'] {
       flex: 1 1 9rem;
       min-inline-size: 0;
-      min-block-size: 2.75rem;
+      min-block-size: var(--dreadnought-size-control-min-height);
       align-self: stretch;
     }
     .narrow [data-ui='data-grid'] table :is(th, td) {
@@ -94,7 +91,7 @@
     .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] >
       [data-ui='button']:not([data-variant='primary']) {
       flex: 0 1 auto;
-      font-size: 0.8125rem;
+      font-size: var(--dreadnought-font-size-button);
     }
     .root [data-ui='crud-view'] [data-ui='data-grid'] > [data-slot='toolbar'] >
       [data-variant='ghosted'] {

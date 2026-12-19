@@ -340,7 +340,7 @@
     --dreadnought-table-active-padding-block: var(--dreadnought-spacing-x2);
     --dreadnought-table-border: var(--dreadnought-color-border-faint);
     line-height: 1.35;
-    letter-spacing: inherit;
+    letter-spacing: var(--dreadnought-font-tracking-ui);
   }
   .root[data-bordered='false'][data-size='default'] > thead > tr > th {
     box-sizing: border-box;

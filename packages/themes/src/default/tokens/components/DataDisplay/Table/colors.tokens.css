@@ -5,7 +5,7 @@
   --dreadnought-table-border: var(--dreadnought-color-border-muted);
   --dreadnought-table-bg: var(--dreadnought-color-surface-canvas);
   --dreadnought-table-header-bg: var(--dreadnought-color-surface-table);
-  --dreadnought-table-row-bg-hover: var(--dreadnought-color-popup-hover);
+  --dreadnought-table-row-bg-hover: var(--dreadnought-color-surface-default);
   --dreadnought-table-row-bg-selected: var(--dreadnought-color-surface-selected);
   --dreadnought-table-row-bg-selected-hover: var(--dreadnought-color-surface-selected-hover);
   --dreadnought-table-control-bg: var(--dreadnought-color-surface-default);

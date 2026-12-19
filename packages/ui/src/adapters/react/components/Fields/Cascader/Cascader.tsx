@@ -18,7 +18,7 @@ export function Cascader({
     <CascaderAdapter
       renderSelectionMark={renderSelectionMark}
       {...props}
-      className={[selectPresentation.root, styles.root, className].filter(Boolean).join(' ')}
+      className={[selectPresentation.root, selectPresentation.variants.filled, styles.root, className].filter(Boolean).join(' ')}
       popupClassName={[popoverPresentation.root, styles.popup, popupClassName]
         .filter(Boolean)
         .join(' ')}

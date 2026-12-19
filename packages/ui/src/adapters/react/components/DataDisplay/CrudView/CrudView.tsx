@@ -54,7 +54,7 @@ export function CrudView<T extends object>({
           Field: FormField,
           ...controls,
         }}
-        renderGrid={renderGrid ?? ((grid) => <DataGrid {...grid} size="small" />)}
+        renderGrid={renderGrid ?? ((grid) => <DataGrid {...grid} />)}
         renderDialog={
           renderDialog ??
           (({ title, content, onClose }) => (

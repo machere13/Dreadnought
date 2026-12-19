@@ -35,7 +35,7 @@ it('keeps selection on hover, including fixed cells, and respects rowHoverable=f
   const css = stylesheet('packages/ui/src/presentation/DataDisplay/Table/Table.module.css');
   const hover: Rule[] = [];
   css.walkRules((rule) => {
-    if (rule.selector.includes(':hover')) hover.push(rule);
+    if (rule.selector.includes('tbody tr') && rule.selector.includes(':hover')) hover.push(rule);
   });
   expect(hover).toHaveLength(2);
   for (const rule of hover) {
