@@ -72,7 +72,7 @@
     gap: 0.625rem;
     padding: 0;
     font-size: var(--dreadnought-font-size-badge);
-    font-weight: inherit;
+    font-weight: var(--dreadnought-phase-weight, inherit);
     line-height: inherit;
     letter-spacing: inherit;
     color: var(--dreadnought-badge-ghosted-fg);
