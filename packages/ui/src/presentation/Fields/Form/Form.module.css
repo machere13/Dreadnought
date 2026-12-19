@@ -15,6 +15,16 @@
     min-width: 0;
   }
 
+  .field > :is(
+    [data-ui='select'],
+    [data-ui='tree-select'],
+    [data-ui='cascader'],
+    [data-ui='date-picker'],
+    [data-ui='time-picker']
+  ) {
+    width: 100%;
+  }
+
   .field > [data-slot='label'] {
     font-weight: var(--dreadnought-font-weight-label-2);
   }
