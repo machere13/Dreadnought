@@ -51,6 +51,11 @@
     flex: none;
     gap: var(--dreadnought-timepicker-field-gap);
   }
+  .actions > button[data-action='clear']:not(:hover, :focus-visible) {
+    color: var(--dreadnought-color-text-placeholder);
+    --dreadnought-icon-size: var(--dreadnought-font-size-caption-2);
+  }
+
   .actions > button {
     width: var(--dreadnought-size-control-compact-min-height);
     min-width: 0;

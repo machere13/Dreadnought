@@ -10,7 +10,7 @@ afterEach(cleanup);
 
 it.each([
   ['Slider', sliderDoc, 6],
-  ['Form', formDoc, 3],
+  ['Form', formDoc, 4],
 ] as const)('pairs each %s scenario with its complete runnable source', (_name, doc, count) => {
   expect(doc.examples).toHaveLength(count);
   for (const example of doc.examples!) {

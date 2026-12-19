@@ -76,7 +76,7 @@ it('reports accepted date changes and clearing', async () => {
   fireEvent.change(input, { target: { value: '2026-10-20' } });
   input.focus();
   await user.keyboard('{Enter}');
-  expect(screen.getByRole('status').textContent).toContain('2026-10-20');
+  expect(screen.getByRole('status').textContent).toContain('20.10.2026');
   await user.click(screen.getByRole('button', { name: 'Clear date' }));
   expect(screen.getByRole('status').textContent).toContain('не выбрана');
 });

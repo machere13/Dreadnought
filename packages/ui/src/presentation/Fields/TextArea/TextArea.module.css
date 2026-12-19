@@ -25,6 +25,11 @@
   }
 
   :global([data-ui='text-area-field']):has(> .textArea) > [data-slot='count'] {
+    font-variant-numeric: tabular-nums;
+    &[data-near-limit] {
+      color: var(--dreadnought-color-status-warning);
+      font-weight: 600;
+    }
     justify-self: end;
     margin-block-start: var(--dreadnought-text-area-padding-y);
     color: var(--dreadnought-text-area-placeholder-text);

@@ -17,7 +17,7 @@ export function FormBasicDemo() {
       onReset={() => setSaved('')}
       style={{ maxWidth: '32rem', width: '100%' }}
     >
-      <FormField label="Имя для сохранения" required error={name.error}>
+      <FormField label="Имя для сохранения" required error={name.error} help={name.error ? undefined : "Имя появится под формой после сохранения"}>
         {(props) => (
           <Input
             {...props}
@@ -33,7 +33,7 @@ export function FormBasicDemo() {
         <Button type="submit" loading={form.submitting}>
           Сохранить имя
         </Button>
-        <Button type="reset" variant="secondary">
+        <Button type="reset" variant="ghosted">
           Очистить форму
         </Button>
       </div>

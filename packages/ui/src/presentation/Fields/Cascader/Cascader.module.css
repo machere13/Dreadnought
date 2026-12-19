@@ -71,28 +71,18 @@
     outline: 2px solid var(--dreadnought-select-focus);
     outline-offset: -2px;
   }
-  @media (forced-colors: none) {
-    .popup [role='option']:focus-visible {
-      position: relative;
-      outline: none;
-      background: var(--dreadnought-select-hover);
-    }
-    .popup [role='option']:focus-visible::before {
-      content: '';
-      position: absolute;
-      inset-inline-start: var(--dreadnought-spacing-x1);
-      top: 35%;
-      height: 30%;
-      width: var(--dreadnought-border-width-x2);
-      border-radius: var(--dreadnought-border-radius-pill);
-      background: var(--dreadnought-select-focus);
-    }
+  .popup [role='option']:focus-visible {
+    background: var(--dreadnought-select-hover);
   }
+
   .popup.popup {
     border-color: var(--dreadnought-color-border-subtle);
     width: max-content;
     max-width: calc(100vw - 2 * var(--dreadnought-spacing-x4));
     padding: var(--dreadnought-select-popup-padding);
+  }
+  .popup.popup:has([role='listbox']:only-child) {
+    width: var(--cascader-field-width, max-content);
   }
   .popup [data-slot='columns'] {
     display: flex;
@@ -102,7 +92,7 @@
   }
   .popup [role='listbox'] {
     box-sizing: border-box;
-    flex: 0 0 12rem;
+    flex: 1 0 12rem;
     overflow-y: auto;
     max-height: min(var(--dreadnought-select-popup-height), 50dvh);
     overscroll-behavior: contain;

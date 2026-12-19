@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import type { CascaderOption } from '@dreadnought/core';
 import { PopoverAdapter } from '../../Overlays/Popover/PopoverAdapter.tsx';
 import type { UsePopoverOptions } from '../../Overlays/Popover/usePopover.ts';
@@ -61,6 +61,17 @@ export function CascaderAdapter({
 }: CascaderAdapterProps) {
   const model = useCascader({ options, value, defaultValue, onValueChange, disabled });
   const root = useRef<HTMLDivElement>(null);
+  const [fieldWidth, setFieldWidth] = useState<number>();
+  useLayoutEffect(() => {
+    const field = root.current;
+    if (!field) return;
+    const measure = () => setFieldWidth(field.offsetWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(field);
+    return () => observer.disconnect();
+  }, []);
   const input = useRef<HTMLInputElement>(null);
 
   const text = model.selected.length
@@ -91,6 +102,7 @@ export function CascaderAdapter({
         autoAdjustOverflow={autoAdjustOverflow}
         arrow={false}
         className={popupClassName}
+        style={fieldWidth ? ({ '--cascader-field-width': `${fieldWidth}px` } as CSSProperties) : undefined}
         aria-label={label ?? placeholder}
         content={({ close }) => (
           <CascaderPanel

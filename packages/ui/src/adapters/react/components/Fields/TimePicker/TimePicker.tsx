@@ -13,6 +13,7 @@ function TimeAction({ action, children, ...props }: TimePickerActionProps) {
     <Button
       {...props}
       size="compact"
+      data-action={action}
       variant={action === 'confirm' ? 'primary' : 'ghosted'}
       icon={action === 'option' ? undefined : <Icon name={icons[action]} />}
     >
