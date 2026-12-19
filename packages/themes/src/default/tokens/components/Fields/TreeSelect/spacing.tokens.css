@@ -6,7 +6,7 @@
   --dreadnought-treeselect-popup-padding: var(--dreadnought-spacing-x1);
   --dreadnought-treeselect-min-height: var(--dreadnought-size-control-min-height);
   --dreadnought-treeselect-field-radius: var(--dreadnought-border-radius-x1);
-  --dreadnought-treeselect-tag-radius: var(--dreadnought-border-radius-pill);
+  --dreadnought-treeselect-tag-radius: var(--dreadnought-border-radius-compact);
   --dreadnought-treeselect-popup-radius: var(--dreadnought-border-radius-x1);
   --dreadnought-treeselect-border-width: var(--dreadnought-border-width-outline);
   --dreadnought-treeselect-popup-height: var(--dreadnought-size-x3);

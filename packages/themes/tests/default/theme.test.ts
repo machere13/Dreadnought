@@ -125,7 +125,7 @@ describe('default theme', () => {
     expect(values.get('--dreadnought-font-size-label-1')).toBe('0.875rem');
     expect(values.get('--dreadnought-font-weight-label-1')).toBe('600');
     expect(values.get('--dreadnought-line-height-label-1')).toBe('1.25');
-    expect(values.get('--dreadnought-font-size-body-2')).toBe('0.875rem');
+    expect(globalTokens.filter(([, name]) => name === '--dreadnought-font-size-body-2').map(([, , value]) => value.trim())).toEqual(['0.875rem', '1rem']);
     expect(values.get('--dreadnought-font-weight-body-2')).toBe('400');
     expect(values.get('--dreadnought-line-height-body-2')).toBe('1.5');
     expect(names.has('--dreadnought-font-size-control')).toBe(false);

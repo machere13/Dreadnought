@@ -49,3 +49,9 @@
 :root[data-dreadnought-wide-typography='true'] {
   --dreadnought-font-variation-wide: 'wdth' 150;
 }
+
+@media (pointer: coarse) {
+  :root {
+    --dreadnought-font-size-body-2: 1rem;
+  }
+}
