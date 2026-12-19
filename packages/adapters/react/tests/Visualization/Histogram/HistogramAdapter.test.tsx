@@ -6,6 +6,19 @@ import * as adapters from '../../../src/Visualization/Histogram/index.ts';
 afterEach(cleanup);
 const props = { label: 'Время ответа', data: [0, 1, 2, 3, 4], bins: 2, width: 500, height: 300 };
 
+it('fits six bins with shared boundary ticks and respects an explicit minimum', () => {
+  const options = { ...props, width: 244, bins: 6, domain: [0, 6] as const };
+  const { container, rerender } = render(<adapters.HistogramAdapter {...options} />);
+  const axis = () =>
+    Array.from(container.querySelectorAll('[data-chart-axis="x"]'), (tick) => tick.textContent);
+  expect(axis()).toEqual(['0', '2', '4', '6']);
+  expect(container.querySelectorAll('[data-ui="bar-item"]')).toHaveLength(6);
+  expect(screen.getByRole('table').textContent).toContain('[5; 6]');
+  rerender(<adapters.HistogramAdapter {...options} minCategorySize={96} />);
+  expect(axis()[0]).toBe('[0; 1)');
+  expect(axis().length).toBeLessThan(6);
+});
+
 it('shows exact intervals, counts and shares in the table and tooltip', () => {
   render(<adapters.HistogramAdapter {...props} />);
   const first = screen.getByRole('img', { name: 'Наблюдения, [0; 2): 2 (40%)' });

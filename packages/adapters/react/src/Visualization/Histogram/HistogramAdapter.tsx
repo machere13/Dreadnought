@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { buildHistogram, type HistogramOptions } from '@dreadnought/core';
 import { BarChartAdapter } from '../BarChart/BarChartAdapter.tsx';
 import type { BarChartAdapterProps } from '../BarChart/barChart.types.ts';
+import { intervalBounds } from '../BarChart/renderBarAxes.tsx';
 import { HistogramContext } from './HistogramContext.tsx';
 import { HistogramPlotAdapter } from './HistogramPlot.tsx';
 
@@ -33,7 +34,7 @@ function HistogramRootAdapter({
   formatBoundary = String,
   categoryLabel = 'Интервал',
   valueLabel = 'Наблюдения',
-  minCategorySize = 96,
+  minCategorySize,
   slotProps = {},
   ...props
 }: HistogramAdapterProps) {
@@ -43,10 +44,15 @@ function HistogramRootAdapter({
   }
   const categories = useMemo(
     () =>
-      layout.bins.map((bin, index) => ({
-        id: String(index),
-        label: `[${formatBoundary(bin.lower)}; ${formatBoundary(bin.upper)}${bin.inclusiveUpper ? ']' : ')'}`,
-      })),
+      layout.bins.map((bin, index) => {
+        const lower = formatBoundary(bin.lower);
+        const upper = formatBoundary(bin.upper);
+        return {
+          id: String(index),
+          label: `[${lower}; ${upper}${bin.inclusiveUpper ? ']' : ')'}`,
+          [intervalBounds]: [lower, upper] as const,
+        };
+      }),
     [layout, formatBoundary],
   );
   const series = useMemo(
@@ -75,7 +81,9 @@ function HistogramRootAdapter({
         }
         orientation="vertical"
         gapRatio={0}
-        minCategorySize={minCategorySize}
+        minCategorySize={
+          minCategorySize === undefined ? (layout.bins.length <= 12 ? 16 : 96) : minCategorySize
+        }
         visibleSeries={visibleSeries}
         slotProps={{
           ...slotProps,

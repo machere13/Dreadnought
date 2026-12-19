@@ -2,7 +2,14 @@ import type { BarLayout } from '@dreadnought/core';
 import { chartNativeProps as nativeProps } from '../../shared/chartNativeProps.ts';
 import type { BarChartSlotProps } from './barChart.types.ts';
 
+export const intervalBounds = Symbol('intervalBounds');
+
+type AxisCategory = BarLayout['categories'][number] & {
+  [intervalBounds]?: readonly [string, string];
+};
+
 interface BarAxesOptions {
+  band: number;
   layout: BarLayout;
   slotProps: BarChartSlotProps;
   clipId: string;
@@ -16,6 +23,7 @@ interface BarAxesOptions {
 }
 
 export function renderBarAxes({
+  band,
   layout,
   slotProps,
   clipId,
@@ -29,6 +37,23 @@ export function renderBarAxes({
 }: BarAxesOptions) {
   const vertical = layout.orientation !== 'horizontal';
   const { width: plotWidth, height: plotHeight } = layout;
+  const categories: AxisCategory[] = layout.categories;
+  const compact = vertical && band < 96 && categories[0]?.[intervalBounds] !== undefined;
+  const stride = Math.ceil(40 / band);
+  const ticks = compact
+    ? categories.flatMap((item, index) => {
+        const [lower, upper] = item[intervalBounds]!;
+        const start = { item, label: lower, position: item.position - band / 2 };
+        const ticks =
+          index % stride === 0 && (index === 0 || categories.length - index >= stride)
+            ? [start]
+            : [];
+        if (index === categories.length - 1) {
+          ticks.push({ item, label: upper, position: item.position + band / 2 });
+        }
+        return ticks;
+      })
+    : categories.map((item) => ({ item, label: item.label || item.id, position: item.position }));
   return (
     <>
       <defs>
@@ -85,18 +110,26 @@ export function renderBarAxes({
         </text>
       ))}
       <g clipPath={`url(#${clipId}-labels)`}>
-        {layout.categories.map((item, index) => (
+        {ticks.map(({ item, label, position }, index) => (
           <text
             {...nativeProps(slotProps.categoryLabel?.(item))}
-            key={item.id}
-            x={vertical ? item.position : -8}
+            key={compact ? index : item.id}
+            x={vertical ? position : -8}
             y={vertical ? layout.height + 16 : item.position}
-            textAnchor={vertical ? 'middle' : 'end'}
+            textAnchor={
+              !vertical
+                ? 'end'
+                : compact && Math.abs(position) < 0.01
+                  ? 'start'
+                  : compact && Math.abs(position - plotWidth) < 0.01
+                    ? 'end'
+                    : 'middle'
+            }
             data-ui="bar-axis-label"
             data-chart-axis={vertical ? 'x' : 'y'}
             {...(vertical && hidden.includes(index) ? { visibility: 'hidden' } : {})}
           >
-            {item.label || item.id}
+            {label}
           </text>
         ))}
       </g>

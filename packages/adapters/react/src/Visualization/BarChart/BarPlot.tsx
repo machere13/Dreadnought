@@ -197,6 +197,7 @@ export function BarPlot({
               >
                 <g ref={axes.ref} transform={`translate(${left} ${top})`}>
                   {renderBarAxes({
+                    band,
                     layout,
                     slotProps,
                     clipId,
