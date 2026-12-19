@@ -27,6 +27,7 @@
   --dreadnought-select-group-text: #53545e;
   --dreadnought-select-tag-bg: #ebecf0;
   --dreadnought-select-hover: #f3f3f5;
+  --dreadnought-color-popup-selected-hover: #d7d9e0;
   --dreadnought-select-selected: #e2e3e8;
   --dreadnought-card-bg: #fff;
   --dreadnought-card-border: #dedee3;
@@ -47,7 +48,16 @@
   --dreadnought-menu-item-bg-hover: var(--dreadnought-select-hover);
   --dreadnought-menu-item-bg-selected: var(--dreadnought-select-selected);
   --dreadnought-menu-focus-ring: var(--dreadnought-input-border-focus);
+  --dreadnought-progress-track: #dedee3;
+  --dreadnought-progress-fill: #1b1c20;
+  --dreadnought-progress-fg: #40414b;
+  --dreadnought-progress-success: var(--dreadnought-color-chart-series-3-on-light);
+  --dreadnought-progress-error: #b42318;
+  --dreadnought-badge-ghosted-fg: var(--dreadnought-card-text);
+  --dreadnought-avatar-fg: var(--dreadnought-card-text);
+  --dreadnought-avatar-bg: var(--dreadnought-select-tag-bg);
   --dreadnought-table-bg: #fff;
+  --dreadnought-table-secondary-text: #53545e;
   --dreadnought-table-text: #191a1e;
   --dreadnought-table-header-text: #40414b;
   --dreadnought-table-header-bg: #f5f5f7;
@@ -84,4 +94,13 @@
 
 [data-dreadnought-surface='light'] [data-ui='crud-view'] [data-slot='commands'] {
   --dreadnought-button-ghosted-fg: #454650;
+}
+
+[data-dreadnought-surface='light'] :is([data-ui='avatar'], [data-ui='badge']) {
+  --dreadnought-color-chart-series-4: var(--dreadnought-color-chart-series-4-on-light);
+  --dreadnought-color-chart-series-6: var(--dreadnought-color-chart-series-6-on-light);
+  --dreadnought-color-status-info: var(--dreadnought-color-chart-series-1-on-light);
+  --dreadnought-color-status-warning: var(--dreadnought-color-chart-series-2-on-light);
+  --dreadnought-color-status-success: var(--dreadnought-color-chart-series-3-on-light);
+  --dreadnought-color-text-placeholder: var(--dreadnought-input-placeholder-text);
 }

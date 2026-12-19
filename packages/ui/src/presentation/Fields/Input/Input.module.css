@@ -177,4 +177,22 @@
   .input[data-disabled] [data-slot='visibility-toggle'] {
     cursor: var(--dreadnought-input-disabled-cursor);
   }
+
+  .input:not([data-disabled], [data-invalid], :focus-within, .borderless):hover {
+    border-color: var(--dreadnought-input-border-default);
+    background-color: color-mix(
+      in srgb,
+      var(--dreadnought-input-bg) 96%,
+      var(--dreadnought-input-text)
+    );
+  }
+  .input :is([data-slot='prefix'], [data-slot='suffix']) {
+    color: var(--dreadnought-input-placeholder-text);
+  }
+  .input [data-slot='suffix'] kbd {
+    padding: 0 var(--dreadnought-spacing-x1);
+    border: var(--dreadnought-border-width-outline) solid var(--dreadnought-color-border-subtle);
+    border-radius: var(--dreadnought-border-radius-choice);
+    font: var(--dreadnought-font-size-caption-2) var(--dreadnought-font-family-monospace);
+  }
 }

@@ -104,7 +104,7 @@
     border-color: var(--dreadnought-select-focus);
   }
   .root:has([data-slot='control']:focus-visible):not([data-disabled], [data-invalid]) {
-    border-color: var(--dreadnought-color-text-primary);
+    border-color: var(--dreadnought-select-focus);
   }
   .root[data-invalid]:focus-within:not([data-disabled]) {
     border-color: var(--dreadnought-color-status-error-focus);
@@ -162,6 +162,7 @@
     background: var(--dreadnought-select-popup-bg);
     -webkit-backdrop-filter: var(--dreadnought-popup-backdrop-filter);
     backdrop-filter: var(--dreadnought-popup-backdrop-filter);
+    box-shadow: var(--dreadnought-shadow-floating);
     color: var(--dreadnought-select-text);
     overscroll-behavior: contain;
     scrollbar-width: thin;

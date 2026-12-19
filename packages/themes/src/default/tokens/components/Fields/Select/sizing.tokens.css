@@ -3,7 +3,7 @@
   --dreadnought-select-min-height: var(--dreadnought-size-control-min-height);
   --dreadnought-select-radius: var(--dreadnought-border-radius-x1);
   --dreadnought-select-border-width: var(--dreadnought-border-width-outline);
-  --dreadnought-select-action-size: var(--dreadnought-size-control-compact-min-height);
+  --dreadnought-select-action-size: min(var(--dreadnought-size-control-compact-min-height), calc(var(--dreadnought-select-min-height) - var(--dreadnought-select-padding-y) - var(--dreadnought-select-padding-y) - var(--dreadnought-select-border-width) - var(--dreadnought-select-border-width)));
   --dreadnought-select-tag-radius: var(--dreadnought-border-radius-compact);
   --dreadnought-select-popup-radius: var(--dreadnought-border-radius-x1);
   --dreadnought-select-popup-border-width: var(--dreadnought-border-width-outline);

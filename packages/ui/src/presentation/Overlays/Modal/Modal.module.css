@@ -5,6 +5,7 @@
     max-width: calc(100vw - var(--dreadnought-modal-gutter) * 2);
     max-height: calc(100dvh - var(--dreadnought-modal-gutter) * 2);
     margin: auto;
+    box-shadow: var(--dreadnought-shadow-floating);
     padding: var(--dreadnought-modal-padding);
     border: var(--dreadnought-modal-border-width) solid var(--dreadnought-modal-border);
     border-radius: var(--dreadnought-modal-radius);

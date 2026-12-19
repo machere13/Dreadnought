@@ -30,7 +30,7 @@
     width: var(--dreadnought-button-min-height);
     height: var(--dreadnought-button-min-height);
     padding: 0;
-    border-radius: var(--dreadnought-border-radius-circle);
+    border-radius: var(--dreadnought-button-radius);
   }
 
   .button[data-loading]:has(> [data-slot='icon']:only-child) > [data-slot='icon'] {
@@ -128,5 +128,13 @@
     .button[data-loading]::before {
       animation: none;
     }
+  }
+
+  .button:active:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.9);
+  }
+  .ghosted[aria-pressed='true'] {
+    background: var(--dreadnought-button-ghosted-bg-hover);
+    color: var(--dreadnought-button-ghosted-fg);
   }
 }

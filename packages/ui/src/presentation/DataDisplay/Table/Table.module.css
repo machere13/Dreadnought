@@ -22,6 +22,11 @@
   }
   .root thead :is(.headerCell, [data-slot='header-cell']) {
     background: var(--dreadnought-table-header-bg);
+    font-size: var(--dreadnought-font-size-caption-2);
+    padding-block: min(
+      var(--dreadnought-table-active-padding-block),
+      var(--dreadnought-spacing-x3)
+    );
   }
   .root thead > tr:first-child > :is(.headerCell, [data-slot='header-cell']):first-child {
     border-start-start-radius: var(--dreadnought-table-header-radius);
@@ -246,6 +251,11 @@
   .root thead [data-fixed] {
     z-index: 3;
     background: var(--dreadnought-table-header-bg);
+    font-size: var(--dreadnought-font-size-caption-2);
+    padding-block: min(
+      var(--dreadnought-table-active-padding-block),
+      var(--dreadnought-spacing-x3)
+    );
   }
   .root tbody tr[data-selected='true'] > [data-fixed] {
     background: var(--dreadnought-table-row-bg-selected);
@@ -294,5 +304,30 @@
     > button:disabled {
     opacity: var(--dreadnought-opacity-disabled);
     cursor: not-allowed;
+  }
+
+  .root[data-bordered='false'] > tbody > tr:not([data-selected='true']) > td {
+    color: var(--dreadnought-table-secondary-text);
+  }
+  .root > tbody > tr > td:first-child {
+    font-weight: var(--dreadnought-font-weight-label-2);
+  }
+  .root[data-bordered='false'] > tbody > tr:not([data-selected='true']) > td:first-child {
+    color: var(--dreadnought-table-text);
+  }
+  .root :is([data-slot='sort-trigger'], [data-slot='filter-trigger']):is(:hover, :focus-visible) {
+    color: var(--dreadnought-table-text);
+  }
+  .root td > [data-ui='progress'] {
+    min-inline-size: 7rem;
+    color: inherit;
+  }
+  .root
+    td
+    > [data-ui='button'][data-variant='ghosted']:has(> [data-slot='icon']:only-child):not(
+      :hover,
+      :focus-visible
+    ) {
+    color: inherit;
   }
 }
