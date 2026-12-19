@@ -16,7 +16,8 @@ const library = Astro.params.preview === 'graphite';
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Проекты — Dreadnought</title>
-  <style is:inline set:html={library ? layout : prototype}></style>
+  <style is:inline id="prototype-style" media={library ? 'not all' : 'all'} set:html={prototype}></style>
+  {library && <style is:inline id="graphite-style" set:html={layout}></style>}
 </head>
 <body><Workspace library={library} client:load /></body>
 </html>

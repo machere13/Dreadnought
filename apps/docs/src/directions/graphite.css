@@ -1,4 +1,8 @@
 body {
+  --dreadnought-modal-padding: 26px;
+  --dreadnought-modal-radius: 8px;
+  --dreadnought-modal-bg: var(--dreadnought-color-surface-canvas);
+  --dreadnought-modal-border: var(--dreadnought-color-border-faint);
   margin: 0;
   background: var(--dreadnought-color-surface-canvas);
   color: var(--dreadnought-color-text-primary);
@@ -9,12 +13,12 @@ body {
   display: grid;
   grid-template-columns: 228px minmax(0, 1fr);
   min-height: 100dvh;
-  --line: var(--dreadnought-color-border-muted);
+  --line: var(--dreadnought-color-border-faint);
   --sub: var(--dreadnought-color-text-placeholder);
   --pad: 3vw;
 }
 aside {
-  background: color-mix(in srgb, var(--dreadnought-color-surface-canvas) 75%, black);
+  background: #121316;
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -37,7 +41,7 @@ aside button:not([data-ui]) {
   height: 68px;
   padding: 0 10px;
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 610;
   letter-spacing: -0.055em;
 }
 header,
@@ -46,7 +50,7 @@ header,
   justify-content: space-between;
 }
 header {
-  height: 67px;
+  height: 68px;
   padding-inline: var(--pad);
   border-bottom: 1px solid var(--line);
   font-size: 13px;
@@ -62,8 +66,8 @@ header a {
 }
 aside label {
   font-size: 12px;
-  color: var(--sub);
-  font-weight: 500;
+  font-weight: 550;
+  color: #92939e;
   margin: 32px 12px 12px;
 }
 .filters {
@@ -71,12 +75,14 @@ aside label {
   gap: 2px;
 }
 .filterContent {
-  width: 172px;
+  width: 175px;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 470;
+  letter-spacing: -0.28px;
 }
 em {
-  font: normal 12px var(--dreadnought-font-family-ui);
+  font: 470 12px var(--dreadnought-font-family-ui);
   color: var(--sub);
 }
 footer {
@@ -90,7 +96,7 @@ section {
 h1 {
   font-size: 32px;
   letter-spacing: -0.055em;
-  font-weight: 600;
+  font-weight: 590;
   margin: 0;
 }
 sup {
@@ -100,6 +106,9 @@ sup {
   letter-spacing: 0;
 }
 .tools {
+  --dreadnought-input-padding-x: 10px;
+  --dreadnought-input-gap: 6px;
+  --dreadnought-select-padding-x: 10px;
   flex-wrap: wrap;
   margin: 26px 0 18px;
   font-size: 13px;
@@ -114,12 +123,15 @@ sup {
   width: 260px;
 }
 .select {
-  width: 180px;
+  width: 165px;
 }
 .month {
   margin-left: auto;
 }
 .grid {
+  --dreadnought-table-header-radius: 0px;
+  --dreadnought-progress-fill-radius: 0px;
+  --dreadnought-phase-weight: 400;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
@@ -139,7 +151,8 @@ aside button:not([data-ui]) {
 aside button:not([data-ui]) {
   padding: 10px 12px;
   color: var(--sub);
-  border-radius: var(--dreadnought-border-radius-x1);
+  font-weight: 470;
+  border-radius: 7px;
 }
 aside button:not([data-ui]):is(:hover, [aria-pressed='true']) {
   background: var(--dreadnought-color-surface-default);
@@ -162,76 +175,186 @@ header a:hover {
 }
 #project {
   gap: 18px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  --dreadnought-select-width: 100%;
+  grid-template-columns: 1fr;
+  --dreadnought-input-bg: var(--dreadnought-color-surface-wash);
+  --dreadnought-select-bg: var(--dreadnought-color-surface-wash);
+  --dreadnought-input-border-default: var(--dreadnought-color-border-faint);
+  --dreadnought-select-border: var(--dreadnought-color-border-faint);
 }
 #project > label:first-child,
 #project > label:last-child {
   grid-column: 1/-1;
 }
-@media (max-width: 560px) {
-  #project {
-    grid-template-columns: 1fr;
+nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--dreadnought-color-surface-wash);
+  border-radius: var(--dreadnought-border-radius-x1);
+}
+nav a {
+  font-size: 12px;
+  padding: 6px 12px;
+  color: var(--sub);
+  text-decoration: none;
+  border-radius: calc(var(--dreadnought-border-radius-x1) * 0.75);
+}
+nav a[aria-current] {
+  background: var(--dreadnought-color-surface-pressed);
+  color: var(--dreadnought-color-text-primary);
+}
+
+* {
+  box-sizing: border-box;
+}
+main {
+  min-width: 0;
+}
+
+.workspace {
+  --dreadnought-progress-fill: var(--dreadnought-color-ink-soft);
+}
+.heading {
+  --dreadnought-button-primary-bg: var(--dreadnought-color-ink-soft);
+  --dreadnought-button-primary-border-color: var(--dreadnought-color-ink-soft);
+  --dreadnought-button-primary-fg: #19191b;
+  --dreadnought-button-padding-x: 11.5px;
+  --dreadnought-button-padding-y: 0;
+  --dreadnought-button-gap: 7px;
+  --dreadnought-button-icon-size: 17px;
+  --dreadnought-font-size-button: 13px;
+  --dreadnought-font-weight-button: 580;
+  --dreadnought-font-letter-spacing-button: -0.28px;
+}
+.filters {
+  --dreadnought-button-padding-x: 11px;
+  --dreadnought-button-padding-y: 0;
+  --dreadnought-button-ghosted-bg-hover: var(--dreadnought-color-surface-pressed);
+  --dreadnought-button-ghosted-fg: var(--sub);
+  --dreadnought-badge-ghosted-fg: currentColor;
+  --dreadnought-button-radius: 7px;
+}
+.filterContent {
+  line-height: 17px;
+}
+.filters [aria-pressed='true'] .filterContent,
+.filters button:hover .filterContent {
+  color: var(--dreadnought-color-text-primary);
+}
+.grid {
+  --dreadnought-button-compact-min-height: 28px;
+  --dreadnought-button-icon-size: 17px;
+}
+@media (pointer: fine) {
+  .heading,
+  .filters {
+    --dreadnought-button-min-height: 37px;
   }
 }
 @media (max-width: 1100px) {
   .workspace {
-    display: block;
-    --pad: 16px;
+    grid-template-columns: 190px minmax(0, 1fr);
   }
   aside {
-    padding: 0 16px;
+    padding: 0 6px;
   }
+  .filterContent {
+    width: 153px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .grid {
+    --dreadnought-table-cell-padding-inline: 7px;
+  }
+}
+@media (max-width: 900px) {
+  .workspace {
+    display: block;
+    --pad: 14px;
+  }
+  aside {
+    display: contents;
+  }
+  aside > .brand,
   aside > label,
   aside > button:not([data-ui]),
   footer,
-  header span {
-    display: none;
-  }
-  .brand {
-    height: 56px;
-    padding: 0;
-  }
-  .filters {
-    display: flex;
-    overflow: auto;
-    scrollbar-width: none;
-    padding-bottom: 8px;
-  }
-  .filterContent {
-    width: auto;
-  }
-  header {
-    position: absolute;
-    top: 0;
-    right: 0;
-    height: 56px;
-    font-size: 12px;
-    border: 0;
-  }
-  section {
-    padding-top: 20px;
-  }
-  .tools {
-    margin: 18px 0;
-  }
   .month {
     display: none;
   }
-}
-@media (max-width: 560px) {
+  .filters {
+    display: flex;
+    position: absolute;
+    top: 128px;
+    width: 100%;
+    padding: 0 var(--pad);
+    overflow: auto;
+    scrollbar-width: none;
+    gap: 10px;
+  }
+  .filterContent {
+    width: max-content;
+    font-size: 13px;
+  }
+  header {
+    height: 56px;
+  }
+  header span {
+    font-size: 0;
+  }
+  header span:after {
+    content: 'Dreadnought';
+    font-size: 16px;
+  }
+  nav a {
+    padding: 6px;
+  }
+  section {
+    padding-block: 16px;
+  }
+  .heading {
+    margin-bottom: 70px;
+    --dreadnought-font-size-button: 12px;
+    --dreadnought-button-padding-x: 9px;
+    --dreadnought-button-icon-size: 11px;
+  }
+  h1 {
+    font-size: 26px;
+  }
   .search,
   .select {
     width: calc(50% - 5px);
   }
-  .brand {
-    font-size: 14px;
+  .grid {
+    --dreadnought-table-cell-padding-inline: 7px;
   }
-  h1 {
-    font-size: 24px;
+}
+@media (max-width: 355px) {
+  header span {
+    display: none;
   }
-  header a {
-    max-width: 105px;
-    text-align: right;
+  header {
+    justify-content: end;
+  }
+}
+
+@media (max-width: 900px) and (pointer: fine) {
+  .heading {
+    --dreadnought-button-min-height: 36px;
+  }
+}
+
+.filters {
+  --dreadnought-font-size-badge: 14px;
+  --dreadnought-font-weight-button: 470;
+}
+@media (max-width: 900px) {
+  .filters {
+    --dreadnought-font-size-badge: 13px;
+  }
+  .grid {
+    --dreadnought-font-size-badge: 12px;
   }
 }

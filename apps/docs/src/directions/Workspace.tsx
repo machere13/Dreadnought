@@ -3,7 +3,6 @@ import {
   Avatar,
   Badge,
   Button,
-  Icon,
   Input,
   Modal,
   Progress,
@@ -95,8 +94,9 @@ function Person({ name, library }: { name: string; library: boolean }) {
   );
 }
 const choices = (values: string[]) => values.map((value) => ({ value, label: value }));
-export function Workspace({ library = false }: { library?: boolean }) {
+export function Workspace({ library: useLibrary = false }: { library?: boolean }) {
   const [mode, setMode] = useState(1);
+  const library = useLibrary && mode === 1;
   const [items, setItems] = useState(seed);
   const [query, search] = useState('');
   const [team, setTeam] = useState('');
@@ -104,16 +104,20 @@ export function Workspace({ library = false }: { library?: boolean }) {
   const [draft, edit] = useState<Project | null>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(1100);
+  const [mobile, setMobile] = useState(false);
   useEffect(() => {
     if (!library || !grid.current) return;
-    const observer = new ResizeObserver(([entry]) => setAvailable(entry.contentRect.width));
+    const observer = new ResizeObserver(([entry]) => {
+      setAvailable(entry.contentRect.width);
+      setMobile(window.matchMedia('(max-width: 900px)').matches);
+    });
     observer.observe(grid.current);
     return () => observer.disconnect();
   }, [library]);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const sync = () =>
-      setMode(!library && [2, 3].includes(+location.hash.slice(1)) ? +location.hash.slice(1) : 1);
+      setMode([2, 3].includes(+location.hash.slice(1)) ? +location.hash.slice(1) : 1);
     sync();
     window.addEventListener('hashchange', sync);
     const key = (e: KeyboardEvent) => {
@@ -135,9 +139,15 @@ export function Workspace({ library = false }: { library?: boolean }) {
     };
   }, [draft, library]);
   useEffect(() => {
+    if (useLibrary) {
+      document
+        .getElementById('prototype-style')
+        ?.setAttribute('media', library ? 'not all' : 'all');
+      document.getElementById('graphite-style')?.setAttribute('media', library ? 'all' : 'not all');
+    }
     document.documentElement.dataset.mode = String(mode);
     document.documentElement.dataset.dreadnoughtSurface = mode === 2 ? 'light' : 'dark';
-  }, [mode]);
+  }, [mode, library, useLibrary]);
   const base = items.filter(
     (p) =>
       (!team || p.team === team) &&
@@ -303,28 +313,23 @@ export function Workspace({ library = false }: { library?: boolean }) {
         ),
     },
   ];
-  const widths: Record<string, number> = {
-    team: 116,
-    owner: 152,
-    state: available < 520 ? 108 : 134,
-    progress: 126,
-    day: 76,
-    edit: 36,
+  const shares: Record<string, number> = {
+    team: 0.1095,
+    owner: 0.17194,
+    state: 0.14734,
+    progress: 0.15886,
+    day: 0.0848,
+    edit: 0.06078,
   };
-  const minimum: Record<string, number> = {
-    name: 0,
-    team: 1010,
-    owner: 710,
-    state: 0,
-    progress: 864,
-    day: 520,
-    edit: 520,
-  };
-  const visibleColumns = library
+  const visibleColumns = !library
     ? columns
-        .filter((c) => available >= minimum[c.key])
-        .map((c) => ({ ...c, width: widths[c.key] }))
-    : columns;
+    : mobile
+      ? columns
+          .filter((c) => c.key === 'name' || c.key === 'state')
+          .map((c) => (c.key === 'state' ? { ...c, width: 110 } : c))
+      : columns.map((c) =>
+          c.key === 'name' ? c : { ...c, width: Math.max(available, 810) * shares[c.key] },
+        );
   return (
     <div className="workspace">
       {mode === 1 && (
@@ -353,7 +358,7 @@ export function Workspace({ library = false }: { library?: boolean }) {
           ) : (
             brand
           )}
-          {library ? <a href="../projects/">Сравнить с прототипом</a> : tabs}
+          {tabs}
         </header>
         <section>
           <div className="heading">
@@ -367,10 +372,15 @@ export function Workspace({ library = false }: { library?: boolean }) {
             <div className="search" ref={box}>
               {!library && <Glyph path="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6" />}
               <Input
-                prefix={library ? <Icon name="search" /> : undefined}
-                suffix={library && available >= 520 ? <kbd>/</kbd> : undefined}
+                variant={library ? 'filled' : 'outlined'}
+                prefix={
+                  library ? (
+                    <Glyph path="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6" />
+                  ) : undefined
+                }
+                suffix={library && !mobile ? <kbd>/</kbd> : undefined}
                 aria-label="Поиск"
-                placeholder={library && available < 520 ? 'Поиск' : 'Поиск по проектам'}
+                placeholder="Поиск по проектам"
                 value={query}
                 onChange={(e) => search(e.target.value)}
               />
@@ -378,6 +388,7 @@ export function Workspace({ library = false }: { library?: boolean }) {
             </div>
             <div className="select">
               <Select
+                variant={library ? 'filled' : 'outlined'}
                 aria-label="Команда"
                 options={choices(teams)}
                 placeholder="Все команды"
@@ -399,7 +410,7 @@ export function Workspace({ library = false }: { library?: boolean }) {
           <div className="grid" ref={grid}>
             <Table
               aria-label="Проекты"
-              style={library ? { tableLayout: 'fixed' } : undefined}
+              style={library ? { tableLayout: 'fixed', minWidth: mobile ? 0 : 810 } : undefined}
               columns={visibleColumns}
               rowKey="id"
               dataSource={rows}
