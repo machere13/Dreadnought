@@ -43,6 +43,7 @@
     box-sizing: border-box;
     border: var(--dreadnought-loader-border-width) solid var(--dreadnought-loader-track);
     border-top-color: var(--dreadnought-loader-fg);
+    border-inline-end-color: color-mix(in srgb, var(--dreadnought-loader-fg) 45%, transparent);
     border-radius: var(--dreadnought-loader-circle-radius);
     animation: spin var(--dreadnought-loader-duration) linear infinite;
   }
@@ -52,6 +53,8 @@
   }
   .label {
     text-align: center;
+    font-size: var(--dreadnought-font-size-body-3);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
   }
   @keyframes spin {
     to {

@@ -15,6 +15,9 @@
     padding: var(--dreadnought-code-block-header-padding-block)
       var(--dreadnought-code-block-padding-inline);
     color: var(--dreadnought-code-block-muted-text);
+    font: var(--dreadnought-font-size-caption-2)/var(--dreadnought-line-height-caption-2)
+      var(--dreadnought-font-family-ui);
+    background: var(--dreadnought-color-surface-wash);
     border-bottom: var(--dreadnought-code-block-border-width) solid
       var(--dreadnought-code-block-border);
   }
@@ -24,11 +27,14 @@
     padding: var(--dreadnought-code-block-padding-block)
       var(--dreadnought-code-block-padding-inline);
     overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dreadnought-color-border-subtle) transparent;
     white-space: pre;
   }
 
   .code {
     font-family: var(--dreadnought-font-family-monospace);
+    letter-spacing: normal;
   }
 
   .copyButton {

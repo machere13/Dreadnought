@@ -1,5 +1,8 @@
 @layer dreadnought {
   .root {
+    font: var(--dreadnought-font-size-body-2)/var(--dreadnought-line-height-body-2)
+      var(--dreadnought-font-family-ui);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
     display: grid;
     justify-items: center;
     gap: var(--dreadnought-empty-gap);
@@ -10,12 +13,18 @@
 
   .root > [data-slot='icon'] {
     --dreadnought-icon-size: var(--dreadnought-empty-icon-size);
+    display: grid;
+    place-items: center;
+    padding: var(--dreadnought-spacing-x3);
+    background: var(--dreadnought-color-surface-wash);
+    border-radius: var(--dreadnought-border-radius-x1);
     color: var(--dreadnought-empty-description-color);
     font-size: var(--dreadnought-empty-icon-size);
   }
 
   .root > [data-slot='message'] {
     display: grid;
+    max-inline-size: 40ch;
     gap: var(--dreadnought-empty-gap);
   }
 
@@ -26,5 +35,9 @@
 
   .root > [data-slot='message'] > [data-slot='description'] {
     color: var(--dreadnought-empty-description-color);
+  }
+
+  .root > [data-slot='message'] > [data-slot='description'] {
+    font-size: var(--dreadnought-font-size-body-3);
   }
 }

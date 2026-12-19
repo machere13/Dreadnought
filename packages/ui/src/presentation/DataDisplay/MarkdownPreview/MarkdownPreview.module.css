@@ -59,11 +59,26 @@
     text-align: start;
   }
   .root th {
-    background: var(--dreadnought-markdown-preview-code-bg);
+    background: var(--dreadnought-table-header-bg);
+    font-weight: var(--dreadnought-font-weight-label-2);
   }
   .root hr {
     border: 0;
     border-top: var(--dreadnought-markdown-preview-border-width) solid
       var(--dreadnought-markdown-preview-border);
+  }
+
+  .root :is(h1, h2, h3, h4) {
+    letter-spacing: -0.035em;
+    font-weight: var(--dreadnought-font-weight-h4);
+  }
+  .root :not(pre) > code {
+    background: var(--dreadnought-markdown-preview-code-bg);
+    padding: 0.125em 0.35em;
+    border-radius: var(--dreadnought-border-radius-choice);
+  }
+  .root :is(pre, [data-ui='markdown-preview-table']) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dreadnought-color-border-subtle) transparent;
   }
 }

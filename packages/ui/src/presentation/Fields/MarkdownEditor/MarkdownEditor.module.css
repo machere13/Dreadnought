@@ -23,6 +23,7 @@
     flex-wrap: wrap;
     --dreadnought-toolbar-bg: var(--dreadnought-markdown-editor-toolbar-bg);
     --dreadnought-toolbar-radius: var(--dreadnought-border-radius-square);
+    --dreadnought-button-compact-min-height: var(--dreadnought-size-control-compact-min-height);
     --dreadnought-toolbar-padding: var(--dreadnought-markdown-editor-toolbar-padding);
     --dreadnought-toolbar-gap: var(--dreadnought-markdown-editor-toolbar-gap);
     border-bottom: var(--dreadnought-markdown-editor-divider-width)
@@ -35,6 +36,7 @@
     --dreadnought-text-area-border-width: var(--dreadnought-border-width-x1);
     --dreadnought-text-area-radius: var(--dreadnought-border-radius-square);
     --dreadnought-text-area-bg: var(--dreadnought-markdown-editor-bg);
+    --dreadnought-control-filled-bg: var(--dreadnought-markdown-editor-bg);
     --dreadnought-text-area-text: var(--dreadnought-markdown-editor-text);
     --dreadnought-text-area-placeholder-text: var(--dreadnought-markdown-editor-placeholder-text);
     --dreadnought-text-area-padding-x: var(--dreadnought-markdown-editor-padding-x);

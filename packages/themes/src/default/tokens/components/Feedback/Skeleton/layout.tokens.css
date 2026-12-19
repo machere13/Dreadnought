@@ -1,7 +1,7 @@
 :root {
-  --dreadnought-skeleton-fill: var(--dreadnought-color-surface-hover);
-  --dreadnought-skeleton-gap: var(--dreadnought-spacing-x2);
-  --dreadnought-skeleton-radius: var(--dreadnought-border-radius-compact);
+  --dreadnought-skeleton-fill: var(--dreadnought-color-surface-pressed);
+  --dreadnought-skeleton-gap: var(--dreadnought-spacing-x3);
+  --dreadnought-skeleton-radius: var(--dreadnought-border-radius-choice);
   --dreadnought-skeleton-line-height: var(--dreadnought-spacing-x3);
   --dreadnought-skeleton-block-height: 3rem;
   --dreadnought-skeleton-circle-size: var(--dreadnought-size-portrait);
