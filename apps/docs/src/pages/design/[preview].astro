@@ -1,0 +1,19 @@
+---
+import '@dreadnought/themes/default.css';
+import '@fontsource-variable/inter';
+import { Workspace } from '../../directions/Workspace';
+import '../../directions/workspace.css';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{params:{preview:'projects'}}] : [];
+}
+---
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Проекты — Dreadnought</title>
+</head>
+<body><Workspace client:load /></body>
+</html>
