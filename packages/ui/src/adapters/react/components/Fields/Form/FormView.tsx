@@ -141,7 +141,7 @@ function FormSession<Result>({
   }
 
   return (
-    <section className={styles.view} data-dreadnought-surface="light">
+    <section className={styles.view}>
       {title && <h1>{title}</h1>}
       <Form
         className={styles.panel}

@@ -4,11 +4,11 @@
     max-width: 680px;
     margin-inline: auto;
     padding: clamp(12px, 4vw, 24px);
-    background: #f2f5fa;
-    color: #192941;
-    font:
-      16px/1.5 system-ui,
-      sans-serif;
+    background: var(--dreadnought-table-bg);
+    color: var(--dreadnought-card-text);
+    font: var(--dreadnought-font-size-body-2)/var(--dreadnought-line-height-body-2)
+      var(--dreadnought-font-family-ui);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
     overflow-wrap: anywhere;
   }
   .view h1 {
@@ -17,13 +17,14 @@
   }
   .panel {
     padding: clamp(16px, 4vw, 24px);
-    background: white;
-    border-radius: 20px;
-    gap: 18px;
+    background: var(--dreadnought-card-bg);
+    border-radius: var(--dreadnought-card-radius);
+    border: var(--dreadnought-border-width-outline) solid var(--dreadnought-card-border);
+    gap: var(--dreadnought-form-gap);
   }
   .panel label {
     display: grid;
-    gap: 6px;
+    gap: var(--dreadnought-form-field-gap);
     min-width: 0;
   }
   .panel label[data-kind='checkbox'] {
@@ -33,24 +34,37 @@
     align-items: center;
   }
   .panel :is(input:not([type='checkbox']), textarea, select) {
-    font: inherit;
-    color: inherit;
-    background: white;
-    padding: 9px;
-    border: 1px solid #79889e;
-    border-radius: 8px;
+    box-sizing: border-box;
     min-width: 0;
+    min-height: var(--dreadnought-size-control-min-height);
+    font: var(--dreadnought-font-size-field)/var(--dreadnought-line-height-body-2)
+      var(--dreadnought-font-family-ui);
+    letter-spacing: inherit;
+    color: var(--dreadnought-input-text);
+    background: var(--dreadnought-color-surface-wash);
+    padding: var(--dreadnought-spacing-x2) var(--dreadnought-spacing-x3);
+    border: var(--dreadnought-border-width-outline) solid var(--dreadnought-color-border-faint);
+    border-radius: var(--dreadnought-input-radius);
+  }
+  .panel option {
+    background: var(--dreadnought-card-bg);
+    color: var(--dreadnought-card-text);
+  }
+  .panel input[type='checkbox'] {
+    width: var(--dreadnought-checkbox-size);
+    height: var(--dreadnought-checkbox-size);
+    margin: 0;
+    accent-color: var(--dreadnought-checkbox-checked-bg);
   }
   .panel select:disabled {
-    background: #edf0f5;
-    color: #526279;
+    opacity: var(--dreadnought-opacity-disabled);
   }
-  .panel :focus-visible {
-    outline: 3px solid #245acf;
-    outline-offset: -3px;
+  .panel :is(input, select, textarea):focus-visible {
+    outline: var(--dreadnought-border-width-outline) solid var(--dreadnought-input-border-focus);
+    outline-offset: -1px;
   }
   .panel [role='alert'] {
-    color: #a51a29;
+    color: var(--dreadnought-form-error-color);
   }
   .view output {
     display: block;

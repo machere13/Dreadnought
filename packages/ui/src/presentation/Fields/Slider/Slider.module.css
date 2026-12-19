@@ -45,6 +45,7 @@
     transform: translate(-50%, -50%);
     border-radius: var(--dreadnought-slider-radius);
     background: var(--dreadnought-slider-thumb-bg);
+    box-shadow: 0 0 0 var(--dreadnought-border-width-x2) var(--dreadnought-color-surface-canvas);
   }
   .root [data-slot='thumb']:focus-visible::after {
     outline: var(--dreadnought-slider-focus-width) solid var(--dreadnought-slider-focus);
@@ -57,8 +58,7 @@
     margin-bottom: var(--dreadnought-slider-mark-space);
   }
   .root [data-slot='mark'] {
-    transition: color var(--dreadnought-motion-duration-fast)
-      var(--dreadnought-motion-easing-state);
+    transition: color var(--dreadnought-motion-duration-fast) var(--dreadnought-motion-easing-state);
     position: absolute;
     top: calc(50% + var(--dreadnought-slider-mark-offset));
     left: var(--dreadnought-slider-mark-progress);
@@ -67,7 +67,8 @@
     border: 0;
     background: transparent;
     color: var(--dreadnought-slider-mark-color);
-    font: inherit;
+    font-family: var(--dreadnought-font-family-ui);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
     font-size: var(--dreadnought-slider-mark-font-size);
     white-space: nowrap;
     cursor: pointer;

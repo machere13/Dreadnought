@@ -1,6 +1,9 @@
 @layer dreadnought {
   .root {
     position: relative;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    letter-spacing: var(--dreadnought-font-tracking-ui);
     display: inline-flex;
     align-items: center;
     gap: var(--dreadnought-checkbox-gap);
@@ -75,5 +78,18 @@
     padding: 0;
     margin-block-end: var(--dreadnought-checkbox-gap);
     color: var(--dreadnought-checkbox-text);
+  }
+
+  .root:where(:hover):not([data-disabled], [data-invalid], [data-loading]):has(
+      input:not(:checked):not(:indeterminate)
+    )
+    [data-slot='indicator'] {
+    border-color: var(--dreadnought-checkbox-focus);
+    background: var(--dreadnought-color-surface-hover);
+  }
+  @media (pointer: coarse) {
+    .root {
+      min-height: var(--dreadnought-size-control-min-height);
+    }
   }
 }

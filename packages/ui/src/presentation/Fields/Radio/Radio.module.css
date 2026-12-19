@@ -1,6 +1,9 @@
 @layer dreadnought {
   .root {
     position: relative;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    letter-spacing: var(--dreadnought-font-tracking-ui);
     display: inline-flex;
     align-items: center;
     gap: var(--dreadnought-radio-gap);
@@ -74,5 +77,16 @@
     height: var(--dreadnought-radio-dot-size);
     border-radius: var(--dreadnought-border-radius-circle);
     background: currentColor;
+  }
+
+  .root:where(:hover):not([data-disabled], [data-invalid], [data-loading]):has(input:not(:checked))
+    [data-slot='indicator'] {
+    border-color: var(--dreadnought-radio-focus);
+    background: var(--dreadnought-color-surface-hover);
+  }
+  @media (pointer: coarse) {
+    .root {
+      min-height: var(--dreadnought-size-control-min-height);
+    }
   }
 }

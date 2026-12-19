@@ -4,7 +4,7 @@
     min-width: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--dreadnought-spacing-x4);
+    gap: var(--dreadnought-form-gap);
   }
   .root > [data-ui='data-grid'] > [data-slot='toolbar'] {
     display: flex;
@@ -15,5 +15,9 @@
   .root > [data-ui='data-grid'] > [data-slot='toolbar'] > :first-child {
     flex: 1 1 18rem;
     min-width: 0;
+  }
+
+  .root > [data-ui='data-grid'] > [data-slot='toolbar'] > [data-ui='button'] {
+    min-block-size: var(--dreadnought-size-control-min-height);
   }
 }

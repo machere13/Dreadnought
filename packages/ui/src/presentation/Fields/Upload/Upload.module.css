@@ -1,5 +1,8 @@
 @layer dreadnought {
   .upload {
+    font: var(--dreadnought-font-size-body-2)/var(--dreadnought-line-height-body-2)
+      var(--dreadnought-font-family-ui);
+    letter-spacing: var(--dreadnought-font-tracking-ui);
     display: grid;
     gap: var(--dreadnought-upload-gap);
     min-width: 0;
@@ -30,7 +33,7 @@
   }
 
   .upload[data-disabled] [data-slot='dropzone'] {
-    opacity: 0.6;
+    opacity: var(--dreadnought-opacity-disabled);
   }
 
   .upload [data-slot='list'] {
@@ -47,7 +50,8 @@
     flex-wrap: wrap;
     gap: var(--dreadnought-upload-gap);
     padding: var(--dreadnought-upload-gap);
-    border: 1px solid var(--dreadnought-upload-border);
+    background: var(--dreadnought-color-surface-wash);
+    border: var(--dreadnought-border-width-outline) solid var(--dreadnought-color-border-faint);
     border-radius: var(--dreadnought-upload-radius);
   }
 
@@ -60,6 +64,7 @@
   }
 
   .upload [data-slot='status'] {
+    font-size: var(--dreadnought-font-size-caption-2);
     color: var(--dreadnought-upload-muted-color);
   }
   .upload [data-state='error'] [data-slot='status'],

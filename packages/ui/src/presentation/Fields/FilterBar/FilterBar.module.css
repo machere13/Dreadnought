@@ -6,7 +6,7 @@
   .root > [data-slot='active'] {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--dreadnought-spacing-x2);
+    gap: var(--dreadnought-spacing-x3);
     align-items: center;
   }
   .root > [data-slot='active'] {
@@ -25,6 +25,9 @@
   }
   .root > [data-slot='active'] > div {
     max-width: 100%;
+    overflow-wrap: anywhere;
+    font: var(--dreadnought-font-size-caption-2)/var(--dreadnought-line-height-caption-2)
+      var(--dreadnought-font-family-ui);
   }
   .root > div > button,
   .root > [data-slot='active'] button {
