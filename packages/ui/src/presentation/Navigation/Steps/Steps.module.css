@@ -54,7 +54,7 @@
     cursor: pointer;
   }
 
-  .root button[data-slot='step']:hover {
+  .root button[data-slot='step']:hover:not(:disabled) {
     background: var(--dreadnought-color-surface-pressed);
   }
 
@@ -81,13 +81,16 @@
   .root [data-slot='content'] {
     display: grid;
     gap: var(--dreadnought-spacing-x1);
-    padding-block-start: 0.2rem;
+    min-inline-size: 0;
+    min-block-size: var(--dreadnought-steps-number-size);
+    align-content: center;
     overflow-wrap: anywhere;
   }
 
   .root [data-slot='complete-indicator'] {
     display: inline-flex;
     vertical-align: middle;
+    color: var(--dreadnought-color-phase-done);
     margin-inline-start: var(--dreadnought-spacing-x2);
   }
   .root [data-slot='title'] {
@@ -101,14 +104,12 @@
 
   .root[data-orientation='vertical'] > [data-slot='item'] {
     border-block-start: 0;
-    border-inline-start: 2px solid var(--dreadnought-steps-track);
   }
 
   @container (max-width: 32rem) {
     .root[data-orientation='horizontal'] > [data-slot='item'] {
       flex-basis: 100%;
       border-block-start: 0;
-      border-inline-start: 2px solid var(--dreadnought-steps-track);
     }
   }
 
@@ -121,8 +122,5 @@
 
   .root [data-slot='description'] {
     font-size: var(--dreadnought-font-size-body-3);
-  }
-  .root [data-slot='complete-indicator'] {
-    color: var(--dreadnought-color-phase-done);
   }
 }

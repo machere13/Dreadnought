@@ -16,7 +16,7 @@
 
   .item {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     min-width: 0;
     max-width: 100%;
     overflow-wrap: anywhere;
@@ -26,6 +26,11 @@
     content: var(--dreadnought-breadcrumb-separator-content);
     margin-inline-end: var(--dreadnought-breadcrumb-gap);
     color: var(--dreadnought-breadcrumb-separator-fg);
+  }
+
+  .link,
+  .current {
+    min-width: 0;
   }
 
   .link {
