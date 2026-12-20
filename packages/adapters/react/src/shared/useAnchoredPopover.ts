@@ -62,26 +62,37 @@ export function useAnchoredPopoverInternal(
         : 0;
       const gap = (parseFloat(computed?.rowGap ?? '') || 0) + arrowSize / 2;
       const arrowPadding = (parseFloat(computed?.borderTopLeftRadius ?? '') || 0) + arrowSize / 2;
+      const needsVerticalPlacement =
+        tooltip.autoAdjustOverflow &&
+        /^(left|right)/.test(tooltip.placement) &&
+        box.width + gap > Math.max(rect.left, viewport.clientWidth - rect.right) &&
+        box.height + gap <= Math.max(rect.top, viewport.clientHeight - rect.bottom);
       const result = getTooltipPosition({
         anchor: rect,
         popup: box,
         viewport: { width: viewport.clientWidth, height: viewport.clientHeight },
         ...tooltip,
+        placement: needsVerticalPlacement ? 'bottom' : tooltip.placement,
         gap,
         arrowPadding,
       });
-      const clamp = (matchAnchorWidth || !tooltip.arrow) && tooltip.autoAdjustOverflow;
+      const clamp = tooltip.autoAdjustOverflow;
       const left = clamp
         ? Math.max(0, Math.min(result.left, viewport.clientWidth - box.width))
         : result.left;
       const top = clamp
         ? Math.max(0, Math.min(result.top, viewport.clientHeight - box.height))
         : result.top;
+      const vertical = /^(top|bottom)/.test(result.placement);
+      const shift = vertical ? left - result.left : top - result.top;
+      const size = vertical ? box.width : box.height;
+      const padding = Math.min(arrowPadding, size / 2);
+      const arrow = Math.max(padding, Math.min(size - padding, result.arrow - shift));
       node.style.left = `${left}px`;
       node.style.top = `${top}px`;
       node.style.setProperty(
         tooltip.arrowPositionProperty ?? '--dreadnought-tooltip-arrow-position',
-        `${result.arrow}px`,
+        `${arrow}px`,
       );
       node.dataset.placement = result.placement;
       return;

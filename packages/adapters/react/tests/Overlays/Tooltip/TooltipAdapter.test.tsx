@@ -26,6 +26,32 @@ it('repositions after viewport resize and keeps positioning options out of nativ
   expect(popup.hasAttribute('arrow')).toBe(false);
   expect(popup.hasAttribute('autoAdjustOverflow')).toBe(false);
 });
+it.each([true, false])('keeps the arrow on its target with autoAdjustOverflow=%s', (adjust) => {
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320);
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(640);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
+    return this.tagName === 'BUTTON' ? new DOMRect(12, 180, 90, 36) : new DOMRect(0, 0, 220, 48);
+  });
+  example({ defaultOpen: true, placement: 'topRight', autoAdjustOverflow: adjust });
+  const popup = screen.getByRole('tooltip');
+  expect(popup.style.left).toBe(adjust ? '0px' : '-118px');
+  expect(popup.style.getPropertyValue('--dreadnought-tooltip-arrow-position')).toBe(
+    adjust ? '102px' : '220px',
+  );
+});
+
+it('uses free vertical space when neither side fits the tooltip', () => {
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(320);
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(640);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
+    return this.tagName === 'BUTTON' ? new DOMRect(100, 180, 90, 36) : new DOMRect(0, 0, 220, 48);
+  });
+  example({ defaultOpen: true, placement: 'right' });
+  const popup = screen.getByRole('tooltip');
+  expect(popup.dataset.placement).toBe('bottom');
+  expect(popup.style.top).toBe('216px');
+});
+
 it('shows a decorative arrow by default and hides it when disabled', () => {
   const { rerender } = example({ defaultOpen: true, placement: 'right' });
   expect(screen.getByRole('tooltip').getAttribute('data-placement')).toBe('right');
