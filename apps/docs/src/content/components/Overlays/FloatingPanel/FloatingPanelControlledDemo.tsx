@@ -7,6 +7,8 @@ const labels = ['Снизу справа', 'Снизу слева', 'Сверх�
 export function FloatingPanelControlledDemo() {
   const [open, setOpen] = useState(false);
   const [placement, setPlacement] = useState<(typeof placements)[number]>('top-left');
+  const side = placement.startsWith('bottom') ? 'bottom' : 'top';
+  const offset = side === 'bottom' ? 160 : 80;
   return (
     <div style={{ display: 'grid', gap: 16, justifyItems: 'start' }}>
       <FormField label="Положение панели">
@@ -35,7 +37,10 @@ export function FloatingPanelControlledDemo() {
         open={open}
         onOpenChange={setOpen}
         placement={placement}
-        rootStyle={placement.startsWith('bottom') ? { bottom: 160 } : { top: 80 }}
+        rootStyle={{
+          [side]: offset,
+          maxHeight: `calc(100dvh - ${offset}px - var(--dreadnought-floating-panel-offset))`,
+        }}
         content={
           <p>Панель не блокирует страницу. Измените её положение или закройте кнопкой в примере.</p>
         }
