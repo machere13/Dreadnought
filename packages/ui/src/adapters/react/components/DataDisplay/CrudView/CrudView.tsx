@@ -1,10 +1,10 @@
-import { Children, cloneElement, isValidElement, type ReactNode } from 'react';
+import { useId, useState, Children, cloneElement, isValidElement, type ReactNode } from 'react';
 import { CrudViewAdapter, type CrudViewAdapterProps } from '@dreadnought/react/unstyled';
 import { Dropdown } from '../../Navigation/Dropdown/Dropdown.tsx';
 import { Icon } from '../Icon/Icon.tsx';
 import { Card } from '../../Surfaces/Card/Card.tsx';
 import { Button, type ButtonProps } from '../../Controls/Button/Button.tsx';
-import { Input } from '../../Fields/Input/Input.tsx';
+import { Input, type InputProps } from '../../Fields/Input/Input.tsx';
 import { Form, FormField } from '../../Fields/Form/index.ts';
 import { Modal } from '../../Overlays/Modal/Modal.tsx';
 import { DataGrid } from '../DataGrid/index.ts';
@@ -23,6 +23,36 @@ function secondaryActions(actions: ReactNode) {
 function prepareEditor(editor: HTMLDivElement | null) {
   const field = editor?.querySelector<HTMLInputElement>('input:enabled:not([type="hidden"])');
   if (field) field.autofocus = true;
+}
+
+function EditorInput(props: InputProps) {
+  const id = useId();
+  const [message, setMessage] = useState('');
+  return (
+    <>
+      <Input
+        {...props}
+        invalid={!!message || props.invalid}
+        aria-describedby={[props['aria-describedby'], message && id].filter(Boolean).join(' ') || undefined}
+        onInvalid={(event) => {
+          props.onInvalid?.(event);
+          if (event.defaultPrevented) return;
+          event.preventDefault();
+          const field = event.currentTarget;
+          setMessage(field.validationMessage);
+          const firstInvalid = Array.from(field.form?.elements ?? []).find(
+            (control) => control instanceof HTMLInputElement && control.willValidate && !control.validity.valid,
+          );
+          if (firstInvalid === field) field.focus();
+        }}
+        onChange={(event) => {
+          if (message) setMessage(event.currentTarget.validationMessage);
+          props.onChange?.(event);
+        }}
+      />
+      {message && <span id={id} role="alert">{message}</span>}
+    </>
+  );
 }
 
 function RowButton(props: ButtonProps) {
@@ -64,13 +94,14 @@ export function CrudView<T extends object>({
     <Card className={className} size="compact">
       <CrudViewAdapter<T>
         {...props}
+        grid={compact && !renderGrid ? { scroll: { x: '100%' }, ...props.grid } : props.grid}
         actions={actions && ((model) => secondaryActions(actions(model)))}
         controls={{
           Button,
           DeleteAction: controls?.Button || controls?.RowButton ? undefined : DeleteMenu,
           RowButton: controls?.Button ?? RowButton,
           CancelButton: controls?.Button ?? CancelButton,
-          Input,
+          Input: EditorInput,
           Form,
           Field: FormField,
           ...controls,

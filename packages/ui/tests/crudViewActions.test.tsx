@@ -28,13 +28,20 @@ it('marks the first editor input for native dialog focus before opening', () => 
     render(
       <CrudView<{ name: string; email: string }>
         title="Users"
-        fields={[{ key: 'name', label: 'Name' }, { key: 'email', label: 'Email' }]}
+        fields={[{ key: 'name', label: 'Name', required: true }, { key: 'email', label: 'Email' }]}
         rowKey={(row) => row.name}
         onSave={({ name = '', email = '' }) => ({ name, email })}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Добавить' }));
-    expect(target).toBe(screen.getByLabelText('Name'));
+    const input = screen.getByRole('textbox', { name: 'Name' }) as HTMLInputElement;
+    expect(target).toBe(input);
+    expect(fireEvent.invalid(input)).toBe(false);
+    const error = screen.getByRole('alert');
+    expect(input.getAttribute('aria-describedby')).toBe(error.id);
+    expect(error.textContent).toBe(input.validationMessage);
+    fireEvent.change(input, { target: { value: 'Анна' } });
+    expect(screen.queryByRole('alert')).toBeNull();
   } finally {
     cleanup();
     for (const method of ['showModal', 'close'] as const) {

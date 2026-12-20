@@ -102,9 +102,6 @@
       > [data-slot='toolbar']
       > [data-variant='ghosted'] {
       --dreadnought-button-padding-x: var(--dreadnought-spacing-x2);
-      text-decoration: underline;
-      text-underline-offset: 0.2em;
-      text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
     }
     .root
       [data-ui='data-grid']
@@ -120,5 +117,35 @@
   }
   .editor input {
     width: 100%;
+  }
+  .root [data-ui='crud-view'] > [role='alert'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--dreadnought-spacing-x3);
+    flex-wrap: wrap;
+  }
+  .root [data-ui='crud-view'] > [role='alert'],
+  .editor [role='alert'] {
+    color: var(--dreadnought-form-error-color);
+    overflow-wrap: anywhere;
+  }
+  .editor [data-ui='form-field'] > [role='alert'] {
+    font-size: var(--dreadnought-font-size-caption-2);
+  }
+  .editor form > p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  @container (max-width: 32rem) {
+    .narrow [data-ui='data-grid'] tbody td:not(:has([data-slot='commands'])) {
+      overflow-wrap: anywhere;
+    }
+    .narrow [data-ui='data-grid'] [data-slot='commands'] {
+      gap: var(--dreadnought-spacing-x1);
+    }
+    .narrow [data-ui='data-grid'] [data-slot='commands'] > [data-ui='button'] {
+      padding-inline: var(--dreadnought-spacing-x1);
+    }
   }
 }
