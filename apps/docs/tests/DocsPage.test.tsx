@@ -325,7 +325,7 @@ describe('documentation pages', () => {
     const example = within(screen.getByRole('region', { name: 'Действия и вложенное меню' }));
     const menu = within(example.getByRole('menu', { name: 'Действия примера' }));
     fireEvent.click(menu.getByRole('menuitem', { name: 'Копировать' }));
-    expect(example.getByRole('status').textContent).toBe('Действие: copy');
+    expect(example.getByRole('status').textContent).toBe('Действие: Копировать');
     expect(menu.getByRole('menuitem', { name: 'Удалить' }).hasAttribute('disabled')).toBe(true);
   });
 

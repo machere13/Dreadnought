@@ -16,7 +16,7 @@ afterEach(() => {
 
 it.each([
   ['Tabs', tabsDoc, 4],
-  ['Menu', menuDoc, 3],
+  ['Menu', menuDoc, 4],
 ] as const)('pairs all %s scenarios with their complete portable source', (_name, doc, count) => {
   expect(doc.examples).toHaveLength(count);
   for (const example of doc.examples!) {
@@ -117,7 +117,7 @@ it('reports only leaf actions and leaves disabled actions unavailable', async ()
   await user.click(screen.getByRole('menuitem', { name: 'Экспорт', exact: true }));
   expect(screen.getByRole('status').textContent).toBe('Выберите действие');
   await user.click(screen.getByRole('menuitem', { name: 'PDF', exact: true }));
-  expect(screen.getByRole('status').textContent).toBe('Действие: pdf');
+  expect(screen.getByRole('status').textContent).toBe('Действие: PDF');
   expect(screen.getByRole('menuitem', { name: 'Удалить' })).toHaveProperty('disabled', true);
 });
 
@@ -127,7 +127,7 @@ it('skips group labels and separators while selecting grouped actions', async ()
   expect(screen.getByRole('separator')).toBeTruthy();
   screen.getByRole('menuitemradio', { name: 'Переименовать' }).focus();
   await user.keyboard('{ArrowDown}{Enter}');
-  expect(screen.getByRole('status').textContent).toBe('Действие: preferences');
+  expect(screen.getByRole('status').textContent).toBe('Действие: Параметры');
   expect(screen.getByRole('menuitemradio', { name: 'Права доступа' })).toHaveProperty(
     'disabled',
     true,

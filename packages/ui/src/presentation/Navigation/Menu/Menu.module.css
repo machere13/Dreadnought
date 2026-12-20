@@ -26,6 +26,7 @@
     padding-inline-start: var(--dreadnought-menu-indent);
   }
   .groupLabel {
+    overflow-wrap: anywhere;
     display: block;
     padding: var(--dreadnought-menu-item-padding-y) var(--dreadnought-menu-item-padding-x);
     color: var(--dreadnought-menu-group-fg);
@@ -43,6 +44,10 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .submenu [data-slot='menu-label'] {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .indicator > * {
     transition: transform var(--dreadnought-motion-duration-state)
@@ -89,8 +94,7 @@
     background: var(--dreadnought-menu-item-bg-selected);
   }
   .item[aria-current='page'] {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-weight: var(--dreadnought-font-weight-label-1);
   }
   .item:focus-visible {
     outline: var(--dreadnought-menu-focus-width) solid var(--dreadnought-menu-focus-ring);

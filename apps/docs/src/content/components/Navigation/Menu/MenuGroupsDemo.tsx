@@ -23,6 +23,13 @@ const items = [
   },
 ] as const;
 
+const labels = new Map<string, string>();
+for (const group of items) {
+  if (group.type === 'group') {
+    for (const item of group.children) labels.set(item.value, item.label);
+  }
+}
+
 export function MenuGroupsDemo() {
   const [action, setAction] = useState('');
   return (
@@ -33,7 +40,7 @@ export function MenuGroupsDemo() {
         selectedValue={action}
         onAction={setAction}
       />
-      <p role="status">{action ? `Действие: ${action}` : 'Выберите действие'}</p>
+      <p role="status">{action ? `Действие: ${labels.get(action)}` : 'Выберите действие'}</p>
     </div>
   );
 }
