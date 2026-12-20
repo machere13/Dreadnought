@@ -2,6 +2,8 @@
   .root:where([data-ui='modal']) {
     width: var(--dreadnought-command-palette-width, 38rem);
     padding: var(--dreadnought-modal-padding);
+    margin-block-start: min(15dvh, 10rem);
+    max-height: calc(85dvh - var(--dreadnought-modal-gutter));
   }
 
   .root [data-slot='palette'] {
