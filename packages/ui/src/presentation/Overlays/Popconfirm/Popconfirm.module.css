@@ -1,6 +1,8 @@
 @layer dreadnought {
   .panel [data-ui='popconfirm'] {
     display: grid;
+    width: 16rem;
+    max-width: 100%;
     gap: var(--dreadnought-spacing-cell);
     font: var(--dreadnought-font-size-body-2)/var(--dreadnought-line-height-body-2)
       var(--dreadnought-font-family-ui);

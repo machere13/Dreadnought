@@ -1,6 +1,7 @@
 @layer dreadnought {
   .root {
     box-sizing: border-box;
+    width: max-content;
     max-width: min(var(--dreadnought-popover-max-width), 100vw);
     padding: var(--dreadnought-popover-padding-block) var(--dreadnought-popover-padding-inline);
     border: var(--dreadnought-popover-border-width) solid var(--dreadnought-popover-border);
