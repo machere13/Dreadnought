@@ -5,7 +5,16 @@
     align-items: center;
     gap: var(--dreadnought-spacing-x2);
     font-size: var(--dreadnought-font-size-label-2);
+    font-variant-numeric: tabular-nums;
+    justify-content: space-between;
+    max-width: 100%;
     min-height: var(--dreadnought-size-control-min-height);
+  }
+  .selection > [role='status'] {
+    font-weight: var(--dreadnought-font-weight-label-1);
+  }
+  .root {
+    container-type: inline-size;
   }
   .root,
   .root > [data-ui='data-grid'] {
@@ -27,5 +36,13 @@
 
   .root > [data-ui='data-grid'] > [data-slot='toolbar'] > [data-ui='button'] {
     min-block-size: var(--dreadnought-size-control-min-height);
+  }
+  @container (max-width: 34rem) {
+    .root > [data-ui='data-grid'] > [data-slot='toolbar']:has(> .selection) {
+      row-gap: var(--dreadnought-spacing-x1);
+    }
+    .selection {
+      flex-basis: 100%;
+    }
   }
 }

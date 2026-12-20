@@ -9,6 +9,17 @@ const dataSource = [
   { id: 3, name: 'Марк', city: 'Казань' },
 ];
 const columns = [{ key: 'name', title: 'Имя', dataIndex: 'name' as const }];
+it('distinguishes no matches from an empty source and honors custom messages', () => {
+  const props = { rowKey: 'id' as const, dataSource, columns, searchBy: ['name'] as const };
+  const view = render(<DataGridAdapter {...props} />);
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
+  expect(screen.getByText('По этим фильтрам ничего не найдено')).toBeTruthy();
+  view.rerender(<DataGridAdapter {...props} locale={{ emptyText: 'Нет совпадений' }} />);
+  expect(screen.getByText('Нет совпадений')).toBeTruthy();
+  view.rerender(<DataGridAdapter {...props} dataSource={[]} />);
+  expect(screen.getByText('Нет данных')).toBeTruthy();
+});
+
 it('returns to page one when the query changes and keeps the selected key', () => {
   const change = vi.fn();
   render(

@@ -23,7 +23,15 @@ export function DataGridAdapter<T extends object>({
   ...table
 }: DataGridAdapterProps<T>) {
   const model = useDataGrid({ ...table, searchBy, filters, filterBar });
-  const props = { ...table, dataSource: model.rows, pagination: model.pagination };
+  const noMatches = table.processing !== 'manual' && table.dataSource.length > 0 && !model.rows.length;
+  const props = {
+    ...table,
+    dataSource: model.rows,
+    pagination: model.pagination,
+    locale: noMatches && table.locale?.emptyText == null
+      ? { ...table.locale, emptyText: 'По этим фильтрам ничего не найдено' }
+      : table.locale,
+  };
   return (
     <div data-ui="data-grid">
       <div data-slot="toolbar">

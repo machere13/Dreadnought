@@ -14,7 +14,7 @@ export function DataGridBasicDemo() {
       filterBar={{ placeholder: 'Имя или город' }}
       rowSelection={{}}
       pagination={{ pageSize: 2 }}
-      scroll={{ x: 360 }}
+      scroll={{ x: '100%' }}
       columns={[
         {
           key: 'name',
