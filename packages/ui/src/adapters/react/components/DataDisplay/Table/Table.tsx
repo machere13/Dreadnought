@@ -55,8 +55,16 @@ function TableRoot<RecordType extends object>({
   };
   if ('columns' in props && 'dataSource' in props) {
     const filterSlots: TableFilterSlots = {
-      renderSearch: (inputProps) => <Input {...inputProps} />,
-      renderButton: (buttonProps) => <Button {...buttonProps} size="compact" variant="secondary" />,
+      checkbox: Checkbox,
+      radio: Radio,
+      renderSearch: (inputProps) => <Input placeholder="Поиск" {...inputProps} allowClear clearLabel="Очистить поиск" />,
+      renderButton: (buttonProps) => (
+        <Button
+          {...buttonProps}
+          size="compact"
+          variant={buttonProps['data-action'] === 'apply' ? 'primary' : 'secondary'}
+        />
+      ),
       icon: <Icon name="filter" />,
       ...props.slotProps?.filter,
     };

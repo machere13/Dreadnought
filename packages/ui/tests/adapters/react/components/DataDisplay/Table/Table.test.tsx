@@ -75,6 +75,8 @@ describe('Table', () => {
     const trigger = screen.getByRole('button', { name: 'Фильтр Name' });
     expect(trigger.querySelector('[data-ui="icon"] svg[data-icon="filter"]')).toBeTruthy();
     fireEvent.click(trigger);
+    expect(screen.getByRole('checkbox').closest('[data-ui="checkbox"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Применить' }).getAttribute('data-variant')).toBe('primary');
     expect(screen.getByRole('searchbox').closest('[data-ui="input"]')?.className).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Применить' }).getAttribute('data-ui')).toBe(
       'button',

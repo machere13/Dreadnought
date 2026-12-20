@@ -90,12 +90,20 @@ export function TableFilterMenu<RecordType extends object>({
     value: search,
     onChange: (event: ChangeEvent<HTMLInputElement>) => setSearch(event.target.value),
   };
+  const single = column.filterMultiple === false;
+  const Option = single ? slots?.radio : slots?.checkbox;
   const resetProps = {
+    'data-action': 'reset' as const,
     type: 'button' as const,
     onClick: () => clearFilters(),
     children: 'Сбросить',
   };
-  const applyProps = { type: 'button' as const, onClick: () => confirm(), children: 'Применить' };
+  const applyProps = {
+    'data-action': 'apply' as const,
+    type: 'button' as const,
+    onClick: () => confirm(),
+    children: 'Применить',
+  };
 
   return (
     <span
@@ -167,26 +175,31 @@ export function TableFilterMenu<RecordType extends object>({
                 ) : (
                   <input {...searchProps} data-slot="filter-search" />
                 ))}
-              {options.map((filter) => (
-                <label key={filter.value} data-slot="filter-option">
-                  <input
-                    type={column.filterMultiple === false ? 'radio' : 'checkbox'}
-                    name={id}
-                    checked={draft.includes(filter.value)}
-                    onChange={() =>
-                      setSelectedKeys(
-                        column.filterMultiple === false
-                          ? [filter.value]
-                          : getSelectionValue(pendingDraft.current, {
-                              type: 'toggle',
-                              value: filter.value,
-                            }),
-                      )
-                    }
-                  />
-                  {filter.text}
-                </label>
-              ))}
+              {options.map((filter) => {
+                const control = {
+                  name: id,
+                  checked: draft.includes(filter.value),
+                  onChange: () =>
+                    setSelectedKeys(
+                      single
+                        ? [filter.value]
+                        : getSelectionValue(pendingDraft.current, {
+                            type: 'toggle',
+                            value: filter.value,
+                          }),
+                    ),
+                };
+                return Option ? (
+                  <span key={filter.value} data-slot="filter-option">
+                    <Option {...control}>{filter.text}</Option>
+                  </span>
+                ) : (
+                  <label key={filter.value} data-slot="filter-option">
+                    <input type={single ? 'radio' : 'checkbox'} {...control} />
+                    {filter.text}
+                  </label>
+                );
+              })}
               {options.length === 0 && <span role="status">Ничего не найдено</span>}
               <span data-slot="filter-actions">
                 {slots?.renderButton ? slots.renderButton(resetProps) : <button {...resetProps} />}

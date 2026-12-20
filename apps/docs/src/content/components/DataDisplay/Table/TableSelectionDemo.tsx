@@ -18,8 +18,8 @@ export function TableSelectionDemo() {
         scroll={{ x: 600 }}
         dataSource={people}
         columns={[
-          { key: 'name', title: 'Участник', dataIndex: 'name', fixed: 'left', width: 200 },
-          { key: 'city', title: 'Город', dataIndex: 'city', width: 400 },
+          { key: 'name', title: 'Участник', dataIndex: 'name', fixed: 'left', width: 120 },
+          { key: 'city', title: 'Город', dataIndex: 'city', width: 480 },
         ]}
         rowSelection={{ selectedRowKeys: selected, onChange: setSelected }}
       />

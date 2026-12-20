@@ -21,10 +21,14 @@ export type TableFilterDropdownProps = {
   close: () => void;
 };
 export type TableFilterSlots = {
+  checkbox?: ComponentType<CheckboxAdapterProps>;
+  radio?: ComponentType<RadioAdapterProps>;
   renderSearch?: (
     props: Omit<ComponentPropsWithRef<'input'>, 'type'> & { type: 'search' },
   ) => ReactNode;
-  renderButton?: (props: ComponentPropsWithRef<'button'>) => ReactNode;
+  renderButton?: (
+    props: ComponentPropsWithRef<'button'> & { 'data-action'?: 'apply' | 'reset' },
+  ) => ReactNode;
   icon?: ReactNode;
 };
 

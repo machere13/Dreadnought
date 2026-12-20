@@ -152,6 +152,8 @@
     border-radius: var(--dreadnought-border-radius-x1);
     background: var(--dreadnought-table-control-bg);
     color: var(--dreadnought-table-control-text);
+    font-weight: 400;
+    text-align: start;
   }
   .root [data-slot='filter-option'],
   .root [data-slot='filter-actions'] {
@@ -159,7 +161,23 @@
     align-items: center;
     gap: var(--dreadnought-table-control-gap);
   }
+  .root [data-slot='filter-option'] > label {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--dreadnought-size-control-compact-min-height);
+    padding-inline: var(--dreadnought-spacing-x1);
+    border-radius: var(--dreadnought-border-radius-compact);
+  }
+  .root [data-slot='filter-option'] > label:hover {
+    background: var(--dreadnought-color-popup-hover);
+  }
+  .root [data-slot='filter-actions'] {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-block-start: var(--dreadnought-spacing-x2);
+  }
   .root [data-slot='selection-cell'] {
+    min-width: var(--dreadnought-table-selection-width);
     width: var(--dreadnought-table-selection-width);
     text-align: center;
     border-block-end: var(--dreadnought-table-border-width) solid var(--dreadnought-table-border);
@@ -207,7 +225,15 @@
     padding: 0;
     color: var(--dreadnought-table-header-text);
   }
+  [data-slot='table-container']:has(> [data-slot='loading']) .root[aria-busy='true'] [data-slot='empty-content'] {
+    visibility: hidden;
+  }
   .root [data-slot='empty-content'] {
+    min-height: 5rem;
+    display: grid;
+    place-content: center;
+    font-weight: 400;
+    color: var(--dreadnought-table-secondary-text);
     box-sizing: border-box;
     padding: var(--dreadnought-table-cell-padding-block)
       var(--dreadnought-table-cell-padding-inline);
@@ -248,12 +274,15 @@
     }
   }
 
+  [data-slot='scroll-container']:has(> .root [data-slot='empty']) {
+    container-type: inline-size;
+  }
   [data-slot='scroll-container'] > .root [data-slot='empty-content'] {
     position: sticky;
     inset-inline-start: 0;
-    width: max-content;
-    max-width: 100%;
-    text-align: start;
+    width: 100%;
+    max-width: 100cqi;
+    text-align: center;
   }
   .root [data-fixed] {
     position: sticky;

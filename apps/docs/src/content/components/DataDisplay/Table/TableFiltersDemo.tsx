@@ -53,6 +53,7 @@ export function TableFiltersDemo() {
       <Table
         aria-label="Расширенные фильтры"
         bordered
+        size="small"
         columns={columns}
         dataSource={people}
         pagination={false}
