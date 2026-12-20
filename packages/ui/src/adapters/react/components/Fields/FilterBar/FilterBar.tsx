@@ -1,4 +1,5 @@
 import { FilterBarAdapter, type FilterBarAdapterProps } from '@dreadnought/react/unstyled';
+import { Icon } from '../../DataDisplay/Icon/Icon.tsx';
 import { Button } from '../../Controls/Button/Button.tsx';
 import { Input } from '../Input/Input.tsx';
 import { Select } from '../Select/Select.tsx';
@@ -27,7 +28,7 @@ export function FilterBar({
                 <span className={styles.queryLabel}>
                   {control.placeholder || control['aria-label']}
                 </span>
-              ) : null
+              ) : <Icon name="search" />
             }
             allowClear
             clearLabel="Очистить поиск"
@@ -41,7 +42,10 @@ export function FilterBar({
           action === 'reset' ? (
             <Button {...control} variant="outlined" />
           ) : (
-            <Button {...control} size="compact" variant="secondary" />
+            <Button {...control} size="compact" variant="secondary">
+              {typeof control.children === 'string' ? control.children.replace(/ ×$/, '') : control.children}
+              <Icon name="close" />
+            </Button>
           ))
       }
     />

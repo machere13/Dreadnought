@@ -37,10 +37,11 @@ export function FilterBarTableDemo() {
       <Table
         aria-label="Заказы"
         bordered
+        size="small"
         rowKey="id"
         dataSource={rows}
         pagination={false}
-        scroll={{ x: 440 }}
+        scroll={{ x: '100%' }}
         locale={{ emptyText: 'Заказов не найдено' }}
         columns={[
           { key: 'id', title: '№', dataIndex: 'id' },
