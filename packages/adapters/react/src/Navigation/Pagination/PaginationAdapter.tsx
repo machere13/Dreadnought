@@ -75,6 +75,7 @@ export function PaginationAdapter({
               className={slotClassNames?.button}
               disabled={state.disabled}
               aria-label={`Страница ${item}`}
+              data-page-count={item === state.current ? state.pageCount : undefined}
               aria-current={item === state.current ? 'page' : undefined}
               onClick={() => state.changePage(item)}
             >

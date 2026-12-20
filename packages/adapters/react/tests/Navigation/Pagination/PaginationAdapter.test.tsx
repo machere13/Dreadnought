@@ -18,6 +18,7 @@ it('uses named native buttons and keyboard interaction without submitting a form
   expect(screen.getByRole('navigation', { name: 'Пагинация' })).toBeTruthy();
   const first = screen.getByRole('button', { name: 'Страница 1' });
   expect(first.getAttribute('aria-current')).toBe('page');
+  expect(first.getAttribute('data-page-count')).toBe('10');
   expect((first as HTMLButtonElement).disabled).toBe(false);
   fireEvent.click(first);
   expect(changed).not.toHaveBeenCalled();

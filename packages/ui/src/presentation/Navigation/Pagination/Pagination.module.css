@@ -27,7 +27,7 @@
     background: var(--dreadnought-pagination-selected-bg);
     color: var(--dreadnought-pagination-selected-fg);
   }
-  .button[aria-current='page']:hover {
+  .button[aria-current='page']:hover:not(:disabled) {
     background: var(--dreadnought-pagination-selected-hover-bg);
   }
   .button:focus-visible {
@@ -37,6 +37,9 @@
   .button:disabled {
     color: var(--dreadnought-pagination-disabled-fg);
     cursor: not-allowed;
+  }
+  .button[aria-current='page']:disabled {
+    background: var(--dreadnought-color-surface-pressed);
   }
   .summary {
     font-variant-numeric: tabular-nums;
@@ -56,6 +59,10 @@
   @media (max-width: 40rem) {
     .root:has([aria-current='page']) > :is(.ellipsis, .button:not(:first-of-type, :last-of-type, [aria-current])) {
       display: none;
+    }
+    .button[aria-current='page']::after {
+      content: ' / ' attr(data-page-count);
+      white-space: pre;
     }
     .root > [data-slot='total'] {
       flex-basis: 100%;
