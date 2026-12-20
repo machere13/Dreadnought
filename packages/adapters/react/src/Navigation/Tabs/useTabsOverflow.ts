@@ -37,6 +37,8 @@ export function useTabsOverflow(listRef: RefObject<HTMLDivElement | null>) {
     const fits = vertical
       ? list.scrollHeight <= list.clientHeight
       : list.scrollWidth <= list.clientWidth;
+    let clippedStart = false;
+    let clippedEnd = false;
     const next = fits
       ? []
       : orderedTabs().filter(({ element }) => {
@@ -44,11 +46,14 @@ export function useTabsOverflow(listRef: RefObject<HTMLDivElement | null>) {
             return false;
           }
           const tab = element.getBoundingClientRect();
-          return (
-            Math.round(tab[start]) < Math.round(viewport[start]) ||
-            Math.round(tab[end]) > Math.round(viewport[end])
-          );
+          const before = Math.round(tab[start]) < Math.round(viewport[start]);
+          const after = Math.round(tab[end]) > Math.round(viewport[end]);
+          if (before && tab[end] > viewport[start]) clippedStart = true;
+          if (after && tab[start] < viewport[end]) clippedEnd = true;
+          return before || after;
         });
+    list.toggleAttribute('data-clipped-start', clippedStart);
+    list.toggleAttribute('data-clipped-end', clippedEnd);
     setHiddenTabs((previous) =>
       previous.length === next.length &&
       previous.every(

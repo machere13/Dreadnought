@@ -375,3 +375,15 @@ describe('Tabs overflow', () => {
     expect(screen.getByRole('tab', { name: 'A' }).getAttribute('aria-selected')).toBe('true');
   });
 });
+
+it('marks only partially visible edges as the tab list scrolls', () => {
+  width = 150;
+  render(<Sample />);
+  const list = screen.getByRole('tablist');
+  expect(list.hasAttribute('data-clipped-start')).toBe(false);
+  expect(list.hasAttribute('data-clipped-end')).toBe(true);
+  list.scrollLeft = 250;
+  fireEvent.scroll(list);
+  expect(list.hasAttribute('data-clipped-start')).toBe(true);
+  expect(list.hasAttribute('data-clipped-end')).toBe(false);
+});

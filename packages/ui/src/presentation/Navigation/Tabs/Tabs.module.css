@@ -38,6 +38,24 @@
     overscroll-behavior-inline: contain;
   }
 
+  .list[data-clipped-start] {
+    --tabs-fade-start: 2rem;
+  }
+
+  .list[data-clipped-end] {
+    --tabs-fade-end: 2rem;
+  }
+
+  .list:is([data-clipped-start], [data-clipped-end]) {
+    mask-image: linear-gradient(
+      var(--tabs-direction, to right),
+      transparent,
+      black var(--tabs-fade-start, 0px),
+      black calc(100% - var(--tabs-fade-end, 0px)),
+      transparent
+    );
+  }
+
   .list::-webkit-scrollbar {
     display: none;
   }
@@ -53,6 +71,7 @@
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
+    --tabs-direction: to bottom;
     overscroll-behavior-block: contain;
   }
 
