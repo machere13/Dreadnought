@@ -19,10 +19,15 @@ export function DrawerProfileDemo() {
         content={({ close }) => (
           <>
             <div data-slot="drawer-header">
-              <h2 style={{ margin: 0 }}>Профиль</h2>
-              <Button type="button" aria-label="Закрыть" variant="ghosted" onClick={close}>
-                <Icon name="close" />
-              </Button>
+              <h2>Профиль</h2>
+              <Button
+                type="button"
+                aria-label="Закрыть"
+                variant="ghosted"
+                size="compact"
+                icon={<Icon name="close" />}
+                onClick={close}
+              />
             </div>
             <Form
               data-slot="drawer-body"

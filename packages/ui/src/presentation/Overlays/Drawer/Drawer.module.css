@@ -35,6 +35,14 @@
   .root > [data-slot='drawer-header'] {
     justify-content: space-between;
   }
+  .root > [data-slot='drawer-header'] > h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--dreadnought-font-size-h6);
+    font-weight: var(--dreadnought-font-weight-h6);
+    line-height: var(--dreadnought-line-height-h6);
+  }
   .root > [data-slot='drawer-footer'] {
     justify-content: flex-end;
   }
