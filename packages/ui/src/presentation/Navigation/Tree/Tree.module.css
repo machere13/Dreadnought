@@ -69,11 +69,12 @@
     background: var(--dreadnought-tree-row-bg-selected);
     color: var(--dreadnought-tree-row-fg-selected);
   }
-  .item[aria-disabled='true'] > .content {
-    opacity: var(--dreadnought-tree-disabled-opacity);
-  }
   .item[aria-expanded] > .content {
     cursor: pointer;
+  }
+  .item[aria-disabled='true'] > .content {
+    opacity: var(--dreadnought-tree-disabled-opacity);
+    cursor: not-allowed;
   }
   .root:not([aria-disabled='true'])
     .item:not([aria-disabled='true']):not([aria-selected='true'])
@@ -117,7 +118,6 @@
     transform: rotate(90deg);
   }
   .item[aria-checked][aria-selected='true'] > .content {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    font-weight: var(--dreadnought-font-weight-label-1);
   }
 }

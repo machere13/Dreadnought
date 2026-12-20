@@ -35,7 +35,9 @@ export function TreeSelectionDemo() {
         aria-label="Разделы документации"
       />
       <p role="status">
-        Выбран раздел: {selected.map((key) => labels[key]).join(', ') || 'не выбран'}
+        {selected.length
+          ? `Выбран раздел: ${selected.map((key) => labels[key]).join(', ')}`
+          : 'Раздел не выбран'}
       </p>
     </div>
   );
