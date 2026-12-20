@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Table } from '@dreadnought/ui/react';
 
 const people = [
-  { key: 1, name: 'Анна', city: 'Москва' },
-  { key: 2, name: 'Марк', city: 'Казань' },
-  { key: 3, name: 'Нина', city: 'Москва' },
+  { key: 1, name: 'Анна', city: 'Москва', team: 'Платформа', role: 'Дизайнер' },
+  { key: 2, name: 'Марк', city: 'Казань', team: 'Продукт', role: 'Редактор' },
+  { key: 3, name: 'Нина', city: 'Москва', team: 'Продукт', role: 'Аналитик' },
 ];
 
 export function TableSelectionDemo() {
@@ -15,11 +15,14 @@ export function TableSelectionDemo() {
         aria-label="Выбор участников"
         bordered
         pagination={false}
-        scroll={{ x: 600 }}
+        size="small"
+        scroll={{ x: 420 }}
         dataSource={people}
         columns={[
-          { key: 'name', title: 'Участник', dataIndex: 'name', fixed: 'left', width: 120 },
-          { key: 'city', title: 'Город', dataIndex: 'city', width: 480 },
+          { key: 'name', title: 'Участник', dataIndex: 'name', fixed: 'left', width: 100 },
+          { key: 'city', title: 'Город', dataIndex: 'city', width: 100 },
+          { key: 'team', title: 'Команда', dataIndex: 'team', width: 120 },
+          { key: 'role', title: 'Роль', dataIndex: 'role', width: 100 },
         ]}
         rowSelection={{ selectedRowKeys: selected, onChange: setSelected }}
       />
