@@ -1,6 +1,7 @@
 @layer dreadnought {
   .root {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--dreadnought-accordion-root-gap);
   }
 
@@ -17,6 +18,8 @@
   }
 
   .trigger {
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
     transition: background-color var(--dreadnought-motion-duration-fast)
       var(--dreadnought-motion-easing-state);
     display: flex;
@@ -30,7 +33,7 @@
     border: 0;
     background: transparent;
     color: var(--dreadnought-accordion-trigger-fg);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 
@@ -49,6 +52,7 @@
   }
 
   .indicator {
+    flex: none;
     --dreadnought-icon-size: var(--dreadnought-accordion-indicator-size);
     transform: rotate(var(--dreadnought-accordion-indicator-rotation-closed));
     transition: transform var(--dreadnought-motion-duration-state)
@@ -60,6 +64,7 @@
   }
 
   .panel {
+    overflow-wrap: anywhere;
     display: block;
     padding: var(--dreadnought-accordion-panel-padding-y)
       var(--dreadnought-accordion-panel-padding-x);

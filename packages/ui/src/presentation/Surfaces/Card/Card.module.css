@@ -1,5 +1,6 @@
 @layer dreadnought {
   .root {
+    overflow-wrap: anywhere;
     font: var(--dreadnought-font-size-body-2)/var(--dreadnought-line-height-body-2)
       var(--dreadnought-font-family-ui);
     letter-spacing: var(--dreadnought-font-tracking-ui);
@@ -50,6 +51,7 @@
     margin: 0;
   }
   .extra {
+    min-width: 0;
     margin-inline-start: auto;
     max-width: 100%;
   }
