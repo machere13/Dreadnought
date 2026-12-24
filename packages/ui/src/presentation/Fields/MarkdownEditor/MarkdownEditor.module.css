@@ -67,6 +67,16 @@
     min-width: 0;
     background: var(--dreadnought-markdown-editor-bg);
   }
+  .root [data-preview='live'] > [data-ui='markdown-editor-panels'] > [data-ui='markdown-editor-edit'] {
+    display: flex;
+    flex-direction: column;
+  }
+  .field:not([data-auto-size]) {
+    flex-grow: 1;
+  }
+  .field:disabled {
+    resize: none;
+  }
   .root [data-ui='markdown-editor-preview'] {
     padding: var(--dreadnought-markdown-editor-padding-y)
       var(--dreadnought-markdown-editor-padding-x);
