@@ -1,5 +1,7 @@
 @layer dreadnought {
   .root {
+    max-inline-size: 100%;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     vertical-align: middle;
@@ -20,12 +22,19 @@
     gap: var(--dreadnought-badge-gap);
     padding: var(--dreadnought-badge-padding-block) var(--dreadnought-badge-padding-inline);
     border-radius: var(--dreadnought-badge-radius);
-    white-space: nowrap;
+  }
+
+  .root[data-mode='standalone'] {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .root[data-mode='overlay'] > [data-slot='badge'] {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 var(--dreadnought-border-width-x2) var(--dreadnought-color-surface-default);
     position: absolute;
-    inset-block-start: calc(-1 * var(--dreadnought-badge-overlay-offset));
+    inset-block-start: calc(-1 * var(--dreadnought-badge-overlay-offset) - var(--dreadnought-badge-padding-block));
     inset-inline-end: calc(-1 * var(--dreadnought-badge-overlay-offset));
     pointer-events: none;
   }
@@ -78,6 +87,7 @@
     color: var(--dreadnought-badge-ghosted-fg);
   }
   .ghosted[data-mode='standalone'][data-phase]::before {
+    flex: none;
     content: '';
     box-sizing: border-box;
     inline-size: 0.875rem;
