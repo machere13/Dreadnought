@@ -30,9 +30,14 @@
 
   .root > [data-slot='event'] > [data-slot='marker'] {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     block-size: var(--dreadnought-timeline-marker-size);
     color: var(--dreadnought-timeline-marker);
+  }
+
+  .root > [data-slot='event'] > [data-slot='marker'] > [data-ui='avatar'] {
+    --dreadnought-avatar-size: var(--dreadnought-timeline-marker-size);
   }
 
   .root [data-slot='marker'] > [data-slot='dot'] {

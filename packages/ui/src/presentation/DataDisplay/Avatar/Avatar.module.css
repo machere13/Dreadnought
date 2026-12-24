@@ -38,14 +38,18 @@
   }
 
   .group {
+    box-sizing: border-box;
+    padding-inline-end: var(--dreadnought-avatar-overlap);
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;
     flex-wrap: wrap;
     row-gap: var(--dreadnought-spacing-x2);
   }
+  .group > :is(.root, .more) {
+    margin-inline-end: calc(-1 * var(--dreadnought-avatar-overlap));
+  }
   .group > :is(.root, .more):not(:first-child) {
-    margin-inline-start: calc(-1 * var(--dreadnought-avatar-overlap));
     box-shadow: 0 0 0 2px var(--dreadnought-avatar-ring);
   }
   .group > .more {
@@ -65,6 +69,17 @@
     padding: 0;
     max-block-size: min(18rem, 50dvh);
     overflow: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .popup {
+      animation: members-enter var(--dreadnought-motion-duration-fast)
+        var(--dreadnought-motion-easing-enter);
+    }
+  }
+  @keyframes members-enter {
+    from {
+      opacity: 0;
+    }
   }
   .popup li {
     display: flex;
