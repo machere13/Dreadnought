@@ -7,6 +7,7 @@
     overflow: hidden;
   }
   .panel {
+    overflow-wrap: anywhere;
     padding: var(--dreadnought-splitter-panel-padding);
   }
   .separator {
@@ -23,6 +24,9 @@
     border-radius: var(--dreadnought-border-radius-pill);
     background: var(--dreadnought-color-text-primary);
     pointer-events: none;
+  }
+  .separator[aria-disabled='true']::before {
+    content: none;
   }
   .separator[aria-orientation='horizontal']::before {
     width: min(2rem, 70%);
