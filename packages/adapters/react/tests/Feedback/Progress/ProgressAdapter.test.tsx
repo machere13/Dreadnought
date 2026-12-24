@@ -45,6 +45,15 @@ it('keeps exact geometry, core ARIA and ref while updating', () => {
   expect(root.getAttribute('aria-valuenow')).toBe('0');
   expect(root.querySelector<HTMLElement>('[data-slot="fill"]')!.style.width).toBe('0%');
 });
+it.each([
+  [0, '0%'],
+  [1, '<1%'],
+  [999, '>99%'],
+  [1000, '100%'],
+] as const)('reserves endpoint labels for actual endpoints at %i of 1000', (value, label) => {
+  render(<unstyled.ProgressAdapter value={value} max={1000} aria-label="Загрузка" />);
+  expect(screen.getByRole('progressbar').textContent).toBe(label);
+});
 it('cannot replace core semantics through untyped props', () => {
   expect(unstyled).toHaveProperty('ProgressAdapter');
   const bad = {

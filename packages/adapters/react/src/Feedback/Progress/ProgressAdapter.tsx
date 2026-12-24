@@ -33,9 +33,16 @@ export function ProgressAdapter({
       </div>
       {showPercent && (
         <span data-slot="label" className={slotClassNames?.label}>
-          {Math.round(state.percent)}%
+          {formatPercent(state)}
         </span>
       )}
     </div>
   );
+}
+
+function formatPercent({ percent, value, complete }: ReturnType<typeof getProgressState>) {
+  const rounded = Math.round(percent);
+  if (rounded === 0 && value > 0) return '<1%';
+  if (rounded === 100 && !complete) return '>99%';
+  return `${rounded}%`;
 }
