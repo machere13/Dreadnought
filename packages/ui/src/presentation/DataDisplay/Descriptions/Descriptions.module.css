@@ -25,11 +25,12 @@
   }
 
   .root > [data-slot='list'] > [data-slot='item'] {
+    container: description-item / inline-size;
     --descriptions-span: 1;
     grid-column: span min(var(--descriptions-span), var(--descriptions-visible-columns));
     display: grid;
     grid-template-columns: minmax(0, min(40%, 9rem)) minmax(0, 1fr);
-    gap: var(--dreadnought-descriptions-label-gap);
+    gap: var(--dreadnought-spacing-x1) var(--dreadnought-descriptions-label-gap);
     align-content: start;
     overflow-wrap: anywhere;
   }
@@ -50,7 +51,6 @@
 
   .root[data-layout='vertical'] > [data-slot='list'] > [data-slot='item'] {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--dreadnought-spacing-x1);
   }
 
   .root[data-bordered] > [data-slot='list'] > [data-slot='item'] {
@@ -66,6 +66,12 @@
   .root > [data-slot='list'] > [data-slot='item'] > [data-slot='value'] {
     margin: 0;
     color: var(--dreadnought-descriptions-value);
+  }
+
+  @container description-item (max-width: 19rem) {
+    .root > [data-slot='list'] > [data-slot='item'] > :is(dt, dd) {
+      grid-column: 1 / -1;
+    }
   }
 
   @container dreadnought-descriptions (max-width: 44rem) {

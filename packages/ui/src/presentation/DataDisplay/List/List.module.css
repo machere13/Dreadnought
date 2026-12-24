@@ -19,6 +19,7 @@
   }
 
   .root > [data-slot='group'] > [data-slot='group-label'] {
+    overflow-wrap: anywhere;
     padding: var(--dreadnought-list-padding-block) var(--dreadnought-list-padding-inline) 0;
     font-weight: var(--dreadnought-font-weight-label-1);
   }
@@ -65,6 +66,7 @@
   }
 
   .root > [data-slot='status'] {
+    overflow-wrap: anywhere;
     padding: var(--dreadnought-list-padding-block) var(--dreadnought-list-padding-inline);
   }
 }
