@@ -8,6 +8,7 @@
   }
 
   .header {
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -52,5 +53,13 @@
 
   .copyButton {
     margin-inline-start: auto;
+  }
+
+  .copied {
+    color: var(--dreadnought-color-status-success);
+  }
+
+  .error {
+    color: var(--dreadnought-color-status-error);
   }
 }

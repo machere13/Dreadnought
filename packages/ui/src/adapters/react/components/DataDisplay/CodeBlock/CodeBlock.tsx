@@ -16,8 +16,8 @@ export function CodeBlock({ className, slotClassNames, copyIcons, ...props }: Co
       renderCode={highlight}
       copyIcons={{
         copy: <Icon name="copy" />,
-        copied: <Icon name="check" />,
-        error: <Icon name="warning" />,
+        copied: <Icon name="check" className={codeBlockPresentation.copied} />,
+        error: <Icon name="warning" className={codeBlockPresentation.error} />,
         ...copyIcons,
       }}
       className={join(codeBlockPresentation.root, className)}
