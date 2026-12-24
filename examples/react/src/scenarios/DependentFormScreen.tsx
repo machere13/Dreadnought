@@ -18,7 +18,7 @@ const initial: RequestValues = { team: null, project: null, code: '', note: '' }
 const validators = {
   team: (value: Team | null) => (value ? undefined : 'Выберите команду'),
   project: (value: string | null, values: RequestValues) =>
-    values.team && projects[values.team].some((project) => project.value === value)
+    !values.team || projects[values.team].some((project) => project.value === value)
       ? undefined
       : 'Выберите проект команды',
   code: (value: string, _values: RequestValues, { signal }: { signal: AbortSignal }) =>
@@ -157,7 +157,7 @@ export function DependentFormScreen() {
               <div role="status" aria-label="Результат заявки">
                 <h2>Заявка отправлена</h2>
                 <p>
-                  {teams.find((item) => item.value === saved.team)?.label} · {savedProject}
+                  {teams.find((item) => item.value === saved.team)?.label}, {savedProject}
                 </p>
                 <p>Код: {saved.code}</p>
                 {saved.note && <p>{saved.note}</p>}

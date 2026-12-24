@@ -185,6 +185,7 @@ it('dependent form resets the child, validates required fields and submits a sna
   render(<screens.DependentFormScreen />);
   await click('Отправить заявку');
   await screen.findByText('Выберите команду');
+  expect(screen.queryByText('Выберите проект команды')).toBeNull();
   selectProject();
   choose('Команда', 'Дизайн');
   expect(screen.getByRole('combobox', { name: 'Проект' }).getAttribute('value')).toBe('');
