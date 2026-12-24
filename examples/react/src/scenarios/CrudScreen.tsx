@@ -74,7 +74,7 @@ export function CrudScreen({ load = loadParticipants }: { load?: typeof loadPart
             filters={[
               {
                 key: 'city',
-                label: 'Город участника',
+                label: 'Город',
                 options: cities.map((city) => ({ label: city, value: city })),
               },
             ]}

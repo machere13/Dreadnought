@@ -85,7 +85,7 @@ export function FileManagerScreen() {
       <Splitter
         key={compact ? 'vertical' : 'horizontal'}
         orientation={compact ? 'vertical' : 'horizontal'}
-        defaultSize={compact ? 180 : 240}
+        defaultSize={240}
         minSize={compact ? 120 : 180}
         maxSize={compact ? 300 : 400}
         minSecondarySize={compact ? 360 : 260}
@@ -112,19 +112,21 @@ export function FileManagerScreen() {
         }
         secondary={
           <div className={common.stack}>
-            <Breadcrumb
-              aria-label="Путь к папке"
-              items={path.map((entry, index) => ({
-                label:
-                  index === path.length - 1 ? (
-                    entry.name
-                  ) : (
-                    <Button variant="ghosted" size="compact" onClick={() => navigate(entry.id)}>
-                      {entry.name}
-                    </Button>
-                  ),
-              }))}
-            />
+            {path.length > 1 && (
+              <Breadcrumb
+                aria-label="Путь к папке"
+                items={path.map((entry, index) => ({
+                  label:
+                    index === path.length - 1 ? (
+                      entry.name
+                    ) : (
+                      <Button variant="ghosted" size="compact" onClick={() => navigate(entry.id)}>
+                        {entry.name}
+                      </Button>
+                    ),
+                }))}
+              />
+            )}
             <h2 ref={heading} tabIndex={-1} className={styles.paneTitle}>
               {path[path.length - 1].name}
             </h2>

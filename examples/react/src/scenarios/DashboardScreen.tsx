@@ -42,7 +42,7 @@ export function DashboardScreen() {
         <p>Нагрузка проекта за выбранный период.</p>
       </header>
       <Card>
-        <div className={common.fieldPair}>
+        <div className={styles.metrics}>
           <FormField label="Проект">
             {(control) => (
               <Select
@@ -89,7 +89,7 @@ export function DashboardScreen() {
         </div>
       </Card>
       <p role="status">
-        {title} · {period} дней ·{' '}
+        {title}, {period} дней,{' '}
         {mode === 'ready' ? `${data.length} измерений` : 'нет загруженных измерений'}
       </p>
       {mode === 'error' ? (

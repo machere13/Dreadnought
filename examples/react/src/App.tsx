@@ -63,7 +63,7 @@ export function App() {
       <main className={styles.content}>
         <Screen />
       </main>
-      <footer className={styles.footer}>Dreadnought · Примеры композиции компонентов</footer>
+      <footer className={styles.footer}>Dreadnought</footer>
     </div>
   );
 }
