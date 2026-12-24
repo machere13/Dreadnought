@@ -35,9 +35,7 @@
 
   .root > [data-slot='message'] > [data-slot='description'] {
     color: var(--dreadnought-empty-description-color);
-  }
-
-  .root > [data-slot='message'] > [data-slot='description'] {
     font-size: var(--dreadnought-font-size-body-3);
+    line-height: var(--dreadnought-line-height-body-3);
   }
 }
