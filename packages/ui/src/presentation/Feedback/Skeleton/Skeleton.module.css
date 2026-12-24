@@ -32,7 +32,7 @@
         transparent 65%
       );
       background-size: 250% 100%;
-      animation: skeleton-sweep calc(2 * var(--dreadnought-motion-duration-standard)) ease-in-out 2;
+      animation: skeleton-sweep calc(2 * var(--dreadnought-motion-duration-standard)) ease-in-out infinite;
     }
   }
 
