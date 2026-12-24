@@ -1,5 +1,6 @@
 @layer dreadnought {
   .button {
+    max-inline-size: 100%;
     display: inline-flex;
     box-sizing: border-box;
     align-items: center;
@@ -33,8 +34,16 @@
     border-radius: var(--dreadnought-button-radius);
   }
 
-  .button[data-loading]:has(> [data-slot='icon']:only-child) > [data-slot='icon'] {
+  .button > [data-slot='label'] {
+    overflow-wrap: anywhere;
+  }
+
+  .button[data-loading] > [data-slot='icon'] {
     display: none;
+  }
+
+  .button[data-loading]:has(> [data-slot='label'] + [data-slot='icon'])::before {
+    order: 1;
   }
 
   .primary {
@@ -98,7 +107,7 @@
   }
 
   .primary:focus-visible {
-    outline-color: var(--dreadnought-button-primary-focus-halo-color);
+    outline-offset: var(--dreadnought-border-width-x2);
   }
 
   .button:is(:disabled, [aria-disabled='true']) {
@@ -107,6 +116,7 @@
   }
 
   .button[data-loading]::before {
+    flex: none;
     content: '';
     box-sizing: border-box;
     width: var(--dreadnought-button-spinner-size);

@@ -8,8 +8,8 @@
     border: var(--dreadnought-toolbar-border-width) solid var(--dreadnought-toolbar-border-color);
     border-radius: var(--dreadnought-toolbar-radius);
   }
-  .horizontal > [aria-pressed] + button:not([aria-pressed]) {
-    margin-inline-start: var(--dreadnought-spacing-x3);
+  .horizontal > [aria-pressed]:has(+ button:not([aria-pressed])) {
+    margin-inline-end: var(--dreadnought-spacing-x3);
   }
   .root [data-ui='button'][aria-pressed='true'][data-variant='ghosted'] {
     background: var(--dreadnought-color-surface-pressed);
@@ -17,6 +17,7 @@
   }
   .horizontal {
     flex-direction: row;
+    flex-wrap: wrap;
   }
   .vertical {
     flex-direction: column;
