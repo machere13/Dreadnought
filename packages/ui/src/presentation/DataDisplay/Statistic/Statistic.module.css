@@ -39,6 +39,17 @@
     line-height: var(--dreadnought-line-height-h4);
   }
 
+  .root > [data-slot='value']:has(> [data-slot='unit']) {
+    container: statistic-value / inline-size;
+    contain-intrinsic-inline-size: 14rem;
+  }
+
+  @container statistic-value (max-width: 12rem) {
+    .root > [data-slot='value'] > [data-slot='number'] {
+      font-size: min(var(--dreadnought-statistic-value-size), max(1rem, 12cqi));
+    }
+  }
+
   .root > [data-slot='change'] > [data-slot='delta'] {
     font-size: var(--dreadnought-font-size-caption-1);
     font-weight: var(--dreadnought-font-weight-label-2);
