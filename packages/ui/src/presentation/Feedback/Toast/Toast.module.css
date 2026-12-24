@@ -1,5 +1,6 @@
 @layer dreadnought {
   .root {
+    flex-shrink: 0;
     box-sizing: border-box;
     display: flex;
     align-items: flex-start;
@@ -53,6 +54,9 @@
     color: var(--dreadnought-toast-error);
   }
   .close {
+    font: inherit;
+    font-size: var(--dreadnought-font-size-toast-title);
+    line-height: var(--dreadnought-line-height-toast-title);
     transition: background-color var(--dreadnought-motion-duration-fast)
       var(--dreadnought-motion-easing-state);
     display: inline-flex;
@@ -61,14 +65,13 @@
     justify-content: center;
     width: var(--dreadnought-toast-close-size);
     height: var(--dreadnought-toast-close-size);
-    margin: 0;
+    margin: calc((1lh - var(--dreadnought-toast-close-size)) / 2) 0;
     padding: 0;
     border: 0;
     border-radius: var(--dreadnought-toast-radius);
     background: transparent;
     color: inherit;
     cursor: pointer;
-    font: inherit;
   }
   .close:hover {
     background: var(--dreadnought-toast-close-hover-bg);

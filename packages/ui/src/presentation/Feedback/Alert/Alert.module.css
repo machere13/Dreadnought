@@ -1,5 +1,6 @@
 @layer dreadnought {
   .root {
+    overflow-wrap: anywhere;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
@@ -8,6 +9,10 @@
     border-radius: var(--dreadnought-alert-radius);
     background: var(--dreadnought-alert-bg);
     color: var(--dreadnought-alert-fg);
+  }
+
+  .root:has(> .actions) {
+    container: alert / inline-size;
   }
 
   .root[data-type='info'] {
@@ -38,6 +43,11 @@
   }
 
   .icon {
+    display: flex;
+    align-items: center;
+    font-size: var(--dreadnought-font-size-alert-title);
+    line-height: var(--dreadnought-line-height-alert-title);
+    min-block-size: 1lh;
     grid-column: 1;
     align-self: start;
     margin-inline-end: var(--dreadnought-alert-gap);
@@ -77,8 +87,10 @@
     outline: var(--dreadnought-alert-focus-width) solid var(--dreadnought-alert-focus-ring);
   }
 
-  @media (max-width: 30rem) {
+  @container alert (max-width: 30rem) {
     .actions {
+      min-inline-size: 0;
+      max-inline-size: 100%;
       grid-column: 2 / -1;
       grid-row: 3;
       justify-self: start;
