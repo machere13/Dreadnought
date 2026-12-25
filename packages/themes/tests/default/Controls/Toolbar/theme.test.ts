@@ -12,8 +12,10 @@ function tokensFromEntry(file: string): Map<string, string> {
       }
     }
   }
-  for (const [, key, value] of source.matchAll(/(--dreadnought-[\w-]+):\s*([^;]+);/g)) {
-    tokens.set(key, value.trim());
+  for (const [, block] of source.matchAll(/^:root\s*(?:,[^{]+)?\{([^}]+)\}/gm)) {
+    for (const [, key, value] of block.matchAll(/(--dreadnought-[\w-]+):\s*([^;]+);/g)) {
+      tokens.set(key, value.trim());
+    }
   }
   return tokens;
 }

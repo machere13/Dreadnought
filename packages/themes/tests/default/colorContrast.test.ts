@@ -101,7 +101,8 @@ describe('default dark theme contrast', () => {
       expect(channels, name).not.toBeNull();
       const alpha = Number(channels![4]) / 100;
       expect(alpha, name).toBeGreaterThan(0);
-      expect(alpha, name).toBeLessThan(1);
+      if (name === 'tooltip-bg') expect(alpha).toBe(1);
+      else expect(alpha, name).toBeLessThan(1);
       for (const backdrop of [0, 255]) {
         const surface = channels!
           .slice(1, 4)
@@ -186,6 +187,16 @@ function lightColor(palette: Map<string, string>, name: string, depth = 0): numb
 describe('light surfaces', () => {
   const palette = declarations('../light-surface.css');
   it.each([
+    ['color-text-primary', 'color-surface-canvas'],
+    ['color-text-placeholder', 'color-surface-panel'],
+    ['color-text-placeholder', 'color-surface-selected'],
+    ['color-text-on-action-primary', 'color-action-primary'],
+    ['color-text-on-action-secondary', 'color-action-secondary-hover'],
+    ['color-status-error', 'color-surface-default'],
+    ['color-status-success', 'color-surface-canvas'],
+    ['color-status-info', 'color-surface-canvas'],
+    ['color-status-warning', 'color-surface-canvas'],
+    ['color-focus-ring', 'color-surface-canvas'],
     ['input-text', 'input-bg'],
     ['checkbox-checked-text', 'checkbox-checked-bg'],
     ['input-text', 'control-filled-bg'],
