@@ -93,6 +93,23 @@
     pointer-events: auto;
   }
 
+  @media (hover: none) {
+    .input [data-slot='step-controls'] {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .input [data-slot='step-controls'] button:where(:not([data-ui='button'])) {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    line-height: 1;
+  }
   .input [data-slot='step-controls'] button {
     --dreadnought-button-compact-min-height: 0;
     --dreadnought-button-compact-padding-y: 0;

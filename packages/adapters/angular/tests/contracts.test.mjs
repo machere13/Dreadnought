@@ -241,3 +241,16 @@ test('conforms to the shared accessibility contract', async (t) => {
     fixture.detectChanges();
   });
 });
+
+import { verifyFieldActions } from '../../tests/fieldContract.mjs';
+test('steps within limits and toggles password visibility', async (t) => {
+  class Host {}
+  Component({
+    imports: [DnInputAdapter],
+    template:
+      '<dn-input-adapter type="number" defaultValue="2" [min]="0" [max]="4" [step]="2" /><dn-input-adapter type="password" defaultValue="example" passwordToggle />',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifyFieldActions(fixture.nativeElement, () => fixture.detectChanges());
+});

@@ -45,7 +45,15 @@ abstract class TextFieldBinding {
 
 @Directive()
 export abstract class DnInputBinding extends TextFieldBinding {
-  readonly type = input<'text' | 'search' | 'email' | 'password' | 'tel' | 'url'>('text');
+  readonly type = input<'text' | 'search' | 'email' | 'password' | 'tel' | 'url' | 'number'>(
+    'text',
+  );
+  readonly min = input<number>();
+  readonly max = input<number>();
+  readonly step = input<number>();
+  readonly prefix = input<string>();
+  readonly suffix = input<string>();
+  readonly passwordToggle = input(false, { transform: booleanAttribute });
   readonly state = computed(() => getInputState(this.options()));
 }
 
@@ -62,10 +70,16 @@ export abstract class DnInputBinding extends TextFieldBinding {
       [attr.data-invalid]="state.invalid ? '' : null"
       [attr.data-disabled]="state.disabled ? '' : null"
     >
+      @if (field.prefix()) {
+        <span data-slot="prefix">{{ field.prefix() }}</span>
+      }
       <input
         #control
         data-slot="control"
-        [type]="field.type()"
+        [type]="field.type() === 'password' && revealed() ? 'text' : field.type()"
+        [attr.min]="field.min()"
+        [attr.max]="field.max()"
+        [attr.step]="field.step()"
         [attr.id]="field.inputId()"
         [attr.name]="field.name()"
         [attr.aria-label]="field.label()"
@@ -90,6 +104,43 @@ export abstract class DnInputBinding extends TextFieldBinding {
           ×
         </button>
       }
+      @if (field.type() === 'number' && !state.readOnly) {
+        <span data-slot="step-controls">
+          <button
+            type="button"
+            data-slot="step-increase"
+            [disabled]="state.disabled"
+            aria-label="Увеличить"
+            (click)="stepBy(control, true)"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            data-slot="step-decrease"
+            [disabled]="state.disabled"
+            aria-label="Уменьшить"
+            (click)="stepBy(control, false)"
+          >
+            −
+          </button>
+        </span>
+      }
+      @if (field.type() === 'password' && field.passwordToggle()) {
+        <button
+          type="button"
+          data-slot="visibility-toggle"
+          [disabled]="state.disabled"
+          aria-label="Показать пароль"
+          [attr.aria-pressed]="revealed()"
+          (click)="revealed.set(!revealed()); control.focus()"
+        >
+          {{ revealed() ? 'Скрыть' : 'Показать' }}
+        </button>
+      }
+      @if (field.suffix()) {
+        <span data-slot="suffix">{{ field.suffix() }}</span>
+      }
       @if (field.showCount()) {
         <span data-slot="count"
           >{{ field.text().length }}
@@ -102,6 +153,14 @@ export abstract class DnInputBinding extends TextFieldBinding {
   `,
 })
 export class DnInputView {
+  protected readonly revealed = signal(false);
+  protected stepBy(control: HTMLInputElement, up: boolean) {
+    if (control.step === 'any') return;
+    if (up) control.stepUp();
+    else control.stepDown();
+    this.model().update(control.value);
+    control.focus();
+  }
   readonly model = input.required<DnInputBinding>();
   readonly rootClass = input('');
   protected onInput(event: Event, value: string) {

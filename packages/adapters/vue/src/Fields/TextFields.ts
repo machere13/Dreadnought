@@ -1,4 +1,4 @@
-import { defineComponent, h, ref, vModelText, withDirectives, type PropType } from 'vue';
+import { defineComponent, h, ref, vModelText, withDirectives, nextTick, type PropType } from 'vue';
 import { getInputState, getTextAreaState } from '@dreadnought/core';
 
 const fieldProps = {
@@ -17,8 +17,14 @@ const fieldProps = {
 
 export const inputProps = {
   ...fieldProps,
+  min: Number,
+  max: Number,
+  step: Number,
+  prefix: String,
+  suffix: String,
+  passwordToggle: Boolean,
   type: {
-    type: String as PropType<'text' | 'search' | 'email' | 'password' | 'tel' | 'url'>,
+    type: String as PropType<'text' | 'search' | 'email' | 'password' | 'tel' | 'url' | 'number'>,
     default: 'text',
   },
 };
@@ -38,9 +44,19 @@ function useField(
   const local = ref(props.defaultValue);
   const control = ref<HTMLInputElement | HTMLTextAreaElement>();
   function update(next: string) {
+    next = String(next);
     if (props.disabled || props.readOnly) return;
     if (props.modelValue === undefined) local.value = next;
     emit('update:modelValue', next);
+    if (props.modelValue !== undefined)
+      void nextTick(() => {
+        if (
+          control.value &&
+          props.modelValue !== undefined &&
+          control.value.value !== props.modelValue
+        )
+          control.value.value = props.modelValue;
+      });
   }
   function extras(options: { allowClear: boolean; showCount: boolean; maxLength?: number }) {
     const value = props.modelValue ?? local.value;
@@ -83,7 +99,7 @@ function useField(
       [[vModelText, value]],
     );
   }
-  return { render, extras };
+  return { render, extras, control };
 }
 
 function nativeProps(
@@ -108,6 +124,7 @@ export const InputAdapter = defineComponent({
   emits: textFieldEmits,
   setup(props, { attrs, emit }) {
     const field = useField(props, emit);
+    const revealed = ref(false);
     return () => {
       const state = getInputState(props);
       const { class: className, style, ...rest } = attrs;
@@ -121,13 +138,63 @@ export const InputAdapter = defineComponent({
           'data-invalid': state.invalid ? '' : undefined,
         },
         [
+          props.prefix ? h('span', { 'data-slot': 'prefix' }, props.prefix) : null,
           field.render('input', {
             ...rest,
             ...nativeProps(props, state),
-            type: props.type,
+            type: props.type === 'password' && revealed.value ? 'text' : props.type,
+            min: props.min,
+            max: props.max,
+            step: props.step,
             'data-slot': 'control',
           }),
           ...field.extras(props),
+          props.type === 'number' && !props.readOnly
+            ? h(
+                'span',
+                { 'data-slot': 'step-controls' },
+                [true, false].map((up) =>
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      disabled: state.disabled,
+                      'aria-label': up ? 'Увеличить' : 'Уменьшить',
+                      'data-slot': up ? 'step-increase' : 'step-decrease',
+                      onClick: () => {
+                        const input = field.control.value as HTMLInputElement;
+                        if (input.step === 'any') return;
+                        const old = input.value;
+                        if (up) input.stepUp();
+                        else input.stepDown();
+                        if (input.value !== old)
+                          input.dispatchEvent(new Event('input', { bubbles: true }));
+                        input.focus();
+                      },
+                    },
+                    up ? '+' : '−',
+                  ),
+                ),
+              )
+            : null,
+          props.type === 'password' && props.passwordToggle
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  'data-slot': 'visibility-toggle',
+                  disabled: props.disabled,
+                  'aria-pressed': revealed.value,
+                  'aria-label': 'Показать пароль',
+                  onClick: () => {
+                    revealed.value = !revealed.value;
+                    field.control.value?.focus();
+                  },
+                },
+                revealed.value ? 'Скрыть' : 'Показать',
+              )
+            : null,
+          props.suffix ? h('span', { 'data-slot': 'suffix' }, props.suffix) : null,
         ],
       );
     };

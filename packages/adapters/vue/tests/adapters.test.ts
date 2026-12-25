@@ -259,3 +259,14 @@ it('cancels the delay when loading stops', async () => {
     vi.useRealTimers();
   }
 });
+
+import { verifyFieldActions } from '../../tests/fieldContract.mjs';
+it('steps within limits and toggles password visibility', async () => {
+  const root = mount(() =>
+    h('div', [
+      h(InputAdapter, { type: 'number', defaultValue: '2', min: 0, max: 4, step: 2 }),
+      h(InputAdapter, { type: 'password', defaultValue: 'example', passwordToggle: true }),
+    ]),
+  );
+  await verifyFieldActions(root, () => nextTick());
+});
