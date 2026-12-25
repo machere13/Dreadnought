@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { PieChart, usePieChart } from '@dreadnought/ui/react';
 import {
@@ -8,6 +8,8 @@ import {
   tablePresentation,
 } from '@dreadnought/ui';
 import { PieChartAdapter } from '@dreadnought/react/unstyled';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 it('uses distinct colors for up to six categories even when their ID hashes collide', () => {

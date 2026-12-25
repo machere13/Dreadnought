@@ -1,8 +1,10 @@
 import { afterEach, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import * as ui from '@dreadnought/ui/react';
 import * as presentation from '@dreadnought/ui';
 import { BarChartAdapter } from '@dreadnought/react/unstyled';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 it('exports framework-neutral BarChart presentation without the React component', () => {

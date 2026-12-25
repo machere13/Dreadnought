@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as ui from '@dreadnought/ui/react';
 import * as presentation from '@dreadnought/ui';
 import { RadarChartAdapter } from '@dreadnought/react/unstyled';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 const metrics = ['x', 'y', 'z'].map((id) => ({ id, label: id, domain: [0, 100] as const }));

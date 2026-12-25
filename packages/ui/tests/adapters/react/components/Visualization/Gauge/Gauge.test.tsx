@@ -1,7 +1,9 @@
 import { afterEach, expect, it } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import * as ui from '@dreadnought/ui/react';
 import * as adapters from '@dreadnought/react/unstyled';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 it('themes composed drawing and legend while retaining the keyboard tooltip', () => {

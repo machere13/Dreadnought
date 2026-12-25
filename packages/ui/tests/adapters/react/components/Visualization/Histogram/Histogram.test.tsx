@@ -1,7 +1,9 @@
 import { afterEach, expect, it } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { Histogram, useHistogram } from '@dreadnought/ui/react';
 import { HistogramAdapter } from '@dreadnought/react/unstyled';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 it('shares bar styling while keeping the adapter unstyled and caller slots intact', () => {

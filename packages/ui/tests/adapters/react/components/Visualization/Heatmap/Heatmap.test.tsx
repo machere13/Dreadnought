@@ -1,7 +1,9 @@
 import { afterEach, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import * as ui from '@dreadnought/ui/react';
 import { tablePresentation } from '@dreadnought/ui';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 it('themes custom cells, tooltip and composed table controls from one context', () => {

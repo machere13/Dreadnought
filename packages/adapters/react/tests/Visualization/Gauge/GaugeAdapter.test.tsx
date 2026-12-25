@@ -1,6 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import * as adapters from '../../../src/unstyled.ts';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 const thresholds = [

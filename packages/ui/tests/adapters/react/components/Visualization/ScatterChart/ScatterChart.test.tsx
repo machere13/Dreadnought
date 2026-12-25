@@ -1,7 +1,9 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import * as ui from '@dreadnought/ui/react';
 import { tablePresentation } from '@dreadnought/ui';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 it('themes composed parts while keeping native circle targets and shared page state', () => {

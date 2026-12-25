@@ -1,8 +1,10 @@
 import { type ComponentType, type ReactNode } from 'react';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as adapters from '@dreadnought/react/unstyled';
 import * as ui from '@dreadnought/ui/react';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 
