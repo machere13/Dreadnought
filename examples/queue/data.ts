@@ -25,3 +25,11 @@ export function queue(unread: boolean, page: number, query = '') {
   const offset = (page - 1) * 10
   return { total: rows.length, rows: rows.slice(offset, offset + 10) }
 }
+
+export const teams = [
+  {value:'support', label:'Поддержка'},
+  {value:'dev', label:'Разработка'},
+]
+export function createDrafts() {
+  return Object.fromEntries(requests.map(({id})=>[id,{team:'support',priority:'normal',done:false}]))
+}

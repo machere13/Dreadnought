@@ -27,3 +27,13 @@ dn-input.search { display: block }
 li > div { min-width: 0; overflow-wrap: anywhere }
 li:has(.note) { align-items: flex-start }
 li:has(.note) > small { padding-top: 2px }
+
+.note [data-ui="text-area-field"], .note select { width: 100% }
+.note > *, .note dn-text-area { min-width: 0 }
+.priority { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-block: 6px }
+@media (max-width: 600px) {
+  li:has(.note) { display: grid; grid-template-columns: minmax(0, 1fr) auto }
+  li:has(.note) > div { display: contents }
+  li:has(.note) > button { grid-column: 2; grid-row: 1 / 3 }
+  .note { grid-column: 1 / -1 }
+}

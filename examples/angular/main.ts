@@ -4,22 +4,22 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
 import { FormControl, ReactiveFormsModule } from '@angular/forms'
 import { bootstrapApplication } from '@angular/platform-browser'
 import { DnSwitchValueAccessor } from '@dreadnought/angular/forms'
-import { DnButton, DnInput, DnTextArea, DnPagination, DnSwitch } from '@dreadnought/ui/angular'
+import { DnCheckbox, DnRadio, DnSelect, DnButton, DnInput, DnTextArea, DnPagination, DnSwitch } from '@dreadnought/ui/angular'
 import '@dreadnought/ui/style.css'
 import '@dreadnought/themes/default.css'
 import '../queue/styles.css'
-import { queue } from '../queue/data'
+import { queue, teams, createDrafts } from '../queue/data'
 
 @Component({
   selector: 'main',
   standalone: true,
-  imports: [DnInput, DnTextArea, DnButton, DnSwitch, DnPagination, DnSwitchValueAccessor, ReactiveFormsModule],
+  imports: [DnCheckbox, DnRadio, DnSelect, DnInput, DnTextArea, DnButton, DnSwitch, DnPagination, DnSwitchValueAccessor, ReactiveFormsModule],
   template: `
     <header>
       <h1>Очередь заявок</h1>
       <dn-switch [formControl]="filter">Только непрочитанные</dn-switch>
     </header>
-    <dn-input class="search" [(value)]="query" label="Поиск заявок"
+    <dn-input allowClear class="search" [(value)]="query" label="Поиск заявок"
       placeholder="Номер, тема или автор" (valueChange)="page.set(1); active.set(undefined)" />
     @if (!result().total) { <p>Заявок не найдено</p> }
     <ul>
@@ -29,9 +29,15 @@ import { queue } from '../queue/data'
           <div>
             @if (row.unread) { <strong>{{ row.title }}</strong> } @else { {{ row.title }} }
             <small>{{ row.author }}</small>
-            @if (active() === row.id) { <label class="note">Заметка к заявке
-              <dn-text-area [(value)]="notes[row.id]" [rows]="3" [maxLength]="240" placeholder="Что нужно проверить?" />
-            </label> }
+            @if (active() === row.id) { <div class="note">Заметка к заявке
+              <dn-text-area label="Заметка к заявке" autoSize [maxRows]="6" showCount allowClear [(value)]="notes[row.id]" [rows]="3" [maxLength]="240" placeholder="Что нужно проверить?" />
+              <dn-select [(value)]="drafts[row.id].team" label="Команда" [options]="teams" />
+              <div class="priority" role="radiogroup" aria-label="Приоритет">
+                <dn-radio [(selected)]="drafts[row.id].priority" name="priority" value="normal">Обычный</dn-radio>
+                <dn-radio [(selected)]="drafts[row.id].priority" name="priority" value="high">Высокий</dn-radio>
+              </div>
+              <dn-checkbox [(checked)]="drafts[row.id].done">Заявка решена</dn-checkbox>
+            </div> }
           </div>
           <button dnButton size="compact" variant="secondary" [attr.aria-expanded]="active() === row.id"
             (dnActivate)="active.set(active() === row.id ? undefined : row.id)">
@@ -48,6 +54,8 @@ import { queue } from '../queue/data'
   `,
 })
 class Queue {
+  readonly teams = teams
+  readonly drafts = createDrafts()
   readonly query = signal('')
   readonly notes: Record<number, string> = {}
   readonly page = signal(4)
