@@ -1,5 +1,6 @@
 import { defineComponent, h, type PropType, type SlotsType } from 'vue';
 import { buttonPresentation, paginationPresentation, switchPresentation } from '@dreadnought/ui';
+import type { PaginationChange } from '@dreadnought/vue/logic';
 import {
   ButtonAdapter,
   buttonProps,
@@ -77,7 +78,7 @@ export const DnPagination = defineComponent({
           slotClassNames: paginationPresentation,
           'onUpdate:current': (value: number) => emit('update:current', value),
           'onUpdate:pageSize': (value: number) => emit('update:pageSize', value),
-          onChange: (value: { current: number; pageSize: number }) => emit('change', value),
+          onChange: (value: PaginationChange) => emit('change', value),
         },
         slots,
       );
