@@ -42,8 +42,14 @@ export function ComponentDocumentation({
   const doc: ComponentDoc = alternative
     ? {
         title: original.title,
-        description: original.description,
-        usage: original.usage,
+        description:
+          component === 'input'
+            ? 'Однострочное поле для текста, поиска, почты, пароля, телефона или ссылки.'
+            : original.description,
+        usage:
+          component === 'input'
+            ? 'Используйте для одной строки. Для заметок и комментариев подойдёт TextArea. Свяжите поле с видимой подписью.'
+            : original.usage,
         readyCode: alternative.readyCode,
         adapterCode: alternative.adapterCode,
         adapterDescription:

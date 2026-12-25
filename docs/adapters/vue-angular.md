@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace доступны Button, Switch и Pagination. Каталог и MCP поддерживают эти три компонента. Публикация в npm и остальные компоненты остаются отдельными этапами.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace доступны Button, Switch, Pagination, Input и TextArea. Каталог и MCP поддерживают эти пять компонентов. Публикация в npm и остальные компоненты остаются отдельными этапами.
 
 ## Как запустить
 
@@ -126,7 +126,7 @@ export class Queue {
 
 ## Каталог, MCP и документация
 
-У каждого компонента один идентификатор. Для Button, Switch и Pagination доступны готовые компоненты `vue-ui` и `angular-ui` и варианты без оформления `vue-adapter` и `angular-adapter`. Для контекста по умолчанию используется React. Запрос неподдерживаемой пары компонента и фреймворка возвращает `UNKNOWN_BINDING`.
+У каждого компонента один идентификатор. Для Button, Switch, Pagination, Input и TextArea доступны готовые компоненты `vue-ui` и `angular-ui` и варианты без оформления `vue-adapter` и `angular-adapter`. Для контекста по умолчанию используется React. Запрос неподдерживаемой пары компонента и фреймворка возвращает `UNKNOWN_BINDING`.
 
 На странице компонента выберите фреймворк рядом с хлебными крошками. Ссылку можно передать вместе с параметром, например `/components/switch/?framework=vue`. Указанный в ссылке фреймворк имеет приоритет над сохранённым выбором.
 
@@ -141,7 +141,11 @@ node tools/catalog/src/query.mjs context --framework angular --components Button
 
 В MCP передайте `framework` в `dreadnought_list`, `dreadnought_search`, `dreadnought_get` или `dreadnought_context`. Для `get` можно задать точный `binding`. Для `context` используйте `layer: 2` для адаптеров и `layer: 3` для UI. Проверка проекта требует установки пакета соответствующего адаптера, а для UI также пакета `@dreadnought/ui`.
 
-Контракты пилота описаны в [frameworkBindings.mjs](../../tools/catalog/src/frameworkBindings.mjs). При изменении API обновляйте их вместе с компонентами. Скрипт проверки компилирует примеры через vue-tsc и ngc со строгими шаблонами. Отдельные точки входа logic и forms пока не представлены в каталоге.
+[Генератор](../../tools/catalog/src/frameworkApi.mjs) читает исходники публичных точек входа через TypeScript. Для Vue он разбирает props, emits и SlotsType, для Angular — signal inputs, outputs, селекторы, наследование и hostDirectives. Описания и шаблоны примеров остаются в [frameworkBindings.mjs](../../tools/catalog/src/frameworkBindings.mjs). Скрипт проверки компилирует примеры через vue-tsc и ngc со строгими шаблонами. Отдельные точки входа logic и forms пока не представлены в каталоге.
+
+## Текстовые поля
+
+Input и TextArea используют общее ядро и классы темы. Для управления значением используйте `v-model` во Vue или `[(value)]` в Angular. Для начального текста без внешнего состояния задайте `defaultValue`. У Input доступны типы text, search, email, password, tel и url. TextArea принимает число строк через rows. На этом этапе нет автоматической высоты, кнопки очистки, числового режима и интеграции текстовых полей с Angular Forms.
 
 ## План внедрения
 

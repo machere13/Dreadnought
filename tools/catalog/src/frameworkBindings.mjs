@@ -1,11 +1,17 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  placeholder: 'Подсказка пустого поля',
+  maxLength: 'Максимальная длина текста',
+  readOnly: 'Запрещает редактирование',
+  rows: 'Число видимых строк',
+  controlSize: 'Размер поля',
+  defaultValue: 'Начальный текст',
   disabled: 'Отключает управление',
   loading: 'Блокирует действие во время загрузки',
   href: 'Адрес ссылки',
-  type: 'Тип кнопки в форме',
-  variant: 'Оформление кнопки',
+  type: 'Тип элемента',
+  variant: 'Вариант оформления',
   size: 'Размер кнопки',
   iconPosition: 'Положение иконки',
   tabindex: 'Порядок фокусировки',
@@ -30,6 +36,22 @@ const descriptions = {
 };
 
 const controls = {
+  Input: {
+    vue: { template: '<TAG v-model="query" aria-label="Поиск" placeholder="Найти заявку" />' },
+    angular: { template: '<TAG [(value)]="query" label="Поиск" placeholder="Найти заявку" />' },
+    state: 'query',
+    initial: "''",
+  },
+  TextArea: {
+    vue: {
+      template: '<TAG v-model="note" aria-label="Комментарий" :rows="3" :max-length="240" />',
+    },
+    angular: {
+      template: '<TAG [(value)]="note" label="Комментарий" [rows]="3" [maxLength]="240" />',
+    },
+    state: 'note',
+    initial: "''",
+  },
   Button: {
     vue: {
       template: '<TAG @click="saved = true">{{ saved ? "Сохранено" : "Сохранить" }}</TAG>',
@@ -113,7 +135,9 @@ export class ExampleComponent {
         prop.name,
         prop.kind === 'event'
           ? 'Событие ' + (vue ? '@' + prop.name : '(' + prop.name + ')')
-          : (descriptions[prop.name] ?? prop.name),
+          : prop.name === 'value' && name !== 'Switch'
+            ? 'Текущее значение поля'
+            : (descriptions[prop.name] ?? prop.name),
       ]),
     ),
     defaults,

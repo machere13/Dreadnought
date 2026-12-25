@@ -22,8 +22,8 @@ it.each(['vue', 'angular'])(
     const call = (name: string, args: Record<string, unknown>) =>
       client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
     try {
-      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 3 } });
-      const components = ['Button', 'Switch', 'Pagination'];
+      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 5 } });
+      const components = ['Button', 'Switch', 'Pagination', 'Input', 'TextArea'];
       for (const layer of [2, 3]) {
         const result = await call('context', { components, layer });
         expect(result.structuredContent).toMatchObject({
