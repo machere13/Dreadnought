@@ -1,6 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref, type VNode } from 'vue';
-import { ButtonAdapter, SwitchAdapter, PaginationAdapter } from '../src/unstyled.ts';
+import {
+  InputAdapter,
+  TextAreaAdapter,
+  ButtonAdapter,
+  SwitchAdapter,
+  PaginationAdapter,
+} from '../src/unstyled.ts';
 import { usePagination } from '../src/logic.ts';
 
 const unmounts: (() => void)[] = [];
@@ -121,4 +127,42 @@ it('separates controlled page and local size and ignores duplicate and disabled 
   props.value.disabled = true;
   pager.changePage(1);
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('updates text models, keeps native attributes and ignores read-only edits', async () => {
+  const value = ref('Start');
+  const root = mount(() =>
+    h('form', [
+      h(InputAdapter, {
+        modelValue: value.value,
+        name: 'title',
+        maxLength: 30,
+        invalid: true,
+        'onUpdate:modelValue': (text: string) => {
+          value.value = text;
+        },
+      }),
+      h(TextAreaAdapter, {
+        rows: 4,
+        modelValue: value.value,
+        readOnly: true,
+        'onUpdate:modelValue': (text: string) => {
+          value.value = text;
+        },
+      }),
+    ]),
+  );
+  const input = root.querySelector('input')!;
+  const area = root.querySelector('textarea')!;
+  expect(input.maxLength).toBe(30);
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+  expect(area.rows).toBe(4);
+  expect(area.readOnly).toBe(true);
+  input.value = 'Changed';
+  input.dispatchEvent(new Event('input'));
+  await nextTick();
+  expect(area.value).toBe('Changed');
+  area.value = 'Blocked';
+  area.dispatchEvent(new Event('input'));
+  expect(value.value).toBe('Changed');
 });

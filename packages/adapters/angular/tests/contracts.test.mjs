@@ -9,6 +9,8 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { createPagination } from '@dreadnought/angular/logic';
 import {
+  DnInputAdapter,
+  DnTextAreaAdapter,
   DnButtonAdapter,
   DnPaginationAdapter,
   DnSwitchAdapter,
@@ -147,4 +149,32 @@ test('switch restores controlled state and blocks loading clicks', (t) => {
   control.click();
   assert.equal(control.checked, false);
   assert.deepEqual(changes, [true]);
+});
+
+test('text controls share a value and expose native state', (t) => {
+  class Host {
+    text = 'Start';
+  }
+  Component({
+    imports: [DnInputAdapter, DnTextAreaAdapter],
+    template: `
+      <dn-input-adapter [(value)]="text" [maxLength]="30" invalid />
+      <dn-text-area-adapter [(value)]="text" [rows]="4" readOnly />
+    `,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  const input = fixture.nativeElement.querySelector('input');
+  const area = fixture.nativeElement.querySelector('textarea');
+  assert.equal(input.maxLength, 30);
+  assert.equal(input.getAttribute('aria-invalid'), 'true');
+  assert.equal(area.rows, 4);
+  assert.equal(area.readOnly, true);
+  input.value = 'Changed';
+  input.dispatchEvent(new window.Event('input'));
+  fixture.detectChanges();
+  assert.equal(area.value, 'Changed');
+  area.value = 'Blocked';
+  area.dispatchEvent(new window.Event('input'));
+  assert.equal(fixture.componentInstance.text, 'Changed');
 });
