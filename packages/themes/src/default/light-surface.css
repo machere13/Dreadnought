@@ -48,7 +48,13 @@
   --dreadnought-color-chart-series-5: var(--dreadnought-color-chart-series-5-on-light);
   --dreadnought-color-chart-series-6: var(--dreadnought-color-chart-series-6-on-light);
   --dreadnought-heatmap-low: #edf5f1;
+  --dreadnought-heatmap-high: #318760;
+  --dreadnought-heatmap-negative: #548ad1;
   --dreadnought-heatmap-middle: #f5f5f7;
+  --dreadnought-heatmap-positive: #c18142;
+  --dreadnought-heatmap-low-text: var(--dreadnought-heatmap-text-on-light);
+  --dreadnought-gauge-color-3: var(--dreadnought-color-status-error);
+  --dreadnought-scatter-chart-point-opacity: 0.85;
   --dreadnought-control-filled-bg: #f5f5f7;
   --dreadnought-input-bg: #fff;
   --dreadnought-input-text: #191a1e;

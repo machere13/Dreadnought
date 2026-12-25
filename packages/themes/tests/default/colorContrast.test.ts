@@ -186,6 +186,29 @@ function lightColor(palette: Map<string, string>, name: string, depth = 0): numb
 
 describe('light surfaces', () => {
   const palette = declarations('../light-surface.css');
+  it('keeps heatmap labels readable at both ends of each gradient', () => {
+    const heatmap = new Map([
+      ...declarations('components/Visualization/Heatmap/heatmap.tokens.css'),
+      ...palette,
+    ]);
+    for (const stop of ['low', 'high', 'negative', 'middle', 'positive']) {
+      const text = stop === 'low' ? 'heatmap-low-text' : 'heatmap-text-on-light';
+      expect(ratio(lightColor(heatmap, text), lightColor(heatmap, 'heatmap-' + stop)), stop)
+        .toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps translucent scatter points visible on a light panel', () => {
+    const opacity = Number(palette.get('--dreadnought-scatter-chart-point-opacity'));
+    const panel = lightColor(palette, 'color-surface-canvas');
+    for (let index = 1; index <= 6; index++) {
+      const point = color(`color-chart-series-${index}-on-light`).map(
+        (channel, i) => channel * opacity + panel[i] * (1 - opacity),
+      );
+      expect(ratio(point, panel)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it.each([
     ['color-text-primary', 'color-surface-canvas'],
     ['color-text-placeholder', 'color-surface-panel'],

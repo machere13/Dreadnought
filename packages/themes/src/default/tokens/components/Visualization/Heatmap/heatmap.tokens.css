@@ -6,6 +6,7 @@
   --dreadnought-heatmap-border: var(--dreadnought-color-border-default);
   --dreadnought-heatmap-focus-color: var(--dreadnought-color-focus-ring);
   --dreadnought-heatmap-low: #243849;
+  --dreadnought-heatmap-low-text: var(--dreadnought-heatmap-text-on-dark);
   --dreadnought-heatmap-high: var(--dreadnought-color-portrait-mint);
   --dreadnought-heatmap-negative: var(--dreadnought-color-portrait-blue);
   --dreadnought-heatmap-middle: var(--dreadnought-color-ink-soft);

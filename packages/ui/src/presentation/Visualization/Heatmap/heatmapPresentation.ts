@@ -17,9 +17,9 @@ export function getHeatmapCellStyle(
     const fraction = diverging ? (intensity <= 0.5 ? intensity * 2 : intensity * 2 - 1) : intensity;
     background = `color-mix(in srgb, var(--dreadnought-heatmap-${start}), var(--dreadnought-heatmap-${end}) ${fraction * 100}%)`;
     foreground =
-      diverging || intensity >= 0.42
+      diverging || intensity >= 0.445
         ? 'var(--dreadnought-heatmap-text-on-light)'
-        : 'var(--dreadnought-heatmap-text-on-dark)';
+        : 'var(--dreadnought-heatmap-low-text)';
   }
   return { '--heatmap-cell-bg': background, '--heatmap-cell-text': foreground } as CSSProperties;
 }

@@ -48,6 +48,7 @@
   --dreadnought-scatter-chart-legend-font-variation: var(--dreadnought-font-variation-wide);
 }
 
-:root {
+:root,
+:where([data-dreadnought-surface='dark']) {
   --dreadnought-scatter-chart-point-opacity: 0.65;
 }

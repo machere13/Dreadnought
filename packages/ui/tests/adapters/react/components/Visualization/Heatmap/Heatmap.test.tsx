@@ -34,6 +34,7 @@ it('themes custom cells, tooltip and composed table controls from one context', 
     </ui.Heatmap>,
   );
   const [first, last] = screen.getAllByRole('img');
+  expect(first.style.getPropertyValue('--heatmap-cell-text')).toBe('var(--dreadnought-heatmap-low-text)');
   expect(first.className).toBeTruthy();
   expect(first.style.getPropertyValue('--heatmap-cell-bg')).not.toBe(
     last.style.getPropertyValue('--heatmap-cell-bg'),
