@@ -8,6 +8,18 @@ const thresholds = [
   { id: 'warning', label: 'Внимание', to: 100 },
 ];
 
+it('limits SVG coordinates to stable precision for server and browser rendering', () => {
+  const { container } = render(
+    <adapters.GaugeAdapter value={33} label="Загрузка" thresholds={thresholds} />,
+  );
+  const arc = container.querySelector('[data-ui="gauge-segment"]')!;
+  const needle = container.querySelector('[data-ui="gauge-needle"] line')!;
+  for (const value of [arc.getAttribute('d'), needle.getAttribute('x2'), needle.getAttribute('y2')]) {
+    expect(value).toBeTruthy();
+    expect(value).not.toMatch(/\.\d{7}|e-\d/i);
+  }
+});
+
 it('shares the reading with custom drawing and legend while preserving focus on updates', () => {
   const Gauge = adapters.GaugeAdapter;
   function Reading() {

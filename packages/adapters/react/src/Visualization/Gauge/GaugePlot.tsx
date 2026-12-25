@@ -5,8 +5,13 @@ import { attachRef } from '../../shared/attachRef.ts';
 import { GaugeTooltip, type GaugeViewProps } from './GaugeTooltip.tsx';
 import type { GaugePlotProps } from './gauge.types.ts';
 
+function coordinate(value: number) {
+  return Number(value.toFixed(6));
+}
+
 function arc(start: number, end: number) {
-  const point = (angle: number) => `${80 * Math.cos(angle)},${80 * Math.sin(angle)}`;
+  const point = (angle: number) =>
+    `${coordinate(80 * Math.cos(angle))},${coordinate(80 * Math.sin(angle))}`;
   return `M${point(start)} A80,80 0 ${Number(end - start > Math.PI)} 1 ${point(end)}`;
 }
 export function GaugePlot(props: GaugeViewProps & GaugePlotProps) {
@@ -68,8 +73,8 @@ export function GaugePlot(props: GaugeViewProps & GaugePlotProps) {
               <line
                 x1="0"
                 y1="0"
-                x2={layout.needle.x * 58}
-                y2={layout.needle.y * 58}
+                x2={coordinate(layout.needle.x * 58)}
+                y2={coordinate(layout.needle.y * 58)}
                 stroke="currentColor"
                 strokeWidth="3"
               />
