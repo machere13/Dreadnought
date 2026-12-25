@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon и Loader. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert и Toast. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
 
 ## Как запустить
 
@@ -126,7 +126,7 @@ export class Queue {
 
 ## Каталог, MCP и документация
 
-У каждого компонента один идентификатор. Для Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon и Loader доступны готовые компоненты `vue-ui` и `angular-ui` и варианты без оформления `vue-adapter` и `angular-adapter`. Для контекста по умолчанию используется React. Запрос неподдерживаемой пары компонента и фреймворка возвращает `UNKNOWN_BINDING`.
+У каждого компонента один идентификатор. Для Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert и Toast доступны готовые компоненты `vue-ui` и `angular-ui` и варианты без оформления `vue-adapter` и `angular-adapter`. Для контекста по умолчанию используется React. Запрос неподдерживаемой пары компонента и фреймворка возвращает `UNKNOWN_BINDING`.
 
 На странице компонента выберите фреймворк рядом с хлебными крошками. Ссылку можно передать вместе с параметром, например `/components/switch/?framework=vue`. Указанный в ссылке фреймворк имеет приоритет над сохранённым выбором.
 
@@ -156,6 +156,16 @@ DnLoader принимает loading, delay в миллисекундах, size, 
 Откройте /?controls в любом из двух приложений для проверки полей, иконок и загрузки. Общие проверки доступности находятся в packages/adapters/tests/indicatorContract.mjs.
 
 Checkbox принимает логическое значение, Radio и Select работают со строками. Во Vue используйте `v-model`. В Angular привяжите `[(checked)]` для Checkbox, `[(selected)]` для Radio и `[(value)]` для Select. В группе Radio задайте общее имя и разные значения. Нативный Select поддерживает одиночный выбор без поиска. Массив `options` содержит подписи label, уникальные непустые value и необязательный признак disabled. Примеры есть в очереди заявок при раскрытии строки.
+
+## Настройки уведомлений
+
+Откройте `/?feedback` в любом из двух приложений. Исходники примеров доступны для [Vue](../../examples/vue/Feedback.vue) и [Angular](../../examples/angular/feedback.ts).
+
+DnCheckboxGroup принимает массив выбранных значений, DnRadioGroup — одно значение. Передайте варианты через options. В Angular укажите для каждой группы радиокнопок отдельное имя в name. В MCP эти компоненты можно найти по запросам Checkbox.Group и Radio.Group.
+
+Снимите все флажки, чтобы увидеть DnEmpty с кнопкой восстановления. Выберите канал, чтобы вернуть DnSkeleton. DnProgress показывает число выбранных каналов, а DnAlert объясняет, почему один из них недоступен.
+
+Кнопка «Сохранить» открывает DnToast внутри DnToastViewport (Toast.Viewport в MCP). Для управления уведомлением используйте v-model:open во Vue или [(open)] в Angular. Таймер останавливается при наведении и фокусе внутри сообщения. Значение duration задаётся в миллисекундах, ноль отключает автоматическое закрытие.
 
 ## План внедрения
 

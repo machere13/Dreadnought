@@ -11,13 +11,39 @@ import styles from './Documentation.module.css';
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
 
 const choiceDocs: Record<string, { description: string; usage: string }> = {
+  empty: {
+    description: 'Сообщение для пустого списка или поиска без результатов.',
+    usage:
+      'Выберите reason и предложите действие. Во Vue используйте слот action, в Angular поместите кнопку внутрь компонента.',
+  },
+  skeleton: {
+    description: 'Заглушка на время загрузки.',
+    usage:
+      'Задайте форму через variant, число элементов через count. Для всей группы достаточно одной подписи label.',
+  },
+  progress: {
+    description: 'Доля выполненной работы.',
+    usage:
+      'Передайте текущее значение value, предел max и доступное имя label. Для скрытия процентов отключите showPercent.',
+  },
+  alert: {
+    description: 'Сообщение в контексте страницы.',
+    usage:
+      'Укажите заголовок или описание. Для закрытия включите closable. Для действия используйте слот action во Vue или вложенную кнопку в Angular.',
+  },
+  toast: {
+    description: 'Временное уведомление о результате действия.',
+    usage:
+      'Поместите DnToast внутрь DnToastViewport. Таймер останавливается при наведении и фокусе. Для ручного закрытия задайте duration равным нулю.',
+  },
   icon: {
     description: 'Иконка из набора Dreadnought.',
     usage: 'Укажите имя иконки в name. Если иконка передаёт смысл без текста, добавьте label.',
   },
   loader: {
     description: 'Индикатор загрузки с настраиваемой задержкой.',
-    usage: 'Для подписи задайте label и showLabel. Чтобы заблокировать содержимое при загрузке, поместите его внутрь Loader. В Angular также укажите overlay.',
+    usage:
+      'Для подписи задайте label и showLabel. Чтобы заблокировать содержимое при загрузке, поместите его внутрь Loader. В Angular также укажите overlay.',
   },
   select: {
     description: 'Нативный список для выбора одного варианта.',
@@ -209,6 +235,16 @@ export function ComponentDocumentation({
                     language={language}
                     copyLabels={copyLabels}
                   />
+                  {alternative?.parts?.map((part) => (
+                    <div key={part.name}>
+                      <h3>{part.name}</h3>
+                      <CodeBlock
+                        code={part.readyCode}
+                        language={language}
+                        copyLabels={copyLabels}
+                      />
+                    </div>
+                  ))}
                 </>
               )}
             </section>
@@ -294,6 +330,14 @@ export function ComponentDocumentation({
                   )}
                   <div data-knowledge-exclude>
                     <CodeBlock code={doc.adapterCode} language={language} copyLabels={copyLabels} />
+                    {alternative?.parts?.map((part) => (
+                      <CodeBlock
+                        key={part.name}
+                        code={part.adapterCode}
+                        language={language}
+                        copyLabels={copyLabels}
+                      />
+                    ))}
                   </div>
                 </div>
                 {doc.logicCode && (

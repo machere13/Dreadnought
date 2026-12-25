@@ -4,7 +4,12 @@ import { commonPropertySummaries, propertySummaries } from './propertySummaries.
 export type ApiRow = readonly [name: string, values: string, fallback: string, meaning: string];
 export type ApiGroup = { title: string; rows: readonly ApiRow[] };
 
-export type FrameworkDoc = { readyCode: string; adapterCode: string; apiRows: string[][] };
+export type FrameworkDoc = {
+  parts?: { name: string; readyCode: string; adapterCode: string }[];
+  readyCode: string;
+  adapterCode: string;
+  apiRows: string[][];
+};
 export type Frameworks = Partial<Record<'vue' | 'angular', FrameworkDoc>>;
 
 type CatalogDoc = {
