@@ -9,6 +9,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createInterface} from 'node:readline';
 import {makeCatalog} from './queryFixtures';
+import {loadCatalog} from '../src/query/loadCatalog.mjs';
 import {executeQuery} from '../src/query/executeQuery.mjs';
 import {createContext} from '../src/compiler.mjs';
 import {generateCatalog} from '../src/generateCatalog.mjs';
@@ -297,7 +298,9 @@ describe('generated catalog over MCP', () => {
     });
   });
   beforeAll(() => {
-    const catalog = generateCatalog(createContext(repoRoot, packages), readMetadata(repoRoot, components));
+    const catalog = process.env.DREADNOUGHT_TEST_CATALOG
+      ? loadCatalog(path.resolve(process.env.DREADNOUGHT_TEST_CATALOG))
+      : generateCatalog(createContext(repoRoot, packages), readMetadata(repoRoot, components));
     generatedCatalogPath = path.join(projectPath, 'generated.json');
     writeFileSync(generatedCatalogPath, JSON.stringify(catalog));
     const core = path.join(projectPath, 'node_modules', '@dreadnought', 'core');
