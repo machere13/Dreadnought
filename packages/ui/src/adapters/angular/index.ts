@@ -7,6 +7,9 @@ import {
   input,
 } from '@angular/core';
 import {
+  DnIconAdapter,
+  DnLoaderBinding,
+  DnLoaderView,
   DnCheckboxBinding,
   DnRadioBinding,
   DnSelectBinding,
@@ -23,6 +26,9 @@ import {
   DnSwitchView,
 } from '@dreadnought/angular/unstyled';
 import {
+  iconGeometry,
+  iconPresentation,
+  type IconName,
   checkboxPresentation,
   radioPresentation,
   selectPresentation,
@@ -160,4 +166,35 @@ export class DnRadio extends DnRadioBinding {
 })
 export class DnSelect extends DnSelectBinding {
   protected readonly rootClass = selectPresentation.root + ' ' + selectPresentation.variants.filled;
+}
+
+@Component({
+  selector: 'dn-icon',
+  imports: [DnIconAdapter],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [':host{display:contents}'],
+  template: ` <dn-icon-adapter [label]="label()" [rootClass]="rootClass">
+    <svg [attr.viewBox]="icon().viewBox" fill="currentColor" focusable="false" aria-hidden="true">
+      @for (d of icon().paths; track $index) {
+        <path [attr.d]="d" />
+      }
+    </svg>
+  </dn-icon-adapter>`,
+})
+export class DnIcon {
+  readonly name = input.required<IconName>();
+  readonly label = input<string>();
+  protected readonly rootClass = iconPresentation.root;
+  protected readonly icon = computed(() => iconGeometry(this.name()));
+}
+@Component({
+  selector: 'dn-loader',
+  imports: [DnLoaderView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template:
+    '<dn-loader-view [model]="this" [classes]="classes" [size]="size()"><ng-content /></dn-loader-view>',
+})
+export class DnLoader extends DnLoaderBinding {
+  readonly size = input<'small' | 'default' | 'large'>('default');
+  protected readonly classes = loaderPresentation;
 }

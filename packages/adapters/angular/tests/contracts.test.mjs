@@ -9,6 +9,8 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { createPagination } from '@dreadnought/angular/logic';
 import {
+  DnIconAdapter,
+  DnLoaderAdapter,
   DnCheckboxAdapter,
   DnRadioAdapter,
   DnSelectAdapter,
@@ -220,4 +222,22 @@ test('binds native choices and skips unavailable options', (t) => {
   select.dispatchEvent(new window.Event('change'));
   fixture.detectChanges();
   assert.equal(radio.checked, false);
+});
+
+import { verifyIndicators } from '../../tests/indicatorContract.mjs';
+test('conforms to the shared accessibility contract', async (t) => {
+  class Host {
+    loading = signal(true);
+  }
+  Component({
+    imports: [DnIconAdapter, DnLoaderAdapter],
+    template:
+      '<dn-icon-adapter/><dn-icon-adapter label="Search"/><dn-loader-adapter [loading]="loading()" overlay showLabel><button>Save</button></dn-loader-adapter>',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifyIndicators(fixture.nativeElement, (value) => {
+    fixture.componentInstance.loading.set(value);
+    fixture.detectChanges();
+  });
 });

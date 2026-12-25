@@ -3,3 +3,4 @@ export * from './Fields/Switch/SwitchAdapter';
 export * from './Navigation/Pagination/PaginationAdapter';
 export * from './Fields/TextFields';
 export * from './Fields/Choices';
+export * from './Indicators';

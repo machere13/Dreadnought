@@ -79,6 +79,7 @@
   },
   "devDependencies": {
     "@ant-design/icons": "^6.3.4",
+    "@ant-design/icons-svg": "4.6.0",
     "@dreadnought/react": "workspace:*",
     "postcss": "8.5.28",
     "react": "^19.0.0",

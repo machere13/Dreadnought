@@ -296,6 +296,9 @@ importers:
         specifier: workspace:*
         version: link:../themes
     devDependencies:
+      '@ant-design/icons-svg':
+        specifier: 4.6.0
+        version: 4.6.0
       '@angular/common':
         specifier: ~20.3.0
         version: 20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2))(rxjs@7.8.2)

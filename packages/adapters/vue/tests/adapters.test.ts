@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref, type VNode } from 'vue';
 import {
+  IconAdapter,
+  LoaderAdapter,
   CheckboxAdapter,
   RadioAdapter,
   SelectAdapter,
@@ -218,4 +220,42 @@ it('binds native choices and skips unavailable options', async () => {
   select.dispatchEvent(new Event('change'));
   await nextTick();
   expect(radio!.checked).toBe(false);
+});
+
+import { verifyIndicators } from '../../tests/indicatorContract.mjs';
+it('conforms to the shared accessibility contract', async () => {
+  const loading = ref(true);
+  const root = mount(() =>
+    h('div', [
+      h(IconAdapter),
+      h(IconAdapter, { label: 'Search' }),
+      h(
+        LoaderAdapter,
+        { loading: loading.value, showLabel: true },
+        { default: () => [h('button', 'Save')] },
+      ),
+    ]),
+  );
+  await verifyIndicators(root, async (value: boolean) => {
+    loading.value = value;
+    await nextTick();
+  });
+});
+it('cancels the delay when loading stops', async () => {
+  vi.useFakeTimers();
+  try {
+    const active = ref(true);
+    const root = mount(() => h(LoaderAdapter, { loading: active.value, delay: 100 }));
+    expect(root.querySelector('[role=status]')).toBeNull();
+    active.value = false;
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(150);
+    expect(root.querySelector('[role=status]')).toBeNull();
+    active.value = true;
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(root.querySelector('[role=status]')).toBeTruthy();
+  } finally {
+    vi.useRealTimers();
+  }
 });
