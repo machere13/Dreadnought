@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { JSDOM } from 'jsdom';
+import '@angular/compiler';
+import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TestBed } from '@angular/core/testing';
+import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
+import { createPagination } from '@dreadnought/angular/logic';
+import {
+  DnButtonAdapter,
+  DnPaginationAdapter,
+  DnSwitchAdapter,
+} from '@dreadnought/angular/unstyled';
+import { DnSwitchValueAccessor } from '@dreadnought/angular/forms';
+
+const cases = JSON.parse(
+  readFileSync(new URL('../../../../docs/adapters/pagination.json', import.meta.url)),
+);
+
+test('pagination conforms to the shared adapter fixtures', () => {
+  for (const { input, expected, error } of cases) {
+    const model = createPagination(() => input, assert.fail);
+    if (error) {
+      assert.throws(() => model.state(), { name: error });
+      continue;
+    }
+    for (const [key, value] of Object.entries(expected)) {
+      assert.equal(model.state()[key], value ?? undefined);
+    }
+  }
+});
+
+test('local pagination clamps on filtering and controlled changes remain requests', () => {
+  const options = signal({ total: 37, defaultCurrent: 4 });
+  const events = [];
+  const model = createPagination(options, (event) => events.push(event));
+  assert.equal(model.state().current, 4);
+  options.set({ total: 8 });
+  assert.equal(model.state().current, 1);
+  options.set({ total: 37 });
+  assert.equal(model.state().current, 1);
+  model.changePage(3);
+  model.changePage(3);
+  model.changePageSize(20);
+  assert.equal(model.state().current, 1);
+  options.set({ total: 37, current: 2, pageSize: 10 });
+  model.changePage(3);
+  assert.equal(model.state().current, 2);
+  assert.deepEqual(events, [
+    { current: 3, pageSize: 10 },
+    { current: 1, pageSize: 20 },
+    { current: 3, pageSize: 10 },
+  ]);
+});
+
+const { window } = new JSDOM('<!doctype html><body></body>');
+globalThis.window = window;
+globalThis.document = window.document;
+globalThis.Node = window.Node;
+TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
+
+function mount(t, component) {
+  TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  t.after(() => TestBed.resetTestingModule());
+  return TestBed.createComponent(component);
+}
+
+test('button preserves native actions and removes blocked link destinations', (t) => {
+  class Host {
+    count = 0;
+  }
+  Component({
+    imports: [DnButtonAdapter],
+    template: `
+      <button dnButtonAdapter (dnActivate)="count = count + 1">Save</button>
+      <a dnButtonAdapter href="/docs" loading (dnActivate)="count = count + 1">Docs</a>
+    `,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  const button = fixture.nativeElement.querySelector('button');
+  const link = fixture.nativeElement.querySelector('a');
+  assert.equal(button.type, 'button');
+  assert.equal(link.getAttribute('href'), null);
+  assert.equal(link.getAttribute('aria-busy'), 'true');
+  button.click();
+  link.click();
+  assert.equal(fixture.componentInstance.count, 1);
+});
+
+test('form control writes silently, tracks user input, touch, reset and disabled state', (t) => {
+  class Host {
+    control = new FormControl(true);
+  }
+  Component({
+    imports: [ReactiveFormsModule, DnSwitchAdapter, DnSwitchValueAccessor],
+    template: '<dn-switch-adapter [formControl]="control">Alerts</dn-switch-adapter>',
+  })(Host);
+  const fixture = mount(t, Host);
+  const { control } = fixture.componentInstance;
+  const events = [];
+  control.valueChanges.subscribe((value) => events.push(value));
+  fixture.detectChanges();
+  const input = fixture.nativeElement.querySelector('input');
+  assert.equal(input.checked, true);
+  input.click();
+  assert.deepEqual(events, [false]);
+  input.focus();
+  input.blur();
+  assert.equal(control.touched, true);
+  control.setValue(true);
+  fixture.detectChanges();
+  assert.equal(input.checked, true);
+  control.reset();
+  control.disable();
+  fixture.detectChanges();
+  assert.equal(input.checked, false);
+  assert.equal(input.disabled, true);
+});
+
+test('page controls respect a rejected request and emit only once per action', (t) => {
+  const fixture = mount(t, DnPaginationAdapter);
+  fixture.componentRef.setInput('total', 37);
+  fixture.componentRef.setInput('current', 2);
+  const requests = [];
+  fixture.componentInstance.pageChange.subscribe((event) => requests.push(event));
+  fixture.detectChanges();
+  fixture.nativeElement.querySelector('[aria-label="Следующая страница"]').click();
+  fixture.detectChanges();
+  assert.equal(fixture.nativeElement.querySelector('[aria-current]').textContent.trim(), '2');
+  assert.deepEqual(requests, [{ current: 3, pageSize: 10 }]);
+});
+
+test('switch restores controlled state and blocks loading clicks', (t) => {
+  const fixture = mount(t, DnSwitchAdapter);
+  const changes = [];
+  fixture.componentInstance.checkedChange.subscribe((value) => changes.push(value));
+  fixture.componentRef.setInput('checked', false);
+  fixture.detectChanges();
+  const control = fixture.nativeElement.querySelector('input');
+  control.click();
+  assert.equal(control.checked, false);
+  fixture.componentRef.setInput('loading', true);
+  fixture.detectChanges();
+  control.click();
+  assert.equal(control.checked, false);
+  assert.deepEqual(changes, [true]);
+});

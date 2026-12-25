@@ -1,0 +1,136 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  Directive,
+  input,
+  output,
+  TemplateRef,
+} from '@angular/core';
+import { createPagination } from '@dreadnought/angular/logic';
+import type { PaginationChange } from '@dreadnought/angular/logic';
+
+export interface PaginationSummary {
+  from: number;
+  to: number;
+  total: number;
+}
+
+@Directive()
+export abstract class DnPaginationBinding {
+  readonly total = input.required<number>();
+  readonly current = input<number>();
+  readonly pageSize = input<number>();
+  readonly defaultCurrent = input(1);
+  readonly defaultPageSize = input(10);
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly simple = input(false, { transform: booleanAttribute });
+  readonly showTotal = input(false, { transform: booleanAttribute });
+  readonly label = input('Пагинация');
+  readonly summary = input<TemplateRef<PaginationSummary>>();
+  readonly currentChange = output<number>();
+  readonly pageSizeChange = output<number>();
+  readonly pageChange = output<PaginationChange>();
+  readonly pagination = createPagination(
+    () => ({
+      total: this.total(),
+      current: this.current(),
+      pageSize: this.pageSize(),
+      defaultCurrent: this.defaultCurrent(),
+      defaultPageSize: this.defaultPageSize(),
+      disabled: this.disabled(),
+    }),
+    (change, { current, pageSize }) => {
+      if (pageSize !== change.pageSize) this.pageSizeChange.emit(change.pageSize);
+      if (current !== change.current) this.currentChange.emit(change.current);
+      this.pageChange.emit(change);
+    },
+  );
+  changePage(current: number) {
+    this.pagination.changePage(current);
+  }
+  changePageSize(pageSize: number) {
+    this.pagination.changePageSize(pageSize);
+  }
+}
+
+@Component({
+  selector: 'dn-pagination-view',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgTemplateOutlet],
+  template: `
+    @let page = state();
+    <nav [attr.aria-label]="model().label()" [class]="classes().root">
+      @if (model().showTotal() || model().summary()) {
+        <span data-slot="total" [class]="classes().summary">
+          @if (model().summary(); as custom) {
+            <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="range()" />
+          } @else {
+            {{ range().from }}–{{ range().to }} из {{ page.total }}
+          }
+        </span>
+      }
+      <button
+        type="button"
+        data-ui="button"
+        [class]="classes().button"
+        aria-label="Предыдущая страница"
+        [disabled]="page.previous === undefined"
+        (click)="model().changePage(page.previous ?? page.current)"
+      >
+        ‹
+      </button>
+      @if (model().simple()) {
+        <span [class]="classes().summary">{{ page.current }} / {{ page.pageCount }}</span>
+      } @else {
+        @for (item of page.items; track item) {
+          @if (typeof item === 'number') {
+            <button
+              type="button"
+              data-ui="button"
+              [class]="classes().button"
+              [disabled]="page.disabled"
+              [attr.aria-label]="'Страница ' + item"
+              [attr.aria-current]="item === page.current ? 'page' : null"
+              [attr.data-page-count]="item === page.current ? page.pageCount : null"
+              (click)="model().changePage(item)"
+            >
+              {{ item }}
+            </button>
+          } @else {
+            <span aria-hidden="true" [class]="classes().ellipsis">…</span>
+          }
+        }
+      }
+      <button
+        type="button"
+        data-ui="button"
+        [class]="classes().button"
+        aria-label="Следующая страница"
+        [disabled]="page.next === undefined"
+        (click)="model().changePage(page.next ?? page.current)"
+      >
+        ›
+      </button>
+    </nav>
+  `,
+})
+export class DnPaginationView {
+  readonly model = input.required<DnPaginationBinding>();
+  readonly classes = input<Partial<Record<'root' | 'summary' | 'button' | 'ellipsis', string>>>({});
+  protected readonly state = computed(() => this.model().pagination.state());
+  protected readonly range = computed(() => {
+    const { total, offset, end } = this.state();
+    return { from: total ? offset + 1 : 0, to: end, total };
+  });
+}
+
+@Component({
+  selector: 'dn-pagination-adapter',
+  imports: [DnPaginationView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<dn-pagination-view [model]="this" />',
+})
+export class DnPaginationAdapter extends DnPaginationBinding {}
