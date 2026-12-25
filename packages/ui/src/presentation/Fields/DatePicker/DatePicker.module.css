@@ -93,10 +93,14 @@
   }
   .header {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) calc(var(--dreadnought-datepicker-day-size) * 2.5) auto;
+    grid-template-columns: auto minmax(0, 1fr) calc(var(--dreadnought-input-step-width) + 3.5rem) auto;
     gap: var(--dreadnought-datepicker-gap);
     align-items: center;
     margin-block-end: var(--dreadnought-datepicker-padding);
+  }
+  .header [data-ui='input'] {
+    --dreadnought-input-padding-x: var(--dreadnought-spacing-x1);
+    font-variant-numeric: tabular-nums;
   }
   .header [data-ui='select'] {
     --dreadnought-select-gap: 0px;
@@ -178,6 +182,9 @@
     margin-block-start: var(--dreadnought-datepicker-gap);
   }
   @container (max-width: 22rem) {
+    .header {
+      gap: var(--dreadnought-spacing-x1);
+    }
     .fields:has(> [data-slot='field'] + [data-slot='field']) {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
