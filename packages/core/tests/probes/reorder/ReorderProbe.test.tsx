@@ -17,36 +17,39 @@ const dataTransfer = () => ({
 });
 
 it('selects a keyboard destination without mutating order, then commits on Enter', async () => {
+  const user = userEvent.setup({ document });
   render(<ReorderProbe />);
   handle('Alpha').focus();
-  await userEvent.keyboard(' {ArrowDown}{ArrowDown}');
+  await user.keyboard(' {ArrowDown}{ArrowDown}');
   expect(status()).toBe('Moving Alpha: position 3 of 3.');
   expect(order()).toEqual(['Move Alpha', 'Move Beta', 'Move Gamma']);
-  await userEvent.keyboard('{Enter}');
+  await user.keyboard('{Enter}');
   expect(order()).toEqual(['Move Beta', 'Move Gamma', 'Move Alpha']);
   expect(status()).toBe('Moved Alpha to position 3 of 3.');
   expect(document.activeElement).toBe(handle('Alpha'));
 });
 
 it('cancels a keyboard move with Escape without losing focus', async () => {
+  const user = userEvent.setup({ document });
   render(<ReorderProbe />);
   handle('Beta').focus();
-  await userEvent.keyboard('{Enter}{ArrowUp}{Escape}');
+  await user.keyboard('{Enter}{ArrowUp}{Escape}');
   expect(order()).toEqual(['Move Alpha', 'Move Beta', 'Move Gamma']);
   expect(status()).toBe('Cancelled move of Beta.');
   expect(document.activeElement).toBe(handle('Beta'));
 });
 
 it('supports both directions, Home/End and bounds without wrapping', async () => {
+  const user = userEvent.setup({ document });
   render(<ReorderProbe />);
   handle('Gamma').focus();
-  await userEvent.keyboard('{Enter}{ArrowDown}');
+  await user.keyboard('{Enter}{ArrowDown}');
   expect(status()).toBe('Moving Gamma: position 3 of 3.');
-  await userEvent.keyboard('{Home}{ArrowUp}');
+  await user.keyboard('{Home}{ArrowUp}');
   expect(status()).toBe('Moving Gamma: position 1 of 3.');
-  await userEvent.keyboard(' ');
+  await user.keyboard(' ');
   expect(order()).toEqual(['Move Gamma', 'Move Alpha', 'Move Beta']);
-  await userEvent.keyboard('{Enter}{End}{ArrowUp}{Enter}');
+  await user.keyboard('{Enter}{End}{ArrowUp}{Enter}');
   expect(order()).toEqual(['Move Alpha', 'Move Gamma', 'Move Beta']);
 });
 
@@ -75,20 +78,22 @@ it('cancels a pointer session when dragend arrives without drop', () => {
 });
 
 it('does not accept external drops or a drop during keyboard movement', async () => {
+  const user = userEvent.setup({ document });
   render(<ReorderProbe />);
   const transfer = dataTransfer();
   expect(fireEvent.dragOver(handle('Gamma'), { dataTransfer: transfer })).toBe(true);
   fireEvent.drop(handle('Gamma'), { dataTransfer: transfer });
   expect(order()).toEqual(['Move Alpha', 'Move Beta', 'Move Gamma']);
   handle('Alpha').focus();
-  await userEvent.keyboard('{Enter}{ArrowDown}');
+  await user.keyboard('{Enter}{ArrowDown}');
   fireEvent.drop(handle('Gamma'), { dataTransfer: transfer });
   expect(status()).toBe('Moving Alpha: position 2 of 3.');
-  await userEvent.keyboard('{Enter}');
+  await user.keyboard('{Enter}');
   expect(order()).toEqual(['Move Beta', 'Move Alpha', 'Move Gamma']);
 });
 
 it('lets Tab leave while cancelling an unfinished keyboard move', async () => {
+  const user = userEvent.setup({ document });
   render(
     <>
       <ReorderProbe />
@@ -96,8 +101,8 @@ it('lets Tab leave while cancelling an unfinished keyboard move', async () => {
     </>,
   );
   handle('Gamma').focus();
-  await userEvent.keyboard('{Enter}{Home}');
-  await userEvent.tab();
+  await user.keyboard('{Enter}{Home}');
+  await user.tab();
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Outside' }));
   expect(order()).toEqual(['Move Alpha', 'Move Beta', 'Move Gamma']);
   expect(status()).toBe('Cancelled move of Gamma.');
@@ -129,21 +134,23 @@ it('respects cancelled, composing and modified keyboard events', () => {
 });
 
 it('allows held arrows but ignores repeated activation so it cannot commit accidentally', async () => {
+  const user = userEvent.setup({ document });
   render(<ReorderProbe />);
   handle('Alpha').focus();
-  await userEvent.keyboard('{Enter}');
+  await user.keyboard('{Enter}');
   fireEvent.keyDown(handle('Alpha'), { key: 'Enter', repeat: true });
   expect(status()).toBe('Moving Alpha: position 1 of 3.');
   fireEvent.keyDown(handle('Alpha'), { key: 'ArrowDown', repeat: true });
   expect(status()).toBe('Moving Alpha: position 2 of 3.');
-  await userEvent.keyboard('{Enter}');
+  await user.keyboard('{Enter}');
   expect(order()).toEqual(['Move Beta', 'Move Alpha', 'Move Gamma']);
 });
 
 it('blocks disabled interaction and cancels a move when disabled mid-session', async () => {
+  const user = userEvent.setup({ document });
   const { rerender } = render(<ReorderProbe />);
   handle('Alpha').focus();
-  await userEvent.keyboard('{Enter}{End}');
+  await user.keyboard('{Enter}{End}');
   rerender(<ReorderProbe disabled />);
   fireEvent.keyDown(handle('Alpha'), { key: 'Enter' });
   fireEvent.dragStart(handle('Alpha'), { dataTransfer: dataTransfer() });

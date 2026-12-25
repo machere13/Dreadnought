@@ -40,24 +40,26 @@ it('opens with an accessible name and focuses the initial field', async () => {
 });
 
 it('loops Tab in both directions and keeps normal interior tab order', async () => {
+  const user = userEvent.setup({ document });
   render(<DialogProbe />);
-  await userEvent.click(trigger());
-  await userEvent.tab();
+  await user.click(trigger());
+  await user.tab();
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Save' }));
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(close());
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(name());
-  await userEvent.tab({ shift: true });
+  await user.tab({ shift: true });
   expect(document.activeElement).toBe(close());
 });
 
 it('skips a disabled action in the focus sequence', async () => {
+  const user = userEvent.setup({ document });
   render(<DialogProbe saveDisabled />);
-  await userEvent.click(trigger());
-  await userEvent.tab();
+  await user.click(trigger());
+  await user.tab();
   expect(document.activeElement).toBe(close());
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(name());
 });
 

@@ -15,6 +15,7 @@ const active = () =>
     ?.textContent;
 
 it('keeps option IDs separate from the input and list even for matching values', async () => {
+  const user = userEvent.setup({ document });
   render(
     <ComboboxProbe
       options={[
@@ -23,12 +24,12 @@ it('keeps option IDs separate from the input and list even for matching values',
       ]}
     />,
   );
-  await userEvent.click(input());
+  await user.click(input());
   expect(
     document.getElementById(input().getAttribute('aria-activedescendant')!)?.getAttribute('role'),
   ).toBe('option');
   expect(active()).toBe('Input option');
-  await userEvent.keyboard('{ArrowDown}');
+  await user.keyboard('{ArrowDown}');
   expect(
     document.getElementById(input().getAttribute('aria-activedescendant')!)?.getAttribute('role'),
   ).toBe('option');
@@ -39,16 +40,17 @@ it('keeps option IDs separate from the input and list even for matching values',
 });
 
 it('filters by typed text and commits the visible option without submitting the form', async () => {
+  const user = userEvent.setup({ document });
   const submit = vi.fn((event) => event.preventDefault());
   render(
     <form onSubmit={submit}>
       <ComboboxProbe options={options} />
     </form>,
   );
-  await userEvent.type(input(), 'GR');
+  await user.type(input(), 'GR');
   expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Grace']);
   expect(active()).toBe('Grace');
-  await userEvent.keyboard('{Enter}');
+  await user.keyboard('{Enter}');
   expect(input().value).toBe('Grace');
   expect(screen.getByRole('status').textContent).toBe('grace');
   expect(input().getAttribute('aria-expanded')).toBe('false');
@@ -57,16 +59,17 @@ it('filters by typed text and commits the visible option without submitting the 
 });
 
 it('skips disabled choices, stops at boundaries and leaves text cursor keys alone', async () => {
+  const user = userEvent.setup({ document });
   render(<ComboboxProbe options={options} />);
-  await userEvent.click(input());
+  await user.click(input());
   expect(active()).toBe('Ada');
-  await userEvent.keyboard('{ArrowDown}');
+  await user.keyboard('{ArrowDown}');
   expect(active()).toBe('Grace');
-  await userEvent.keyboard('{ArrowDown}');
+  await user.keyboard('{ArrowDown}');
   expect(active()).toBe('Grace');
-  await userEvent.keyboard('{ArrowUp}');
+  await user.keyboard('{ArrowUp}');
   expect(active()).toBe('Ada');
-  await userEvent.keyboard('{ArrowUp}');
+  await user.keyboard('{ArrowUp}');
   expect(active()).toBe('Ada');
   expect(fireEvent.keyDown(input(), { key: 'Home' })).toBe(true);
   expect(fireEvent.keyDown(input(), { key: 'End' })).toBe(true);
@@ -74,9 +77,10 @@ it('skips disabled choices, stops at boundaries and leaves text cursor keys alon
 });
 
 it('discards the search draft on Escape without changing the committed value', async () => {
+  const user = userEvent.setup({ document });
   render(<ComboboxProbe options={options} defaultValue="ada" />);
-  await userEvent.type(input(), 'gr');
-  await userEvent.keyboard('{Escape}');
+  await user.type(input(), 'gr');
+  await user.keyboard('{Escape}');
   expect(input().value).toBe('Ada');
   expect(screen.getByRole('status').textContent).toBe('ada');
   expect(input().hasAttribute('aria-activedescendant')).toBe(false);
@@ -84,35 +88,38 @@ it('discards the search draft on Escape without changing the committed value', a
 });
 
 it('closes on Tab without stealing the next field focus or committing the draft', async () => {
+  const user = userEvent.setup({ document });
   render(
     <>
       <ComboboxProbe options={options} defaultValue="ada" />
       <button>Outside</button>
     </>,
   );
-  await userEvent.type(input(), 'gr');
-  await userEvent.tab();
+  await user.type(input(), 'gr');
+  await user.tab();
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Outside' }));
   expect(input().getAttribute('aria-expanded')).toBe('false');
   expect(input().value).toBe('Ada');
 });
 
 it('does not choose missing matches or disabled options', async () => {
+  const user = userEvent.setup({ document });
   render(<ComboboxProbe options={options} />);
-  await userEvent.type(input(), 'missing');
+  await user.type(input(), 'missing');
   expect(screen.queryByRole('option')).toBe(null);
   expect(input().hasAttribute('aria-activedescendant')).toBe(false);
-  await userEvent.keyboard('{Enter}');
+  await user.keyboard('{Enter}');
   expect(screen.getByRole('status').textContent).toBe('');
-  await userEvent.clear(input());
-  await userEvent.click(screen.getByRole('option', { name: 'Alan' }));
+  await user.clear(input());
+  await user.click(screen.getByRole('option', { name: 'Alan' }));
   expect(screen.getByRole('status').textContent).toBe('');
-  await userEvent.click(screen.getByRole('option', { name: 'Grace' }));
+  await user.click(screen.getByRole('option', { name: 'Grace' }));
   expect(input().value).toBe('Grace');
   expect(document.activeElement).toBe(input());
 });
 
 it('ignores composing and consumer-cancelled keyboard events', async () => {
+  const user = userEvent.setup({ document });
   const view = (cancel: boolean) => (
     <ComboboxProbe
       options={options}
@@ -124,13 +131,13 @@ it('ignores composing and consumer-cancelled keyboard events', async () => {
     />
   );
   const { rerender } = render(view(false));
-  await userEvent.click(input());
+  await user.click(input());
   fireEvent.keyDown(input(), { key: 'ArrowDown', isComposing: true });
   fireEvent.keyDown(input(), { key: 'Enter', isComposing: true });
   expect(active()).toBe('Ada');
   expect(screen.getByRole('status').textContent).toBe('');
   rerender(view(true));
-  await userEvent.keyboard('{ArrowDown}{Enter}{Escape}');
+  await user.keyboard('{ArrowDown}{Enter}{Escape}');
   expect(active()).toBe('Ada');
   expect(input().getAttribute('aria-expanded')).toBe('true');
   expect(screen.getByRole('status').textContent).toBe('');

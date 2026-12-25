@@ -43,6 +43,7 @@ it('snaps the initial value and publishes the same value to ARIA, output and the
 });
 
 it('uses arrows and Home/End without wrapping or submitting', async () => {
+  const user = userEvent.setup({ document });
   const submit = vi.fn((event) => event.preventDefault());
   render(
     <form onSubmit={submit}>
@@ -50,29 +51,30 @@ it('uses arrows and Home/End without wrapping or submitting', async () => {
     </form>,
   );
   slider().focus();
-  await userEvent.keyboard('{ArrowRight}');
+  await user.keyboard('{ArrowRight}');
   expect(value()).toBe('5');
-  await userEvent.keyboard('{ArrowUp}');
+  await user.keyboard('{ArrowUp}');
   expect(value()).toBe('5');
-  await userEvent.keyboard('{ArrowDown}');
+  await user.keyboard('{ArrowDown}');
   expect(value()).toBe('3');
-  await userEvent.keyboard('{ArrowLeft}');
+  await user.keyboard('{ArrowLeft}');
   expect(value()).toBe('1');
-  await userEvent.keyboard('{ArrowLeft}');
+  await user.keyboard('{ArrowLeft}');
   expect(value()).toBe('1');
-  await userEvent.keyboard('{End}');
+  await user.keyboard('{End}');
   expect(value()).toBe('5');
-  await userEvent.keyboard('{Home}');
+  await user.keyboard('{Home}');
   expect(value()).toBe('1');
   expect(submit).not.toHaveBeenCalled();
 });
 
 it('keeps decimal stepping stable', async () => {
+  const user = userEvent.setup({ document });
   render(<SliderProbe defaultValue={0.1} min={0} max={0.3} step={0.1} />);
   slider().focus();
-  await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+  await user.keyboard('{ArrowRight}{ArrowRight}');
   expect(value()).toBe('0.3');
-  await userEvent.keyboard('{ArrowLeft}');
+  await user.keyboard('{ArrowLeft}');
   expect(value()).toBe('0.2');
 });
 
@@ -158,6 +160,7 @@ it('blocks disabled interaction, removes the tab stop and omits the value from f
 });
 
 it('resets to the initial stepped value and respects cancellation', async () => {
+  const user = userEvent.setup({ document });
   let cancel = false;
   render(
     <form
@@ -172,12 +175,12 @@ it('resets to the initial stepped value and respects cancellation', async () => 
     </form>,
   );
   slider().focus();
-  await userEvent.keyboard('{End}');
-  await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  await user.keyboard('{End}');
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
   expect(value()).toBe('3');
   slider().focus();
-  await userEvent.keyboard('{End}');
+  await user.keyboard('{End}');
   cancel = true;
-  await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  await user.click(screen.getByRole('button', { name: 'Reset' }));
   expect(value()).toBe('5');
 });

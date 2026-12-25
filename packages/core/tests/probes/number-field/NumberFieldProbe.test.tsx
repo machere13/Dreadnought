@@ -85,6 +85,7 @@ it('keeps an empty required value distinct from zero and starts at the minimum',
 });
 
 it('maps vertical arrows to a single step while preserving cursor keys, IME and cancellation', async () => {
+  const user = userEvent.setup({ document });
   const view = (cancel: boolean) => (
     <NumberFieldProbe
       defaultValue={2}
@@ -99,10 +100,10 @@ it('maps vertical arrows to a single step while preserving cursor keys, IME and 
     />
   );
   const { rerender } = render(view(false));
-  await userEvent.click(input());
-  await userEvent.keyboard('{ArrowUp}');
+  await user.click(input());
+  await user.keyboard('{ArrowUp}');
   expect(displayed()).toBe('4');
-  await userEvent.keyboard('{ArrowDown}');
+  await user.keyboard('{ArrowDown}');
   expect(displayed()).toBe('2');
   for (const key of ['Home', 'End', 'ArrowLeft', 'ArrowRight', 'Escape']) {
     expect(fireEvent.keyDown(input(), { key })).toBe(true);
@@ -116,7 +117,7 @@ it('maps vertical arrows to a single step while preserving cursor keys, IME and 
   }
   expect(displayed()).toBe('2');
   rerender(view(true));
-  await userEvent.keyboard('{ArrowUp}');
+  await user.keyboard('{ArrowUp}');
   expect(displayed()).toBe('2');
 });
 
