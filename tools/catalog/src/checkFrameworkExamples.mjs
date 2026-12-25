@@ -24,7 +24,7 @@ for (const framework of ['vue', 'angular']) {
         }
       }
     }
-    if (files.length < 10) throw Error('Missing examples for ' + framework);
+    if (files.length < 16) throw Error('Missing examples for ' + framework);
     const config = join(directory, 'tsconfig.json');
     writeFileSync(config, JSON.stringify({ extends: '../tsconfig.json', include: [], files }));
     execFileSync(

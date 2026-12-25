@@ -10,6 +10,23 @@ import styles from './Documentation.module.css';
 
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
 
+const choiceDocs: Record<string, { description: string; usage: string }> = {
+  select: {
+    description: 'Нативный список для выбора одного варианта.',
+    usage:
+      'Передайте options с уникальными непустыми значениями. Для подсказки задайте placeholder и начальное значение пустой строкой. Поиск и множественный выбор пока недоступны.',
+  },
+  checkbox: {
+    description: 'Флажок для независимого выбора.',
+    usage: 'Свяжите флажок с логическим значением. Поместите подпись внутрь компонента.',
+  },
+  radio: {
+    description: 'Один вариант из группы.',
+    usage:
+      'Укажите общее имя name и одну модель для всей группы. Для каждого варианта задайте своё value.',
+  },
+};
+
 const frameworkKey = 'dreadnought.docs.framework';
 const options = [
   { value: 'react', label: 'React' },
@@ -45,11 +62,11 @@ export function ComponentDocumentation({
         description:
           component === 'input'
             ? 'Однострочное поле для текста, поиска, почты, пароля, телефона или ссылки.'
-            : original.description,
+            : (choiceDocs[component]?.description ?? original.description),
         usage:
           component === 'input'
             ? 'Используйте для одной строки. Для заметок и комментариев подойдёт TextArea. Свяжите поле с видимой подписью.'
-            : original.usage,
+            : (choiceDocs[component]?.usage ?? original.usage),
         readyCode: alternative.readyCode,
         adapterCode: alternative.adapterCode,
         adapterDescription:

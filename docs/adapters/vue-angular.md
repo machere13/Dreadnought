@@ -126,7 +126,7 @@ export class Queue {
 
 ## Каталог, MCP и документация
 
-У каждого компонента один идентификатор. Для Button, Switch, Pagination, Input и TextArea доступны готовые компоненты `vue-ui` и `angular-ui` и варианты без оформления `vue-adapter` и `angular-adapter`. Для контекста по умолчанию используется React. Запрос неподдерживаемой пары компонента и фреймворка возвращает `UNKNOWN_BINDING`.
+У каждого компонента один идентификатор. Для Button, Switch, Pagination, Input, TextArea, Checkbox, Radio и Select доступны готовые компоненты `vue-ui` и `angular-ui` и варианты без оформления `vue-adapter` и `angular-adapter`. Для контекста по умолчанию используется React. Запрос неподдерживаемой пары компонента и фреймворка возвращает `UNKNOWN_BINDING`.
 
 На странице компонента выберите фреймворк рядом с хлебными крошками. Ссылку можно передать вместе с параметром, например `/components/switch/?framework=vue`. Указанный в ссылке фреймворк имеет приоритет над сохранённым выбором.
 
@@ -145,7 +145,9 @@ node tools/catalog/src/query.mjs context --framework angular --components Button
 
 ## Текстовые поля
 
-Input и TextArea используют общее ядро и классы темы. Для управления значением используйте `v-model` во Vue или `[(value)]` в Angular. Для начального текста без внешнего состояния задайте `defaultValue`. У Input доступны типы text, search, email, password, tel и url. TextArea принимает число строк через rows. На этом этапе нет автоматической высоты, кнопки очистки, числового режима и интеграции текстовых полей с Angular Forms.
+Input и TextArea используют общее ядро и классы темы. Для управления значением используйте `v-model` во Vue или `[(value)]` в Angular. Для начального текста без внешнего состояния задайте `defaultValue`. У Input доступны типы text, search, email, password, tel и url. TextArea принимает число строк через rows. Свойства `allowClear` и `showCount` включают очистку и счётчик символов. Для автоматической высоты TextArea задайте `autoSize`, `minRows` и `maxRows`. Автоматическая высота требует поддержки CSS `field-sizing: content`. Числовой режим и Angular Forms для текстовых полей пока недоступны.
+
+Checkbox принимает логическое значение, Radio и Select работают со строками. Во Vue используйте `v-model`. В Angular привяжите `[(checked)]` для Checkbox, `[(selected)]` для Radio и `[(value)]` для Select. В группе Radio задайте общее имя и разные значения. Нативный Select поддерживает одиночный выбор без поиска. Массив `options` содержит подписи label, уникальные непустые value и необязательный признак disabled. Примеры есть в очереди заявок при раскрытии строки.
 
 ## План внедрения
 

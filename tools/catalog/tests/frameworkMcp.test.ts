@@ -22,10 +22,19 @@ it.each(['vue', 'angular'])(
     const call = (name: string, args: Record<string, unknown>) =>
       client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
     try {
-      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 5 } });
-      const components = ['Button', 'Switch', 'Pagination', 'Input', 'TextArea'];
+      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 8 } });
+      const components = [
+        'Button',
+        'Switch',
+        'Pagination',
+        'Input',
+        'TextArea',
+        'Checkbox',
+        'Radio',
+        'Select',
+      ];
       for (const layer of [2, 3]) {
-        const result = await call('context', { components, layer });
+        const result = await call('context', { components, layer, maxBytes: 32768 });
         expect(result.structuredContent).toMatchObject({
           result: {
             items: components.map((name) => ({
@@ -48,7 +57,7 @@ it.each(['vue', 'angular'])(
           .isError,
       ).toBe(true);
       expect((await call('context', { components: ['Table'] })).isError).toBe(true);
-      const prompt = await call('context', { components, format: 'prompt' });
+      const prompt = await call('context', { components, maxBytes: 32768, format: 'prompt' });
       expect(prompt.content).toEqual([
         { type: 'text', text: expect.stringContaining('@dreadnought/ui/' + framework) },
       ]);

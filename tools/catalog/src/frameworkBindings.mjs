@@ -1,6 +1,13 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  allowClear: 'Кнопка очистки поля',
+  showCount: 'Счётчик символов',
+  minRows: 'Минимальное число строк',
+  maxRows: 'Максимальное число строк',
+  autoSize: 'Подстраивает высоту под текст',
+  options: 'Варианты одиночного выбора с уникальными непустыми значениями',
+  selected: 'Значение выбранной радиокнопки',
   placeholder: 'Подсказка пустого поля',
   maxLength: 'Максимальная длина текста',
   readOnly: 'Запрещает редактирование',
@@ -36,6 +43,36 @@ const descriptions = {
 };
 
 const controls = {
+  Checkbox: {
+    vue: { template: '<TAG v-model="accepted">Принимаю условия</TAG>' },
+    angular: { template: '<TAG [(checked)]="accepted">Принимаю условия</TAG>' },
+    state: 'accepted',
+    initial: false,
+  },
+  Radio: {
+    vue: {
+      template:
+        '<TAG v-model="priority" name="priority" value="normal">Обычный</TAG><TAG v-model="priority" name="priority" value="high">Высокий</TAG>',
+    },
+    angular: {
+      template:
+        '<TAG [(selected)]="priority" name="priority" value="normal">Обычный</TAG><TAG [(selected)]="priority" name="priority" value="high">Высокий</TAG>',
+    },
+    state: 'priority',
+    initial: "'normal'",
+  },
+  Select: {
+    vue: {
+      template:
+        "<TAG v-model=\"team\" label=\"Команда\" :options=\"[{value:'design',label:'Дизайн'},{value:'dev',label:'Разработка'}]\" />",
+    },
+    angular: {
+      template:
+        "<TAG [(value)]=\"team\" label=\"Команда\" [options]=\"[{value:'design',label:'Дизайн'},{value:'dev',label:'Разработка'}]\" />",
+    },
+    state: 'team',
+    initial: "'design'",
+  },
   Input: {
     vue: { template: '<TAG v-model="query" aria-label="Поиск" placeholder="Найти заявку" />' },
     angular: { template: '<TAG [(value)]="query" label="Поиск" placeholder="Найти заявку" />' },
@@ -116,7 +153,7 @@ ${statement}
   selector: 'app-example',
   standalone: true,
   imports: [${exportName}],
-  template: '${markup}',
+  template: ${JSON.stringify(markup)},
 })
 export class ExampleComponent {
   ${state} = ${initial}
@@ -135,7 +172,7 @@ export class ExampleComponent {
         prop.name,
         prop.kind === 'event'
           ? 'Событие ' + (vue ? '@' + prop.name : '(' + prop.name + ')')
-          : prop.name === 'value' && name !== 'Switch'
+          : prop.name === 'value' && !['Switch', 'Radio', 'Checkbox'].includes(name)
             ? 'Текущее значение поля'
             : (descriptions[prop.name] ?? prop.name),
       ]),
