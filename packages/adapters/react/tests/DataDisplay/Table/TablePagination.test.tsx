@@ -74,7 +74,7 @@ it('clamps a shrinking last page consistently and does not resurrect it', () => 
 });
 
 it('keeps keyboard pagination inside a form from submitting', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const submitted = vi.fn((event) => event.preventDefault());
   render(
     <form onSubmit={submitted}>

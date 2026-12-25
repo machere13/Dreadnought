@@ -29,7 +29,7 @@ it('allows keyboard selection through the real picker and forwards ref/DOM prope
     input = this;
   });
   render(<Example ref={ref} data-testid="upload" />);
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   await user.tab();
   await user.keyboard('{Enter}');
   expect(model.picking).toBe(true);
@@ -83,7 +83,7 @@ it('does not flicker across nested drag targets and clears drag state when disab
 it('restores focus after removing a focused item or clearing externally', async () => {
   render(<Example />);
   act(() => model.add([file('one.txt'), file('two.txt')]));
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   await user.click(screen.getByRole('button', { name: 'Удалить one.txt' }));
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Удалить two.txt' }));
   act(() => model.clear());

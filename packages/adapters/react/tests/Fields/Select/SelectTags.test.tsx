@@ -127,6 +127,7 @@ it('requests a controlled removal without changing caller-owned values', async (
 });
 
 it('removes missing options with the keyboard and restores tags on form reset', async () => {
+  const user = userEvent.setup({ document });
   render(
     <form>
       <SelectAdapter multiple options={options} defaultValue={['missing', 'a']} />
@@ -134,7 +135,7 @@ it('removes missing options with the keyboard and restores tags on form reset', 
   );
   const remove = screen.getByRole('button', { name: 'Удалить missing' });
   remove.focus();
-  await userEvent.keyboard('{Enter}');
+  await user.keyboard('{Enter}');
   expect(screen.queryByRole('button', { name: 'Удалить missing' })).toBeNull();
   await act(async () => {
     fireEvent.reset(screen.getByRole('combobox').closest('form')!);

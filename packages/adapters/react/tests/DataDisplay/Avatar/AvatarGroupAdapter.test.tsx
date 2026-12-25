@@ -11,7 +11,7 @@ const items = [
 ];
 
 it('opens only hidden members and restores keyboard focus on Escape', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<AvatarGroupAdapter label="Авторы" items={items} maxCount={1} />);
   const trigger = screen.getByRole('button', { name: 'Авторы, показать ещё 1' });
   await user.tab();

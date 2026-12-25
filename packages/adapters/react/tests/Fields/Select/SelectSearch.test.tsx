@@ -10,7 +10,7 @@ const options = [
   { value: 'b', label: 'Boris', disabled: true },
 ];
 it('uses showSearch configuration for filtering, sorting and keyboard selection', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <SelectAdapter
       options={[...options, { value: 'aa', label: 'Zoe' }]}

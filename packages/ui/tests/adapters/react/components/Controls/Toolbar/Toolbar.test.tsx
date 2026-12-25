@@ -42,6 +42,7 @@ it('styles the root without changing native children and forwards consumer prope
   expect(screen.getByRole('group', { name: 'Plain' }).className).toBe('');
 });
 it('shares the logic hook with styled and custom buttons without affecting an outside button', async () => {
+  const user = userEvent.setup({ document });
   render(
     <>
       <Toolbar aria-label="Commands">
@@ -51,9 +52,9 @@ it('shares the logic hook with styled and custom buttons without affecting an ou
       <Button>Outside</Button>
     </>,
   );
-  await userEvent.tab();
-  await userEvent.keyboard('{ArrowRight}');
+  await user.tab();
+  await user.keyboard('{ArrowRight}');
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'copy' }));
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Outside' }));
 });

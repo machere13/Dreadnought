@@ -6,7 +6,7 @@ import { TreeSelect } from '../../../../../../src/adapters/react/components/Fiel
 
 afterEach(cleanup);
 it('keeps the search with selected tags and clear before disclosure', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<TreeSelect {...options} multiple defaultValue={[1]} placeholder="Выберите команды" />);
   const input = screen.getByRole('combobox');
   const selection = screen.getByText('Frontend').closest('[data-slot="selection"]');
@@ -38,7 +38,7 @@ const options = {
 };
 
 it('shows the Select check only for the selected tree item', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<TreeSelect {...options} defaultValue={0} aria-label="Отдел" />);
   await user.click(screen.getByRole('combobox'));
   const tree = screen.getByRole('tree');
@@ -48,7 +48,7 @@ it('shows the Select check only for the selected tree item', async () => {
 });
 
 it('uses real Input, Button, Icon and Checkbox components', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<TreeSelect {...options} multiple aria-label="Отдел" />);
   expect(screen.getByRole('combobox').closest('[data-ui="input"]')).not.toBeNull();
   const toggle = screen.getByRole('button', { name: 'Открыть дерево' });
@@ -93,7 +93,7 @@ it('wraps selected tags and preserves native values, ref and consumer slots', ()
 });
 
 it('keeps readonly values while permitting tree disclosure', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<TreeSelect {...options} defaultValue={1} readOnly aria-label="Отдел" />);
   await user.click(screen.getByRole('button', { name: 'Открыть дерево' }));
   await user.click(screen.getByRole('button', { name: 'Развернуть Команда' }));

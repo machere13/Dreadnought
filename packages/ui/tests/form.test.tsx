@@ -50,7 +50,7 @@ it('connects a custom value/onValueChange control to validation and reset', asyn
     );
   }
   render(<Example />);
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   await user.click(screen.getByRole('button', { name: 'Send' }));
   expect(await screen.findByText('Введите имя')).toBeTruthy();
   expect(sent).toEqual([]);
@@ -120,7 +120,7 @@ it('renders styled form fields, submits different controls and restores them on 
     );
   }
   render(<Example />);
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   await user.click(screen.getByRole('button', { name: 'Отправить' }));
   expect(await screen.findByText('Введите имя')).toBeTruthy();
   expect(sent).toEqual([]);

@@ -73,7 +73,7 @@ function example(props = {}) {
   );
 }
 it('opens a named menu, runs an action once and restores trigger focus on selection', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const action = vi.fn();
   example({ onAction: action });
   const trigger = screen.getByRole('button', { name: 'Actions' });
@@ -107,7 +107,7 @@ it.each(['{Enter}', ' '])(
   'uses native %s activation and never submits the surrounding form',
   async (key) => {
     expect(typeof adapters.DropdownAdapter).toBe('function');
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const submit = vi.fn((event) => event.preventDefault());
     render(
       <form onSubmit={submit}>
@@ -123,7 +123,7 @@ it.each(['{Enter}', ' '])(
   },
 );
 it('keeps disabled actions inert and lets Tab or outside clicks leave without stealing focus', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const action = vi.fn();
   example({ onAction: action });
   const trigger = screen.getByRole('button', { name: 'Actions' });

@@ -36,7 +36,7 @@ const item = (name: string) => screen.getByRole('treeitem', { name });
 const focus = (node: HTMLElement) => act(() => node.focus());
 
 it('nests groups, separates names and keeps one tab stop', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const ref = createRef<HTMLUListElement>();
   render(
     <>
@@ -178,7 +178,7 @@ it.each(['click', 'keydown'] as const)('respects user cancellation: %s', (kind) 
 });
 
 it('prevents navigation scroll and branch submit but leaves leaf Enter alone', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const submitted = vi.fn((event) => event.preventDefault());
   render(
     <form onSubmit={submitted}>
@@ -299,7 +299,7 @@ it('keeps focus and tab stop correct in StrictMode and after reordering', () => 
 });
 
 it('leaves an empty tree tabbable and ignores unrelated keys', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <>
       <TreeAdapter {...props} records={[]} />

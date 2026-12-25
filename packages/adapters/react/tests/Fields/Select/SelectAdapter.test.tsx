@@ -10,18 +10,19 @@ const options = [
 ];
 
 it('stops keyboard navigation at the first and last available options', async () => {
+  const user = userEvent.setup({ document });
   render(<adapters.SelectAdapter aria-label="Выбор" options={options} />);
   const input = screen.getByRole('combobox');
   input.focus();
-  await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+  await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
   expect(input.getAttribute('aria-activedescendant')).toBe(
     screen.getByRole('option', { name: 'Вера' }).id,
   );
-  await userEvent.keyboard('{Home}{ArrowUp}');
+  await user.keyboard('{Home}{ArrowUp}');
   expect(input.getAttribute('aria-activedescendant')).toBe(
     screen.getByRole('option', { name: 'Анна' }).id,
   );
-  await userEvent.keyboard('{End}{Enter}');
+  await user.keyboard('{End}{Enter}');
   expect((input as HTMLInputElement).value).toBe('Вера');
 });
 
@@ -40,10 +41,11 @@ it('keeps the final required selection when clear is requested', async () => {
 });
 
 it('leaves Home and End to the showSearch input rather than moving the active option', async () => {
+  const user = userEvent.setup({ document });
   render(<adapters.SelectAdapter showSearch aria-label="Поиск" options={options} />);
   const input = screen.getByRole('combobox', { name: 'Поиск' });
   input.focus();
-  await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+  await user.keyboard('{ArrowDown}{ArrowDown}');
   const last = screen.getByRole('option', { name: 'Вера' }).id;
   expect(input.getAttribute('aria-activedescendant')).toBe(last);
   expect(fireEvent.keyDown(input, { key: 'Home' })).toBe(true);
@@ -52,25 +54,27 @@ it('leaves Home and End to the showSearch input rather than moving the active op
 });
 
 it('respects a cancelled form reset and dismisses without committing', async () => {
+  const user = userEvent.setup({ document });
   render(
     <form onReset={(event) => event.preventDefault()}>
       <adapters.SelectAdapter aria-label="Выбор" options={options} defaultValue="a" />
     </form>,
   );
   const input = screen.getByRole('combobox', { name: 'Выбор' }) as HTMLInputElement;
-  await userEvent.click(input);
-  await userEvent.click(screen.getByRole('option', { name: 'Вера' }));
+  await user.click(input);
+  await user.click(screen.getByRole('option', { name: 'Вера' }));
   await act(async () => {
     fireEvent.reset(input.closest('form')!);
   });
   expect(input.value).toBe('Вера');
-  await userEvent.click(input);
-  await userEvent.keyboard('{ArrowDown}{Escape}');
+  await user.click(input);
+  await user.keyboard('{ArrowDown}{Escape}');
   expect(input.value).toBe('Вера');
   expect(screen.queryByRole('listbox')).toBeNull();
 });
 
 it('preserves consumer cancellation and refuses disabled options', async () => {
+  const user = userEvent.setup({ document });
   render(
     <adapters.SelectAdapter
       aria-label="Выбор"
@@ -80,14 +84,15 @@ it('preserves consumer cancellation and refuses disabled options', async () => {
   );
   const input = screen.getByRole('combobox');
   input.focus();
-  await userEvent.keyboard('{ArrowDown}');
+  await user.keyboard('{ArrowDown}');
   expect(screen.queryByRole('listbox')).toBeNull();
-  await userEvent.click(input);
-  await userEvent.click(screen.getByRole('option', { name: 'Борис' }));
+  await user.click(input);
+  await user.click(screen.getByRole('option', { name: 'Борис' }));
   expect((input as HTMLInputElement).value).toBe('');
 });
 
 it('uses combobox/listbox semantics, skips disabled options and commits with Enter', async () => {
+  const user = userEvent.setup({ document });
   render(
     <form>
       <adapters.SelectAdapter aria-label="Исполнитель" options={options} name="owner" />
@@ -95,26 +100,27 @@ it('uses combobox/listbox semantics, skips disabled options and commits with Ent
   );
   const input = screen.getByRole('combobox', { name: 'Исполнитель' });
   input.focus();
-  await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+  await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
   expect((input as HTMLInputElement).value).toBe('Вера');
   expect(screen.queryByRole('listbox')).toBeNull();
   expect(new FormData(input.closest('form')!).get('owner')).toBe('c');
 });
 
 it('filters by search, preserves multiple choices and allows clearing', async () => {
+  const user = userEvent.setup({ document });
   render(
     <adapters.SelectAdapter multiple showSearch allowClear aria-label="Люди" options={options} />,
   );
   const input = screen.getByRole('combobox', { name: 'Люди' });
-  await userEvent.type(input, 'ан');
+  await user.type(input, 'ан');
   expect(screen.queryByRole('option', { name: 'Вера' })).toBeNull();
-  await userEvent.click(screen.getByRole('option', { name: 'Анна' }));
+  await user.click(screen.getByRole('option', { name: 'Анна' }));
   expect(screen.getByRole('option', { name: 'Анна' }).getAttribute('aria-selected')).toBe('true');
-  await userEvent.click(screen.getByRole('option', { name: 'Вера' }));
-  await userEvent.keyboard('{Escape}');
+  await user.click(screen.getByRole('option', { name: 'Вера' }));
+  await user.keyboard('{Escape}');
   expect(screen.getByRole('button', { name: 'Удалить Анна' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Удалить Вера' })).toBeTruthy();
-  await userEvent.click(screen.getByRole('button', { name: 'Очистить выбор' }));
+  await user.click(screen.getByRole('button', { name: 'Очистить выбор' }));
   expect((input as HTMLInputElement).value).toBe('');
   expect(screen.queryByRole('button', { name: 'Удалить Анна' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Удалить Вера' })).toBeNull();

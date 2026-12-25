@@ -27,7 +27,7 @@ function Example(overrides: Partial<adapters.ListAdapterProps<(typeof files)[num
 
 it('renders grouped native lists and leaves row actions keyboard accessible', async () => {
   const remove = vi.fn();
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <Example
       getGroup={(item) => item.folder}

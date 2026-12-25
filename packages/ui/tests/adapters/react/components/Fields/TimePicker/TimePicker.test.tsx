@@ -7,7 +7,7 @@ import { TimePicker } from '../../../../../../src/adapters/react/components/Fiel
 afterEach(cleanup);
 
 it('tabs through clear before clock and restores focus after Escape', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<TimePicker aria-label="Time" defaultValue="09:30:00" />);
   await user.click(screen.getByRole('textbox', { name: 'Time' }));
   await user.tab();
@@ -23,7 +23,7 @@ it('tabs through clear before clock and restores focus after Escape', async () =
 });
 
 it('uses themed Input, icon actions and named time columns', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<TimePicker aria-label="Time" showSeconds defaultValue="09:07:03" />);
   const field = screen.getByRole('textbox', { name: 'Time' });
   expect(field).toHaveProperty('value', '09:07:03');
@@ -64,7 +64,7 @@ it('preserves public ref, native association and user slot classes', () => {
 });
 
 it('clears invalid text through the icon without allowing readonly edits', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const { rerender } = render(<TimePicker aria-label="Time" />);
   fireEvent.change(screen.getByRole('textbox'), { target: { value: '25:00' } });
   await user.click(screen.getByRole('button', { name: 'Clear time' }));

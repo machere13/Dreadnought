@@ -18,7 +18,7 @@ it('moves checked items with the keyboard in both directions and returns focus t
     return <TransferAdapter items={items} value={value} onValueChange={setValue} />;
   }
 
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<Example />);
   const source = within(screen.getByRole('region', { name: 'Доступные' }));
   const target = within(screen.getByRole('region', { name: 'Выбранные' }));
@@ -46,7 +46,7 @@ it('moves checked items with the keyboard in both directions and returns focus t
 
 it('keeps hidden selections out of the request and leaves membership with the caller', async () => {
   const onValueChange = vi.fn();
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<TransferAdapter items={items} value={['a']} onValueChange={onValueChange} />);
   const source = within(screen.getByRole('region', { name: 'Доступные' }));
   await user.click(source.getByRole('checkbox', { name: 'Марк Соколов' }));

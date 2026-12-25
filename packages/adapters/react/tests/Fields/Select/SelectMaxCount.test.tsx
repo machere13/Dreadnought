@@ -35,12 +35,13 @@ it('blocks a mouse selection at the limit and permits replacement after removal'
 });
 
 it('skips unavailable choices with the keyboard and allows deselecting at the limit', async () => {
+  const user = userEvent.setup({ document });
   render(
     <SelectAdapter multiple maxCount={1} defaultOpen options={options} defaultValue={['b']} />,
   );
   const input = screen.getByRole('combobox');
   input.focus();
-  await userEvent.keyboard('{ArrowDown}{Enter}');
+  await user.keyboard('{ArrowDown}{Enter}');
   expect(screen.queryByRole('button', { name: 'Удалить Вера' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Удалить Борис' })).toBeNull();
   expect(screen.getByRole('option', { name: 'Вера' }).getAttribute('aria-disabled')).toBeNull();

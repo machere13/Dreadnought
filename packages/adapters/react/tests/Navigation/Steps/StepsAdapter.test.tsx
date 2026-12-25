@@ -13,7 +13,7 @@ const items = [
 
 it('marks the active step and activates only enabled, non-current steps with the keyboard', async () => {
   const change = vi.fn();
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<StepsAdapter items={items} current={2} onChange={change} />);
   const list = screen.getByRole('list');
   const [complete, current, pending] = within(list).getAllByRole('listitem');

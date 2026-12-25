@@ -50,14 +50,15 @@ it('retains input after closing and reopening', () => {
 });
 
 it('keeps the panel open on outside click, focus and Tab', async () => {
+  const user = userEvent.setup({ document });
   example();
   fireEvent.click(screen.getByRole('button', { name: 'Открыть' }));
   const outside = screen.getByRole('button', { name: 'Снаружи' });
-  await userEvent.click(outside);
+  await user.click(outside);
   fireEvent.keyDown(outside, { key: 'Escape' });
   expect(screen.getByRole('dialog')).toBeTruthy();
   screen.getByRole('textbox').focus();
-  await userEvent.tab();
+  await user.tab();
   expect(screen.getByRole('dialog')).toBeTruthy();
 });
 

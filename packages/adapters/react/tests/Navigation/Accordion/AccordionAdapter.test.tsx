@@ -96,6 +96,7 @@ describe('AccordionAdapter', () => {
     expect(submit).not.toHaveBeenCalled();
   });
   it('toggles exactly once with native Enter and Space, without submitting', async () => {
+    const user = userEvent.setup({ document });
     const change = vi.fn();
     const submit = vi.fn((event) => event.preventDefault());
     render(
@@ -104,9 +105,9 @@ describe('AccordionAdapter', () => {
       </form>,
     );
     screen.getByRole('button', { name: 'a' }).focus();
-    await userEvent.keyboard('{Enter}');
+    await user.keyboard('{Enter}');
     expect(screen.getByText('a content').hidden).toBe(false);
-    await userEvent.keyboard(' ');
+    await user.keyboard(' ');
     expect(screen.getByText('a content').hidden).toBe(true);
     expect(change.mock.calls).toEqual([['a'], [null]]);
     expect(submit).not.toHaveBeenCalled();

@@ -18,7 +18,7 @@ it('provides props for custom markup without styling it', () => {
 });
 
 it('provides password visibility behavior for custom markup', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   function CustomPasswordInput() {
     const { inputProps, visibilityButtonProps } = useInput({
       type: 'password',

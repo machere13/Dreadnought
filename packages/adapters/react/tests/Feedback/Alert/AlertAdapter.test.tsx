@@ -66,7 +66,7 @@ describe('AlertAdapter', () => {
   });
 
   it('closes only its own alert and does not submit the surrounding form', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const submit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault());
     const onClose = vi.fn();
     render(
@@ -103,7 +103,7 @@ describe('AlertAdapter', () => {
   });
 
   it('closes with keyboard activation without invoking the content action or reopening on rerender', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const action = vi.fn();
     const { rerender } = render(
       <AlertAdapter

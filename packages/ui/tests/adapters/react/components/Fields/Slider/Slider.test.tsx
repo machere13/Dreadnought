@@ -21,7 +21,7 @@ it('places a vertical Tooltip to the right by default and permits an explicit ov
 });
 
 it('shows the accepted value in the shared Tooltip on keyboard focus', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <Slider aria-label="Volume" defaultValue={25} tooltip={{ openDelay: 0, closeDelay: 0 }} />,
   );
@@ -32,12 +32,14 @@ it('shows the accepted value in the shared Tooltip on keyboard focus', async () 
 });
 
 it('omits Tooltip when disabled by the consumer', async () => {
+  const user = userEvent.setup({ document });
   render(<Slider aria-label="Volume" tooltip={false} />);
-  await userEvent.tab();
+  await user.tab();
   expect(screen.queryByRole('tooltip')).toBeNull();
 });
 
 it('keeps Tooltip, form and thumb unchanged when a controlled parent refuses', async () => {
+  const user = userEvent.setup({ document });
   render(
     <form>
       <Slider
@@ -47,7 +49,7 @@ it('keeps Tooltip, form and thumb unchanged when a controlled parent refuses', a
       />
     </form>,
   );
-  await userEvent.tab();
+  await user.tab();
   fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowRight' });
   expect((await screen.findByRole('tooltip')).textContent).toBe('25%');
   expect(new FormData(document.querySelector('form')!).get('volume')).toBe('25');
@@ -55,6 +57,7 @@ it('keeps Tooltip, form and thumb unchanged when a controlled parent refuses', a
 });
 
 it('preserves custom rendering, descriptions, cancellation and ref cleanup across value changes', async () => {
+  const user = userEvent.setup({ document });
   const attached: (HTMLDivElement | null)[] = [];
   let cleaned = 0;
   const ref = (node: HTMLDivElement | null) => {
@@ -77,7 +80,7 @@ it('preserves custom rendering, descriptions, cancellation and ref cleanup acros
     />,
   );
   const thumb = screen.getByRole('slider');
-  await userEvent.tab();
+  await user.tab();
   expect(thumb.getAttribute('aria-describedby')?.split(' ')).toContain('help');
   fireEvent.keyDown(thumb, { key: 'ArrowRight' });
   expect(thumb.getAttribute('aria-valuenow')).toBe('2');
@@ -126,7 +129,7 @@ it('suppresses Tooltip when disabled, including an ancestor fieldset', async () 
 });
 
 it('shows each range endpoint in its own shared Tooltip as keyboard focus moves', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <Slider
       range

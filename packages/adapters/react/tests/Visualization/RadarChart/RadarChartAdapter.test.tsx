@@ -154,7 +154,7 @@ it('waits for controlled props and isolates a mutating callback', () => {
 });
 
 it('supports native keyboard selection without leaking internal arrays', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const { container } = render(
     <RadarChartAdapter {...props} onVisibleSeriesChange={(next) => next.push('A')} />,
   );

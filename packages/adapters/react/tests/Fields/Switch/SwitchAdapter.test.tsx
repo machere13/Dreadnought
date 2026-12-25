@@ -7,6 +7,7 @@ import * as adapters from '../../../src/unstyled.ts';
 afterEach(cleanup);
 
 it('blocks activation while loading without losing focus or form values', async () => {
+  const user = userEvent.setup({ document });
   let changes = 0;
   const { rerender } = render(
     <form>
@@ -22,13 +23,13 @@ it('blocks activation while loading without losing focus or form values', async 
     </form>,
   );
   const input = screen.getByRole('switch') as HTMLInputElement;
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(input);
   expect(input.getAttribute('aria-busy')).toBe('true');
   expect(input.getAttribute('aria-disabled')).toBe('true');
-  await userEvent.click(screen.getByText('Alerts'));
+  await user.click(screen.getByText('Alerts'));
   expect(input.checked).toBe(true);
-  await userEvent.keyboard(' ');
+  await user.keyboard(' ');
   expect(changes).toBe(0);
   expect(input.checked).toBe(true);
   expect(new FormData(input.form!).get('alerts')).toBe('yes');
@@ -41,7 +42,7 @@ it('blocks activation while loading without losing focus or form values', async 
   );
   expect(screen.getByRole('switch')).toBe(input);
   expect(input.hasAttribute('aria-busy')).toBe(false);
-  await userEvent.click(input);
+  await user.click(input);
   expect(input.checked).toBe(false);
   expect(changes).toBe(1);
 });
@@ -69,14 +70,15 @@ it('keeps controlled updates caller-owned while loading and after completion', a
 });
 
 it('exposes a labelled native switch and toggles with Space', async () => {
+  const user = userEvent.setup({ document });
   const ref = createRef<HTMLInputElement>();
   render(<adapters.SwitchAdapter ref={ref}>Уведомления</adapters.SwitchAdapter>);
   const input = screen.getByRole('switch', { name: 'Уведомления' }) as HTMLInputElement;
   expect(ref.current).toBe(input);
   expect(input.checked).toBe(false);
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(input);
-  await userEvent.keyboard(' ');
+  await user.keyboard(' ');
   expect(input.checked).toBe(true);
 });
 
@@ -121,6 +123,7 @@ it('submits native values and resets to defaultChecked', async () => {
 });
 
 it('cannot activate a disabled switch or submit its value', async () => {
+  const user = userEvent.setup({ document });
   render(
     <form>
       <adapters.SwitchAdapter disabled defaultChecked name="alerts">
@@ -129,10 +132,10 @@ it('cannot activate a disabled switch or submit its value', async () => {
     </form>,
   );
   const input = screen.getByRole('switch') as HTMLInputElement;
-  await userEvent.click(input);
+  await user.click(input);
   expect(input.checked).toBe(true);
   expect(new FormData(input.form!).has('alerts')).toBe(false);
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).not.toBe(input);
 });
 

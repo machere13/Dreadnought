@@ -53,7 +53,7 @@ describe('Toolbar keyboard', () => {
   });
 
   it('skips disabled tools and remembers the entry point after leaving with Tab', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     render(
       <>
         <ThreeTools />
@@ -69,7 +69,7 @@ describe('Toolbar keyboard', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'copy' }));
   });
   it('wraps horizontally and supports Home/End without consuming vertical arrows', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     render(<ThreeTools />);
     await user.tab();
     await user.keyboard('{ArrowLeft}');
@@ -81,7 +81,7 @@ describe('Toolbar keyboard', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'save' }));
   });
   it('uses vertical arrows and clamps at both edges without loop', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     render(<ThreeTools orientation="vertical" loop={false} />);
     await user.tab();
     await user.keyboard('{ArrowUp}{ArrowDown}{ArrowDown}');
@@ -97,14 +97,16 @@ describe('Toolbar keyboard', () => {
     { shiftKey: true },
     { isComposing: true },
   ])('ignores modified and composing keys %o', async (modifiers) => {
+    const user = userEvent.setup({ document });
     render(<ThreeTools />);
-    await userEvent.tab();
+    await user.tab();
     expect(fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight', ...modifiers })).toBe(
       true,
     );
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'save' }));
   });
   it('lets the consumer cancel navigation and leaves native activation to the button', async () => {
+    const user = userEvent.setup({ document });
     let clicks = 0;
     render(
       <ToolbarAdapter aria-label="Commands">
@@ -120,13 +122,13 @@ describe('Toolbar keyboard', () => {
         <Tool value="second" />
       </ToolbarAdapter>,
     );
-    await userEvent.tab();
-    await userEvent.keyboard('{ArrowRight}{Enter} ');
+    await user.tab();
+    await user.keyboard('{ArrowRight}{Enter} ');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'first' }));
     expect(clicks).toBe(2);
   });
   it('does not intercept native input cursor keys or Select keyboard selection', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     render(
       <ToolbarAdapter navigation="native" aria-label="Filters">
         <InputAdapter aria-label="Search" />
@@ -156,14 +158,15 @@ describe('Toolbar keyboard', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Apply' }));
   });
   it('isolates nested toolbars', async () => {
+    const user = userEvent.setup({ document });
     render(
       <ToolbarAdapter aria-label="Outer">
         <Tool value="outer" />
         <ThreeTools />
       </ToolbarAdapter>,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'save' }));
-    await userEvent.keyboard('{ArrowRight}');
+    await user.click(screen.getByRole('button', { name: 'save' }));
+    await user.keyboard('{ArrowRight}');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'copy' }));
     expect(screen.getByRole('button', { name: 'outer' }).tabIndex).toBe(0);
   });

@@ -56,11 +56,12 @@ it('clears through input events, keeps form data and returns focus without submi
 });
 
 it('updates the limit warning when the input crosses 90% in either direction', async () => {
+  const user = userEvent.setup({ document });
   render(<InputAdapter aria-label="Name" showCount maxLength={10} />);
   const field = screen.getByRole('textbox');
-  await userEvent.type(field, '123456789');
+  await user.type(field, '123456789');
   expect(screen.getByText('9 / 10').hasAttribute('data-near-limit')).toBe(true);
-  await userEvent.keyboard('{Backspace}');
+  await user.keyboard('{Backspace}');
   expect(screen.getByText('8 / 10').hasAttribute('data-near-limit')).toBe(false);
 });
 

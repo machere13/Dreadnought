@@ -21,7 +21,7 @@ it('clears a DatePicker invalid draft when resetting an unchanged Form value', a
       <button type="reset">Reset</button>
     </FormAdapter>;
   }
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<Example />);
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'invalid' } });
   await user.click(screen.getByText('Reset'));
@@ -57,7 +57,7 @@ it.each(['default', 'noValidate', 'formNoValidate', 'disabled', 'readOnly'] as c
       );
     }
     render(<Example />);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'invalid' } });
     await user.click(screen.getByRole('button', { name: 'Send' }));
     if (setting === 'default') expect(sent).toEqual([]);
@@ -129,7 +129,7 @@ it('submits on Enter and resets the model using native form events', async () =>
     );
   }
   render(<Example />);
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const input = screen.getByRole('textbox', { name: 'Name' });
   await user.type(input, 'Ada{Enter}');
   await waitFor(() => expect(sent).toEqual([{ name: 'Ada' }]));

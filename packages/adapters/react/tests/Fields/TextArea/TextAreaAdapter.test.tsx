@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 it('preserves label, native attributes, ref, and controlled onChange', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const ref = createRef<HTMLTextAreaElement>();
   const onChange = vi.fn();
   render(
@@ -37,7 +37,7 @@ it('preserves label, native attributes, ref, and controlled onChange', async () 
 });
 
 it('preserves uncontrolled, disabled, and read-only behavior', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <>
       <TextAreaAdapter aria-label="Editable" defaultValue="a" />
@@ -222,7 +222,7 @@ it('calculates row height from unitless line-height and font size', () => {
 });
 
 it('grows after uncontrolled input without swallowing the consumer handler', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const onInput = vi.fn();
   let contentHeight = 20;
   const ref = (node: HTMLTextAreaElement | null) => {

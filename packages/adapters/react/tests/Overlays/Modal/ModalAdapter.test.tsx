@@ -409,6 +409,7 @@ it('does not serialize nonmodal open markup during SSR', () => {
 });
 
 it('wraps Tab at the visible controls without hijacking interior or prevented navigation', async () => {
+  const user = userEvent.setup({ document });
   render(
     <Example
       defaultOpen
@@ -429,11 +430,11 @@ it('wraps Tab at the visible controls without hijacking interior or prevented na
   const first = screen.getByRole('textbox', { name: 'First' });
   const last = screen.getByRole('button', { name: 'Last' });
   first.focus();
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(last);
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(first);
-  await userEvent.tab({ shift: true });
+  await user.tab({ shift: true });
   expect(document.activeElement).toBe(last);
   for (const flags of [
     { isComposing: true },
@@ -454,6 +455,7 @@ it('honors consumer keydown cancellation at the focus boundary', () => {
 });
 
 it('uses the checked radio as the group tab stop at either boundary', async () => {
+  const user = userEvent.setup({ document });
   render(
     <Example
       defaultOpen
@@ -469,13 +471,14 @@ it('uses the checked radio as the group tab stop at either boundary', async () =
   const checked = screen.getByRole('radio', { name: 'B' });
   const last = screen.getByRole('button', { name: 'Last' });
   last.focus();
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(checked);
-  await userEvent.tab({ shift: true });
+  await user.tab({ shift: true });
   expect(document.activeElement).toBe(last);
 });
 
 it('respects positive tabindex order at focus boundaries', async () => {
+  const user = userEvent.setup({ document });
   render(
     <Example
       defaultOpen
@@ -489,7 +492,7 @@ it('respects positive tabindex order at focus boundaries', async () => {
     />,
   );
   screen.getByRole('button', { name: 'Last' }).focus();
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'First' }));
 });
 

@@ -12,7 +12,7 @@ afterEach(cleanup);
 it.each([false, true])(
   'restores field focus after accepted tag removal with custom renderer=%s',
   async (custom) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     render(
       <TreeSelectAdapter
         {...options}
@@ -42,7 +42,7 @@ it.each([false, true])(
   },
 );
 it('retains the removal control focus when its controlled owner rejects removal', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const changed = vi.fn();
   render(
     <TreeSelectAdapter
@@ -136,7 +136,7 @@ it('preserves native required ARIA and styles native invalid states', () => {
   expect(field.closest('[data-ui="tree-select"]')?.hasAttribute('data-invalid')).toBe(false);
 });
 it('names the popup tree from the associated native label', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <>
       <label htmlFor="team">Отдел</label>
@@ -195,7 +195,7 @@ it.each([{ 'aria-label': 'Явное имя' }, { 'aria-labelledby': 'tree-name'
 );
 
 it('does not select a row when its custom label contains an interactive link', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const change = vi.fn();
   render(
     <TreeSelectAdapter
@@ -211,7 +211,7 @@ it('does not select a row when its custom label contains an interactive link', a
 });
 
 it('restores focus when the current row becomes disabled without being removed', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const view = render(
     <TreeSelectAdapter {...options} defaultExpandedKeys={['dev']} aria-label="Команда" />,
   );
@@ -251,7 +251,7 @@ const options = {
 };
 
 it('keeps partial parent ARIA marks when search filters its unselected child', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <TreeSelectAdapter
       {...options}
@@ -281,7 +281,7 @@ it('keeps partial parent ARIA marks when search filters its unselected child', a
 });
 
 it('does not submit search text as a value and validates required selection', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const submit = vi.fn((event: React.FormEvent) => event.preventDefault());
   render(
     <form onSubmit={submit}>
@@ -303,7 +303,7 @@ it('does not submit search text as a value and validates required selection', as
 });
 
 it('submits accepted multiple keys rather than a rejected controlled proposal', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const onValueChange = vi.fn();
   render(
     <form>
@@ -327,7 +327,7 @@ it('submits accepted multiple keys rather than a rejected controlled proposal', 
 });
 
 it('keeps numeric zero, string zero and an empty-string key typed in callbacks', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const onValueChange = vi.fn();
   const data = [
     { id: 0, label: 'Number' },
@@ -362,7 +362,7 @@ it('keeps numeric zero, string zero and an empty-string key typed in callbacks',
 });
 
 it('resets value, search and disclosure and respects cancellation', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <form>
       <TreeSelectAdapter {...options} defaultValue="front" showSearch aria-label="Команда" />
@@ -395,7 +395,7 @@ it('tracks late and replaced external forms without stale reset association', as
       </>
     );
   }
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const view = render(<Fixture />);
   view.rerender(<Fixture include />);
   const field = screen.getByRole('combobox') as HTMLInputElement;
@@ -433,7 +433,7 @@ it('uses managed Form values and resets search when the accepted value is unchan
       </FormAdapter>
     );
   }
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<Demo />);
   await user.type(screen.getByRole('combobox'), 'back');
   await user.click(screen.getByRole('treeitem', { name: 'Backend', exact: true }));
@@ -445,7 +445,7 @@ it('uses managed Form values and resets search when the accepted value is unchan
 });
 
 it('moves with the keyboard, skips disabled rows and separates expansion from selection', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const onValueChange = vi.fn();
   const data: readonly Node[] = [{ id: 'blocked', label: 'Blocked', disabled: true }, ...records];
   render(
@@ -494,7 +494,7 @@ it('does not consume text cursor keys, composing input or cancelled opening', ()
 });
 
 it('restores available focus when an active row disappears during filtering', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const view = render(
     <TreeSelectAdapter
       {...options}
@@ -524,7 +524,7 @@ it('restores available focus when an active row disappears during filtering', as
 });
 
 it('keeps a native exit with no available rows and permits readonly disclosure', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const view = render(
     <TreeSelectAdapter {...options} getDisabled={() => true} aria-label="Команда" />,
   );
@@ -569,7 +569,7 @@ it('forwards the real input ref and disabled native value policy', () => {
 });
 
 it('renders public row and tag content without giving away selection handlers', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <TreeSelectAdapter
       {...options}
@@ -597,7 +597,7 @@ it('renders public row and tag content without giving away selection handlers', 
 });
 
 it('allows custom empty content and native validation opt-outs', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const submit = vi.fn((event) => event.preventDefault());
   render(
     <form noValidate onSubmit={submit}>
@@ -618,7 +618,7 @@ it('allows custom empty content and native validation opt-outs', async () => {
 });
 
 it('lets Tab leave without restoring input focus', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <>
       <TreeSelectAdapter {...options} defaultOpen aria-label="Команда" />
@@ -634,7 +634,7 @@ it('lets Tab leave without restoring input focus', async () => {
 });
 
 it('keeps boundary navigation keys from scrolling the page', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<TreeSelectAdapter {...options} aria-label="Команда" />);
   await user.click(screen.getByRole('button', { name: 'Открыть дерево' }));
   await user.keyboard('{ArrowDown}');
@@ -644,7 +644,7 @@ it('keeps boundary navigation keys from scrolling the page', async () => {
 });
 
 it('respects a cancelled click from custom label content', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const changed = vi.fn();
   render(
     <TreeSelectAdapter
@@ -722,7 +722,7 @@ it('consumes the first Escape before the parent Modal closes', async () => {
     },
   });
   try {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const view = render(
       <ModalAdapter
         defaultOpen

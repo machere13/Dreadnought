@@ -19,7 +19,7 @@ const options = [
 const trigger = () => screen.getByRole('button', { name: 'Path' });
 const option = (name: string) => screen.getByRole('option', { name });
 it('opens a branch without publishing, skips disabled rows and commits the leaf', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const change = vi.fn();
   render(<CascaderAdapter options={options} aria-label="Path" onValueChange={change} />);
   trigger().focus();
@@ -43,7 +43,7 @@ it('opens a branch without publishing, skips disabled rows and commits the leaf'
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 it('cancels a draft on Escape and clear returns focus', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const change = vi.fn();
   render(
     <CascaderAdapter

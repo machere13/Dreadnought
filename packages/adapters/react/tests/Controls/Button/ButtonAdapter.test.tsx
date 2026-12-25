@@ -23,7 +23,7 @@ describe('ButtonAdapter', () => {
   });
 
   it('keeps a loading button focusable and blocks a submit action', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const submit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault());
     const click = vi.fn();
     render(
@@ -47,7 +47,7 @@ describe('ButtonAdapter', () => {
   });
 
   it('submits a form when explicitly asked to', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const submit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault());
     render(
       <form onSubmit={submit}>
@@ -76,7 +76,7 @@ describe('ButtonAdapter', () => {
   });
 
   it('uses native disabled semantics and never calls the action', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const click = vi.fn();
     render(
       <ButtonAdapter disabled onClick={click}>

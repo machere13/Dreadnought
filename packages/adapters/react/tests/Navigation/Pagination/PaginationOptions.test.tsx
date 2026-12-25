@@ -75,7 +75,7 @@ it('uses Select for page size including a custom current value', () => {
 });
 
 it('jumps on Enter, rejects invalid drafts, clamps the last page and never submits', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const changed = vi.fn();
   const submitted = vi.fn((event) => event.preventDefault());
   render(

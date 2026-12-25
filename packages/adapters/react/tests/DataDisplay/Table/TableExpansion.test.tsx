@@ -152,7 +152,7 @@ it('rejects missing or duplicate keys for expandable tables', () => {
 
 it('opens and closes from the keyboard without submitting a containing form', async () => {
   const submit = vi.fn((event) => event.preventDefault());
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <form onSubmit={submit}>
       <TableAdapter

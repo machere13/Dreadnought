@@ -63,7 +63,7 @@ describe('time picker adapter', () => {
         return original.call(this);
       });
     try {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ document });
       render(<TimePickerAdapter aria-label="Time" showSeconds defaultValue="09:30:15" />);
       await user.click(screen.getByRole('button', { name: 'Open time picker' }));
       const positions = ['Hours', 'Minutes', 'Seconds'].map(
@@ -93,7 +93,7 @@ describe('time picker adapter', () => {
       },
     });
     try {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ document });
       render(
         <ModalAdapter
           defaultOpen
@@ -158,7 +158,7 @@ describe('time picker adapter', () => {
         </FormAdapter>
       );
     }
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     render(<Example />);
     fireEvent.change(input(), { target: { value: '25:00' } });
     await user.click(screen.getByText('Reset'));
@@ -314,7 +314,7 @@ describe('time picker adapter', () => {
         </FormAdapter>
       );
     }
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     render(<Example />);
     fireEvent.change(input(), { target: { value: '25:00' } });
     await user.click(screen.getByText('Save'));
@@ -326,7 +326,7 @@ describe('time picker adapter', () => {
     expect(input().value).toBe('09:00');
   });
   it('moves between named columns, skips disabled options and confirms only on request', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const changed = vi.fn();
     render(
       <TimePickerAdapter
@@ -353,7 +353,7 @@ describe('time picker adapter', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
   it('keeps one tab stop per column and permits native Tab to leave', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     render(
       <>
         <TimePickerAdapter aria-label="Time" defaultValue="09:00:00" />
@@ -370,7 +370,7 @@ describe('time picker adapter', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
   it('has an exit when all options are disabled and preserves readonly values', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const { rerender } = render(
       <TimePickerAdapter
         aria-label="Time"
@@ -415,7 +415,7 @@ describe('time picker adapter', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
   it('removes hidden overlay content and cancels draft with Escape', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const renderField = (visible: boolean) => (
       <OverlayVisibilityContext value={visible}>
         <TimePickerAdapter aria-label="Time" defaultValue="09:00:00" />

@@ -11,7 +11,7 @@ const options = [
 ];
 
 it('marks selection independently of keyboard navigation and custom labels', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <Select
       multiple

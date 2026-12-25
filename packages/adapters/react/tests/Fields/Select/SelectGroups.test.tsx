@@ -17,6 +17,7 @@ const options = [
 ];
 
 it('navigates group options while skipping headings and disabled children', async () => {
+  const user = userEvent.setup({ document });
   const { container } = render(
     <form>
       <SelectAdapter
@@ -34,7 +35,7 @@ it('navigates group options while skipping headings and disabled children', asyn
   ).toHaveLength(2);
   expect(screen.getByRole('option', { name: 'Вера' }).getAttribute('aria-disabled')).toBe('true');
   input.focus();
-  await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+  await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
   expect((input as HTMLInputElement).value).toBe('Даша');
   expect(new FormData(container.querySelector('form')!).get('owner')).toBe('d');
   expect(container.querySelectorAll('optgroup')).toHaveLength(3);

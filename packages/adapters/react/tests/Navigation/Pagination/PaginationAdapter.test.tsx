@@ -7,7 +7,7 @@ import { PaginationAdapter } from '@dreadnought/react/unstyled';
 afterEach(cleanup);
 
 it('uses named native buttons and keyboard interaction without submitting a form', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const changed = vi.fn();
   const submitted = vi.fn((event) => event.preventDefault());
   render(

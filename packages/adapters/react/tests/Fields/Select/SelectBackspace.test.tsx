@@ -27,6 +27,7 @@ it('does not remove a single selection or values inside a disabled fieldset', ()
 });
 
 it('removes the last value, including hidden custom tags, without closing the popup', async () => {
+  const user = userEvent.setup({ document });
   render(
     <form>
       <SelectAdapter
@@ -43,15 +44,16 @@ it('removes the last value, including hidden custom tags, without closing the po
   );
   const input = screen.getByRole('combobox');
   input.focus();
-  await userEvent.keyboard('{Backspace}');
+  await user.keyboard('{Backspace}');
   expect(new FormData(input.closest('form')!).getAll('people')).toEqual(['a']);
   expect(input.getAttribute('aria-expanded')).toBe('true');
   expect(document.activeElement).toBe(input);
-  await userEvent.keyboard('{Backspace}{Backspace}');
+  await user.keyboard('{Backspace}{Backspace}');
   expect(new FormData(input.closest('form')!).getAll('people')).toEqual([]);
 });
 
 it('edits search text before removing a tag', async () => {
+  const user = userEvent.setup({ document });
   render(
     <SelectAdapter
       multiple
@@ -63,13 +65,13 @@ it('edits search text before removing a tag', async () => {
   );
   const input = screen.getByRole('combobox') as HTMLInputElement;
   input.focus();
-  await userEvent.keyboard('{Backspace}');
+  await user.keyboard('{Backspace}');
   expect(input.value).toBe('V');
   expect(screen.getByRole('button', { name: 'Удалить Vera' })).toBeTruthy();
-  await userEvent.keyboard('{Backspace}');
+  await user.keyboard('{Backspace}');
   expect(input.value).toBe('');
   expect(screen.getByRole('button', { name: 'Удалить Vera' })).toBeTruthy();
-  await userEvent.keyboard('{Backspace}');
+  await user.keyboard('{Backspace}');
   expect(screen.queryByRole('button', { name: 'Удалить Vera' })).toBeNull();
 });
 

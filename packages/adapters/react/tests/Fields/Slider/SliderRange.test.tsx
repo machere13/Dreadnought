@@ -53,6 +53,7 @@ it('exposes two independent thumb and field bindings through the existing hook',
 });
 
 it('normalizes both values, labels the endpoints separately and forwards ref to the first', async () => {
+  const user = userEvent.setup({ document });
   const ref = createRef<HTMLDivElement>();
   render(
     <form>
@@ -78,9 +79,9 @@ it('normalizes both values, labels the endpoints separately and forwards ref to 
   expect(upper.id).toBe('interval-end');
   expect(screen.getByRole('slider', { name: 'To' })).toBe(upper);
   expect(new FormData(document.querySelector('form')!).getAll('interval')).toEqual(['0', '2']);
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(lower);
-  await userEvent.tab();
+  await user.tab();
   expect(document.activeElement).toBe(upper);
 });
 

@@ -10,6 +10,7 @@ import { Tool } from './ToolbarFixture.tsx';
 afterEach(cleanup);
 describe('Toolbar lifecycle', () => {
   it('navigates in DOM order after keyed children are rearranged', async () => {
+    const user = userEvent.setup({ document });
     const view = render(
       <ToolbarAdapter aria-label="Commands">
         <Tool key="a" value="a" />
@@ -24,8 +25,8 @@ describe('Toolbar lifecycle', () => {
         <Tool key="c" value="c" />
       </ToolbarAdapter>,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'b' }));
-    await userEvent.keyboard('{ArrowRight}');
+    await user.click(screen.getByRole('button', { name: 'b' }));
+    await user.keyboard('{ArrowRight}');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'a' }));
   });
   it('recovers focus when the focused participant is removed', async () => {
@@ -113,6 +114,7 @@ describe('Toolbar lifecycle', () => {
     expect(document.activeElement).toBe(document.body);
   });
   it('enters the visible command instead of a mounted hidden command', async () => {
+    const user = userEvent.setup({ document });
     render(
       <>
         <ToolbarAdapter aria-label="Commands">
@@ -122,10 +124,11 @@ describe('Toolbar lifecycle', () => {
         <button>Outside</button>
       </>,
     );
-    await userEvent.tab();
+    await user.tab();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'b' }));
   });
   it('updates availability when a registered command ancestor is hidden', async () => {
+    const user = userEvent.setup({ document });
     const view = render(
       <ToolbarAdapter aria-label="Commands">
         <span>
@@ -139,7 +142,7 @@ describe('Toolbar lifecycle', () => {
       wrapper.hidden = true;
     });
     expect(screen.getByRole('button', { name: 'b' }).tabIndex).toBe(0);
-    await userEvent.tab();
+    await user.tab();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'b' }));
   });
   it('observes hidden changes outside the toolbar root', async () => {
@@ -216,6 +219,7 @@ describe('Toolbar lifecycle', () => {
     expect(first.tabIndex).toBe(-1);
   });
   it('keeps one registration through StrictMode, ref and node replacement', async () => {
+    const user = userEvent.setup({ document });
     const first = createRef<HTMLButtonElement>();
     const second = createRef<HTMLButtonElement>();
     const view = render(
@@ -235,7 +239,7 @@ describe('Toolbar lifecycle', () => {
     expect(first.current).toBeNull();
     expect(second.current).toBe(screen.getByRole('button'));
     expect(second.current?.tabIndex).toBe(0);
-    await userEvent.tab();
+    await user.tab();
     expect(document.activeElement).toBe(second.current);
   });
   it('does not let a stale cleanup remove a newer registration', async () => {

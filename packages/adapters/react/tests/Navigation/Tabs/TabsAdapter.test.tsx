@@ -135,7 +135,7 @@ describe('TabsAdapter', () => {
   it('wraps arrow navigation and skips a disabled tab', async () => {
     const onValueChange = vi.fn();
     render(<Sample onValueChange={onValueChange} />);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     screen.getByRole('tab', { name: 'A' }).focus();
     await user.keyboard('{ArrowLeft}');
     expect(screen.getByRole('tab', { name: 'C' }).getAttribute('aria-selected')).toBe('true');
@@ -167,7 +167,7 @@ describe('TabsAdapter', () => {
 
   it('handles Home and End without intercepting vertical arrows', async () => {
     render(<Sample />);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     screen.getByRole('tab', { name: 'A' }).focus();
     await user.keyboard('{End}');
     expect(screen.getByRole('tab', { name: 'C' }).getAttribute('aria-selected')).toBe('true');
@@ -184,7 +184,7 @@ describe('TabsAdapter', () => {
         <Sample />
       </form>,
     );
-    await userEvent.setup().click(screen.getByRole('tab', { name: 'C' }));
+    await userEvent.setup({ document }).click(screen.getByRole('tab', { name: 'C' }));
     expect(screen.getByRole('tab', { name: 'C' }).getAttribute('aria-selected')).toBe('true');
     expect(submit).not.toHaveBeenCalled();
   });
@@ -275,7 +275,7 @@ describe('TabsAdapter', () => {
         <TabsAdapter.Panel value="c">Gamma</TabsAdapter.Panel>
       </TabsAdapter>,
     );
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     await user.click(screen.getByRole('button', { name: 'Count 0' }));
     await user.click(screen.getByRole('tab', { name: 'C' }));
     await user.click(screen.getByRole('tab', { name: 'A' }));

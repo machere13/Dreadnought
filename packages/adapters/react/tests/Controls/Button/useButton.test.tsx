@@ -7,7 +7,7 @@ import { useButton } from '../../../src/Controls/Button/useButton.ts';
 afterEach(cleanup);
 
 it('supports custom markup with native keyboard behavior and no implicit submit', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const click = vi.fn();
   const submit = vi.fn((event: FormEvent<HTMLFormElement>) => event.preventDefault());
 

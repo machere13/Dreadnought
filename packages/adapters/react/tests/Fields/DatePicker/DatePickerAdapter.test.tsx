@@ -101,7 +101,7 @@ it('confirms a valid draft before programmatic native submission reads FormData'
 });
 
 it('blocks native submission of an invalid draft even before blur', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const submissions: string[] = [];
   render(
     <form
@@ -178,7 +178,7 @@ it('clears native validity on cancel, reset and disable', async () => {
 });
 
 it('continues contextual range selection entirely by keyboard', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <DatePickerAdapter
       mode="range"
@@ -230,7 +230,7 @@ it('distinguishes labelled range endpoints including FormField labels', () => {
 });
 
 it('uses Gregorian years even when the locale defaults to another calendar', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<DatePickerAdapter defaultValue="2026-10-12" locale="th-TH" />);
   await user.click(screen.getByRole('button', { name: 'Open calendar' }));
   expect(screen.getByRole('grid').getAttribute('aria-label')).toContain('2026');
@@ -289,7 +289,7 @@ it('focuses the calendar only after the native popover is shown', async () => {
     if (!popup || popup.dataset.shown === 'true') nativeFocus.call(this);
   });
   try {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     render(<DatePickerAdapter aria-label="Date" defaultValue="2026-10-12" />);
     await user.click(screen.getByRole('button', { name: 'Open calendar' }));
     expect(document.activeElement?.getAttribute('data-date')).toBe('2026-10-12');
@@ -302,7 +302,7 @@ it('focuses the calendar only after the native popover is shown', async () => {
 });
 
 it('opens with focused selected day and selects the next day by keyboard', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<DatePickerAdapter aria-label="Date" defaultValue="2026-10-12" />);
   await user.click(screen.getByRole('button', { name: 'Open calendar' }));
   expect(screen.getByRole('grid')).toBeTruthy();
@@ -314,7 +314,7 @@ it('opens with focused selected day and selects the next day by keyboard', async
 });
 
 it('cancels by Escape without trapping Tab or publishing a range start', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const change = vi.fn();
   render(
     <DatePickerAdapter
@@ -335,7 +335,7 @@ it('cancels by Escape without trapping Tab or publishing a range start', async (
 });
 
 it('types valid input and leaves invalid text with an accessible error', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <>
       <DatePickerAdapter aria-label="Date" />
@@ -356,7 +356,7 @@ it('types valid input and leaves invalid text with an accessible error', async (
 });
 
 it('preserves outside focus and forwards prevented input handlers', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <>
       <DatePickerAdapter aria-label="Date" defaultValue="2026-10-12" />
@@ -384,7 +384,7 @@ it('opens with Alt+ArrowDown and ignores composition', () => {
 });
 
 it('serializes only published values and resets uncontrolled defaults', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const ref = createRef<HTMLInputElement>();
   render(
     <form>
@@ -432,7 +432,7 @@ it('serializes ranges with distinct names and omits disabled values', () => {
 });
 
 it('does not confirm a partial range while moving to the second input', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<DatePickerAdapter mode="range" aria-label="Period" />);
   const start = screen.getByRole('textbox', { name: 'Period start' });
   await user.type(start, '2026-10-10');
@@ -442,7 +442,7 @@ it('does not confirm a partial range while moving to the second input', async ()
 });
 
 it('removes a surface hidden by parent overlay visibility', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const { rerender } = render(
     <OverlayVisibilityContext value={true}>
       <DatePickerAdapter aria-label="Date" />
@@ -458,7 +458,7 @@ it('removes a surface hidden by parent overlay visibility', async () => {
 });
 
 it('uses one day tab stop and has an exit when all dates are blocked', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const { rerender } = render(<DatePickerAdapter aria-label="Date" defaultValue="2026-10-12" />);
   await user.click(screen.getByRole('button', { name: 'Open calendar' }));
   expect(document.querySelectorAll('[data-date][tabindex="0"]')).toHaveLength(1);
@@ -471,7 +471,7 @@ it('uses one day tab stop and has an exit when all dates are blocked', async () 
 });
 
 it('switches month and year and respects min/max panel bounds', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <DatePickerAdapter
       aria-label="Date"
@@ -491,7 +491,7 @@ it('switches month and year and respects min/max panel bounds', async () => {
 });
 
 it('does not duplicate change under StrictMode or allow readOnly edits', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const change = vi.fn();
   render(
     <StrictMode>
@@ -505,7 +505,7 @@ it('does not duplicate change under StrictMode or allow readOnly edits', async (
 });
 
 it('accepts a year typed across several keystrokes', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <DatePickerAdapter
       aria-label="Date"
@@ -522,7 +522,7 @@ it('accepts a year typed across several keystrokes', async () => {
 });
 
 it('allows Tab to leave the popup and preserves the destination focus', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <>
       <DatePickerAdapter aria-label="Date" defaultValue="2026-10-12" />
@@ -536,7 +536,7 @@ it('allows Tab to leave the popup and preserves the destination focus', async ()
 });
 
 it('navigates weeks, months and years without choosing while moving', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const change = vi.fn();
   render(<DatePickerAdapter aria-label="Date" defaultValue="2024-01-31" onChange={change} />);
   await user.click(screen.getByRole('button', { name: 'Open calendar' }));

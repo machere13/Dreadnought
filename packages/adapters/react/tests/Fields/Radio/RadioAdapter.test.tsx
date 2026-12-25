@@ -8,6 +8,7 @@ afterEach(() => {
 });
 
 it('allows exactly one value and supports keyboard movement across enabled radios', async () => {
+  const user = userEvent.setup({ document });
   vi.stubGlobal('CSS', { escape: (value: string) => value });
   render(
     <adapters.RadioGroupAdapter
@@ -23,7 +24,7 @@ it('allows exactly one value and supports keyboard movement across enabled radio
   );
   const first = screen.getByRole('radio', { name: 'Первый' });
   first.focus();
-  await userEvent.keyboard('{ArrowRight}');
+  await user.keyboard('{ArrowRight}');
   expect((screen.getByRole('radio', { name: 'Третий' }) as HTMLInputElement).checked).toBe(true);
   expect((first as HTMLInputElement).checked).toBe(false);
 });

@@ -320,7 +320,7 @@ describe('Tabs overflow', () => {
 
   it('closes when clicking the overflow button again after the menu took focus', async () => {
     render(<Sample />);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     const more = screen.getByRole('button', { name: 'More sections' });
     await user.click(more);
     expect(screen.getByRole('menu').id).toBe(more.getAttribute('aria-controls'));

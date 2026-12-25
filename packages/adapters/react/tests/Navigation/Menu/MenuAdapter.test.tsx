@@ -107,7 +107,7 @@ describe('MenuAdapter', () => {
         <MenuAdapter aria-label="Actions" items={items} onAction={action} />
       </form>,
     );
-    const user = userEvent.setup();
+    const user = userEvent.setup({ document });
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Copy' }));
     await user.keyboard('{ArrowUp}');

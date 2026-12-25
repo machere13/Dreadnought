@@ -58,7 +58,7 @@ it('returns focus to the trigger on Escape and respects prevented or composing e
   expect(document.activeElement).toBe(trigger);
 });
 it('keeps inside interactions open and preserves outside click focus', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   example();
   await user.click(screen.getByRole('button', { name: 'Settings' }));
   await user.type(screen.getByRole('textbox'), 'Ada');
@@ -69,7 +69,7 @@ it('keeps inside interactions open and preserves outside click focus', async () 
   expect(document.activeElement).toBe(outside);
 });
 it('allows Tab to leave rather than trapping focus', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   example();
   await user.click(screen.getByRole('button', { name: 'Settings' }));
   await user.tab();
@@ -77,7 +77,7 @@ it('allows Tab to leave rather than trapping focus', async () => {
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 it('closes on backward Tab to the trigger without reopening on the next click', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   example();
   const trigger = screen.getByRole('button', { name: 'Settings' });
   await user.click(trigger);

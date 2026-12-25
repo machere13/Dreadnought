@@ -6,7 +6,7 @@ import { PopconfirmAdapter } from '../../../src/unstyled.ts';
 afterEach(cleanup);
 
 it('focuses cancel, returns on Escape and runs only an explicit confirmation', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   const confirm = vi.fn();
   render(
     <PopconfirmAdapter title="Archive project?" onConfirm={confirm}>

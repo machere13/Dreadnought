@@ -6,7 +6,7 @@ import { DatePicker } from '../../../../../../src/adapters/react/components/Fiel
 afterEach(cleanup);
 
 it('tabs through clear before calendar and restores focus after Escape', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<DatePicker aria-label="Date" defaultValue="2026-10-12" />);
   await user.click(screen.getByRole('textbox', { name: 'Date' }));
   await user.tab();
@@ -22,7 +22,7 @@ it('tabs through clear before calendar and restores focus after Escape', async (
 });
 
 it('focuses and selects a date beyond a multi-year disabled interval', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <DatePicker
       aria-label="Date"
@@ -53,7 +53,7 @@ it('renders library fields, buttons and calendar icon', () => {
 });
 
 it('uses Select and Input in the calendar header and can select a day', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<DatePicker aria-label="Date" defaultValue="2026-10-12" />);
   await user.click(screen.getByRole('button', { name: 'Open calendar' }));
   expect(
@@ -67,7 +67,7 @@ it('uses Select and Input in the calendar header and can select a day', async ()
 });
 
 it('clears the full range using an icon-only action', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <DatePicker mode="range" aria-label="Period" defaultValue={['2026-10-10', '2026-10-20']} />,
   );

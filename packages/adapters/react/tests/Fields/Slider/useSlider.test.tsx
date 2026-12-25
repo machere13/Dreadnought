@@ -19,13 +19,14 @@ function Probe(props: UseSliderOptions) {
 }
 
 it('uses decimal steps in keyboard input and form submission', async () => {
+  const user = userEvent.setup({ document });
   render(
     <form>
       <Probe aria-label="Volume" name="volume" min={0} max={0.4} step={0.1} defaultValue={0.2} />
     </form>,
   );
-  await userEvent.click(screen.getByRole('slider'));
-  await userEvent.keyboard('{ArrowRight}');
+  await user.click(screen.getByRole('slider'));
+  await user.keyboard('{ArrowRight}');
   expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('0.3');
   expect(new FormData(document.querySelector('form')!).get('volume')).toBe('0.3');
 });

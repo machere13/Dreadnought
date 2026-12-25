@@ -45,7 +45,7 @@ it('renders compact library Buttons for numerical steps', async () => {
 });
 
 it('places the increase arrow before the decrease arrow and keeps both reachable by keyboard', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(<Input type="number" aria-label="Quantity" defaultValue="1" />);
   const [increase, decrease] = screen.getAllByRole('button');
   expect(increase.getAttribute('aria-label')).toBe('Increase value');
@@ -101,7 +101,7 @@ it('composes styled and consumer classes while preserving adapter semantics', ()
 });
 
 it('uses eye icons for password visibility without visible button text', async () => {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ document });
   render(
     <Input
       type="password"
