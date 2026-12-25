@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "module": "ESNext", "moduleResolution": "Bundler", "skipLibCheck": false, "types": [] },
+  "include": ["main.ts", "*.vue"]
+}

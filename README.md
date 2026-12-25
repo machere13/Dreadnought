@@ -1,6 +1,6 @@
 # Dreadnought
 
-Многослойная библиотека UI-компонентов. Готовые компоненты доступны для React. Адаптеры Vue и Angular находятся на этапе [проектирования API](docs/adapters/vue-angular.md).
+Многослойная библиотека UI-компонентов. Помимо React, в репозитории доступны [пилотные адаптеры Vue и Angular](docs/adapters/vue-angular.md) для Button, Switch и Pagination.
 
 ```sh
 pnpm install

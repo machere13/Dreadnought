@@ -1,6 +1,20 @@
 # Vue и Angular в Dreadnought
 
-Проект публичного API к [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). Примеры показывают целевое использование. Пакеты Vue и Angular ещё не выпущены.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace доступны Button, Switch и Pagination. Публикация в npm, каталог MCP и поддержка других компонентов остаются отдельными этапами.
+
+## Как запустить
+
+Из корня репозитория после установки зависимостей выполнить сборку UI вместе с зависимостями. Каждую команду запуска приложения выполнять в отдельном терминале.
+
+```sh
+pnpm --filter @dreadnought/ui... build
+pnpm --filter @dreadnought/example-vue dev
+pnpm --filter @dreadnought/example-angular dev
+```
+
+[Vue-пример](../../examples/vue/Queue.vue) использует v-model. [Angular-пример](../../examples/angular/main.ts) подключает Reactive Forms и компилятор Angular для JIT в Vite. Для Angular добавить в глобальные стили приложения `@dreadnought/ui/style.css` и `@dreadnought/themes/default.css`. Vue-фасад подключает их сам. Для распространения Angular-адаптера предназначен результат ng-packagr в `packages/adapters/angular/dist`.
+
+Проверки адаптеров после сборки запускаются через `pnpm exec vitest run packages/adapters/vue/tests` и `pnpm --filter @dreadnought/angular test`. Примеры проверяют типы шаблонов при `pnpm --filter @dreadnought/example-vue --filter @dreadnought/example-angular build`.
 
 ## Что проверяем первым
 
