@@ -1,6 +1,22 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  title: 'Заголовок',
+  description: 'Пояснение',
+  announce: 'Объявить текст при обновлении',
+  reason: 'Причина отсутствия данных',
+  count: 'Число заглушек от 1 до 100',
+  width: 'Ширина',
+  height: 'Высота',
+  status: 'Состояние операции',
+  showPercent: 'Показать проценты',
+  showIcon: 'Показать значок',
+  closable: 'Разрешить закрытие',
+  closeLabel: 'Доступное имя кнопки закрытия',
+  duration: 'Время в миллисекундах, 0 отключает таймер',
+  open: 'Видимость уведомления',
+  defaultOpen: 'Начальная видимость',
+  placement: 'Положение области уведомлений',
   delay: 'Задержка появления индикатора в миллисекундах',
   overlay: 'Показывает индикатор поверх содержимого',
   showLabel: 'Показывает подпись индикатора',
@@ -52,7 +68,56 @@ const descriptions = {
   slotClassNames: 'Классы элементов',
 };
 
+const parts = { Checkbox: 'Group', Radio: 'Group', Toast: 'Viewport' };
 const controls = {
+  Empty: {
+    vue: { template: '<TAG reason="no-results" description="Измените запрос" announce />' },
+    angular: { template: '<TAG reason="no-results" description="Измените запрос" announce />' },
+  },
+  Skeleton: {
+    vue: { template: '<TAG variant="text" label="Загрузка" :count="3" />' },
+    angular: { template: '<TAG variant="text" label="Загрузка" [count]="3" />' },
+  },
+  Progress: {
+    vue: { template: '<TAG label="Импорт" :value="65" />' },
+    angular: { template: '<TAG label="Импорт" [value]="65" />' },
+  },
+  Alert: {
+    vue: { template: '<TAG type="warning" title="Нет соединения" show-icon closable />' },
+    angular: { template: '<TAG type="warning" title="Нет соединения" showIcon closable />' },
+  },
+  Toast: {
+    vue: { template: '<TAG title="Изменения сохранены" type="success" :duration="5000" />' },
+    angular: { template: '<TAG title="Изменения сохранены" type="success" [duration]="5000" />' },
+  },
+  ToastViewport: {
+    vue: { template: '<TAG placement="bottom-end" />' },
+    angular: { template: '<TAG placement="bottom-end" />' },
+  },
+  CheckboxGroup: {
+    vue: {
+      template:
+        '<TAG v-model="channel" name="channel" label="Канал связи" :options="[{value:\'email\',label:\'Почта\'},{value:\'chat\',label:\'Чат\'}]" />',
+    },
+    angular: {
+      template:
+        '<TAG [(value)]="channel" name="channel" label="Канал связи" [options]="[{value:\'email\',label:\'Почта\'},{value:\'chat\',label:\'Чат\'}]" />',
+    },
+    state: 'channel',
+    initial: '[] as string[]',
+  },
+  RadioGroup: {
+    vue: {
+      template:
+        '<TAG v-model="channel" name="channel" label="Канал связи" :options="[{value:\'email\',label:\'Почта\'},{value:\'chat\',label:\'Чат\'}]" />',
+    },
+    angular: {
+      template:
+        '<TAG [(value)]="channel" name="channel" label="Канал связи" [options]="[{value:\'email\',label:\'Почта\'},{value:\'chat\',label:\'Чат\'}]" />',
+    },
+    state: 'channel',
+    initial: "'email'",
+  },
   Icon: {
     vue: { template: '<TAG label="Поиск">⌕</TAG>', ui: '<TAG name="search" label="Поиск" />' },
     angular: { template: '<TAG label="Поиск">⌕</TAG>', ui: '<TAG name="search" label="Поиск" />' },
@@ -222,10 +287,17 @@ export function addFrameworkBindings(entries, versions, root) {
     for (const framework of ['vue', 'angular']) {
       if (!versions['@dreadnought/' + framework]) continue;
       read ??= createFrameworkReader(root);
-      for (const layer of [2, 3])
+      for (const layer of [2, 3]) {
         entry.bindings.push(
           createBinding(entry.name, controls[entry.name], framework, layer, read),
         );
+        const partName = parts[entry.name];
+        if (partName) {
+          const name = entry.name + partName;
+          const part = createBinding(name, controls[name], framework, layer, read);
+          entry.bindings.push({ ...part, id: part.id + '-' + partName.toLowerCase(), partName });
+        }
+      }
     }
   }
 }

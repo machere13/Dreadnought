@@ -76,7 +76,7 @@ function selectBinding(catalog, name, layer, framework, recipe) {
   const primary = layer === 1 ? 'core' : framework + (layer === 2 ? '-adapter' : '-ui');
   if (!exact) {
     const path = segments.join('.').toLowerCase();
-    const matches = item => item.propertyPath?.join('.').toLowerCase() === path;
+    const matches = item => (item.partName ?? item.propertyPath?.join('.'))?.toLowerCase() === path;
     const part = entry.bindings.find(item => item.layer === 3 && (layer === 1 || item.framework === framework) && matches(item));
     const direct = bindings.find(matches);
     if (!part && !direct) fail('UNKNOWN_COMPONENT', 'Unknown component part', {component: name});
@@ -86,11 +86,11 @@ function selectBinding(catalog, name, layer, framework, recipe) {
       : undefined;
     const binding = direct ?? standalone;
     if (binding) {
-      const qualified = [entry.name, ...(direct ?? part).propertyPath].join('.');
+      const qualified = [entry.name, ...((direct ?? part).propertyPath ?? [(direct ?? part).partName])].join('.');
       return {entry, name: qualified, binding, bindings: []};
     }
   } else {
-    const roots = bindings.filter(item => !item.propertyPath);
+    const roots = bindings.filter(item => !item.propertyPath && !item.partName);
     const candidates = recipe === undefined ? roots :
       roots.filter(item => item.examples.some(example => example.id === recipe));
     const pool = candidates.length ? candidates : roots;
@@ -163,7 +163,8 @@ export function getContext(catalog, options = {}, envelopeBytes = 0) {
     api: compactApi(binding),
     ...(binding.slots ? { events: binding.contracts[0].variants[0].properties.filter(prop => prop.kind === 'event').map(prop => prop.name) } : {}),
     constraints: binding.constraints ?? entry.constraints,
-    parts: bindings.filter((item) => item.propertyPath).map((item) => ({
+    parts: bindings.filter((item) => item.propertyPath || item.partName).map((item) => ({
+      ...(item.partName ? {partName:item.partName,exportName:item.exportName} : {}),
       id: item.id, propertyPath: item.propertyPath, api: compactApi(item),
     })),
     ...(format === 'contract' ? {

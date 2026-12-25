@@ -22,7 +22,7 @@ it.each(['vue', 'angular'])(
     const call = (name: string, args: Record<string, unknown>) =>
       client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
     try {
-      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 10 } });
+      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 15 } });
       const components = [
         'Button',
         'Switch',
@@ -44,6 +44,32 @@ it.each(['vue', 'angular'])(
               binding: { id: framework + (layer === 3 ? '-ui' : '-adapter') },
               example: {
                 code: expect.stringContaining(framework === 'vue' ? '<template>' : '@Component'),
+              },
+            })),
+          },
+        });
+      }
+      for (const layer of [2, 3]) {
+        const names = [
+          'Checkbox.Group',
+          'Radio.Group',
+          'Empty',
+          'Skeleton',
+          'Progress',
+          'Alert',
+          'Toast',
+          'Toast.Viewport',
+        ];
+        const result = await call('context', { components: names, layer, maxBytes: 32768 });
+        expect(result.structuredContent).toMatchObject({
+          result: {
+            items: names.map((name) => ({
+              name,
+              binding: {
+                exportName:
+                  (layer === 3 || framework === 'angular' ? 'Dn' : '') +
+                  name.replace('.', '') +
+                  (layer === 2 ? 'Adapter' : ''),
               },
             })),
           },

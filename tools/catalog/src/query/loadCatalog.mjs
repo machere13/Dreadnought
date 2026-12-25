@@ -107,6 +107,7 @@ export function validateCatalog(value) {
       if (!kind || binding.layer !== kind.layer || binding.framework !== kind.framework) {
         fail('Binding layer/framework does not match public import', bat);
       }
+      if (binding.partName !== undefined) string(binding.partName, `${bat}.partName`);
       if (binding.propertyPath !== undefined) strings(binding.propertyPath, `${bat}.propertyPath`);
       for (const field of ['propertyDescriptions', 'defaults']) object(binding[field], `${bat}.${field}`);
       Object.entries(binding.propertyDescriptions).forEach(([name, description]) => string(description, `${bat}.propertyDescriptions.${name}`));
