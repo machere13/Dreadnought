@@ -19,3 +19,11 @@ strong { font-weight: 600 }
   li > small { display: none }
   main { width: 90% }
 }
+
+dn-input.search { display: block }
+.search { margin-top: 20px }
+.search, .search [data-ui="input"], .note textarea { width: 100% }
+.note { display: grid; gap: 6px; margin-top: 12px; font-size: 13px }
+li > div { min-width: 0; overflow-wrap: anywhere }
+li:has(.note) { align-items: flex-start }
+li:has(.note) > small { padding-top: 2px }

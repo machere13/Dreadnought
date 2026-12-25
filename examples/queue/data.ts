@@ -18,8 +18,10 @@ const requests = Array.from({ length: 37 }, (_, i) => ({
   unread: i % 5 === 0,
 }))
 
-export function queue(unread: boolean, page: number) {
-  const rows = unread ? requests.filter(row => row.unread) : requests
+export function queue(unread: boolean, page: number, query = '') {
+  const search = query.trim().toLowerCase()
+  const rows = requests.filter(row => (!unread || row.unread) &&
+    [row.title, row.author, String(row.id)].some(text => text.toLowerCase().includes(search)))
   const offset = (page - 1) * 10
   return { total: rows.length, rows: rows.slice(offset, offset + 10) }
 }
