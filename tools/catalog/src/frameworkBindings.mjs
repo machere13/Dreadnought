@@ -1,6 +1,16 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  delay: 'Задержка появления индикатора в миллисекундах',
+  overlay: 'Показывает индикатор поверх содержимого',
+  showLabel: 'Показывает подпись индикатора',
+  indicator: 'Шаблон индикатора',
+  passwordToggle: 'Позволяет показать пароль',
+  prefix: 'Текст перед значением',
+  suffix: 'Текст после значения',
+  min: 'Минимальное значение',
+  max: 'Максимальное значение',
+  step: 'Шаг изменения числа',
   allowClear: 'Кнопка очистки поля',
   showCount: 'Счётчик символов',
   minRows: 'Минимальное число строк',
@@ -43,6 +53,16 @@ const descriptions = {
 };
 
 const controls = {
+  Icon: {
+    vue: { template: '<TAG label="Поиск">⌕</TAG>', ui: '<TAG name="search" label="Поиск" />' },
+    angular: { template: '<TAG label="Поиск">⌕</TAG>', ui: '<TAG name="search" label="Поиск" />' },
+  },
+  Loader: {
+    vue: { template: '<TAG :loading="pending" label="Загрузка" show-label />' },
+    angular: { template: '<TAG [loading]="pending" label="Загрузка" showLabel />' },
+    state: 'pending',
+    initial: true,
+  },
   Checkbox: {
     vue: { template: '<TAG v-model="accepted">Принимаю условия</TAG>' },
     angular: { template: '<TAG [(checked)]="accepted">Принимаю условия</TAG>' },
@@ -131,16 +151,16 @@ function createBinding(name, control, framework, layer, read) {
     : '@dreadnought/' + framework + '/unstyled';
   const { properties, defaults, slots, selector, returnType } = read(importPath, exportName);
   const tag = vue ? exportName : (selector.match(/\[([^\]]+)\]/)?.[1] ?? selector);
-  const { template } = control[framework];
+  const template = (ui && control[framework].ui) || control[framework].template;
   const markup = template.replaceAll('TAG', tag);
   const statement = 'import { ' + exportName + " } from '" + importPath + "'";
   const { state, initial } = control;
   const code = vue
     ? `<script setup lang="ts">
-import { ref } from 'vue'
+${state ? "import { ref } from 'vue'" : ''}
 ${statement}
 
-const ${state} = ref(${initial})
+${state ? 'const ' + state + ' = ref(' + initial + ')' : ''}
 </script>
 
 <template>
@@ -156,7 +176,7 @@ ${statement}
   template: ${JSON.stringify(markup)},
 })
 export class ExampleComponent {
-  ${state} = ${initial}
+  ${state ? state + ' = ' + initial : ''}
 }`;
   return {
     id: framework + (ui ? '-ui' : '-adapter'),
@@ -170,11 +190,15 @@ export class ExampleComponent {
     propertyDescriptions: Object.fromEntries(
       properties.map((prop) => [
         prop.name,
-        prop.kind === 'event'
-          ? 'Событие ' + (vue ? '@' + prop.name : '(' + prop.name + ')')
-          : prop.name === 'value' && !['Switch', 'Radio', 'Checkbox'].includes(name)
-            ? 'Текущее значение поля'
-            : (descriptions[prop.name] ?? prop.name),
+        name === 'Icon' && prop.name === 'name'
+          ? 'Имя иконки'
+          : name === 'Loader' && prop.name === 'loading'
+            ? 'Включает индикатор загрузки'
+            : prop.kind === 'event'
+              ? 'Событие ' + (vue ? '@' + prop.name : '(' + prop.name + ')')
+              : prop.name === 'value' && !['Switch', 'Radio', 'Checkbox'].includes(name)
+                ? 'Текущее значение поля'
+                : (descriptions[prop.name] ?? prop.name),
       ]),
     ),
     defaults,

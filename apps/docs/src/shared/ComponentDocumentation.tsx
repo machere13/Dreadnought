@@ -11,6 +11,14 @@ import styles from './Documentation.module.css';
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
 
 const choiceDocs: Record<string, { description: string; usage: string }> = {
+  icon: {
+    description: 'Иконка из набора Dreadnought.',
+    usage: 'Укажите имя иконки в name. Если иконка передаёт смысл без текста, добавьте label.',
+  },
+  loader: {
+    description: 'Индикатор загрузки с настраиваемой задержкой.',
+    usage: 'Для подписи задайте label и showLabel. Чтобы заблокировать содержимое при загрузке, поместите его внутрь Loader. В Angular также укажите overlay.',
+  },
   select: {
     description: 'Нативный список для выбора одного варианта.',
     usage:
@@ -61,11 +69,11 @@ export function ComponentDocumentation({
         title: original.title,
         description:
           component === 'input'
-            ? 'Однострочное поле для текста, поиска, почты, пароля, телефона или ссылки.'
+            ? 'Однострочное поле для текста, чисел, поиска, почты, пароля, телефона или ссылки.'
             : (choiceDocs[component]?.description ?? original.description),
         usage:
           component === 'input'
-            ? 'Используйте для одной строки. Для заметок и комментариев подойдёт TextArea. Свяжите поле с видимой подписью.'
+            ? 'Для чисел задайте min, max и step. Значение модели остаётся строкой. Для показа пароля включите passwordToggle.'
             : (choiceDocs[component]?.usage ?? original.usage),
         readyCode: alternative.readyCode,
         adapterCode: alternative.adapterCode,
