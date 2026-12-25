@@ -10,6 +10,10 @@ import {
   DnIconAdapter,
   DnLoaderBinding,
   DnLoaderView,
+  DnCheckboxGroupBinding,
+  DnRadioGroupBinding,
+  DnCheckboxGroupView,
+  DnRadioGroupView,
   DnCheckboxBinding,
   DnRadioBinding,
   DnSelectBinding,
@@ -197,4 +201,25 @@ export class DnIcon {
 export class DnLoader extends DnLoaderBinding {
   readonly size = input<'small' | 'default' | 'large'>('default');
   protected readonly classes = loaderPresentation;
+}
+
+@Component({
+  selector: 'dn-checkbox-group',
+  imports: [DnCheckboxGroupView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template:
+    '<dn-checkbox-group-view [model]="this" [rootClass]="classes.group" [itemClass]="classes.root" />',
+})
+export class DnCheckboxGroup extends DnCheckboxGroupBinding {
+  protected readonly classes = checkboxPresentation;
+}
+@Component({
+  selector: 'dn-radio-group',
+  imports: [DnRadioGroupView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template:
+    '<dn-radio-group-view [model]="this" [rootClass]="classes.group" [itemClass]="classes.root" />',
+})
+export class DnRadioGroup extends DnRadioGroupBinding {
+  protected readonly classes = radioPresentation;
 }

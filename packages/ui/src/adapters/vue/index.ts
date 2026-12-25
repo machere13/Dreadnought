@@ -18,6 +18,12 @@ import {
   IconAdapter,
   LoaderAdapter,
   loaderProps,
+  CheckboxGroupAdapter,
+  RadioGroupAdapter,
+  checkboxGroupProps,
+  radioGroupProps,
+  checkboxGroupEmits,
+  radioGroupEmits,
   CheckboxAdapter,
   RadioAdapter,
   SelectAdapter,
@@ -265,5 +271,34 @@ export const DnLoader = defineComponent({
         slots,
       );
     };
+  },
+});
+
+export const DnCheckboxGroup = defineComponent({
+  name: 'DnCheckboxGroup',
+  props: checkboxGroupProps,
+  emits: checkboxGroupEmits,
+  setup(props, { emit }) {
+    return () =>
+      h(CheckboxGroupAdapter, {
+        ...props,
+        class: checkboxPresentation.group,
+        itemClass: checkboxPresentation.root,
+        'onUpdate:modelValue': (value: string[]) => emit('update:modelValue', value),
+      });
+  },
+});
+export const DnRadioGroup = defineComponent({
+  name: 'DnRadioGroup',
+  props: radioGroupProps,
+  emits: radioGroupEmits,
+  setup(props, { emit }) {
+    return () =>
+      h(RadioGroupAdapter, {
+        ...props,
+        class: radioPresentation.group,
+        itemClass: radioPresentation.root,
+        'onUpdate:modelValue': (value: string) => emit('update:modelValue', value),
+      });
   },
 });
