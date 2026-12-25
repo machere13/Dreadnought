@@ -1,5 +1,8 @@
 import { defineComponent, h, type PropType, type VNode, type SlotsType } from 'vue';
 import {
+  emptyPresentation,
+  skeletonPresentation,
+  progressPresentation,
   iconGeometry,
   iconPresentation,
   type IconName,
@@ -24,6 +27,12 @@ import {
   radioGroupProps,
   checkboxGroupEmits,
   radioGroupEmits,
+  EmptyAdapter,
+  SkeletonAdapter,
+  ProgressAdapter,
+  emptyProps,
+  skeletonProps,
+  progressProps,
   CheckboxAdapter,
   RadioAdapter,
   SelectAdapter,
@@ -300,5 +309,41 @@ export const DnRadioGroup = defineComponent({
         itemClass: radioPresentation.root,
         'onUpdate:modelValue': (value: string) => emit('update:modelValue', value),
       });
+  },
+});
+
+export const DnEmpty = defineComponent({
+  props: emptyProps,
+  slots: Object as SlotsType<{ icon?: () => VNode[]; action?: () => VNode[] }>,
+  setup(props, { slots }) {
+    return () => h(EmptyAdapter, { ...props, class: emptyPresentation.root }, slots);
+  },
+});
+export const DnSkeleton = defineComponent({
+  props: skeletonProps,
+  setup(props) {
+    return () => h(SkeletonAdapter, { ...props, class: skeletonPresentation.root });
+  },
+});
+export const DnProgress = defineComponent({
+  props: {
+    ...progressProps,
+    status: { type: String as PropType<'normal' | 'success' | 'error'>, default: 'normal' },
+  },
+  setup(props) {
+    return () => {
+      const { status, slotClassNames, ...rest } = props;
+      const classes: Record<keyof typeof progressPresentation, string> = {
+        ...progressPresentation,
+      };
+      for (const key of ['track', 'fill', 'label'] as const)
+        classes[key] = [classes[key], slotClassNames?.[key]].filter(Boolean).join(' ');
+      return h(ProgressAdapter, {
+        ...rest,
+        'data-status': status,
+        class: classes.root,
+        slotClassNames: classes,
+      });
+    };
   },
 });

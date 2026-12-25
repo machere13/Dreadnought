@@ -14,6 +14,12 @@ import {
   DnRadioGroupBinding,
   DnCheckboxGroupView,
   DnRadioGroupView,
+  DnEmptyBinding,
+  DnProgressBinding,
+  DnSkeletonBinding,
+  DnEmptyView,
+  DnProgressView,
+  DnSkeletonView,
   DnCheckboxBinding,
   DnRadioBinding,
   DnSelectBinding,
@@ -30,6 +36,9 @@ import {
   DnSwitchView,
 } from '@dreadnought/angular/unstyled';
 import {
+  emptyPresentation,
+  skeletonPresentation,
+  progressPresentation,
   iconGeometry,
   iconPresentation,
   type IconName,
@@ -222,4 +231,35 @@ export class DnCheckboxGroup extends DnCheckboxGroupBinding {
 })
 export class DnRadioGroup extends DnRadioGroupBinding {
   protected readonly classes = radioPresentation;
+}
+
+@Component({
+  selector: 'dn-empty',
+  imports: [DnEmptyView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template:
+    '<dn-empty-view [model]="this" [rootClass]="classes.root"><ng-content select="[dnEmptyIcon]"/><ng-content/></dn-empty-view>',
+})
+export class DnEmpty extends DnEmptyBinding {
+  protected readonly classes = emptyPresentation;
+}
+@Component({
+  selector: 'dn-skeleton',
+  imports: [DnSkeletonView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<dn-skeleton-view [model]="this" [rootClass]="classes.root"></dn-skeleton-view>',
+})
+export class DnSkeleton extends DnSkeletonBinding {
+  protected readonly classes = skeletonPresentation;
+}
+@Component({
+  selector: 'dn-progress',
+  imports: [DnProgressView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template:
+    '<dn-progress-view [model]="this" [classes]="classes" [status]="status()"></dn-progress-view>',
+})
+export class DnProgress extends DnProgressBinding {
+  protected readonly classes = progressPresentation;
+  readonly status = input<'normal' | 'success' | 'error'>('normal');
 }
