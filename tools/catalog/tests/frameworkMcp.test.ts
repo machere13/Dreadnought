@@ -1,0 +1,37 @@
+import { expect, it } from 'vitest';
+import { Client } from '@modelcontextprotocol/client';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
+import path from 'node:path';
+
+it.each(['vue', 'angular'])('serves %s through MCP without React fallback', async framework => {
+  const client = new Client({ name: 'adapter-test', version: '1' });
+  await client.connect(new StdioClientTransport({
+    command: process.execPath,
+    args: ['tools/catalog/src/mcp.mjs', '--catalog', path.resolve('tools/catalog/dist/catalog.json'),
+      '--project', path.resolve('examples', framework)],
+  }));
+  const call = (name: string, args: Record<string, unknown>) =>
+    client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
+  try {
+    expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 3 } });
+    const components = ['Button', 'Switch', 'Pagination'];
+    for (const layer of [2, 3]) {
+      const result = await call('context', { components, layer });
+      expect(result.structuredContent).toMatchObject({ result: {
+        items: components.map(name => ({
+          name, binding: { id: framework + (layer === 3 ? '-ui' : '-adapter') },
+          example: { code: expect.stringContaining(framework === 'vue' ? '<template>' : '@Component') },
+        })),
+      } });
+    }
+    const api = await call('get', { component: 'Switch', section: 'api' });
+    expect(api.structuredContent).toMatchObject({ result: { binding: { framework, layer: 3 } } });
+    expect(JSON.stringify(api.structuredContent)).toContain(framework === 'vue' ? 'update:modelValue' : 'checkedChange');
+    expect((await call('get', { component: 'Switch', section: 'examples', binding: 'react-ui' })).isError).toBe(true);
+    expect((await call('context', { components: ['Table'] })).isError).toBe(true);
+    const prompt = await call('context', { components, format: 'prompt' });
+    expect(prompt.content).toEqual([{type:'text', text:expect.stringContaining('@dreadnought/ui/' + framework)}]);
+  } finally {
+    await client.close();
+  }
+}, 30000);

@@ -3,7 +3,7 @@ import { CatalogQueryError } from './errors.mjs';
 const allowed = {
   list: new Set(['catalog', 'project', 'kind', 'family', 'layer', 'framework', 'limit', 'offset']),
   search: new Set(['catalog', 'project', 'kind', 'family', 'layer', 'framework', 'limit', 'offset']),
-  get: new Set(['catalog', 'project', 'binding', 'section', 'property', 'example', 'include-inherited']),
+  get: new Set(['catalog', 'project', 'framework', 'binding', 'section', 'property', 'example', 'include-inherited']),
   context: new Set(['catalog', 'project', 'components', 'layer', 'framework', 'max-bytes', 'include-tokens', 'format','recipe']),
   check: new Set(['catalog', 'project']),
 };

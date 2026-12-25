@@ -3,11 +3,12 @@ import * as z from 'zod/v4';
 import {invokeCatalog} from './invoke.mjs';
 
 const nonempty = z.string().trim().min(1);
+const framework = nonempty.optional().describe('react (default for context), vue or angular (Button, Switch and Pagination), core for layer 1');
 const listShape = {
   kind: z.enum(['component', 'action', 'behavior', 'pattern', 'domain']).optional(),
   family: nonempty.optional(),
   layer: z.number().int().min(1).max(3).optional(),
-  framework: nonempty.optional(),
+  framework,
   limit: z.number().int().min(1).max(50).optional(),
   offset: z.number().int().nonnegative().optional(),
 };
@@ -31,9 +32,10 @@ export function createCatalogMcpServer(config) {
   }, async (args) => invokeCatalog('search', args, config));
   server.registerTool('dreadnought_get', {
     annotations: {readOnlyHint: true, destructiveHint: false, openWorldHint: false},
-    description: 'Read any catalog entry by name or id; component accepts component, action, behavior, pattern and domain names. Overview includes constraints and composition links. API/examples require an explicit binding: core for core capabilities, react-logic for React patterns. Checks installed versions.',
+    description: 'Read any catalog entry by name or id; component accepts component, action, behavior, pattern and domain names. Overview includes constraints and composition links. API/examples accept framework for the UI or an explicit binding: core for core capabilities, react-logic for React patterns. Checks installed versions.',
     inputSchema: z.object({
       component: nonempty,
+      framework,
       binding: nonempty.optional(),
       section: z.enum(['overview', 'api', 'examples', 'tokens']).optional(),
       property: nonempty.optional(),
@@ -47,7 +49,7 @@ export function createCatalogMcpServer(config) {
     inputSchema: z.object({
       components: z.array(nonempty).min(1).max(10),
       layer: z.number().int().min(1).max(3).optional(),
-      framework: nonempty.optional(),
+      framework,
       maxBytes: z.number().int().min(1024).max(32768).optional(),
       includeTokens: z.boolean().optional(),
       properties: z.record(nonempty, z.array(nonempty).min(1).max(32)).optional()

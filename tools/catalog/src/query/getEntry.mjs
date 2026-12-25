@@ -19,7 +19,7 @@ export function referencedTypes(types, signatures) {
   return selected;
 }
 
-export function getEntry(catalog, component, {binding, section = 'overview', property, includeInherited = false, example} = {}) {
+export function getEntry(catalog, component, {framework, binding, section = 'overview', property, includeInherited = false, example} = {}) {
   if (typeof component !== 'string' || !component.trim() || !['overview', 'api', 'examples', 'tokens'].includes(section) ||
       (property !== undefined && (section !== 'api' || typeof property !== 'string' || !property.trim())) ||
       (example !== undefined && (section !== 'examples' || typeof example !== 'string' || !example.trim())) ||
@@ -29,7 +29,17 @@ export function getEntry(catalog, component, {binding, section = 'overview', pro
   const matches = catalog.entries.filter((entry) => entry.id === component || entry.name.toLocaleLowerCase() === component.toLocaleLowerCase());
   if (!matches.length) error('UNKNOWN_COMPONENT', 'Unknown component', {component});
   if (matches.length > 1) error('AMBIGUOUS_COMPONENT', 'Ambiguous component name', {component});
-  const entry = matches[0];
+  const source = matches[0];
+  const bindings = framework === undefined ? source.bindings :
+    source.bindings.filter(item => item.framework === (framework === 'core' ? null : framework));
+  if (!bindings.length) error('UNKNOWN_BINDING', 'No binding for framework', {component, framework});
+  if (framework !== undefined && binding === undefined && ['api', 'examples'].includes(section)) {
+    binding = framework === 'core' ? 'core' : framework + '-ui';
+  }
+  const specific = bindings.find(item => item.id === binding || (!binding && framework && item.layer === 3));
+  const entry = { ...source, bindings, ...(specific?.constraints ? {
+    constraints: specific.constraints, description: specific.description,
+  } : {}) };
   const common = {id: entry.id, kind: entry.kind, name: entry.name, family: entry.family, description: entry.description, docsUrl: entry.docsUrl};
   if (section === 'tokens') {
     if (binding !== undefined) error('INVALID_ARGUMENTS', 'Tokens belong to component, not binding');

@@ -162,12 +162,12 @@ export function getContext(catalog, options = {}, envelopeBytes = 0) {
     ...(entry.kind !== 'component' ? {kind: entry.kind} : {}),
     binding: bindingInfo(binding),
     api: compactApi(binding),
-    constraints: entry.constraints,
+    constraints: binding.constraints ?? entry.constraints,
     parts: bindings.filter((item) => item.propertyPath).map((item) => ({
       id: item.id, propertyPath: item.propertyPath, api: compactApi(item),
     })),
     ...(format === 'contract' ? {
-      description: entry.description,
+      description: binding.constraints ? binding.description : entry.description,
       slots: name === entry.name ? entry.parts.map(part => part.name) : [],
       props: [...new Set(binding.contracts.flatMap(contract => contract.variants.flatMap(variant =>
         variant.properties.filter(property => property.origin === 'library').map(property => property.name))))],
