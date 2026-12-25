@@ -1,0 +1,20 @@
+{
+  "extends": "../../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "paths": {
+      "@dreadnought/ui": ["../../../dist/index.d.ts"],
+      "@dreadnought/angular/unstyled": ["../../../../adapters/angular/dist/unstyled/index.d.ts"],
+      "@dreadnought/angular/logic": ["../../../../adapters/angular/dist/logic/index.d.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true,
+    "strictInjectionParameters": true
+  },
+  "include": ["index.ts"]
+}

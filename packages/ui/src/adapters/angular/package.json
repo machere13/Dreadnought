@@ -1,0 +1,10 @@
+{
+  "name": "@dreadnought/ui-angular",
+  "version": "0.1.0",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/core": "^20.3.0",
+    "@dreadnought/angular": "0.1.0",
+    "@dreadnought/ui": "0.1.0"
+  }
+}
