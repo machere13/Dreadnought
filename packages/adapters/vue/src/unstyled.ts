@@ -6,3 +6,4 @@ export {
   paginationEmits,
 } from './Navigation/Pagination/PaginationAdapter.ts';
 export type { PaginationSummary } from './Navigation/Pagination/PaginationAdapter.ts';
+export { InputAdapter, TextAreaAdapter, inputProps, textAreaProps, textFieldEmits } from './Fields/TextFields.ts';

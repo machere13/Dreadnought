@@ -1,5 +1,7 @@
 import { defineComponent, h, type PropType, type VNode, type SlotsType } from 'vue';
 import {
+  inputPresentation,
+  textAreaPresentation,
   buttonPresentation,
   loaderPresentation,
   paginationPresentation,
@@ -7,6 +9,11 @@ import {
 } from '@dreadnought/ui';
 import type { PaginationChange } from '@dreadnought/vue/logic';
 import {
+  InputAdapter,
+  TextAreaAdapter,
+  inputProps,
+  textAreaProps,
+  textFieldEmits,
   ButtonAdapter,
   buttonProps,
   PaginationAdapter,
@@ -98,5 +105,47 @@ export const DnPagination = defineComponent({
         },
         slots,
       );
+  },
+});
+
+const appearance = {
+  controlSize: {
+    type: String as PropType<keyof typeof inputPresentation.sizes>,
+    default: 'default',
+  },
+  variant: { type: String as PropType<keyof typeof inputPresentation.variants>, default: 'filled' },
+} as const;
+
+export const DnInput = defineComponent({
+  name: 'DnInput',
+  props: { ...inputProps, ...appearance },
+  emits: textFieldEmits,
+  setup(props, { emit }) {
+    return () => {
+      const { variant, controlSize, ...field } = props;
+      const classes = inputPresentation;
+      return h(InputAdapter, {
+        ...field,
+        class: [classes.root, classes.sizes[controlSize], classes.variants[variant]],
+        'onUpdate:modelValue': (value: string) => emit('update:modelValue', value),
+      });
+    };
+  },
+});
+
+export const DnTextArea = defineComponent({
+  name: 'DnTextArea',
+  props: { ...textAreaProps, ...appearance },
+  emits: textFieldEmits,
+  setup(props, { emit }) {
+    return () => {
+      const { variant, controlSize, ...field } = props;
+      const classes = textAreaPresentation;
+      return h(TextAreaAdapter, {
+        ...field,
+        class: [classes.root, classes.sizes[controlSize], classes.variants[variant]],
+        'onUpdate:modelValue': (value: string) => emit('update:modelValue', value),
+      });
+    };
   },
 });
