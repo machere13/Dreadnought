@@ -1,4 +1,5 @@
 import '@angular/compiler'
+import { Feedback } from './feedback'
 import { Component, computed, provideZonelessChangeDetection, signal } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
 import { FormControl, ReactiveFormsModule } from '@angular/forms'
@@ -100,4 +101,5 @@ class Controls {
   note = ''
 }
 
-bootstrapApplication(new URLSearchParams(location.search).has('controls') ? Controls : Queue, { providers: [provideZonelessChangeDetection()] })
+const params = new URLSearchParams(location.search)
+bootstrapApplication(params.has('feedback') ? Feedback : params.has('controls') ? Controls : Queue, { providers: [provideZonelessChangeDetection()] })
