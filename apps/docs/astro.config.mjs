@@ -3,8 +3,24 @@ import react from '@astrojs/react';
 import { fileURLToPath } from 'node:url';
 
 import { writeFile } from 'node:fs/promises';
+import { docsThemeKey } from './src/app/docsThemeKey.mjs';
 
 const site = process.env.SITE_URL;
+const docsTheme = {
+  name: 'docs-theme',
+  hooks: {
+    'astro:config:setup': ({ injectScript }) => {
+      injectScript('head-inline', `
+        try {
+          const preview = location.pathname.split('/').some(part => ['landing', 'concepts', 'design'].includes(part));
+          if (!preview && localStorage.getItem('${docsThemeKey}') === 'light') {
+            document.documentElement.dataset.dreadnoughtSurface = 'light';
+          }
+        } catch {}
+      `);
+    },
+  },
+};
 const discovery = {
   name: 'docs-discovery',
   hooks: {
@@ -27,7 +43,7 @@ const discovery = {
 
 export default defineConfig({
   site,
-  integrations: [react(), discovery],
+  integrations: [react(), docsTheme, discovery],
   vite: {
     resolve: {
       alias: {

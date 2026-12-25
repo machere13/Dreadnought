@@ -38,6 +38,24 @@
   align-items: center;
 }
 
+.themeToggle {
+  flex: none;
+  margin-inline-start: var(--dreadnought-spacing-x2);
+}
+
+.moon,
+:global(html[data-dreadnought-surface='light']) .sun {
+  display: none;
+}
+
+:global(html[data-dreadnought-surface='light']) .moon {
+  display: inline;
+}
+
+:global(html[data-dreadnought-surface='light']) .brand img {
+  filter: invert(1);
+}
+
 .brand {
   display: inline-flex;
   align-items: center;

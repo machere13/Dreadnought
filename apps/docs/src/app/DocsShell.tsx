@@ -5,6 +5,7 @@ import { useKnowledge } from '../data/knowledge/useKnowledge.ts';
 import { DocsAssistant } from '../features/assistant/ui/DocsAssistant.tsx';
 import { DocsSearch } from '../features/search/DocsSearch.tsx';
 import { Header } from './Header.tsx';
+import { DocsThemeToggle } from './DocsTheme.tsx';
 import { Sidebar } from './Sidebar.tsx';
 import { Footer } from './Footer.tsx';
 import type { DocsSection } from './navigation.ts';
@@ -16,6 +17,7 @@ export function DocsShell({ section, children }: { section: DocsSection; childre
     <Layout className={styles.shell}>
       <Header>
         <DocsSearch knowledge={knowledge} />
+        <DocsThemeToggle />
       </Header>
       <Layout direction="horizontal" className={styles.body}>
         <Sidebar section={section} />

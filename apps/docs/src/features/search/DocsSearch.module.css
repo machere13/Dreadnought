@@ -11,9 +11,18 @@
   text-align: start;
 }
 
-@media (max-width: 26rem) {
+@media (max-width: 32rem) {
   .scope {
     display: none;
+  }
+}
+
+@media (max-width: 23rem) {
+  .trigger span:has(> .scope) {
+    display: none;
+  }
+  .trigger {
+    justify-content: center;
   }
 }
 

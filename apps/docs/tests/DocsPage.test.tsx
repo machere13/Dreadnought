@@ -240,8 +240,8 @@ describe('documentation pages', () => {
     render(<DocsPage section="overview" />);
     const header = screen.getByRole('banner');
     expect(within(header).getByRole('button', { name: 'Поиск по документации' })).toBeTruthy();
-    expect(within(header).getByRole('heading', { name: 'Dreadnought', level: 4 })).toBeTruthy();
-    expect(within(header).getByRole('link').getAttribute('href')).toBe('/');
+    expect(within(header).getByRole('button', { name: 'Светлая тема' })).toBeTruthy();
+    expect(within(header).getByRole('link', { name: 'Dreadnought' }).getAttribute('href')).toBe('/');
     expect(screen.getByRole('contentinfo').textContent?.toLowerCase()).toBe('dreadnought');
   });
   it('documents BarChart API and keeps full data when a legend series is hidden', () => {
