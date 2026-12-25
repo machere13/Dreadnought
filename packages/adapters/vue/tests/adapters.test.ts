@@ -3,6 +3,14 @@ import { createApp, h, nextTick, ref, type VNode } from 'vue';
 import {
   IconAdapter,
   LoaderAdapter,
+  CheckboxGroupAdapter,
+  RadioGroupAdapter,
+  EmptyAdapter,
+  SkeletonAdapter,
+  ProgressAdapter,
+  AlertAdapter,
+  ToastAdapter,
+  ToastViewportAdapter,
   CheckboxAdapter,
   RadioAdapter,
   SelectAdapter,
@@ -269,4 +277,55 @@ it('steps within limits and toggles password visibility', async () => {
     ]),
   );
   await verifyFieldActions(root, () => nextTick());
+});
+
+import { verifyFeedback } from '../../tests/feedbackContract.mjs';
+it('supports shared groups, placeholders and notifications', async () => {
+  const options = [
+    { label: 'Mail', value: 'mail' },
+    { label: 'Chat', value: 'chat' },
+  ];
+  const root = mount(() =>
+    h('div', [
+      h(CheckboxGroupAdapter, {
+        label: 'Channels',
+        options: [options[0]!, { ...options[1]!, disabled: true }],
+      }),
+      h(RadioGroupAdapter, { name: 'radio', options, defaultValue: 'mail' }),
+      h(EmptyAdapter, { reason: 'no-results', announce: true }),
+      h(SkeletonAdapter, { count: 3 }),
+      h(ProgressAdapter, { value: 999, max: 1000 }),
+      h(AlertAdapter, { type: 'error', title: 'Error', closable: true }),
+      h(
+        ToastViewportAdapter,
+        {},
+        { default: () => [h(ToastAdapter, { title: 'OK', duration: 0 })] },
+      ),
+    ]),
+  );
+  await verifyFeedback(root, () => nextTick());
+});
+it('resumes toast after hover and focus using the remaining duration', async () => {
+  vi.useFakeTimers();
+  try {
+    const root = mount(() => h(ToastAdapter, { title: 'Saved', duration: 1000 }));
+    const toast = root.querySelector('[data-ui=toast]')!;
+    await vi.advanceTimersByTimeAsync(400);
+    toast.dispatchEvent(new Event('mouseenter'));
+    await nextTick();
+    root.querySelector('button')!.focus();
+    await nextTick();
+    toast.dispatchEvent(new Event('mouseleave'));
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(toast.isConnected).toBe(true);
+    root.querySelector('button')!.blur();
+    await nextTick();
+    await vi.advanceTimersByTimeAsync(599);
+    expect(toast.isConnected).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(toast.isConnected).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
 });

@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+export async function verifyFeedback(root, flush) {
+  const get = (selector) => root.querySelector(selector);
+  const fieldset = get('[data-ui=checkbox-group]');
+  const [first, blocked] = fieldset.querySelectorAll('input');
+  assert.equal(fieldset.querySelector('legend').textContent.trim(), 'Channels');
+  assert.ok(blocked.disabled);
+  blocked.click();
+  first.click();
+  await flush();
+  assert.equal(first.checked, true);
+  const radio = get('[data-ui=radio-group]');
+  const choices = radio.querySelectorAll('input');
+  choices[1].click();
+  await flush();
+  assert.ok(!choices[0].checked && choices[1].checked);
+  assert.equal(get('[data-ui=empty] [role=status]').textContent.trim(), 'Ничего не найдено');
+  assert.equal(root.querySelectorAll('[data-ui=skeleton] [aria-hidden=true]').length, 3);
+  const progress = get('[role=progressbar]');
+  assert.equal(progress.getAttribute('aria-valuenow'), '999');
+  assert.equal(progress.textContent.trim(), '>99%');
+  const alert = get('[data-ui=alert]');
+  assert.equal(alert.getAttribute('role'), 'alert');
+  alert.querySelector('button').click();
+  await flush();
+  assert.ok(!get('[data-ui=alert]'));
+  const toast = get('[data-ui=toast-viewport] [data-ui=toast]');
+  assert.equal(toast.getAttribute('role'), 'status');
+  const event = new root.ownerDocument.defaultView.KeyboardEvent('keydown', {
+    key: 'Escape',
+    bubbles: true,
+    cancelable: true,
+  });
+  toast.querySelector('button').dispatchEvent(event);
+  await flush();
+  assert.ok(event.defaultPrevented);
+  assert.ok(!get('[data-ui=toast]'));
+}

@@ -20,6 +20,11 @@ import {
   DnEmptyView,
   DnProgressView,
   DnSkeletonView,
+  DnAlertBinding,
+  DnToastBinding,
+  DnViewportBinding,
+  DnAlertView,
+  DnToastView,
   DnCheckboxBinding,
   DnRadioBinding,
   DnSelectBinding,
@@ -39,6 +44,8 @@ import {
   emptyPresentation,
   skeletonPresentation,
   progressPresentation,
+  alertPresentation,
+  toastPresentation,
   iconGeometry,
   iconPresentation,
   type IconName,
@@ -262,4 +269,65 @@ export class DnSkeleton extends DnSkeletonBinding {
 export class DnProgress extends DnProgressBinding {
   protected readonly classes = progressPresentation;
   readonly status = input<'normal' | 'success' | 'error'>('normal');
+}
+
+const noticeIcons = {
+  info: 'info-circle',
+  success: 'check-circle',
+  error: 'close-circle',
+  warning: 'warning',
+} as const;
+@Component({
+  selector: 'dn-alert',
+  styles: [':host { display: contents; }'],
+  imports: [DnAlertView, DnIcon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: ` <dn-alert-view [model]="this" [classes]="classes" [variant]="variant()">
+    <span dnNoticeIcon
+      ><ng-content select="[dnNoticeIcon]"><dn-icon [name]="icons[type()]" /></ng-content></span
+    ><span dnNoticeClose
+      ><ng-content select="[dnNoticeClose]"><dn-icon name="close" /></ng-content
+    ></span>
+    <ng-content
+  /></dn-alert-view>`,
+})
+export class DnAlert extends DnAlertBinding {
+  protected readonly classes = alertPresentation;
+  protected readonly icons = noticeIcons;
+  readonly variant = input<'outlined' | 'filled'>('outlined');
+}
+@Component({
+  selector: 'dn-toast',
+  styles: [':host { display: contents; }'],
+  imports: [DnToastView, DnIcon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: ` <dn-toast-view [model]="this" [classes]="classes">
+    <span dnNoticeIcon
+      ><ng-content select="[dnNoticeIcon]"><dn-icon [name]="icons[type()]" /></ng-content></span
+    ><span dnNoticeClose
+      ><ng-content select="[dnNoticeClose]"><dn-icon name="close" /></ng-content
+    ></span>
+    <ng-content
+  /></dn-toast-view>`,
+})
+export class DnToast extends DnToastBinding {
+  protected readonly classes = toastPresentation;
+  protected readonly icons = noticeIcons;
+}
+@Component({
+  selector: 'dn-toast-viewport',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div
+    role="region"
+    data-ui="toast-viewport"
+    [attr.aria-label]="label()"
+    [attr.data-placement]="placement()"
+    [class]="viewport"
+  >
+    <ng-content />
+  </div>`,
+})
+export class DnToastViewport extends DnViewportBinding {
+  protected readonly viewport = toastPresentation.viewport;
 }

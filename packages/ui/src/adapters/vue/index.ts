@@ -3,6 +3,8 @@ import {
   emptyPresentation,
   skeletonPresentation,
   progressPresentation,
+  alertPresentation,
+  toastPresentation,
   iconGeometry,
   iconPresentation,
   type IconName,
@@ -33,6 +35,14 @@ import {
   emptyProps,
   skeletonProps,
   progressProps,
+  AlertAdapter,
+  ToastAdapter,
+  ToastViewportAdapter,
+  alertProps,
+  alertEmits,
+  toastProps,
+  toastEmits,
+  viewportProps,
   CheckboxAdapter,
   RadioAdapter,
   SelectAdapter,
@@ -345,5 +355,77 @@ export const DnProgress = defineComponent({
         slotClassNames: classes,
       });
     };
+  },
+});
+
+type NoticeSlots = { icon?: () => VNode[]; action?: () => VNode[]; closeIcon?: () => VNode[] };
+const noticeIcons = {
+  info: 'info-circle',
+  success: 'check-circle',
+  error: 'close-circle',
+  warning: 'warning',
+} as const;
+function graphicSlots(slots: NoticeSlots, type: keyof typeof noticeIcons) {
+  return {
+    ...slots,
+    icon: slots.icon ?? (() => [h(DnIcon, { name: noticeIcons[type] })]),
+    closeIcon: slots.closeIcon ?? (() => [h(DnIcon, { name: 'close' })]),
+  };
+}
+function mergeNoticeClasses(
+  classes: Record<string, string>,
+  custom?: Record<string, string | undefined>,
+) {
+  return Object.fromEntries(
+    Object.entries(classes).map(([k, v]) => [k, [v, custom?.[k]].filter(Boolean).join(' ')]),
+  );
+}
+export const DnAlert = defineComponent({
+  props: {
+    ...alertProps,
+    variant: { type: String as PropType<'outlined' | 'filled'>, default: 'outlined' },
+  },
+  slots: Object as SlotsType<NoticeSlots>,
+  emits: alertEmits,
+  setup(props, { emit, slots }) {
+    return () => {
+      const { variant, slotClassNames, ...rest } = props;
+      return h(
+        AlertAdapter,
+        {
+          ...rest,
+          'data-variant': variant,
+          class: alertPresentation.root,
+          slotClassNames: mergeNoticeClasses(alertPresentation, slotClassNames),
+          onClose: () => emit('close'),
+        },
+        graphicSlots(slots, props.type),
+      );
+    };
+  },
+});
+export const DnToast = defineComponent({
+  props: toastProps,
+  slots: Object as SlotsType<NoticeSlots>,
+  emits: toastEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        ToastAdapter,
+        {
+          ...props,
+          class: toastPresentation.root,
+          slotClassNames: mergeNoticeClasses(toastPresentation, props.slotClassNames),
+          'onUpdate:open': (value: boolean) => emit('update:open', value),
+        },
+        graphicSlots(slots, props.type),
+      );
+  },
+});
+export const DnToastViewport = defineComponent({
+  props: viewportProps,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  setup(props, { slots }) {
+    return () => h(ToastViewportAdapter, { ...props, class: toastPresentation.viewport }, slots);
   },
 });

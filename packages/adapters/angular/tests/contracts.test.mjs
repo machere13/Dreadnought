@@ -11,6 +11,14 @@ import { createPagination } from '@dreadnought/angular/logic';
 import {
   DnIconAdapter,
   DnLoaderAdapter,
+  DnCheckboxGroupAdapter,
+  DnRadioGroupAdapter,
+  DnEmptyAdapter,
+  DnSkeletonAdapter,
+  DnProgressAdapter,
+  DnAlertAdapter,
+  DnToastAdapter,
+  DnToastViewportAdapter,
   DnCheckboxAdapter,
   DnRadioAdapter,
   DnSelectAdapter,
@@ -253,4 +261,39 @@ test('steps within limits and toggles password visibility', async (t) => {
   const fixture = mount(t, Host);
   fixture.detectChanges();
   await verifyFieldActions(fixture.nativeElement, () => fixture.detectChanges());
+});
+
+import { verifyFeedback } from '../../tests/feedbackContract.mjs';
+test('supports shared groups, placeholders and notifications', async (t) => {
+  class Host {
+    options = [
+      { label: 'Mail', value: 'mail' },
+      { label: 'Chat', value: 'chat' },
+    ];
+    channels = [this.options[0], { ...this.options[1], disabled: true }];
+  }
+  Component({
+    imports: [
+      DnCheckboxGroupAdapter,
+      DnRadioGroupAdapter,
+      DnEmptyAdapter,
+      DnSkeletonAdapter,
+      DnProgressAdapter,
+      DnAlertAdapter,
+      DnToastAdapter,
+      DnToastViewportAdapter,
+    ],
+    template: `
+ <dn-checkbox-group-adapter label="Channels" [options]="channels"/>
+ <dn-radio-group-adapter name="radio" [options]="options" defaultValue="mail"/>
+ <dn-empty-adapter reason="no-results" announce/>
+ <dn-skeleton-adapter [count]="3"/>
+ <dn-progress-adapter [value]="999" [max]="1000"/>
+ <dn-alert-adapter title="Error" type="error" closable/>
+ <dn-toast-viewport-adapter><dn-toast-adapter title="OK" [duration]="0"/></dn-toast-viewport-adapter>
+ `,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifyFeedback(fixture.nativeElement, () => fixture.detectChanges());
 });
