@@ -1,4 +1,6 @@
-import { Accordion, Breadcrumb, Card, CodeBlock } from '@dreadnought/ui/react';
+import { useEffect, useState } from 'react';
+import { frameworkRows } from '../data/catalog/getCatalogDoc.ts';
+import { Accordion, Breadcrumb, Card, CodeBlock, Select } from '@dreadnought/ui/react';
 import type { ComponentSection } from '../app/navigation.ts';
 import type { ComponentDoc } from './types.ts';
 import { PageHeading } from './PageHeading.tsx';
@@ -8,13 +10,60 @@ import styles from './Documentation.module.css';
 
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
 
+const frameworkKey = 'dreadnought.docs.framework';
+const options = [
+  { value: 'react', label: 'React' },
+  { value: 'vue', label: 'Vue' },
+  { value: 'angular', label: 'Angular' },
+];
+
 export function ComponentDocumentation({
   component,
-  doc,
+  doc: original,
 }: {
   component: ComponentSection;
   doc: ComponentDoc;
 }) {
+  const [framework, setFramework] = useState('react');
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get('framework');
+    if (requested && options.some((item) => item.value === requested)) {
+      setFramework(requested);
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(frameworkKey);
+      if (saved && options.some((item) => item.value === saved)) setFramework(saved);
+    } catch {}
+  }, []);
+  const alternative =
+    framework === 'vue' || framework === 'angular' ? original.frameworks?.[framework] : undefined;
+  const language = alternative ? (framework === 'vue' ? 'vue' : 'ts') : 'tsx';
+  const doc: ComponentDoc = alternative
+    ? {
+        title: original.title,
+        description: original.description,
+        usage: original.usage,
+        readyCode: alternative.readyCode,
+        adapterCode: alternative.adapterCode,
+        adapterDescription:
+          'Адаптер сохраняет поведение компонента. Оформление задаётся в приложении.',
+        apiRows: frameworkRows(alternative),
+        notes: [],
+      }
+    : original;
+  function changeFramework(value: string | null) {
+    if (!value) return;
+    setFramework(value);
+    const url = new URL(location.href);
+    url.searchParams.set('framework', value);
+    history.replaceState(history.state, '', url);
+    try {
+      localStorage.setItem(frameworkKey, value);
+    } catch {}
+  }
+
+  const unavailable = framework !== 'react' && !alternative;
   const primaryProps = doc.primaryProps;
   const primaryRows = primaryProps
     ? primaryProps
@@ -26,165 +75,213 @@ export function ComponentDocumentation({
     : [];
   return (
     <div className={styles.componentPage}>
-      <ComponentOutline
-        key={component}
-        component={component}
-        examples={doc.examples}
-        hasNotes={Boolean(doc.notes.length)}
-      />
-      <article className={styles.article}>
-        <Breadcrumb
-          items={[
-            { label: 'Документация', href: '/' },
-            { label: 'Компоненты' },
-            { label: doc.title },
-          ]}
-          aria-label="Путь по документации"
+      {!unavailable && (
+        <ComponentOutline
+          key={component + framework}
+          component={component}
+          examples={doc.examples}
+          hasNotes={Boolean(doc.notes.length)}
         />
-        <div data-knowledge id={`${component}-overview`} data-knowledge-title={doc.title}>
-          <PageHeading title={doc.title} description={doc.description} />
-          {doc.usage && (
-            <section className={styles.example} aria-labelledby={`${component}-usage`}>
-              <h2 id={`${component}-usage`} className={styles.sectionTitle}>
-                Когда использовать
-              </h2>
-              <div className={`${styles.bodyText} ${styles.usage}`}>{doc.usage}</div>
-            </section>
+      )}
+      <article className={styles.article}>
+        <div className={styles.componentToolbar}>
+          <Breadcrumb
+            items={[
+              { label: 'Документация', href: '/' },
+              { label: 'Компоненты' },
+              { label: doc.title },
+            ]}
+            aria-label="Путь по документации"
+          />
+          {original.frameworks || unavailable ? (
+            <div className={styles.framework}>
+              <Select
+                aria-label="Фреймворк"
+                options={options.map((item) => ({
+                  ...item,
+                  disabled:
+                    item.value !== 'react' && !Object.hasOwn(original.frameworks ?? {}, item.value),
+                }))}
+                value={framework}
+                onValueChange={changeFramework}
+              />
+            </div>
+          ) : (
+            <span className={styles.bodyText}>React</span>
           )}
         </div>
-
-        <section className={styles.section} aria-labelledby={`${component}-example`}>
-          <div className={styles.sectionHeading}>
-            <h2 id={`${component}-example`} className={styles.sectionTitle}>
-              {doc.examples ? 'Примеры' : 'Пример'}
-            </h2>
-          </div>
-          {doc.examples ? (
-            doc.examples.map((example, index) => (
-              <section
-                key={example.id}
-                className={styles.example}
-                aria-labelledby={`${component}-${example.id}`}
-              >
-                <h3 id={`${component}-${example.id}`} className={styles.subheading}>
-                  {example.title}
-                </h3>
-                <p className={styles.bodyText}>{example.description}</p>
-                <Card className={styles.demo}>{example.demo}</Card>
-                {index > 0 ? (
-                  <Accordion className={styles.disclosure}>
-                    <Accordion.Item value="code">
-                      <Accordion.Trigger headingLevel={4}>Код примера</Accordion.Trigger>
-                      <Accordion.Panel>
-                        <CodeBlock code={example.code} language="tsx" copyLabels={copyLabels} />
-                      </Accordion.Panel>
-                    </Accordion.Item>
-                  </Accordion>
-                ) : (
-                  <CodeBlock code={example.code} language="tsx" copyLabels={copyLabels} />
-                )}
-              </section>
-            ))
-          ) : (
-            <>
-              {doc.demo}
-              <CodeBlock
-                code={doc.readyCode ?? doc.adapterCode}
-                language="tsx"
-                copyLabels={copyLabels}
-              />
-            </>
-          )}
-        </section>
-
-        <section className={styles.section} aria-labelledby={`${component}-api`}>
-          <div className={styles.sectionHeading}>
-            <h2 id={`${component}-api`} className={styles.sectionTitle}>
-              Основные свойства
-            </h2>
-          </div>
-          <ApiTable
-            component={component}
-            label={`${doc.title} API`}
-            rows={primaryRows}
-            groups={doc.apiGroups}
+        {unavailable ? (
+          <PageHeading
+            title={original.title}
+            description={`Для ${framework === 'vue' ? 'Vue' : 'Angular'} этот компонент пока недоступен. Выберите React, чтобы посмотреть его API.`}
           />
-          {otherRows.length > 0 && (
-            <Accordion className={styles.disclosure}>
-              <Accordion.Item value="api">
-                <Accordion.Trigger headingLevel={3}>
-                  Остальные свойства ({otherRows.length})
-                </Accordion.Trigger>
-                <Accordion.Panel>
-                  <ApiTable
-                    component={component}
-                    label={`${doc.title}: остальные свойства`}
-                    rows={otherRows}
-                    groups={doc.apiGroups}
+        ) : (
+          <>
+            <div data-knowledge id={`${component}-overview`} data-knowledge-title={doc.title}>
+              <PageHeading title={doc.title} description={doc.description} />
+              {doc.usage && (
+                <section className={styles.example} aria-labelledby={`${component}-usage`}>
+                  <h2 id={`${component}-usage`} className={styles.sectionTitle}>
+                    Когда использовать
+                  </h2>
+                  <div className={`${styles.bodyText} ${styles.usage}`}>{doc.usage}</div>
+                </section>
+              )}
+            </div>
+
+            <section className={styles.section} aria-labelledby={`${component}-example`}>
+              <div className={styles.sectionHeading}>
+                <h2 id={`${component}-example`} className={styles.sectionTitle}>
+                  {doc.examples ? 'Примеры' : 'Пример'}
+                </h2>
+              </div>
+              {doc.examples ? (
+                doc.examples.map((example, index) => (
+                  <section
+                    key={example.id}
+                    className={styles.example}
+                    aria-labelledby={`${component}-${example.id}`}
+                  >
+                    <h3 id={`${component}-${example.id}`} className={styles.subheading}>
+                      {example.title}
+                    </h3>
+                    <p className={styles.bodyText}>{example.description}</p>
+                    <Card className={styles.demo}>{example.demo}</Card>
+                    {index > 0 ? (
+                      <Accordion className={styles.disclosure}>
+                        <Accordion.Item value="code">
+                          <Accordion.Trigger headingLevel={4}>Код примера</Accordion.Trigger>
+                          <Accordion.Panel>
+                            <CodeBlock code={example.code} language="tsx" copyLabels={copyLabels} />
+                          </Accordion.Panel>
+                        </Accordion.Item>
+                      </Accordion>
+                    ) : (
+                      <CodeBlock code={example.code} language="tsx" copyLabels={copyLabels} />
+                    )}
+                  </section>
+                ))
+              ) : (
+                <>
+                  {alternative && (
+                    <p className={styles.bodyText}>
+                      {framework === 'vue'
+                        ? 'Вставьте пример в файл .vue'
+                        : 'Создайте standalone-компонент в файле .ts'}
+                      . Подключите <code>@dreadnought/ui/style.css</code> и{' '}
+                      <code>@dreadnought/themes/default.css</code> один раз в приложении.
+                    </p>
+                  )}
+                  {doc.demo}
+                  <CodeBlock
+                    code={doc.readyCode ?? doc.adapterCode}
+                    language={language}
+                    copyLabels={copyLabels}
                   />
-                </Accordion.Panel>
-              </Accordion.Item>
-            </Accordion>
-          )}
-          {doc.apiGroups?.map((group) => (
-            <div key={group.title} className={styles.apiGroup}>
-              <h3 id={apiGroupId(component, group.title)} className={styles.subheading}>
-                {group.title}
-              </h3>
+                </>
+              )}
+            </section>
+
+            <section className={styles.section} aria-labelledby={`${component}-api`}>
+              <div className={styles.sectionHeading}>
+                <h2 id={`${component}-api`} className={styles.sectionTitle}>
+                  Основные свойства
+                </h2>
+              </div>
               <ApiTable
                 component={component}
-                label={group.title}
-                rows={group.rows}
+                label={`${doc.title} API`}
+                rows={primaryRows}
                 groups={doc.apiGroups}
               />
-            </div>
-          ))}
-        </section>
-
-        {doc.notes.length > 0 && (
-          <section data-knowledge className={styles.section} aria-labelledby={`${component}-notes`}>
-            <h2 id={`${component}-notes`} className={styles.sectionTitle}>
-              Поведение и ограничения
-            </h2>
-            <div className={`${styles.bodyText} ${styles.notes}`}>
-              <ul>
-                {doc.notes.map((note, index) => (
-                  <li key={index}>{note}</li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
-
-        <section data-knowledge className={styles.section} aria-labelledby={`${component}-layers`}>
-          <div className={styles.sectionHeading}>
-            <h2 id={`${component}-layers`} className={styles.sectionTitle}>
-              Когда нужен другой слой
-            </h2>
-          </div>
-          <div className={styles.layerExamples}>
-            <div>
-              <h3 className={styles.subheading}>Свои стили — адаптер</h3>
-              {doc.adapterDescription && (
-                <p className={styles.bodyText}>{doc.adapterDescription}</p>
+              {otherRows.length > 0 && (
+                <Accordion className={styles.disclosure}>
+                  <Accordion.Item value="api">
+                    <Accordion.Trigger headingLevel={3}>
+                      Остальные свойства ({otherRows.length})
+                    </Accordion.Trigger>
+                    <Accordion.Panel>
+                      <ApiTable
+                        component={component}
+                        label={`${doc.title}: остальные свойства`}
+                        rows={otherRows}
+                        groups={doc.apiGroups}
+                      />
+                    </Accordion.Panel>
+                  </Accordion.Item>
+                </Accordion>
               )}
-              <div data-knowledge-exclude>
-                <CodeBlock code={doc.adapterCode} language="tsx" copyLabels={copyLabels} />
-              </div>
-            </div>
-            {doc.logicCode && (
-              <div>
-                <h3 id={`${component}-logic`} className={styles.subheading}>
-                  Своя разметка — логика
-                </h3>
-                {doc.logicDescription && <p className={styles.bodyText}>{doc.logicDescription}</p>}
-                <div data-knowledge-exclude>
-                  <CodeBlock code={doc.logicCode} language="tsx" copyLabels={copyLabels} />
+              {doc.apiGroups?.map((group) => (
+                <div key={group.title} className={styles.apiGroup}>
+                  <h3 id={apiGroupId(component, group.title)} className={styles.subheading}>
+                    {group.title}
+                  </h3>
+                  <ApiTable
+                    component={component}
+                    label={group.title}
+                    rows={group.rows}
+                    groups={doc.apiGroups}
+                  />
                 </div>
-              </div>
+              ))}
+            </section>
+
+            {doc.notes.length > 0 && (
+              <section
+                data-knowledge
+                className={styles.section}
+                aria-labelledby={`${component}-notes`}
+              >
+                <h2 id={`${component}-notes`} className={styles.sectionTitle}>
+                  Поведение и ограничения
+                </h2>
+                <div className={`${styles.bodyText} ${styles.notes}`}>
+                  <ul>
+                    {doc.notes.map((note, index) => (
+                      <li key={index}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
             )}
-          </div>
-        </section>
+
+            <section
+              data-knowledge
+              className={styles.section}
+              aria-labelledby={`${component}-layers`}
+            >
+              <div className={styles.sectionHeading}>
+                <h2 id={`${component}-layers`} className={styles.sectionTitle}>
+                  Когда нужен другой слой
+                </h2>
+              </div>
+              <div className={styles.layerExamples}>
+                <div>
+                  <h3 className={styles.subheading}>Свои стили — адаптер</h3>
+                  {doc.adapterDescription && (
+                    <p className={styles.bodyText}>{doc.adapterDescription}</p>
+                  )}
+                  <div data-knowledge-exclude>
+                    <CodeBlock code={doc.adapterCode} language={language} copyLabels={copyLabels} />
+                  </div>
+                </div>
+                {doc.logicCode && (
+                  <div>
+                    <h3 id={`${component}-logic`} className={styles.subheading}>
+                      Своя разметка — логика
+                    </h3>
+                    {doc.logicDescription && (
+                      <p className={styles.bodyText}>{doc.logicDescription}</p>
+                    )}
+                    <div data-knowledge-exclude>
+                      <CodeBlock code={doc.logicCode} language="tsx" copyLabels={copyLabels} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+          </>
+        )}
       </article>
     </div>
   );

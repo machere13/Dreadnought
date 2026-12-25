@@ -254,3 +254,13 @@
 }
 
 .projectTitle { display: inline-flex; align-items: center; gap: var(--dreadnought-spacing-x2); overflow-wrap: anywhere; }
+
+.componentToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--dreadnought-spacing-x3);
+}
+
+.framework { width: 9rem; }

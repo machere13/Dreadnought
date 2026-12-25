@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace доступны Button, Switch и Pagination. Публикация в npm, каталог MCP и поддержка других компонентов остаются отдельными этапами.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace доступны Button, Switch и Pagination. Каталог и MCP поддерживают эти три компонента. Публикация в npm и остальные компоненты остаются отдельными этапами.
 
 ## Как запустить
 
@@ -126,12 +126,22 @@ export class Queue {
 
 ## Каталог, MCP и документация
 
-У компонента остаётся один `componentId`. Ключ привязки — компонент, слой, фреймворк и конкретный экспорт. Пример для `component:pagination` на уровне UI — `vue-ui` и `angular-ui` с одинаковым `exportName: DnPagination`, но разными `importPath`. Логику, компоненты без оформления и формы описывать отдельно.
+У каждого компонента один идентификатор. Для Button, Switch и Pagination доступны готовые компоненты `vue-ui` и `angular-ui` и варианты без оформления `vue-adapter` и `angular-adapter`. Для контекста по умолчанию используется React. Запрос неподдерживаемой пары компонента и фреймворка возвращает `UNKNOWN_BINDING`.
 
-- В [config.mjs](../../tools/catalog/src/config.mjs) задавать фреймворк на уровне точки входа UI. У корневого Core он остаётся `null`.
-- В [getContext.mjs](../../tools/catalog/src/query/getContext.mjs) заменить выбор по одному номеру слоя и префиксу `react-ui-` на поиск по слою, фреймворку и связи части с основным экспортом. Старые запросы без параметра сохраняют прежнее поведение. Для явного запроса Vue или Angular без реализации возвращать `UNKNOWN_BINDING`.
-- Извлекать публичные props, события и слоты Vue, inputs, outputs и селекторы Angular из типизированных контрактов. Проверять метаданные компиляторами шаблонов. Для генератора примеров разделить TSX, Vue SFC и Angular component с шаблоном. Проверять не только импорт, но и привязки событий.
-- Проверять установленную версию выбранного адаптера. В MCP и кратком ответе отдавать только запрошенный фреймворк. В документации сохранять выбранный фреймворк в URL, показывать доступные варианты по данным каталога. Не выводить React-код в качестве замены.
+На странице компонента выберите фреймворк рядом с хлебными крошками. Ссылку можно передать вместе с параметром, например `/components/switch/?framework=vue`. Указанный в ссылке фреймворк имеет приоритет над сохранённым выбором.
+
+После сборки пакетов выполните из корня проекта
+
+```sh
+pnpm catalog
+node tools/catalog/src/checkFrameworkExamples.mjs
+node tools/catalog/src/query.mjs get Switch --framework vue --section examples --project examples/vue
+node tools/catalog/src/query.mjs context --framework angular --components Button,Pagination --layer 2 --project examples/angular
+```
+
+В MCP передайте `framework` в `dreadnought_list`, `dreadnought_search`, `dreadnought_get` или `dreadnought_context`. Для `get` можно задать точный `binding`. Для `context` используйте `layer: 2` для адаптеров и `layer: 3` для UI. Проверка проекта требует установки пакета соответствующего адаптера, а для UI также пакета `@dreadnought/ui`.
+
+Контракты пилота описаны в [frameworkBindings.mjs](../../tools/catalog/src/frameworkBindings.mjs). При изменении API обновляйте их вместе с компонентами. Скрипт проверки компилирует примеры через vue-tsc и ngc со строгими шаблонами. Отдельные точки входа logic и forms пока не представлены в каталоге.
 
 ## План внедрения
 

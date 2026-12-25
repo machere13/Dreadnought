@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import type { ApiGroup, ApiRow } from '../data/catalog/getCatalogDoc.ts';
+import type { ApiGroup, ApiRow, Frameworks } from '../data/catalog/getCatalogDoc.ts';
 
 export type ComponentDoc = {
+  frameworks?: Frameworks;
   title: string;
   description: string;
   usage?: ReactNode;
