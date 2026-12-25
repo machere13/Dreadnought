@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-button-primary-bg: var(--dreadnought-color-action-primary);
   --dreadnought-button-primary-fg: var(--dreadnought-color-text-on-action-primary);
   --dreadnought-button-primary-bg-hover: var(--dreadnought-color-action-primary-hover);

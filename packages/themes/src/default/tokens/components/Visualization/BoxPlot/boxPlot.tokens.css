@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-box-plot-text: var(--dreadnought-color-text-primary);
   --dreadnought-box-plot-muted: var(--dreadnought-color-text-placeholder);
   --dreadnought-box-plot-bg: var(--dreadnought-color-surface-default);

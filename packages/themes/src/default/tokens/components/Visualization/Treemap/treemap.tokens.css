@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-treemap-text: var(--dreadnought-color-text-primary);
   --dreadnought-treemap-muted: var(--dreadnought-color-text-placeholder);
   --dreadnought-treemap-bg: var(--dreadnought-color-surface-default);

@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-bar-chart-scrollbar-thumb: var(--dreadnought-color-border-default);
   --dreadnought-bar-chart-scrollbar-track: var(--dreadnought-color-surface-canvas);
   --dreadnought-bar-chart-text: var(--dreadnought-color-text-primary);

@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-gauge-text: var(--dreadnought-color-text-primary);
   --dreadnought-gauge-muted: var(--dreadnought-color-text-placeholder);
   --dreadnought-gauge-track: var(--dreadnought-color-border-default);

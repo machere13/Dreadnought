@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-accordion-bg: transparent;
   --dreadnought-accordion-border-color: var(--dreadnought-color-border-faint);
   --dreadnought-accordion-trigger-fg: var(--dreadnought-color-text-primary);

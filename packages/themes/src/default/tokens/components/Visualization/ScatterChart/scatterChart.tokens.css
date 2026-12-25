@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-scatter-chart-text: var(--dreadnought-color-text-primary);
   --dreadnought-scatter-chart-description-text: var(--dreadnought-color-text-placeholder);
   --dreadnought-scatter-chart-grid-color: var(--dreadnought-color-border-muted);

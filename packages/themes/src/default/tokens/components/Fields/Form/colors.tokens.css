@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-form-help-color: var(--dreadnought-color-text-placeholder);
   --dreadnought-form-error-color: var(--dreadnought-color-status-error);
 }

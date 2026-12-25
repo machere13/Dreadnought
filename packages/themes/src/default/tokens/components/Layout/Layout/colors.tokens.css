@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-layout-bg: var(--dreadnought-color-surface-canvas);
   --dreadnought-layout-fg: var(--dreadnought-color-text-primary);
   --dreadnought-layout-header-bg: var(--dreadnought-color-surface-canvas);

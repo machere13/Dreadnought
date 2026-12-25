@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-empty-title-color: var(--dreadnought-color-text-primary);
   --dreadnought-empty-description-color: var(--dreadnought-color-text-placeholder);
 }

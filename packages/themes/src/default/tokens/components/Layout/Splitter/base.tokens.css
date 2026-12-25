@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-splitter-bg: var(--dreadnought-color-surface-canvas);
   --dreadnought-splitter-text: var(--dreadnought-color-text-primary);
   --dreadnought-splitter-border: var(--dreadnought-color-border-faint);

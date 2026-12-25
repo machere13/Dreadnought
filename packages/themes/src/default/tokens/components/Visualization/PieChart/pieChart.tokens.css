@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-pie-chart-text: var(--dreadnought-color-text-primary);
   --dreadnought-pie-chart-muted: var(--dreadnought-color-text-placeholder);
   --dreadnought-pie-chart-separator: var(--dreadnought-color-surface-default);

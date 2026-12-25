@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-pagination-bg: var(--dreadnought-color-surface-wash);
   --dreadnought-pagination-fg: var(--dreadnought-color-text-primary);
   --dreadnought-pagination-hover-bg: var(--dreadnought-color-surface-hover);

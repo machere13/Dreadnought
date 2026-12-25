@@ -1,10 +1,11 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-heatmap-text: var(--dreadnought-color-text-primary);
   --dreadnought-heatmap-muted-text: var(--dreadnought-color-text-placeholder);
   --dreadnought-heatmap-missing-bg: var(--dreadnought-color-surface-default);
   --dreadnought-heatmap-border: var(--dreadnought-color-border-default);
   --dreadnought-heatmap-focus-color: var(--dreadnought-color-focus-ring);
+  --dreadnought-heatmap-low: #243849;
   --dreadnought-heatmap-high: var(--dreadnought-color-portrait-mint);
   --dreadnought-heatmap-negative: var(--dreadnought-color-portrait-blue);
   --dreadnought-heatmap-middle: var(--dreadnought-color-ink-soft);
@@ -12,7 +13,6 @@
 }
 
 :root {
-  --dreadnought-heatmap-low: #243849;
   --dreadnought-heatmap-text-on-light: #000000;
   --dreadnought-heatmap-text-on-dark: #ffffff;
   --dreadnought-heatmap-gap: var(--dreadnought-spacing-x4);

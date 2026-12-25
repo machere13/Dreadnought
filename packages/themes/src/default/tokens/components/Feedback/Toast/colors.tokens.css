@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-toast-bg: var(--dreadnought-color-surface-panel);
   --dreadnought-toast-fg: var(--dreadnought-color-text-primary);
   --dreadnought-toast-border: var(--dreadnought-color-border-muted);

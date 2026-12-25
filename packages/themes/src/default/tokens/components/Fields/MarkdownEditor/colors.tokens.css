@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-markdown-editor-mode-selected-bg: var(--dreadnought-color-surface-pressed);
   --dreadnought-markdown-editor-bg: var(--dreadnought-color-surface-panel);
   --dreadnought-markdown-editor-toolbar-bg: var(--dreadnought-color-surface-table);

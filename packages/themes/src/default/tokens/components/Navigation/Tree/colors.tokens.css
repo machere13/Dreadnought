@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-tree-bg: transparent;
   --dreadnought-tree-fg: var(--dreadnought-color-text-primary);
   --dreadnought-tree-row-bg-hover: var(--dreadnought-color-surface-wash);

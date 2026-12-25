@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-alert-info-accent: var(--dreadnought-color-status-info);
   --dreadnought-alert-success-accent: var(--dreadnought-color-status-success);
   --dreadnought-alert-warning-accent: var(--dreadnought-color-status-warning);

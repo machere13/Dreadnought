@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-transfer-border: var(--dreadnought-color-border-muted);
   --dreadnought-transfer-background: var(--dreadnought-color-surface-panel);
   --dreadnought-transfer-muted: var(--dreadnought-color-text-placeholder);

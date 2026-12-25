@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-select-bg: var(--dreadnought-color-surface-default);
   --dreadnought-select-popup-bg: var(--dreadnought-color-surface-popup);
   --dreadnought-select-text: var(--dreadnought-color-text-primary);

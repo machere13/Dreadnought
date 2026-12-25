@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-avatar-ring: var(--dreadnought-color-surface-panel);
   --dreadnought-avatar-bg: var(--dreadnought-color-surface-subtle);
   --dreadnought-avatar-fg: var(--dreadnought-color-text-primary);

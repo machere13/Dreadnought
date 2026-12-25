@@ -413,7 +413,8 @@ describe('documentation pages', () => {
     expect(within(table).getByText('Редактор тем')).toBeTruthy();
     expect(within(table).queryByText('Таблица данных')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Тёмный фон' }));
-    expect(table.closest('[data-dreadnought-surface="light"]')).toBeNull();
+    expect(table.closest('[data-dreadnought-surface]')?.getAttribute('data-dreadnought-surface')).toBe('dark');
+    expect(within(table).queryByText('Таблица данных')).toBeNull();
   });
 
   it('explains global, component and instance token scopes with a live Button example', () => {

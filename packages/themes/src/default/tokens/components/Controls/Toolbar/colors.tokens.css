@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-toolbar-bg: var(--dreadnought-color-surface-canvas);
   --dreadnought-toolbar-border-color: var(--dreadnought-color-border-faint);
 }

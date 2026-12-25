@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-upload-background: var(--dreadnought-color-surface-wash);
   --dreadnought-upload-hover-background: var(--dreadnought-color-surface-pressed);
   --dreadnought-upload-border: var(--dreadnought-color-border-muted);

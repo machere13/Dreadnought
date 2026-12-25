@@ -43,8 +43,8 @@ function GraphiteDemo() {
 
   return <section data-knowledge className={styles.section} aria-labelledby="graphite">
     <h2 id="graphite" className={styles.sectionTitle}>Стандартная тема «Графит»</h2>
-    <p className={styles.bodyText}>У кнопок и полей общий радиус 8 px. Минимальная высота обычного поля составляет 38 px, на устройствах с основным сенсорным вводом — 44 px. Для светлого блока задайте контейнеру <code>data-dreadnought-surface="light"</code>.</p>
-    <div data-dreadnought-surface={light ? 'light' : undefined}>
+    <p className={styles.bodyText}>У кнопок и полей общий радиус 8 px. Минимальная высота обычного поля составляет 38 px, на устройствах с основным сенсорным вводом — 44 px. Чтобы задать тему отдельному блоку, добавьте его контейнеру <code>data-dreadnought-surface="light"</code> или <code>data-dreadnought-surface="dark"</code>.</p>
+    <div data-dreadnought-surface={light ? 'light' : 'dark'}>
       <Card>
         <div className={styles.demoStack}>
           <div className={styles.demoRow}>

@@ -1,5 +1,5 @@
 :root,
-:where([data-dreadnought-surface='light']) {
+:where([data-dreadnought-surface='light'], [data-dreadnought-surface='dark']) {
   --dreadnought-waterfall-chart-text: var(--dreadnought-color-text-primary);
   --dreadnought-waterfall-chart-muted: var(--dreadnought-color-text-placeholder);
   --dreadnought-waterfall-chart-bg: var(--dreadnought-color-surface-default);
