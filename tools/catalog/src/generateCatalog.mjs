@@ -19,6 +19,8 @@ function unique(items, label) {
   }
 }
 
+import { addFrameworkBindings } from './frameworkBindings.mjs';
+
 export function generateCatalog(context, metadata) {
   unique(metadata, 'entry');
   const examples = [];
@@ -128,6 +130,7 @@ export function generateCatalog(context, metadata) {
       }
     }
   }
+  addFrameworkBindings(entries, context.packageVersions);
   return {
     schemaVersion: 1,
     packageVersions: context.packageVersions,

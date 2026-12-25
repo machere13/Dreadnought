@@ -1,4 +1,10 @@
+export const adapterPackages = ['vue', 'angular'].map(framework => ({
+  name: '@dreadnought/' + framework, directory: 'packages/adapters/' + framework,
+  entrypoints: [], layer: 2, framework,
+}));
+
 export const packages = [
+  ...adapterPackages,
   { name: '@dreadnought/core', directory: 'packages/core', entrypoints: ['.'], layer: 1, framework: null },
   { name: '@dreadnought/react', directory: 'packages/adapters/react', entrypoints: ['./logic', './unstyled'], layer: 2, framework: 'react' },
   { name: '@dreadnought/ui', directory: 'packages/ui', entrypoints: ['./react'], layer: 3, framework: 'react' },

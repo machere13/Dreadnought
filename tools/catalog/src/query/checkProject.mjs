@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { packages } from '../config.mjs';
+import { packages, adapterPackages } from '../config.mjs';
 import { CatalogQueryError } from './errors.mjs';
 
 const trustedNames = packages.map((pkg) => pkg.name);
@@ -36,6 +36,7 @@ export function checkProject(catalog, projectPath) {
   const missing = [];
   const mismatches = [];
   for (const name of trustedNames) {
+    if (!Object.hasOwn(catalog.packageVersions, name)) continue;
     let found = false;
     for (const candidate of resolutionPaths) {
       const packagePath = path.join(candidate, ...name.split('/'));
@@ -63,6 +64,8 @@ export function checkProject(catalog, projectPath) {
 
 export function requireBindingPackage(report, binding) {
   const name = /^(@[^/]+\/[^/]+)(?:\/|$)/.exec(binding?.importPath)?.[1];
+  const adapter = adapterPackages.find(pkg => binding.importPath === '@dreadnought/ui/' + pkg.framework);
+  if (adapter) requireBindingPackage(report, {importPath: adapter.name});
   if (!name || !trustedNames.includes(name)) fail('INVALID_ARGUMENTS', 'Unknown binding package');
   if (!(name in report.installed)) fail('MISSING_BINDING_PACKAGE', 'Binding package is not installed', {name});
   if (report.mismatches.some((item) => item.name === name)) fail('VERSION_MISMATCH', 'Binding package version does not match catalog', {name});

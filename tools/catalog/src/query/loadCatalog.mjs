@@ -1,6 +1,6 @@
 import { briefApi } from '../brief.mjs';
 import { readFileSync } from 'node:fs';
-import { packages, isCapabilityBinding } from '../config.mjs';
+import { packages, adapterPackages, isCapabilityBinding } from '../config.mjs';
 import { CatalogQueryError } from './errors.mjs';
 
 const fail = (message, at) => { throw new CatalogQueryError('INVALID_CATALOG', message, {at}); };
@@ -53,14 +53,18 @@ function validateVariants(value, at) {
 }
 const publicImports = new Map(packages.flatMap((pkg) => pkg.entrypoints.map((entry) =>
   [entry === '.' ? pkg.name : `${pkg.name}/${entry.slice(2)}`, {layer: pkg.layer, framework: pkg.framework}])));
+for (const {name, framework} of adapterPackages) {
+  publicImports.set(name + '/unstyled', {layer: 2, framework});
+  publicImports.set('@dreadnought/ui/' + framework, {layer: 3, framework});
+}
 const packageNames = packages.map((pkg) => pkg.name);
 
 export function validateCatalog(value) {
   object(value, 'catalog');
   if (value.schemaVersion !== 1) throw new CatalogQueryError('UNSUPPORTED_SCHEMA', 'Expected catalog schema version 1', {actual: value.schemaVersion});
   const versions = object(value.packageVersions, 'packageVersions');
-  if (Object.keys(versions).length !== packageNames.length) fail('Unexpected package version set', 'packageVersions');
-  for (const name of packageNames) string(versions[name], `packageVersions.${name}`);
+  if (Object.keys(versions).some(name => !packageNames.includes(name))) fail('Unexpected package version set', 'packageVersions');
+  for (const name of packageNames.filter(name => Object.hasOwn(versions, name) || !adapterPackages.some(pkg => pkg.name === name))) string(versions[name], `packageVersions.${name}`);
   if (new Set(Object.values(versions)).size !== 1) fail('Package versions must match', 'packageVersions');
   const entries = array(value.entries, 'entries');
   unique(entries, 'entries');
@@ -96,6 +100,8 @@ export function validateCatalog(value) {
       if (binding.framework !== null) string(binding.framework, `${bat}.framework`);
       for (const field of ['id', 'importPath', 'exportName', 'description']) string(binding[field], `${bat}.${field}`);
       if (!publicImports.has(binding.importPath)) fail('Non-public import', `${bat}.importPath`);
+      if (binding.constraints !== undefined) strings(binding.constraints, bat + '.constraints');
+      if (adapterPackages.some(pkg => pkg.framework === binding.framework && !versions[pkg.name])) fail('Missing adapter version', bat);
       const kind = publicImports.get(binding.importPath);
       if (!kind || binding.layer !== kind.layer || binding.framework !== kind.framework) {
         fail('Binding layer/framework does not match public import', bat);

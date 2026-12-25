@@ -14,7 +14,7 @@ function apiOwner(entry, binding) {
 function apiRows(entry, binding) {
   const owner = apiOwner(entry, binding);
   const peers = entry.bindings.filter((item) =>
-    apiOwner(entry, item) === owner);
+    item.framework === binding.framework && apiOwner(entry, item) === owner);
   const descriptions = Object.assign({}, ...peers.map((item) => item.propertyDescriptions), binding.propertyDescriptions);
   const defaults = Object.assign({}, ...peers.filter((item) => item.layer > 1).map((item) => item.defaults), binding.defaults);
   const props = new Map();
@@ -77,7 +77,7 @@ export function prepareCatalogDocs(root, context) {
       ...(ready ? { readyCode: ready.examples[0].code } : {}),
       adapterCode: adapter.examples[0].code,
       ...(logic?.examples[0] ? { logicCode: logic.examples[0].code } : {}),
-      apiRows: entry.bindings.filter((binding) => binding.layer === (ready ? 3 : 2)).flatMap((binding) => apiRows(entry, binding)),
+      apiRows: entry.bindings.filter((binding) => binding.framework === 'react' && binding.layer === (ready ? 3 : 2)).flatMap((binding) => apiRows(entry, binding)),
       ...(entry.name === 'Table' ? { apiGroups: tableApiGroups(context ?? createContext(root, packages)) } : {}),
     };
   }
