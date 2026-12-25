@@ -96,9 +96,7 @@ export abstract class DnPaginationBinding {
               [attr.aria-current]="item === page.current ? 'page' : null"
               [attr.data-page-count]="item === page.current ? page.pageCount : null"
               (click)="model().changePage(item)"
-            >
-              {{ item }}
-            </button>
+            >{{ item }}</button>
           } @else {
             <span aria-hidden="true" [class]="classes().ellipsis">…</span>
           }

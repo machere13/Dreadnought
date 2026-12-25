@@ -76,7 +76,7 @@ export const SwitchAdapter = defineComponent({
               nextTick(sync);
             },
           }),
-          h('span', { 'data-slot': 'indicator', 'aria-hidden': 'true' }),
+          h('span', { 'data-slot': 'indicator', 'aria-hidden': 'true' }, slots.indicator?.()),
           slots.default && h('span', { 'data-slot': 'label' }, slots.default()),
         ],
       );

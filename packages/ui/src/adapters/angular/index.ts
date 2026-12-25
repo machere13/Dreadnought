@@ -47,6 +47,7 @@ export class DnButton {
 
 @Component({
   selector: 'dn-switch',
+  styles: [':host, dn-switch-view { display: inline-flex; }'],
   imports: [DnSwitchView],
   providers: [{ provide: DnSwitchBinding, useExisting: forwardRef(() => DnSwitch) }],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +69,7 @@ export class DnSwitch extends DnSwitchBinding {
 
 @Component({
   selector: 'dn-pagination',
+  styles: [':host, dn-pagination-view { display: block; }'],
   imports: [DnPaginationView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<dn-pagination-view [model]="this" [classes]="appearance" />',

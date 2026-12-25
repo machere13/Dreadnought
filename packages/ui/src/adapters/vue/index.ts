@@ -1,5 +1,10 @@
 import { defineComponent, h, type PropType, type SlotsType } from 'vue';
-import { buttonPresentation, paginationPresentation, switchPresentation } from '@dreadnought/ui';
+import {
+  buttonPresentation,
+  loaderPresentation,
+  paginationPresentation,
+  switchPresentation,
+} from '@dreadnought/ui';
 import type { PaginationChange } from '@dreadnought/vue/logic';
 import {
   ButtonAdapter,
@@ -58,7 +63,14 @@ export const DnSwitch = defineComponent({
           class: switchPresentation.root,
           'onUpdate:modelValue': (value: boolean) => emit('update:modelValue', value),
         },
-        slots,
+        {
+          ...slots,
+          indicator: () =>
+            props.loading &&
+            h('span', { 'data-ui': 'loader', 'data-size': 'small', class: loaderPresentation.root }, [
+              h('span', { class: loaderPresentation.graphic }),
+            ]),
+        },
       );
   },
 });
