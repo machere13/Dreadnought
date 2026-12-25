@@ -1,0 +1,32 @@
+[
+  {
+    "input": { "total": 37, "current": 4, "pageSize": 10 },
+    "expected": { "current": 4, "pageCount": 4, "offset": 30, "end": 37, "previous": 3, "next": null }
+  },
+  {
+    "input": { "total": 8, "current": 4, "pageSize": 10 },
+    "expected": { "current": 1, "pageCount": 1, "offset": 0, "end": 8, "previous": null, "next": null }
+  },
+  {
+    "input": { "total": 37, "current": 1, "pageSize": 10 },
+    "expected": { "current": 1, "pageCount": 4, "offset": 0, "end": 10, "previous": null, "next": 2 }
+  },
+  {
+    "input": { "total": 37, "current": 2, "pageSize": 10 },
+    "expected": { "current": 2, "pageCount": 4, "offset": 10, "end": 20, "previous": 1, "next": 3 }
+  },
+  {
+    "input": { "total": 37, "current": 2, "pageSize": 10, "disabled": true },
+    "expected": { "current": 2, "pageCount": 4, "offset": 10, "end": 20, "previous": null, "next": null }
+  },
+  {
+    "input": { "total": 37, "current": 1, "pageSize": 20 },
+    "expected": { "current": 1, "pageCount": 2, "offset": 0, "end": 20, "previous": null, "next": 2 }
+  },
+  {
+    "input": { "total": 0 },
+    "expected": { "current": 1, "pageCount": 1, "offset": 0, "end": 0, "previous": null, "next": null }
+  },
+  { "input": { "total": 37, "current": 0 }, "error": "RangeError" },
+  { "input": { "total": 37, "pageSize": 0 }, "error": "RangeError" }
+]

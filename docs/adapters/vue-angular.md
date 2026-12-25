@@ -1,0 +1,139 @@
+# Vue и Angular в Dreadnought
+
+Проект публичного API к [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). Примеры показывают целевое использование. Пакеты Vue и Angular ещё не выпущены.
+
+## Что проверяем первым
+
+Экран «Очередь заявок» содержит 37 записей. Switch оставляет только непрочитанные, Pagination меняет страницу, Button открывает заявку. Пользователь переходит на четвёртую страницу, включает фильтр, получает восемь записей и видит первую страницу. После отключения фильтра страница остаётся первой. Одни и те же данные и действия используются в React, Vue и Angular.
+
+Так проверяются три разные задачи — нативное действие, поле формы и вычисляемое состояние. Список на время пилота можно разметить обычным HTML. Обещать поддержку Table до появления его адаптера нельзя.
+
+## Пакеты и границы
+
+| Назначение | Vue | Angular |
+| --- | --- | --- |
+| Реактивная логика для своей разметки | `@dreadnought/vue/logic` → `usePagination` | `@dreadnought/angular/logic` → `createPagination` |
+| Компонент без оформления | `@dreadnought/vue/unstyled` → `PaginationAdapter` | `@dreadnought/angular/unstyled` → `DnPaginationAdapter` |
+| Компонент с темой | `@dreadnought/ui/vue` → `DnPagination` | `@dreadnought/ui/angular` → `DnPagination` |
+| Поля Angular Forms | — | `@dreadnought/angular/forms` → `DnSwitchValueAccessor` |
+
+Исходники адаптеров живут в `packages/adapters/{vue,angular}/src/<семейство>/<компонент>`. Фасады — в `packages/ui/src/adapters/{vue,angular}`. Маска workspace уже охватывает оба пакета. Зависимости направлены от фасада к своему адаптеру и от адаптера к публичному `@dreadnought/core`. В адаптерах нет импортов UI, CSS, соседнего фреймворка и внутренних путей монорепозитория.
+
+Потребитель готового UI устанавливает `@dreadnought/ui`, соответствующий пакет адаптера и свой фреймворк. В UI каждая пара объявлена как optional peer. В самом адаптере его фреймворк обязателен. Для Angular Forms нужен дополнительный peer `@angular/forms`, импортируемый только через `/forms`. Диапазоны поддерживаемых версий фиксируются после сборки на нижней и верхней границах. Для первого прототипа выбрать Vue 3 с Composition API и Angular со standalone-компонентами и сигналами.
+
+## Одна пагинация в двух приложениях
+
+### Vue
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { DnPagination, DnSwitch } from '@dreadnought/ui/vue'
+
+const page = ref(4)
+const unread = ref(false)
+</script>
+
+<template>
+  <DnSwitch v-model="unread" @update:model-value="page = 1">
+    Только непрочитанные
+  </DnSwitch>
+  <DnPagination v-model:current="page" :total="unread ? 8 : 37" :page-size="10" />
+</template>
+```
+
+Состояние читается через getter или ref, чтобы обновления props доходили до composable. `usePagination(() => props, onRequest)` возвращает вычисляемый `state` и методы `changePage`, `changePageSize`. В шаблоне доступен именованный слот `#summary="{ from, to, total }"`. У компонентов с несколькими узлами `inheritAttrs: false`, атрибуты передаются на целевой элемент вручную. В Switch `id`, `name`, `aria-*` и обработчики фокуса получает input, а `class` и `style` получает label.
+
+### Angular
+
+```ts
+import { Component, signal } from '@angular/core'
+import { DnPagination, DnSwitch } from '@dreadnought/ui/angular'
+
+@Component({
+  standalone: true,
+  imports: [DnPagination, DnSwitch],
+  template: `
+    <dn-switch [checked]="unread()" (checkedChange)="filter($event)">
+      Только непрочитанные
+    </dn-switch>
+    <dn-pagination [(current)]="page" [total]="unread() ? 8 : 37" [pageSize]="10" />
+  `,
+})
+export class Queue {
+  page = signal(4)
+  unread = signal(false)
+
+  filter(value: boolean) {
+    this.unread.set(value)
+    this.page.set(1)
+  }
+}
+```
+
+В реализации использовать `OnPush`, отдельные `input()` и `output()` для управляемых значений. Родитель вправе отклонить запрос. `createPagination(options, onRequest)` принимает функцию чтения сигналов и возвращает `state: Signal<PaginationState>` и те же две команды. Для своей сводки предусмотреть `TemplateRef` с контекстом `{ from, to, total }`. Текстовые подписи передаются через `ng-content`.
+
+## Контракт поведения
+
+| Компонент | Vue | Angular | Общая семантика |
+| --- | --- | --- | --- |
+| Button | `<DnButton @click="save">`, при `href` рендерится ссылка | `<button dnButton (dnActivate)="save()">`, `<a dnButton href="/docs">` | Действие по умолчанию имеет `type="button"`. `disabled` блокирует действие. При `loading` сохраняется фокус, выставляются `aria-busy` и `aria-disabled`. Заблокированная ссылка теряет `href` |
+| Switch | `modelValue`, `update:modelValue`, `defaultChecked` | `checked`, `checkedChange`, `defaultChecked` | `input[type=checkbox][role=switch]` внутри label. Space и клик меняют значение один раз. При `loading` отменить переключение. Поддержать `name`, `required`, `invalid`, сброс и отправку формы |
+| Pagination | `current`, `pageSize`, события `update:current`, `update:pageSize`, `change` | `current`, `pageSize`, события `currentChange`, `pageSizeChange`, `pageChange` | `nav` с доступным именем, кнопки страниц, ровно одна текущая с `aria-current="page"`. Нумерация с 1. Границы и доступность переходов вычисляет Core |
+
+В Angular `dnActivate` обозначает разрешённое действие. Слушатель нативного `click` на том же элементе может сработать независимо от директивы. При блокировке отменять поведение браузера и не отправлять `dnActivate`. Обработчик приложения не должен одновременно подписываться на оба события.
+
+### Владение состоянием
+
+1. Значение, отличное от `undefined`, управляется родителем. Это относится и к `false`. В Vue для необязательного Boolean задать явный `default: undefined`. Иначе отсутствие значения смешивается с выключенным состоянием.
+2. При отсутствии значения использовать локальное состояние из `defaultChecked`, `defaultCurrent` или `defaultPageSize`. В Pagination владение страницей и размером независимо. Начальные значения — 1 и 10.
+3. Действие вычисляет следующий снимок через Core. При повторном выборе и `disabled` события отсутствуют. При смене размера сначала запросить размер, затем страницу 1, если она изменилась. В конце отправить одно сводное событие `{ current, pageSize }`. В React ему соответствует существующий `onChange(current, pageSize)`.
+4. Обновление входов молчит. При сокращении `total` отобразить последнюю допустимую страницу. В локальном режиме запомнить её. В управляемом режиме сохранить вход родителя. В примерах выше родитель сам сбрасывает страницу при смене фильтра.
+5. При отказе родителя Switch восстанавливает нативный `checked` после обработки события. Если это обычная HTML-форма, reset восстанавливает локальное начальное значение без события. В управляемом режиме источник истины остаётся у родителя.
+
+В [контрольных данных](pagination.json) каждая строка задаёт независимый вызов `getPaginationState(input)`. В `expected` перечислены проверяемые поля. Для `previous` и `next` значение `null` в JSON обозначает `undefined` в Core. Поле `error` задаёт ожидаемый класс исключения. События и последовательность смены фильтра проверяются отдельно в приложениях.
+
+### Angular Forms
+
+`DnSwitchValueAccessor` — отдельная standalone-директива для `dn-switch` и `dn-switch-adapter` с `formControl`, `formControlName` или `ngModel`. Зарегистрировать через `NG_VALUE_ACCESSOR` с `multi: true`. Директива получает контракт поля через токен из адаптера. UI предоставляет тот же контракт без зависимости адаптера от UI.
+
+- `writeValue` принимает boolean, при reset преобразует null в false и ничего не отправляет обратно.
+- `registerOnChange` подключает только пользовательские изменения, `registerOnTouched` — уход фокуса с input.
+- `setDisabledState` синхронизирует нативное поле. Отключение формы нельзя отменить локальным `disabled=false`.
+- При активном контроле формы исключить параллельное управление через `checked` или `defaultChecked`. В режиме разработки сообщать о конфликте.
+
+## Оформление и сборка
+
+1. Сохранить `buttonPresentation`, `switchPresentation` и `paginationPresentation` из общего UI. Фасады передают классы корня и слотов в адаптер. Для Switch карта применяется к `label[data-ui=switch]`, внутри сохраняются `data-slot="control"`, `indicator` и `label`. Не ставить класс label на внешний Angular-host.
+2. Устранить утечку `React.CSSProperties` в [Heatmap](../../packages/ui/src/presentation/Visualization/Heatmap/heatmapPresentation.ts). Для двух CSS-переменных достаточно типа с ключами `--heatmap-cell-bg` и `--heatmap-cell-text`. Проверить совместимость React style на границе фасада. Проверить дерево зависимостей `@ant-design/icons` и вынести React-иконки из обязательных зависимостей общего UI до публикации.
+3. Vue собирать в ESM с декларациями для шаблонов. Angular собирать через `ng-packagr` в режиме partial compilation. В дистрибутив UI включать скомпилированный Angular-фасад с отдельным экспортом типов и FESM. Не пропускать его через React-плагин Vite. Внутренние ссылки фасада на карты классов должны разрешаться через общий публичный экспорт UI.
+4. [Сборка UI](../../packages/ui/vite.config.ts) сейчас подключает CSS только в React-входе. Для Vue добавить аналогичное подключение. Для Angular пилот подключает `@dreadnought/ui/style.css` и `@dreadnought/themes/default.css` один раз в глобальных стилях приложения. Указать это в примере установки. Проверить production tree shaking, отсутствие повторных стилей и совпадение имён CSS Modules.
+5. Собирать из упакованных архивов в отдельных проектах вне workspace с отключённой автоматической установкой peer dependencies. Проверять шаблоны через `vue-tsc` и Angular `strictTemplates`. Сборка с `skipLibCheck: false` должна проходить без React и его типов. Аналогично React-проект не требует Vue или Angular.
+
+## Каталог, MCP и документация
+
+У компонента остаётся один `componentId`. Ключ привязки — компонент, слой, фреймворк и конкретный экспорт. Пример для `component:pagination` на уровне UI — `vue-ui` и `angular-ui` с одинаковым `exportName: DnPagination`, но разными `importPath`. Логику, компоненты без оформления и формы описывать отдельно.
+
+- В [config.mjs](../../tools/catalog/src/config.mjs) задавать фреймворк на уровне точки входа UI. У корневого Core он остаётся `null`.
+- В [getContext.mjs](../../tools/catalog/src/query/getContext.mjs) заменить выбор по одному номеру слоя и префиксу `react-ui-` на поиск по слою, фреймворку и связи части с основным экспортом. Старые запросы без параметра сохраняют прежнее поведение. Для явного запроса Vue или Angular без реализации возвращать `UNKNOWN_BINDING`.
+- Извлекать публичные props, события и слоты Vue, inputs, outputs и селекторы Angular из типизированных контрактов. Проверять метаданные компиляторами шаблонов. Для генератора примеров разделить TSX, Vue SFC и Angular component с шаблоном. Проверять не только импорт, но и привязки событий.
+- Проверять установленную версию выбранного адаптера. В MCP и кратком ответе отдавать только запрошенный фреймворк. В документации сохранять выбранный фреймворк в URL, показывать доступные варианты по данным каталога. Не выводить React-код в качестве замены.
+
+## План внедрения
+
+| Этап | Результат | Условие перехода |
+| --- | --- | --- |
+| 0. Независимость UI | Чистые Vue и Angular приложения используют карты классов | Нет React в типах и дереве исполнения. Существующий React-потребитель собирается |
+| 1. Button | Действие и ссылка в обоих адаптерах, готовые фасады | Проверены клавиатура, блокировка, отправка формы, загрузка, светлая и тёмная темы |
+| 2. Switch | Нативная форма, Vue model, Angular Forms | Один сигнал на изменение. Reset, blur, disabled и отказ родителя проходят без рассинхронизации |
+| 3. Pagination | Экран очереди, сводка, переходы и изменение размера через логику | [Контрольные данные](pagination.json) проходят во всех реализациях. Быстрый переход и готовый выбор размера отложены до Input и Select |
+| 4. Каталог | Для каждого компонента есть проверенные примеры и привязки | Проверены list, search, get, check и запрос отсутствующего компонента. Сборка из архивов воспроизводится в CI |
+| 5. Сложные компоненты | Input → Select → Popover → Modal → Table | Проверены составные слоты, управление фокусом, клавиатура и очистка подписок. Порядок уточнить по фактическим зависимостям |
+
+На каждом этапе прогонять реальные приложения в браузере при 320 и 1440 px, в обеих темах. При SSR исключить доступ к DOM до монтирования. Проверить стабильность ID при гидратации, два экземпляра на одной странице и повторное монтирование. Для Vue использовать `useId()`, для Angular — явный входной ID при необходимости связи между узлами и детерминированный генератор на экземпляр приложения. Подписки и наблюдатели снимать при размонтировании. Анимации проверять отдельно с обычными и сокращёнными движениями.
+
+## Первоисточники
+
+- [Vue — модели и события](https://vuejs.org/guide/components/v-model.html), [идентификаторы при SSR](https://vuejs.org/api/composition-api-helpers.html#useid)
+- [Angular — inputs](https://angular.dev/guide/components/inputs), [outputs](https://angular.dev/guide/components/outputs), [ControlValueAccessor](https://angular.dev/api/forms/ControlValueAccessor), [формат пакета](https://angular.dev/tools/libraries/angular-package-format)
+- [Текущий usePagination](../../packages/adapters/react/src/Navigation/Pagination/usePagination.ts), [SwitchAdapter](../../packages/adapters/react/src/Fields/Switch/SwitchAdapter.tsx)
