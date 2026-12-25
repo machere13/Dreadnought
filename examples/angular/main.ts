@@ -4,7 +4,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
 import { FormControl, ReactiveFormsModule } from '@angular/forms'
 import { bootstrapApplication } from '@angular/platform-browser'
 import { DnSwitchValueAccessor } from '@dreadnought/angular/forms'
-import { DnCheckbox, DnRadio, DnSelect, DnButton, DnInput, DnTextArea, DnPagination, DnSwitch } from '@dreadnought/ui/angular'
+import { DnIcon, DnLoader, DnCheckbox, DnRadio, DnSelect, DnButton, DnInput, DnTextArea, DnPagination, DnSwitch } from '@dreadnought/ui/angular'
 import '@dreadnought/ui/style.css'
 import '@dreadnought/themes/default.css'
 import '../queue/styles.css'
@@ -72,4 +72,32 @@ class Queue {
   }
 }
 
-bootstrapApplication(Queue, { providers: [provideZonelessChangeDetection()] })
+@Component({
+  selector: 'main',
+  imports: [DnIcon, DnInput, DnLoader, DnSwitch, DnTextArea],
+  template: `
+    <section class="controls">
+      <h1>Проверка полей</h1>
+      <div class="symbols">
+        <dn-icon name="search" label="Поиск" />
+        <dn-icon name="calendar" />
+        <dn-icon name="check" />
+        <dn-icon name="filter" />
+      </div>
+      <dn-input type="number" [(value)]="count" label="Количество" [min]="0" [max]="10" [step]="2" prefix="Объём" suffix="шт." />
+      <dn-input type="password" label="Пароль" defaultValue="example" passwordToggle />
+      <dn-text-area label="Заметка" [(value)]="note" autoSize [minRows]="2" [maxRows]="5" [maxLength]="240" placeholder="Заметка" showCount allowClear />
+      <dn-switch [(checked)]="pending">Идёт загрузка</dn-switch>
+      <dn-loader [loading]="pending" label="Загрузка" showLabel overlay>
+        <div class="document">Документ готов</div>
+      </dn-loader>
+    </section>
+  `,
+})
+class Controls {
+  pending = true
+  count = '2'
+  note = ''
+}
+
+bootstrapApplication(new URLSearchParams(location.search).has('controls') ? Controls : Queue, { providers: [provideZonelessChangeDetection()] })
