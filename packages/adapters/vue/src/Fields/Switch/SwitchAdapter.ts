@@ -1,4 +1,14 @@
-import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
+import {
+  type VNode,
+  type SlotsType,
+  defineComponent,
+  h,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  onUpdated,
+  ref,
+} from 'vue';
 import { useSwitch } from './useSwitch.ts';
 
 export const switchProps = {
@@ -13,6 +23,7 @@ export const switchProps = {
 export const SwitchAdapter = defineComponent({
   name: 'SwitchAdapter',
   inheritAttrs: false,
+  slots: Object as SlotsType<{ default: () => VNode[]; indicator: () => VNode[] }>,
   props: switchProps,
   emits: { 'update:modelValue': (_checked: boolean) => true },
   setup(props, { attrs, slots, emit }) {

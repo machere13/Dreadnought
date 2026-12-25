@@ -8,9 +8,9 @@ type SlotClasses = Partial<Record<'summary' | 'ellipsis' | 'button', string>>;
 export const paginationProps = {
   total: { type: Number, required: true },
   current: Number,
-  defaultCurrent: Number,
+  defaultCurrent: { type: Number, default: 1 },
   pageSize: Number,
-  defaultPageSize: Number,
+  defaultPageSize: { type: Number, default: 10 },
   showTotal: Boolean,
   disabled: Boolean,
 } as const;

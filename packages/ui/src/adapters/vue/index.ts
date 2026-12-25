@@ -1,4 +1,4 @@
-import { defineComponent, h, type PropType, type SlotsType } from 'vue';
+import { defineComponent, h, type PropType, type VNode, type SlotsType } from 'vue';
 import {
   buttonPresentation,
   loaderPresentation,
@@ -19,6 +19,7 @@ import {
 
 export const DnButton = defineComponent({
   name: 'DnButton',
+  slots: Object as SlotsType<{ default: () => VNode[]; icon: () => VNode[] }>,
   props: {
     ...buttonProps,
     variant: {
@@ -52,6 +53,7 @@ export const DnButton = defineComponent({
 
 export const DnSwitch = defineComponent({
   name: 'DnSwitch',
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
   props: switchProps,
   emits: { 'update:modelValue': (_value: boolean) => true },
   setup(props, { slots, emit }) {
@@ -67,9 +69,11 @@ export const DnSwitch = defineComponent({
           ...slots,
           indicator: () =>
             props.loading &&
-            h('span', { 'data-ui': 'loader', 'data-size': 'small', class: loaderPresentation.root }, [
-              h('span', { class: loaderPresentation.graphic }),
-            ]),
+            h(
+              'span',
+              { 'data-ui': 'loader', 'data-size': 'small', class: loaderPresentation.root },
+              [h('span', { class: loaderPresentation.graphic })],
+            ),
         },
       );
   },

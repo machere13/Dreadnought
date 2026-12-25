@@ -130,7 +130,7 @@ export function generateCatalog(context, metadata) {
       }
     }
   }
-  addFrameworkBindings(entries, context.packageVersions);
+  addFrameworkBindings(entries, context.packageVersions, context.root);
   return {
     schemaVersion: 1,
     packageVersions: context.packageVersions,

@@ -1,17 +1,18 @@
-import { defineComponent, h, type PropType } from 'vue';
+import { type VNode, type SlotsType, defineComponent, h, type PropType } from 'vue';
 import { useButton } from './useButton.ts';
 
 export const buttonProps = {
   disabled: Boolean,
   loading: Boolean,
   href: String,
-  type: String as PropType<'button' | 'submit' | 'reset'>,
+  type: { type: String as PropType<'button' | 'submit' | 'reset'>, default: 'button' },
   iconPosition: String as PropType<'start' | 'end'>,
 };
 
 export const ButtonAdapter = defineComponent({
   name: 'ButtonAdapter',
   inheritAttrs: false,
+  slots: Object as SlotsType<{ default: () => VNode[]; icon: () => VNode[] }>,
   props: buttonProps,
   emits: { click: (_event: MouseEvent) => true },
   setup(props, { attrs, emit, slots }) {
