@@ -7,6 +7,7 @@ import { TextAreaAdapter } from '../../../src/Fields/TextArea/TextAreaAdapter.ts
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 it('preserves label, native attributes, ref, and controlled onChange', async () => {
@@ -157,8 +158,10 @@ it('remeasures controlled content and restores manual mode', () => {
 });
 
 it('keeps one resize subscription while controlled content changes', () => {
-  const addListener = vi.spyOn(window, 'addEventListener');
-  const removeListener = vi.spyOn(window, 'removeEventListener');
+  const addListener = vi.fn(window.addEventListener.bind(window));
+  const removeListener = vi.fn(window.removeEventListener.bind(window));
+  vi.stubGlobal('addEventListener', addListener);
+  vi.stubGlobal('removeEventListener', removeListener);
   let contentHeight = 100;
   const ref = (node: HTMLTextAreaElement | null) => {
     if (node) {
