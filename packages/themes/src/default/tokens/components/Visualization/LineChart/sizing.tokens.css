@@ -6,7 +6,7 @@
   --dreadnought-line-chart-swatch-width: var(--dreadnought-size-control-compact-min-height);
   --dreadnought-line-chart-border-width: var(--dreadnought-border-width-outline);
   --dreadnought-line-chart-grid-width: var(--dreadnought-border-width-outline);
-  --dreadnought-line-chart-series-width: 2.5px;
+  --dreadnought-line-chart-series-width: var(--dreadnought-stroke-width-emphasis);
   --dreadnought-line-chart-focus-width: var(--dreadnought-border-width-x2);
   --dreadnought-line-chart-point-radius: var(--dreadnought-border-width-x2);
   --dreadnought-line-chart-point-active-radius: var(--dreadnought-border-width-x3);

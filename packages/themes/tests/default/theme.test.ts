@@ -182,8 +182,9 @@ describe('default theme', () => {
       'var(--dreadnought-color-text-on-action-secondary)',
     );
     const badge = declarations(css('tokens/components/DataDisplay/Badge/colors.tokens.css'));
+    expect(badge.get('--dreadnought-badge-solid-bg')).toBe('var(--dreadnought-color-action-primary)');
     expect(badge.get('--dreadnought-badge-solid-fg')).toBe(
-      'var(--dreadnought-color-text-on-action-secondary)',
+      'var(--dreadnought-color-text-on-action-primary)',
     );
     const input = declarations(css('tokens/components/Fields/Input/colors.tokens.css'));
     expect(input.get('--dreadnought-input-border-invalid')).toBe(

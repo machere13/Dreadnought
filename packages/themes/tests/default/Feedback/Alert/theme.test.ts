@@ -52,7 +52,7 @@ describe('default Alert theme', () => {
   it('moves the action below the message on a narrow viewport', () => {
     const styles = read('packages/ui/src/presentation/Feedback/Alert/Alert.module.css');
     expect(styles).toMatch(
-      /@media\s*\(max-width:\s*30rem\)[\s\S]*?\.actions\s*\{[^}]*grid-column:\s*2\s*\/\s*-1;[^}]*grid-row:\s*3;/,
+      /@container alert\s*\(max-width:\s*30rem\)[\s\S]*?\.actions\s*\{[^}]*grid-column:\s*2\s*\/\s*-1;[^}]*grid-row:\s*3;/,
     );
   });
 
