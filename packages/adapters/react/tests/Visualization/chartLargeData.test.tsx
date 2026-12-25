@@ -1,14 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import {
-  act,
-  cleanup,
-  fireEvent,
-  isInaccessible,
-  render,
-  screen,
-  within,
-} from '@testing-library/react';
+import { act, cleanup, fireEvent, isInaccessible, render, within } from '@testing-library/react';
 import { BarChartAdapter, LineChartAdapter } from '../../src/unstyled.ts';
+
+const screen = within(document.body);
 
 afterEach(() => {
   cleanup();

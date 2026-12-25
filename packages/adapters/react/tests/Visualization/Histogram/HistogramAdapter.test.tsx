@@ -1,7 +1,9 @@
 import { afterEach, expect, it } from 'vitest';
 import { createRef } from 'react';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import * as adapters from '../../../src/Visualization/Histogram/index.ts';
+
+const screen = within(document.body);
 
 afterEach(cleanup);
 const props = { label: 'Время ответа', data: [0, 1, 2, 3, 4], bins: 2, width: 500, height: 300 };

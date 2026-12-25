@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { hydrateRoot } from 'react-dom/client';
@@ -10,6 +10,8 @@ const series = [{ id: 'A', label: 'A', values: { a: 100, b: 50, c: 0 } }];
 const props = { label: 'Сравнение', metrics, series };
 type Observer = { callback: ResizeObserverCallback; target?: Element; active: boolean };
 let observers: Observer[];
+const screen = within(document.body);
+
 beforeEach(() => {
   observers = [];
   vi.stubGlobal(
