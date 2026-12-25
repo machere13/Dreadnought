@@ -7,6 +7,10 @@ import {
   input,
 } from '@angular/core';
 import {
+  DnInputBinding,
+  DnInputView,
+  DnTextAreaBinding,
+  DnTextAreaView,
   DnButtonAdapter,
   DnPaginationBinding,
   DnPaginationView,
@@ -14,6 +18,8 @@ import {
   DnSwitchView,
 } from '@dreadnought/angular/unstyled';
 import {
+  inputPresentation,
+  textAreaPresentation,
   buttonPresentation,
   loaderPresentation,
   paginationPresentation,
@@ -76,4 +82,44 @@ export class DnSwitch extends DnSwitchBinding {
 })
 export class DnPagination extends DnPaginationBinding {
   protected readonly appearance = paginationPresentation;
+}
+
+@Component({
+  selector: 'dn-input',
+  imports: [DnInputView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<dn-input-view [model]="this" [rootClass]="classes()" />',
+})
+export class DnInput extends DnInputBinding {
+  readonly variant = input<keyof typeof inputPresentation.variants>('filled');
+  readonly controlSize = input<keyof typeof inputPresentation.sizes>('default');
+  protected readonly classes = computed(() =>
+    [
+      inputPresentation.root,
+      inputPresentation.variants[this.variant()],
+      inputPresentation.sizes[this.controlSize()],
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
+}
+
+@Component({
+  selector: 'dn-text-area',
+  imports: [DnTextAreaView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<dn-text-area-view [model]="this" [rootClass]="classes()" />',
+})
+export class DnTextArea extends DnTextAreaBinding {
+  readonly variant = input<keyof typeof textAreaPresentation.variants>('filled');
+  readonly controlSize = input<keyof typeof textAreaPresentation.sizes>('default');
+  protected readonly classes = computed(() =>
+    [
+      textAreaPresentation.root,
+      textAreaPresentation.variants[this.variant()],
+      textAreaPresentation.sizes[this.controlSize()],
+    ]
+      .filter(Boolean)
+      .join(' '),
+  );
 }
