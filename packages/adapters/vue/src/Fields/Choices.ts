@@ -1,0 +1,150 @@
+import { defineComponent, h, type PropType, type SlotsType, type VNode, nextTick } from 'vue';
+import { getCheckableState, getSelectState } from '@dreadnought/core';
+
+const common = {
+  name: String,
+  disabled: Boolean,
+  invalid: Boolean,
+  required: Boolean,
+  label: String,
+} as const;
+export const checkboxProps = {
+  ...common,
+  modelValue: { type: Boolean, required: true },
+  value: String,
+} as const;
+export const radioProps = {
+  ...common,
+  modelValue: { type: String, required: true },
+  value: { type: String, required: true },
+  name: { type: String, required: true },
+} as const;
+export const selectProps = {
+  ...common,
+  modelValue: { type: String, required: true },
+  placeholder: String,
+  options: {
+    type: Array as PropType<readonly { value: string; label: string; disabled?: boolean }[]>,
+    required: true,
+  },
+} as const;
+function attributes(props: {
+  name?: string;
+  disabled: boolean;
+  required: boolean;
+  invalid: boolean;
+  label?: string;
+}) {
+  return {
+    name: props.name,
+    disabled: props.disabled,
+    required: props.required,
+    'aria-label': props.label,
+    'aria-invalid': props.invalid || undefined,
+  };
+}
+function choice(
+  type: 'checkbox' | 'radio',
+  props: Parameters<typeof attributes>[0] & { value?: string },
+  checked: boolean,
+  change: (checked: boolean) => void,
+  children: VNode[] | undefined,
+  mark: VNode,
+) {
+  const state = getCheckableState({ ...props, checked });
+  return h(
+    'label',
+    {
+      'data-disabled': state.disabled ? '' : undefined,
+      'data-invalid': state.invalid ? '' : undefined,
+    },
+    [
+      h('input', {
+        ...attributes(props),
+        type,
+        'data-slot': 'control',
+        checked: state.checked,
+        value: props.value ?? 'on',
+        onChange(event: Event) {
+          const el = event.target as HTMLInputElement;
+          if (!state.disabled) change(el.checked);
+        },
+      }),
+      h('span', { 'aria-hidden': 'true', 'data-slot': 'indicator' }, [mark]),
+      h('span', { 'data-slot': 'label' }, children),
+    ],
+  );
+}
+export const CheckboxAdapter = defineComponent({
+  props: checkboxProps,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  emits: { 'update:modelValue': (v: boolean) => typeof v === 'boolean' },
+  setup(props, { emit, slots }) {
+    return () =>
+      choice(
+        'checkbox',
+        props,
+        props.modelValue,
+        (v) => emit('update:modelValue', v),
+        slots.default?.(),
+        h(
+          'svg',
+          {
+            viewBox: '0 0 16 16',
+            width: 14,
+            height: 14,
+            fill: 'none',
+            stroke: 'currentColor',
+            'stroke-width': 2,
+          },
+          [h('path', { d: 'M3 8l3 3 7-7' })],
+        ),
+      );
+  },
+});
+export const RadioAdapter = defineComponent({
+  props: radioProps,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  emits: { 'update:modelValue': (v: string) => typeof v === 'string' },
+  setup(props, { emit, slots }) {
+    return () =>
+      choice(
+        'radio',
+        props,
+        props.modelValue === props.value,
+        () => emit('update:modelValue', props.value),
+        slots.default?.(),
+        h('span', { 'data-slot': 'dot' }),
+      );
+  },
+});
+export const SelectAdapter = defineComponent({
+  props: selectProps,
+  emits: { 'update:modelValue': (v: string) => typeof v === 'string' },
+  setup(props, { emit }) {
+    return () => {
+      const state = getSelectState({ ...props, value: props.modelValue || null });
+      return h(
+        'select',
+        {
+          ...attributes(props),
+          value: props.modelValue,
+          onChange(event: Event) {
+            const el = event.target as HTMLSelectElement;
+            if (!state.disabled && state.options.some((o) => o.value === el.value && !o.disabled))
+              emit('update:modelValue', el.value);
+            void nextTick(() => {
+              el.value = props.modelValue;
+            });
+          },
+        },
+        [
+          h('option', { disabled: true, value: '' }, props.placeholder ?? ''),
+          ...state.options.map((o) =>
+            h('option', { key: o.value, value: o.value, disabled: o.disabled }, o.label),
+          ),
+        ],
+      );
+    };
+  },
+});

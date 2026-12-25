@@ -72,6 +72,7 @@
     margin-block-end: var(--dreadnought-radio-gap);
     color: var(--dreadnought-radio-text);
   }
+  .root [data-slot='dot'],
   .dot {
     width: var(--dreadnought-radio-dot-size);
     height: var(--dreadnought-radio-dot-size);

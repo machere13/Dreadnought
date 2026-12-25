@@ -1,5 +1,8 @@
 import { defineComponent, h, type PropType, type VNode, type SlotsType } from 'vue';
 import {
+  checkboxPresentation,
+  radioPresentation,
+  selectPresentation,
   inputPresentation,
   textAreaPresentation,
   buttonPresentation,
@@ -9,6 +12,12 @@ import {
 } from '@dreadnought/ui';
 import type { PaginationChange } from '@dreadnought/vue/logic';
 import {
+  CheckboxAdapter,
+  RadioAdapter,
+  SelectAdapter,
+  checkboxProps,
+  radioProps,
+  selectProps,
   InputAdapter,
   TextAreaAdapter,
   inputProps,
@@ -147,5 +156,59 @@ export const DnTextArea = defineComponent({
         'onUpdate:modelValue': (value: string) => emit('update:modelValue', value),
       });
     };
+  },
+});
+
+export const DnCheckbox = defineComponent({
+  name: 'DnCheckbox',
+  props: checkboxProps,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  emits: { 'update:modelValue': (v: boolean) => typeof v === 'boolean' },
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        CheckboxAdapter,
+        {
+          ...props,
+          class: checkboxPresentation.root,
+          'onUpdate:modelValue': (v) => emit('update:modelValue', v),
+        },
+        slots,
+      );
+  },
+});
+export const DnRadio = defineComponent({
+  name: 'DnRadio',
+  props: radioProps,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  emits: { 'update:modelValue': (v: string) => typeof v === 'string' },
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        RadioAdapter,
+        {
+          ...props,
+          class: radioPresentation.root,
+          'onUpdate:modelValue': (v) => emit('update:modelValue', v),
+        },
+        slots,
+      );
+  },
+});
+export const DnSelect = defineComponent({
+  name: 'DnSelect',
+  props: selectProps,
+  emits: { 'update:modelValue': (v: string) => typeof v === 'string' },
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        SelectAdapter,
+        {
+          ...props,
+          class: [selectPresentation.root, selectPresentation.variants.filled],
+          'onUpdate:modelValue': (v) => emit('update:modelValue', v),
+        },
+        slots,
+      );
   },
 });

@@ -9,6 +9,9 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { createPagination } from '@dreadnought/angular/logic';
 import {
+  DnCheckboxAdapter,
+  DnRadioAdapter,
+  DnSelectAdapter,
   DnInputAdapter,
   DnTextAreaAdapter,
   DnButtonAdapter,
@@ -182,4 +185,39 @@ test('text controls share a value and expose native state', (t) => {
   fixture.detectChanges();
   assert.equal(fixture.componentInstance.text, '');
   assert.equal(document.activeElement, input);
+});
+
+test('binds native choices and skips unavailable options', (t) => {
+  class Host {
+    done = false;
+    team = 'a';
+    teams = [
+      { label: 'A', value: 'a' },
+      { label: 'B', value: 'b' },
+      { label: 'C', value: 'c', disabled: true },
+    ];
+  }
+  Component({
+    imports: [DnCheckboxAdapter, DnRadioAdapter, DnSelectAdapter],
+    template:
+      '<dn-checkbox-adapter [(checked)]="done" /><dn-radio-adapter name="team" value="b" [(selected)]="team" /><dn-select-adapter [(value)]="team" [options]="teams" />',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  const [checkbox, radio] = fixture.nativeElement.querySelectorAll('input');
+  checkbox.click();
+  radio.click();
+  fixture.detectChanges();
+  assert.equal(fixture.componentInstance.done, true);
+  const select = fixture.nativeElement.querySelector('select');
+  assert.equal(select.value, 'b');
+  select.value = 'c';
+  select.dispatchEvent(new window.Event('change'));
+  fixture.detectChanges();
+  assert.equal(fixture.componentInstance.team, 'b');
+  assert.equal(select.value, 'b');
+  select.value = 'a';
+  select.dispatchEvent(new window.Event('change'));
+  fixture.detectChanges();
+  assert.equal(radio.checked, false);
 });

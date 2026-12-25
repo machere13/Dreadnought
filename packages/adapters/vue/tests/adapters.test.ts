@@ -1,6 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref, type VNode } from 'vue';
 import {
+  CheckboxAdapter,
+  RadioAdapter,
+  SelectAdapter,
   InputAdapter,
   TextAreaAdapter,
   ButtonAdapter,
@@ -172,4 +175,47 @@ it('updates text models, keeps native attributes and ignores read-only edits', a
   await nextTick();
   expect(value.value).toBe('');
   expect(document.activeElement).toBe(input);
+});
+
+it('binds native choices and skips unavailable options', async () => {
+  const done = ref(false),
+    selected = ref('a');
+  const root = mount(() =>
+    h('form', [
+      h(CheckboxAdapter, {
+        modelValue: done.value,
+        'onUpdate:modelValue': (v) => (done.value = v),
+      }),
+      h(RadioAdapter, {
+        name: 'team',
+        modelValue: selected.value,
+        value: 'b',
+        'onUpdate:modelValue': (v) => (selected.value = v),
+      }),
+      h(SelectAdapter, {
+        modelValue: selected.value,
+        options: [
+          { label: 'A', value: 'a' },
+          { label: 'B', value: 'b' },
+          { label: 'C', value: 'c', disabled: true },
+        ],
+        'onUpdate:modelValue': (v) => (selected.value = v),
+      }),
+    ]),
+  );
+  const [checkbox, radio] = root.querySelectorAll('input');
+  checkbox!.click();
+  radio!.click();
+  await nextTick();
+  expect(done.value).toBe(true);
+  const select = root.querySelector('select')!;
+  expect(select.value).toBe('b');
+  select.value = 'c';
+  select.dispatchEvent(new Event('change'));
+  await nextTick();
+  expect(select.value).toBe('b');
+  select.value = 'a';
+  select.dispatchEvent(new Event('change'));
+  await nextTick();
+  expect(radio!.checked).toBe(false);
 });

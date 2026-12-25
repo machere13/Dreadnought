@@ -7,6 +7,11 @@ import {
   input,
 } from '@angular/core';
 import {
+  DnCheckboxBinding,
+  DnRadioBinding,
+  DnSelectBinding,
+  DnCheckView,
+  DnSelectView,
   DnInputBinding,
   DnInputView,
   DnTextAreaBinding,
@@ -18,6 +23,9 @@ import {
   DnSwitchView,
 } from '@dreadnought/angular/unstyled';
 import {
+  checkboxPresentation,
+  radioPresentation,
+  selectPresentation,
   inputPresentation,
   textAreaPresentation,
   buttonPresentation,
@@ -122,4 +130,34 @@ export class DnTextArea extends DnTextAreaBinding {
       .filter(Boolean)
       .join(' '),
   );
+}
+
+@Component({
+  selector: 'dn-checkbox',
+  imports: [DnCheckView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<dn-check-view [model]="this" [rootClass]="rootClass"><ng-content /></dn-check-view>',
+})
+export class DnCheckbox extends DnCheckboxBinding {
+  protected readonly rootClass = checkboxPresentation.root;
+}
+
+@Component({
+  selector: 'dn-radio',
+  imports: [DnCheckView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<dn-check-view [model]="this" [rootClass]="rootClass"><ng-content /></dn-check-view>',
+})
+export class DnRadio extends DnRadioBinding {
+  protected readonly rootClass = radioPresentation.root;
+}
+
+@Component({
+  selector: 'dn-select',
+  imports: [DnSelectView],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<dn-select-view [model]="this" [rootClass]="rootClass"></dn-select-view>',
+})
+export class DnSelect extends DnSelectBinding {
+  protected readonly rootClass = selectPresentation.root + ' ' + selectPresentation.variants.filled;
 }
