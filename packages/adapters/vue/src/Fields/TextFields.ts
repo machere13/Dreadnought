@@ -7,6 +7,8 @@ const fieldProps = {
   placeholder: String,
   name: String,
   maxLength: Number,
+  allowClear: Boolean,
+  showCount: Boolean,
   disabled: Boolean,
   invalid: Boolean,
   required: Boolean,
@@ -20,7 +22,13 @@ export const inputProps = {
     default: 'text',
   },
 };
-export const textAreaProps = { ...fieldProps, rows: { type: Number, default: 2 } };
+export const textAreaProps = {
+  ...fieldProps,
+  autoSize: Boolean,
+  minRows: Number,
+  maxRows: Number,
+  rows: { type: Number, default: 2 },
+};
 export const textFieldEmits = { 'update:modelValue': (_value: string) => true };
 
 function useField(
@@ -28,21 +36,54 @@ function useField(
   emit: (event: 'update:modelValue', value: string) => void,
 ) {
   const local = ref(props.defaultValue);
-  return (tag: 'input' | 'textarea', attrs: Record<string, unknown>) => {
+  const control = ref<HTMLInputElement | HTMLTextAreaElement>();
+  function update(next: string) {
+    if (props.disabled || props.readOnly) return;
+    if (props.modelValue === undefined) local.value = next;
+    emit('update:modelValue', next);
+  }
+  function extras(options: { allowClear: boolean; showCount: boolean; maxLength?: number }) {
+    const value = props.modelValue ?? local.value;
+    return [
+      options.allowClear && value && !props.disabled && !props.readOnly
+        ? h(
+            'button',
+            {
+              type: 'button',
+              'data-slot': 'clear',
+              'aria-label': 'Очистить',
+              onClick: () => {
+                update('');
+                control.value?.focus();
+              },
+            },
+            '×',
+          )
+        : null,
+      options.showCount
+        ? h(
+            'span',
+            { 'data-slot': 'count' },
+            options.maxLength === undefined
+              ? String(value.length)
+              : value.length + ' / ' + options.maxLength,
+          )
+        : null,
+    ];
+  }
+  function render(tag: 'input' | 'textarea', attrs: Record<string, unknown>) {
     const value = props.modelValue ?? local.value;
     return withDirectives(
       h(tag, {
         ...attrs,
+        ref: control,
         value,
-        'onUpdate:modelValue': (next: string) => {
-          if (props.disabled || props.readOnly) return;
-          if (props.modelValue === undefined) local.value = next;
-          emit('update:modelValue', next);
-        },
+        'onUpdate:modelValue': update,
       }),
       [[vModelText, value]],
     );
-  };
+  }
+  return { render, extras };
 }
 
 function nativeProps(
@@ -80,12 +121,13 @@ export const InputAdapter = defineComponent({
           'data-invalid': state.invalid ? '' : undefined,
         },
         [
-          field('input', {
+          field.render('input', {
             ...rest,
             ...nativeProps(props, state),
             type: props.type,
             'data-slot': 'control',
           }),
+          ...field.extras(props),
         ],
       );
     };
@@ -101,12 +143,26 @@ export const TextAreaAdapter = defineComponent({
     const field = useField(props, emit);
     return () => {
       const state = getTextAreaState(props);
-      return field('textarea', {
+      const area = field.render('textarea', {
         ...attrs,
         ...nativeProps(props, state),
         rows: state.rows,
+        'data-clearable': props.allowClear ? '' : undefined,
+        'data-auto-size': state.autoSize ? '' : undefined,
+        'data-min-rows': state.minRows ?? (state.autoSize ? state.rows : undefined),
+        'data-max-rows': state.maxRows,
+        style: [
+          attrs.style,
+          {
+            '--dreadnought-text-area-min-rows': state.minRows ?? state.rows,
+            '--dreadnought-text-area-max-rows': state.maxRows,
+          },
+        ],
         'data-ui': 'text-area',
       });
+      return props.allowClear || props.showCount
+        ? h('div', { 'data-ui': 'text-area-field' }, [area, ...field.extras(props)])
+        : area;
     };
   },
 });

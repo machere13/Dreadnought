@@ -104,6 +104,7 @@
   }
 
   .textArea[data-auto-size] {
+    field-sizing: content;
     resize: none;
   }
 

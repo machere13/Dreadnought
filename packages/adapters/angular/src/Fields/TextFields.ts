@@ -19,6 +19,8 @@ abstract class TextFieldBinding {
   readonly label = input<string>();
   readonly placeholder = input('');
   readonly name = input<string>();
+  readonly allowClear = input(false, { transform: booleanAttribute });
+  readonly showCount = input(false, { transform: booleanAttribute });
   readonly maxLength = input<number>();
   readonly required = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
@@ -77,6 +79,25 @@ export abstract class DnInputBinding extends TextFieldBinding {
         (input)="onInput($event, control.value)"
         (compositionend)="field.update(control.value)"
       />
+
+      @if (field.allowClear() && field.text() && !state.disabled && !state.readOnly) {
+        <button
+          type="button"
+          data-slot="clear"
+          aria-label="Очистить"
+          (click)="field.update(''); control.focus()"
+        >
+          ×
+        </button>
+      }
+      @if (field.showCount()) {
+        <span data-slot="count"
+          >{{ field.text().length }}
+          @if (field.maxLength() !== undefined) {
+            / {{ field.maxLength() }}
+          }
+        </span>
+      }
     </div>
   `,
 })
@@ -98,8 +119,19 @@ export class DnInputAdapter extends DnInputBinding {}
 
 @Directive()
 export abstract class DnTextAreaBinding extends TextFieldBinding {
+  readonly minRows = input<number>();
+  readonly maxRows = input<number>();
+  readonly autoSize = input(false, { transform: booleanAttribute });
   readonly rows = input(2);
-  readonly state = computed(() => getTextAreaState({ ...this.options(), rows: this.rows() }));
+  readonly state = computed(() =>
+    getTextAreaState({
+      ...this.options(),
+      rows: this.rows(),
+      minRows: this.minRows(),
+      maxRows: this.maxRows(),
+      autoSize: this.autoSize(),
+    }),
+  );
 }
 
 @Component({
@@ -110,24 +142,50 @@ export abstract class DnTextAreaBinding extends TextFieldBinding {
     @let field = model();
     @let state = field.state();
 
-    <textarea
-      #control
-      data-ui="text-area"
-      [rows]="state.rows"
-      [class]="rootClass()"
-      [attr.id]="field.inputId()"
-      [attr.name]="field.name()"
-      [attr.aria-label]="field.label()"
-      [placeholder]="field.placeholder()"
-      [attr.maxlength]="field.maxLength()"
-      [attr.aria-invalid]="state.invalid || null"
-      [readOnly]="state.readOnly"
-      [disabled]="state.disabled"
-      [required]="state.required"
-      [value]="field.text()"
-      (input)="onInput($event, control.value)"
-      (compositionend)="field.update(control.value)"
-    ></textarea>
+    <div data-ui="text-area-field">
+      <textarea
+        [attr.data-clearable]="field.allowClear() ? '' : null"
+        [attr.data-auto-size]="state.autoSize ? '' : null"
+        [attr.data-min-rows]="state.minRows ?? (state.autoSize ? state.rows : null)"
+        [attr.data-max-rows]="state.maxRows"
+        [style.--dreadnought-text-area-min-rows]="state.minRows ?? state.rows"
+        [style.--dreadnought-text-area-max-rows]="state.maxRows"
+        #control
+        data-ui="text-area"
+        [rows]="state.rows"
+        [class]="rootClass()"
+        [attr.id]="field.inputId()"
+        [attr.name]="field.name()"
+        [attr.aria-label]="field.label()"
+        [placeholder]="field.placeholder()"
+        [attr.maxlength]="field.maxLength()"
+        [attr.aria-invalid]="state.invalid || null"
+        [readOnly]="state.readOnly"
+        [disabled]="state.disabled"
+        [required]="state.required"
+        [value]="field.text()"
+        (input)="onInput($event, control.value)"
+        (compositionend)="field.update(control.value)"
+      ></textarea>
+      @if (field.allowClear() && field.text() && !state.disabled && !state.readOnly) {
+        <button
+          type="button"
+          data-slot="clear"
+          aria-label="Очистить"
+          (click)="field.update(''); control.focus()"
+        >
+          ×
+        </button>
+      }
+      @if (field.showCount()) {
+        <span data-slot="count"
+          >{{ field.text().length }}
+          @if (field.maxLength() !== undefined) {
+            / {{ field.maxLength() }}
+          }
+        </span>
+      }
+    </div>
   `,
 })
 export class DnTextAreaView {

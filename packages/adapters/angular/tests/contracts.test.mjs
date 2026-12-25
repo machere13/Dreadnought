@@ -158,7 +158,7 @@ test('text controls share a value and expose native state', (t) => {
   Component({
     imports: [DnInputAdapter, DnTextAreaAdapter],
     template: `
-      <dn-input-adapter [(value)]="text" [maxLength]="30" invalid />
+      <dn-input-adapter [(value)]="text" [maxLength]="30" invalid allowClear showCount />
       <dn-text-area-adapter [(value)]="text" [rows]="4" readOnly />
     `,
   })(Host);
@@ -177,4 +177,9 @@ test('text controls share a value and expose native state', (t) => {
   area.value = 'Blocked';
   area.dispatchEvent(new window.Event('input'));
   assert.equal(fixture.componentInstance.text, 'Changed');
+  assert.match(fixture.nativeElement.querySelector('[data-slot=count]').textContent, /7/);
+  fixture.nativeElement.querySelector('button').click();
+  fixture.detectChanges();
+  assert.equal(fixture.componentInstance.text, '');
+  assert.equal(document.activeElement, input);
 });

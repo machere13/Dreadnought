@@ -137,6 +137,8 @@ it('updates text models, keeps native attributes and ignores read-only edits', a
         modelValue: value.value,
         name: 'title',
         maxLength: 30,
+        allowClear: true,
+        showCount: true,
         invalid: true,
         'onUpdate:modelValue': (text: string) => {
           value.value = text;
@@ -165,4 +167,9 @@ it('updates text models, keeps native attributes and ignores read-only edits', a
   area.value = 'Blocked';
   area.dispatchEvent(new Event('input'));
   expect(value.value).toBe('Changed');
+  expect(root.querySelector('[data-slot=count]')?.textContent).toContain('7');
+  root.querySelector('button')!.click();
+  await nextTick();
+  expect(value.value).toBe('');
+  expect(document.activeElement).toBe(input);
 });
