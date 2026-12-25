@@ -5,8 +5,14 @@
   "imports": {
     "#presentation/*": "./src/presentation/*"
   },
-  "sideEffects": ["./dist/react.js", "./dist/style.css"],
-  "files": ["dist"],
+  "sideEffects": [
+    "./dist/react.js",
+    "./dist/vue.js",
+    "./dist/style.css"
+  ],
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -17,10 +23,19 @@
       "import": "./dist/react.js",
       "default": "./dist/react.js"
     },
+    "./vue": {
+      "types": "./dist/adapters/vue/index.d.ts",
+      "import": "./dist/vue.js",
+      "default": "./dist/vue.js"
+    },
+    "./angular": {
+      "types": "./dist/angular/index.d.ts",
+      "default": "./dist/angular/fesm2022/dreadnought-ui-angular.mjs"
+    },
     "./style.css": "./dist/style.css"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json --emitDeclarationOnly && node tests/verifyBuild.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json --emitDeclarationOnly && pnpm --filter @dreadnought/angular run build:ui && node finalize-angular.mjs && node tests/verifyBuild.mjs",
     "typecheck": "tsc -p tsconfig.build.json --noEmit"
   },
   "dependencies": {
@@ -28,16 +43,51 @@
   },
   "peerDependencies": {
     "@dreadnought/react": "0.1.0",
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "@angular/core": "^20.3.0",
+    "@angular/common": "^20.3.0",
+    "@dreadnought/angular": "0.1.0",
+    "@dreadnought/vue": "0.1.0",
+    "vue": "^3.5.0",
+    "rxjs": "^7.8.0"
   },
   "peerDependenciesMeta": {
-    "@dreadnought/react": { "optional": true },
-    "react": { "optional": true }
+    "@dreadnought/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "@angular/core": {
+      "optional": true
+    },
+    "@angular/common": {
+      "optional": true
+    },
+    "@dreadnought/angular": {
+      "optional": true
+    },
+    "@dreadnought/vue": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "rxjs": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@ant-design/icons": "^6.3.4",
     "@dreadnought/react": "workspace:*",
     "postcss": "8.5.28",
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "@angular/core": "~20.3.0",
+    "@angular/common": "~20.3.0",
+    "@dreadnought/angular": "workspace:*",
+    "@dreadnought/vue": "workspace:*",
+    "vue": "^3.5.0",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.8.1"
   }
 }

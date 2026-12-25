@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 
@@ -9,6 +9,19 @@ const reactJs = artifact('react.js');
 const css = artifact('style.css');
 const types = artifact('index.d.ts');
 const reactTypes = artifact('adapters/react/index.d.ts');
+for (const path of readdirSync(new URL('../dist/presentation/', import.meta.url), { recursive: true })) {
+  if (path.endsWith('.d.ts')) {
+    assert.doesNotMatch(artifact(`presentation/${path}`), /from ['"](?:react(?:\/[^'"]*)?|[^'"]+\.module\.css)['"]/, path);
+  }
+}
+for (const key of ['vue', 'angular']) {
+  const entry = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).exports[`./${key}`];
+  for (const path of [entry.types, entry.default]) {
+    const source = readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /from ['"](?:@dreadnought\/)?react(?:\/|['"])/);
+    for (const name of ['DnButton', 'DnPagination', 'DnSwitch']) assert.ok(source.includes(name), name);
+  }
+}
 
 const styleRules = postcss.parse(css).nodes;
 assert.ok(styleRules.length > 0, 'UI CSS must contain component rules');

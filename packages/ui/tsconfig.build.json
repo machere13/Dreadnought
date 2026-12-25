@@ -9,5 +9,6 @@
     "allowImportingTsExtensions": true,
     "paths": { "@dreadnought/ui": ["./src/index.ts"] }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts"],
+  "exclude": ["src/adapters/angular"]
 }

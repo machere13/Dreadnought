@@ -1,0 +1,27 @@
+{
+  "name": "@dreadnought/example-angular",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "ngc -p tsconfig.json --noEmit",
+    "build": "ngc -p tsconfig.json --noEmit && vite build"
+  },
+  "dependencies": {
+    "@angular/common": "~20.3.0",
+    "@angular/compiler": "~20.3.0",
+    "@angular/core": "~20.3.0",
+    "@angular/forms": "~20.3.0",
+    "@angular/platform-browser": "~20.3.0",
+    "@dreadnought/angular": "workspace:*",
+    "@dreadnought/core": "workspace:*",
+    "@dreadnought/themes": "workspace:*",
+    "@dreadnought/ui": "workspace:*",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/compiler-cli": "~20.3.0",
+    "typescript": "~5.9.3"
+  }
+}
