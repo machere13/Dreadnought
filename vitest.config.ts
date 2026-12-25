@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     maxWorkers: 2,
     environment: 'jsdom',
+    setupFiles: ['./vitest.setup.ts'],
     include: [
       'packages/**/tests/**/*.test.{ts,tsx}',
       'apps/**/tests/**/*.test.{ts,tsx}',
