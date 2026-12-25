@@ -100,6 +100,7 @@ export function validateCatalog(value) {
       if (binding.framework !== null) string(binding.framework, `${bat}.framework`);
       for (const field of ['id', 'importPath', 'exportName', 'description']) string(binding[field], `${bat}.${field}`);
       if (!publicImports.has(binding.importPath)) fail('Non-public import', `${bat}.importPath`);
+      if (binding.slots !== undefined) strings(binding.slots, bat + '.slots');
       if (binding.constraints !== undefined) strings(binding.constraints, bat + '.constraints');
       if (adapterPackages.some(pkg => pkg.framework === binding.framework && !versions[pkg.name])) fail('Missing adapter version', bat);
       const kind = publicImports.get(binding.importPath);

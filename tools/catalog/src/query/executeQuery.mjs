@@ -1,3 +1,4 @@
+import { adapterPackages } from '../config.mjs';
 import { loadCatalog } from './loadCatalog.mjs';
 import { selectEntries } from './selectEntries.mjs';
 import { getEntry } from './getEntry.mjs';
@@ -20,10 +21,17 @@ export function executeQuery({operation, component, query, catalogPath, projectP
     const code = compatibility.mismatches.length ? 'VERSION_MISMATCH' : 'NO_PACKAGES';
     throw new CatalogQueryError(code, 'Target project is incompatible with this catalog', {compatibility});
   }
+  let packageVersions = catalog.packageVersions;
+  if (operation === 'context') {
+    const relevant = name => !adapterPackages.some(pkg =>
+      pkg.name === name && pkg.framework !== options.framework && !compatibility.installed?.[name]);
+    packageVersions = Object.fromEntries(Object.entries(packageVersions).filter(([name]) => relevant(name)));
+    if (compatibility.missing) compatibility.missing = compatibility.missing.filter(relevant);
+  }
   let result;
   if (operation === 'list' || operation === 'search') result = selectEntries(catalog, {...options, query: operation === 'search' ? query : ''});
   else if (operation === 'context') {
-    const envelope = {responseVersion: 1, operation, packageVersions: catalog.packageVersions, compatibility, result: null};
+    const envelope = {responseVersion: 1, operation, packageVersions, compatibility, result: null};
     const envelopeBytes = Buffer.byteLength(JSON.stringify(envelope), 'utf8') - 4;
     try {
       result = getContext(catalog, options, envelopeBytes);
@@ -41,5 +49,5 @@ export function executeQuery({operation, component, query, catalogPath, projectP
   } else throw new CatalogQueryError('INVALID_ARGUMENTS', 'Unknown operation', {operation});
   if (projectPath) requireExamplePackages(compatibility,
     result.examples ?? result.items?.flatMap(item => item.example ? [item.example] : []) ?? []);
-  return {responseVersion: 1, operation, packageVersions: catalog.packageVersions, compatibility, result};
+  return {responseVersion: 1, operation, packageVersions, compatibility, result};
 }

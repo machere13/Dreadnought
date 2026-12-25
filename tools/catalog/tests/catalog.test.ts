@@ -228,9 +228,16 @@ describe('public catalog', () => {
   it('publishes Pagination across three layers with checked examples', () => {
     const entry = catalog.entries.find(entry => entry.id === 'component:pagination');
     expect(entry).toMatchObject({ name: 'Pagination', family: 'Navigation', docsUrl: '/components/pagination/#pagination-api' });
-    expect(entry!.bindings.map(binding => binding.exportName)).toEqual(['getPaginationState', 'PaginationAdapter', 'Pagination']);
-    expect(entry!.bindings.map(binding => binding.layer)).toEqual([1, 2, 3]);
-    for (const binding of entry!.bindings) expect(() => checkExamples(context, binding.examples)).not.toThrow();
+    const base = entry!.bindings.filter(binding => binding.framework === null || binding.framework === 'react');
+    expect(base.map(binding => binding.exportName)).toEqual(['getPaginationState', 'PaginationAdapter', 'Pagination']);
+    expect(base.map(binding => binding.layer)).toEqual([1, 2, 3]);
+    for (const binding of base) expect(() => checkExamples(context, binding.examples)).not.toThrow();
+    for (const framework of ['vue', 'angular']) {
+      expect(entry!.bindings.filter(binding => binding.framework === framework)).toMatchObject([
+        { layer: 2, exportName: framework === 'vue' ? 'PaginationAdapter' : 'DnPaginationAdapter' },
+        { layer: 3, exportName: 'DnPagination' },
+      ]);
+    }
     expect(entry!.tokens.length).toBeGreaterThan(0);
   });
   it('publishes Progress across three layers with checked public examples', () => {
@@ -262,8 +269,16 @@ describe('public catalog', () => {
   it('publishes Switch with checked public examples and shared checkable behavior', () => {
     const entry = catalog.entries.find(entry => entry.id === 'component:switch');
     expect(entry).toMatchObject({ family: 'Fields', composesWith: ['behavior:get-checkable-state'] });
-    expect(entry!.bindings.map(binding => binding.exportName)).toEqual(['SwitchAdapter', 'Switch']);
-    for (const binding of entry!.bindings) expect(() => checkExamples(context, binding.examples)).not.toThrow();
+    const base = entry!.bindings.filter(binding => binding.framework === null || binding.framework === 'react');
+    expect(base.map(binding => binding.exportName)).toEqual(['SwitchAdapter', 'Switch']);
+    expect(base.map(binding => binding.layer)).toEqual([2, 3]);
+    for (const binding of base) expect(() => checkExamples(context, binding.examples)).not.toThrow();
+    for (const framework of ['vue', 'angular']) {
+      expect(entry!.bindings.filter(binding => binding.framework === framework)).toMatchObject([
+        { layer: 2, exportName: framework === 'vue' ? 'SwitchAdapter' : 'DnSwitchAdapter' },
+        { layer: 3, exportName: 'DnSwitch' },
+      ]);
+    }
     expect(entry!.tokens.length).toBeGreaterThan(0);
     const behavior = catalog.entries.find(entry => entry.id === 'behavior:get-checkable-state');
     expect(behavior!.bindings[0].exportName).toBe('getCheckableState');

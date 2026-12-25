@@ -64,8 +64,6 @@ function primitiveChoices(binding) {
     .map(([name, types]) => [name, [...types].join(' | ')]));
 }
 
-const primaryIds = {1: 'core', 2: 'react-adapter', 3: 'react-ui'};
-
 function selectBinding(catalog, name, layer, framework, recipe) {
   const find = key => catalog.entries.find(item =>
     item.id === key || item.name.toLowerCase() === key.toLowerCase());
@@ -75,15 +73,16 @@ function selectBinding(catalog, name, layer, framework, recipe) {
   if (!entry) fail('UNKNOWN_COMPONENT', 'Unknown component', {component: name});
   const bindings = entry.bindings.filter(item =>
     item.layer === layer && item.framework === (framework === 'core' ? null : framework));
-  const primary = primaryIds[layer];
+  const primary = layer === 1 ? 'core' : framework + (layer === 2 ? '-adapter' : '-ui');
   if (!exact) {
     const path = segments.join('.').toLowerCase();
     const matches = item => item.propertyPath?.join('.').toLowerCase() === path;
-    const part = entry.bindings.find(item => item.layer === 3 && matches(item));
+    const part = entry.bindings.find(item => item.layer === 3 && (layer === 1 || item.framework === framework) && matches(item));
     const direct = bindings.find(matches);
     if (!part && !direct) fail('UNKNOWN_COMPONENT', 'Unknown component part', {component: name});
-    const standalone = part?.id.startsWith('react-ui-')
-      ? bindings.find(item => !item.propertyPath && item.id === primary + part.id.slice('react-ui'.length))
+    const prefix = part?.framework + '-ui';
+    const standalone = part?.id.startsWith(prefix + '-')
+      ? bindings.find(item => !item.propertyPath && item.id === primary + part.id.slice(prefix.length))
       : undefined;
     const binding = direct ?? standalone;
     if (binding) {
@@ -162,13 +161,14 @@ export function getContext(catalog, options = {}, envelopeBytes = 0) {
     ...(entry.kind !== 'component' ? {kind: entry.kind} : {}),
     binding: bindingInfo(binding),
     api: compactApi(binding),
+    ...(binding.slots ? { events: binding.contracts[0].variants[0].properties.filter(prop => prop.kind === 'event').map(prop => prop.name) } : {}),
     constraints: binding.constraints ?? entry.constraints,
     parts: bindings.filter((item) => item.propertyPath).map((item) => ({
       id: item.id, propertyPath: item.propertyPath, api: compactApi(item),
     })),
     ...(format === 'contract' ? {
       description: binding.constraints ? binding.description : entry.description,
-      slots: name === entry.name ? entry.parts.map(part => part.name) : [],
+      slots: binding.slots ?? (name === entry.name ? entry.parts.map(part => part.name) : []),
       props: [...new Set(binding.contracts.flatMap(contract => contract.variants.flatMap(variant =>
         variant.properties.filter(property => property.origin === 'library').map(property => property.name))))],
     } : {}),

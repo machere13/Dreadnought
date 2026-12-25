@@ -16,7 +16,7 @@ for (const framework of ['vue', 'angular']) {
   try {
     const files = [];
     for (const entry of catalog.entries) {
-      for (const binding of entry.bindings.filter(item => item.framework === framework)) {
+      for (const binding of entry.bindings.filter((item) => item.framework === framework)) {
         for (const example of binding.examples) {
           const file = 'Sample' + files.length + (vue ? '.vue' : '.ts');
           files.push(file);
@@ -27,7 +27,11 @@ for (const framework of ['vue', 'angular']) {
     if (files.length < 6) throw Error('Missing examples for ' + framework);
     const config = join(directory, 'tsconfig.json');
     writeFileSync(config, JSON.stringify({ extends: '../tsconfig.json', include: [], files }));
-    execFileSync(process.execPath, [join(moduleDir, bin[vue ? 'vue-tsc' : 'ngc']), '-p', config, '--noEmit'], { cwd, stdio: 'inherit' });
+    execFileSync(
+      process.execPath,
+      [join(moduleDir, bin[vue ? 'vue-tsc' : 'ngc']), '-p', config, '--noEmit'],
+      { cwd, stdio: 'inherit' },
+    );
     console.log(framework, files.length);
   } finally {
     if (directory.startsWith(join(cwd, '.catalog-'))) rmSync(directory, { recursive: true });
