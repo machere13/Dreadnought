@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-treeselect-field-bg: var(--dreadnought-color-surface-wash);
   --dreadnought-treeselect-popup-bg: var(--dreadnought-color-surface-popup);
   --dreadnought-treeselect-tag-bg: var(--dreadnought-color-surface-subtle);

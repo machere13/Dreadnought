@@ -34,6 +34,7 @@
   --dreadnought-color-status-success: #17683c;
   --dreadnought-color-status-info: #235ba8;
   --dreadnought-color-ink-soft: #303139;
+  --dreadnought-loader-overlay-bg: rgb(247 247 249 / 88%);
   --dreadnought-color-chart-series-1: var(--dreadnought-color-chart-series-1-on-light);
   --dreadnought-color-chart-series-2: var(--dreadnought-color-chart-series-2-on-light);
   --dreadnought-color-chart-series-3: var(--dreadnought-color-chart-series-3-on-light);

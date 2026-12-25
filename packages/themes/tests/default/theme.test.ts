@@ -57,7 +57,7 @@ describe('default theme', () => {
         /^@layer dreadnought\s*\{/,
       );
       expect(css(`tokens/components/${family}/${component}/colors.tokens.css`).trimStart()).toMatch(
-        /^:root\s*\{/,
+        /^:root,\s*:where\(\[data-dreadnought-surface='light'\]\)\s*\{/,
       );
     }
   });

@@ -1,5 +1,9 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-skeleton-fill: var(--dreadnought-color-surface-pressed);
+}
+
+:root {
   --dreadnought-skeleton-gap: var(--dreadnought-spacing-x3);
   --dreadnought-skeleton-radius: var(--dreadnought-border-radius-choice);
   --dreadnought-skeleton-line-height: var(--dreadnought-spacing-x3);

@@ -1,11 +1,10 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-gauge-text: var(--dreadnought-color-text-primary);
   --dreadnought-gauge-muted: var(--dreadnought-color-text-placeholder);
   --dreadnought-gauge-track: var(--dreadnought-color-border-default);
   --dreadnought-gauge-needle: var(--dreadnought-color-text-primary);
   --dreadnought-gauge-focus: var(--dreadnought-color-focus-ring);
-  --dreadnought-gauge-gap: var(--dreadnought-spacing-x4);
-  --dreadnought-gauge-value-size: 2rem;
   --dreadnought-gauge-fill: var(--dreadnought-color-portrait-mint);
   --dreadnought-gauge-color-1: var(--dreadnought-color-chart-series-3);
   --dreadnought-gauge-color-2: var(--dreadnought-color-chart-series-2);
@@ -13,4 +12,9 @@
   --dreadnought-gauge-color-4: var(--dreadnought-color-chart-series-4);
   --dreadnought-gauge-color-5: var(--dreadnought-color-chart-series-1);
   --dreadnought-gauge-color-6: var(--dreadnought-color-chart-series-6);
+}
+
+:root {
+  --dreadnought-gauge-gap: var(--dreadnought-spacing-x4);
+  --dreadnought-gauge-value-size: 2rem;
 }

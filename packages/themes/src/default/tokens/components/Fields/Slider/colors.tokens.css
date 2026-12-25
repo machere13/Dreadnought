@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-slider-rail-bg: var(--dreadnought-color-border-subtle);
   --dreadnought-slider-track-bg: var(--dreadnought-color-action-primary);
   --dreadnought-slider-thumb-bg: var(--dreadnought-color-action-primary);

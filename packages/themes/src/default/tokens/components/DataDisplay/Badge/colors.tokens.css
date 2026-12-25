@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-badge-solid-bg: var(--dreadnought-color-action-primary);
   --dreadnought-badge-solid-fg: var(--dreadnought-color-text-on-action-primary);
   --dreadnought-badge-outline-bg: transparent;

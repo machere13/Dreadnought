@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-markdown-preview-text: var(--dreadnought-color-text-primary);
   --dreadnought-markdown-preview-muted-text: var(--dreadnought-color-text-placeholder);
   --dreadnought-markdown-preview-link: var(--dreadnought-color-text-primary);

@@ -1,14 +1,18 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-sankey-text: var(--dreadnought-color-text-primary);
   --dreadnought-sankey-muted: var(--dreadnought-color-text-placeholder);
   --dreadnought-sankey-bg: var(--dreadnought-color-surface-default);
   --dreadnought-sankey-border: var(--dreadnought-color-border-default);
   --dreadnought-sankey-focus: var(--dreadnought-color-focus-ring);
-  --dreadnought-sankey-gap: var(--dreadnought-spacing-x4);
   --dreadnought-sankey-color-1: var(--dreadnought-color-chart-series-1);
   --dreadnought-sankey-color-2: var(--dreadnought-color-chart-series-2);
   --dreadnought-sankey-color-3: var(--dreadnought-color-chart-series-3);
   --dreadnought-sankey-color-4: var(--dreadnought-color-chart-series-4);
   --dreadnought-sankey-color-5: var(--dreadnought-color-chart-series-5);
   --dreadnought-sankey-color-6: var(--dreadnought-color-chart-series-6);
+}
+
+:root {
+  --dreadnought-sankey-gap: var(--dreadnought-spacing-x4);
 }

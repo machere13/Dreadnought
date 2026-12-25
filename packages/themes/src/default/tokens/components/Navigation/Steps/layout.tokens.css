@@ -1,9 +1,13 @@
-:root {
-  --dreadnought-steps-gap: var(--dreadnought-spacing-x3);
-  --dreadnought-steps-number-size: 1.75rem;
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-steps-track: var(--dreadnought-color-border-faint);
   --dreadnought-steps-complete: var(--dreadnought-color-surface-pressed);
   --dreadnought-steps-current: var(--dreadnought-color-action-primary);
   --dreadnought-steps-current-text: var(--dreadnought-color-text-on-action-primary);
   --dreadnought-steps-muted-text: var(--dreadnought-color-text-placeholder);
+}
+
+:root {
+  --dreadnought-steps-gap: var(--dreadnought-spacing-x3);
+  --dreadnought-steps-number-size: 1.75rem;
 }

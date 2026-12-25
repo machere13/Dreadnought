@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-loader-fg: var(--dreadnought-color-ink-soft);
   --dreadnought-loader-track: var(--dreadnought-color-surface-pressed);
   --dreadnought-loader-overlay-bg: var(--dreadnought-color-surface-overlay);

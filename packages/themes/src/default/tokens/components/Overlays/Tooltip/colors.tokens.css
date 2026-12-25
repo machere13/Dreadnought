@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-tooltip-bg: var(--dreadnought-color-surface-hover);
   --dreadnought-tooltip-text: var(--dreadnought-color-text-primary);
   --dreadnought-tooltip-border: var(--dreadnought-color-border-subtle);

@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-code-block-bg: var(--dreadnought-color-surface-code);
   --dreadnought-code-block-text: var(--dreadnought-color-text-primary);
   --dreadnought-code-block-muted-text: var(--dreadnought-color-text-placeholder);

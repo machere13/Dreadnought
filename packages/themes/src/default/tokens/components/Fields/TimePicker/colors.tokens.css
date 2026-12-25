@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-timepicker-bg: var(--dreadnought-color-surface-popup);
   --dreadnought-timepicker-field-bg: var(--dreadnought-color-surface-wash);
   --dreadnought-timepicker-field-border: var(--dreadnought-color-border-faint);

@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-radio-text: var(--dreadnought-color-text-primary);
   --dreadnought-radio-bg: var(--dreadnought-color-surface-wash);
   --dreadnought-radio-border: var(--dreadnought-color-border-default);

@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-tabs-list-bg: var(--dreadnought-color-surface-default);
   --dreadnought-tabs-tab-bg: transparent;
   --dreadnought-tabs-tab-bg-hover: var(--dreadnought-color-surface-hover);

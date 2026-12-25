@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-progress-fg: var(--dreadnought-color-text-primary);
   --dreadnought-progress-track: var(--dreadnought-color-border-faint);
   --dreadnought-progress-fill: var(--dreadnought-color-action-primary);

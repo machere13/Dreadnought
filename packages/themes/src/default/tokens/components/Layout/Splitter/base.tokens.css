@@ -1,10 +1,14 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-splitter-bg: var(--dreadnought-color-surface-canvas);
   --dreadnought-splitter-text: var(--dreadnought-color-text-primary);
   --dreadnought-splitter-border: var(--dreadnought-color-border-faint);
   --dreadnought-splitter-divider: var(--dreadnought-color-border-muted);
   --dreadnought-splitter-active: var(--dreadnought-color-text-placeholder);
   --dreadnought-splitter-focus: var(--dreadnought-color-focus-ring);
+}
+
+:root {
   --dreadnought-splitter-radius: var(--dreadnought-border-radius-x1);
   --dreadnought-splitter-panel-padding: 16px;
 }

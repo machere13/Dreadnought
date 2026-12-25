@@ -1,15 +1,19 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-treemap-text: var(--dreadnought-color-text-primary);
   --dreadnought-treemap-muted: var(--dreadnought-color-text-placeholder);
   --dreadnought-treemap-bg: var(--dreadnought-color-surface-default);
   --dreadnought-treemap-border: var(--dreadnought-color-border-default);
   --dreadnought-treemap-focus: var(--dreadnought-color-focus-ring);
-  --dreadnought-treemap-gap: var(--dreadnought-spacing-x4);
-  --dreadnought-treemap-radius: var(--dreadnought-border-radius-choice);
   --dreadnought-treemap-color-1: var(--dreadnought-color-chart-series-1);
   --dreadnought-treemap-color-2: var(--dreadnought-color-chart-series-2);
   --dreadnought-treemap-color-3: var(--dreadnought-color-chart-series-3);
   --dreadnought-treemap-color-4: var(--dreadnought-color-chart-series-4);
   --dreadnought-treemap-color-5: var(--dreadnought-color-chart-series-5);
   --dreadnought-treemap-color-6: var(--dreadnought-color-chart-series-6);
+}
+
+:root {
+  --dreadnought-treemap-gap: var(--dreadnought-spacing-x4);
+  --dreadnought-treemap-radius: var(--dreadnought-border-radius-choice);
 }

@@ -1,12 +1,16 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-waterfall-chart-text: var(--dreadnought-color-text-primary);
   --dreadnought-waterfall-chart-muted: var(--dreadnought-color-text-placeholder);
   --dreadnought-waterfall-chart-bg: var(--dreadnought-color-surface-default);
   --dreadnought-waterfall-chart-border: var(--dreadnought-color-border-default);
   --dreadnought-waterfall-chart-focus: var(--dreadnought-color-focus-ring);
-  --dreadnought-waterfall-chart-gap: var(--dreadnought-spacing-x4);
   --dreadnought-waterfall-chart-positive: var(--dreadnought-color-phase-done);
   --dreadnought-waterfall-chart-negative: var(--dreadnought-color-portrait-rose);
   --dreadnought-waterfall-chart-total: var(--dreadnought-color-portrait-violet);
   --dreadnought-waterfall-chart-neutral: var(--dreadnought-color-text-placeholder);
+}
+
+:root {
+  --dreadnought-waterfall-chart-gap: var(--dreadnought-spacing-x4);
 }

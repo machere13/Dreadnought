@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-switch-text: var(--dreadnought-color-text-primary);
   --dreadnought-switch-bg: var(--dreadnought-color-surface-pressed);
   --dreadnought-switch-border: var(--dreadnought-color-border-default);

@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-checkbox-text: var(--dreadnought-color-text-primary);
   --dreadnought-checkbox-bg: var(--dreadnought-color-surface-wash);
   --dreadnought-checkbox-border: var(--dreadnought-color-border-default);

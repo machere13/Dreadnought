@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-card-bg: var(--dreadnought-color-surface-panel);
   --dreadnought-card-text: var(--dreadnought-color-text-primary);
   --dreadnought-card-border: var(--dreadnought-color-border-muted);

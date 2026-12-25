@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-popover-bg: var(--dreadnought-color-surface-popup);
   --dreadnought-popover-text: var(--dreadnought-color-text-primary);
   --dreadnought-popover-border: var(--dreadnought-color-border-muted);

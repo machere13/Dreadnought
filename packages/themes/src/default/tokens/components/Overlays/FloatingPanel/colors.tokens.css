@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-floating-panel-background: var(--dreadnought-color-surface-panel);
   --dreadnought-floating-panel-color: var(--dreadnought-color-text-primary);
   --dreadnought-floating-panel-border-color: var(--dreadnought-color-border-muted);

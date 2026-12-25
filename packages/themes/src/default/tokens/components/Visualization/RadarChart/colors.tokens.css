@@ -1,4 +1,5 @@
-:root {
+:root,
+:where([data-dreadnought-surface='light']) {
   --dreadnought-radar-chart-text: var(--dreadnought-color-text-primary);
   --dreadnought-radar-chart-description-text: var(--dreadnought-color-text-placeholder);
   --dreadnought-radar-chart-grid-color: var(--dreadnought-color-border-muted);
