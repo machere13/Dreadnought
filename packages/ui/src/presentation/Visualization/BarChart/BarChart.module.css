@@ -180,12 +180,16 @@
     container-type: inline-size;
     max-width: 100%;
     overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dreadnought-color-border-subtle) transparent;
   }
   .table caption {
+    min-inline-size: 100cqi;
     text-align: start;
     padding-block: var(--dreadnought-bar-chart-legend-padding-block);
   }
   .table :is(th, td) {
+    overflow-wrap: normal;
     padding: var(--dreadnought-table-active-padding-block)
       var(--dreadnought-table-active-padding-inline);
     border-block-end: var(--dreadnought-table-border-width) solid var(--dreadnought-table-border);
@@ -193,6 +197,11 @@
   @container (max-width: 20rem) {
     .table :is(th, td) {
       --dreadnought-table-active-padding-inline: var(--dreadnought-spacing-x2);
+    }
+  }
+  @container (max-width: 14rem) {
+    .table :is(th, td) {
+      --dreadnought-table-active-padding-inline: var(--dreadnought-spacing-x1);
     }
   }
   .table thead th {

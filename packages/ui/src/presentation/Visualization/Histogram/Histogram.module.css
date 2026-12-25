@@ -9,12 +9,16 @@
     overflow-wrap: anywhere;
   }
 
+  .root .table caption {
+    min-inline-size: 0;
+  }
   .root .table th {
     background: var(--dreadnought-table-header-bg);
     color: var(--dreadnought-table-header-text);
     font-size: var(--dreadnought-font-size-caption-2);
   }
   .root .table :is(th, td) {
+    overflow-wrap: anywhere;
     border-block-end: var(--dreadnought-table-border-width) solid
       var(--dreadnought-color-border-faint);
   }

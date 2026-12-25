@@ -116,6 +116,10 @@
     font-variant-numeric: tabular-nums;
   }
   .tableContainer {
+    min-width: 0;
+    container-type: inline-size;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dreadnought-color-border-subtle) transparent;
     max-width: 100%;
     overflow: auto;
   }
@@ -127,9 +131,15 @@
     padding-block: var(--dreadnought-spacing-x2);
   }
   .table :is(th, td) {
+    overflow-wrap: normal;
     padding: var(--dreadnought-table-active-padding-block)
       var(--dreadnought-table-active-padding-inline);
     border-block-end: var(--dreadnought-table-border-width) solid var(--dreadnought-table-border);
+  }
+  @container (max-width: 20rem) {
+    .table :is(th, td) {
+      --dreadnought-table-active-padding-inline: var(--dreadnought-spacing-x2);
+    }
   }
   .table thead th {
     background: var(--dreadnought-table-header-bg);
