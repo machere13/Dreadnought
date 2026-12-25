@@ -183,13 +183,13 @@ importers:
 
   packages/ui:
     dependencies:
-      '@ant-design/icons':
-        specifier: ^6.3.4
-        version: 6.3.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@dreadnought/themes':
         specifier: workspace:*
         version: link:../themes
     devDependencies:
+      '@ant-design/icons':
+        specifier: ^6.3.4
+        version: 6.3.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@dreadnought/react':
         specifier: workspace:*
         version: link:../adapters/react

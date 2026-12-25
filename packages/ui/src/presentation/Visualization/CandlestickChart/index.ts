@@ -1,1 +1,3 @@
-export { default as candlestickChartPresentation } from './CandlestickChart.module.css';
+import styles from './CandlestickChart.module.css';
+
+export const candlestickChartPresentation = styles;

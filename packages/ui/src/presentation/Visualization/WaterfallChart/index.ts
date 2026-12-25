@@ -1,1 +1,3 @@
-export { default as waterfallChartPresentation } from './WaterfallChart.module.css';
+import styles from './WaterfallChart.module.css';
+
+export const waterfallChartPresentation = styles;

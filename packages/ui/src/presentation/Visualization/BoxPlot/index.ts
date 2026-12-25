@@ -1,1 +1,3 @@
-export { default as boxPlotPresentation } from './BoxPlot.module.css';
+import styles from './BoxPlot.module.css';
+
+export const boxPlotPresentation = styles;

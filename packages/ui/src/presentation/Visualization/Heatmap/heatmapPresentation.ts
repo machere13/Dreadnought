@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import styles from './Heatmap.module.css';
 
 export const heatmapPresentation = styles;
@@ -7,7 +6,7 @@ export type HeatmapColorScale = 'sequential' | 'diverging';
 export function getHeatmapCellStyle(
   intensity: number | null,
   scale: HeatmapColorScale,
-): CSSProperties {
+): { '--heatmap-cell-bg': string; '--heatmap-cell-text': string } {
   let background = 'var(--dreadnought-heatmap-missing-bg)';
   let foreground = 'var(--dreadnought-heatmap-text)';
   if (intensity !== null) {
@@ -21,5 +20,5 @@ export function getHeatmapCellStyle(
         ? 'var(--dreadnought-heatmap-text-on-light)'
         : 'var(--dreadnought-heatmap-low-text)';
   }
-  return { '--heatmap-cell-bg': background, '--heatmap-cell-text': foreground } as CSSProperties;
+  return { '--heatmap-cell-bg': background, '--heatmap-cell-text': foreground };
 }

@@ -60,7 +60,7 @@ function HeatmapRoot({
             ...slot,
             className: classes(markPresentation.root, slot?.className),
             style: {
-              '--dreadnought-mark-color': (style as Record<string, string>)['--heatmap-cell-bg'],
+              '--dreadnought-mark-color': style['--heatmap-cell-bg'],
               ...slot?.style,
             },
           };

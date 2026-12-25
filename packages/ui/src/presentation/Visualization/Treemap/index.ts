@@ -1,1 +1,3 @@
-export { default as treemapPresentation } from './Treemap.module.css';
+import styles from './Treemap.module.css';
+
+export const treemapPresentation = styles;

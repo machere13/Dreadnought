@@ -1,1 +1,3 @@
-export { default as gaugePresentation } from './Gauge.module.css';
+import styles from './Gauge.module.css';
+
+export const gaugePresentation = styles;

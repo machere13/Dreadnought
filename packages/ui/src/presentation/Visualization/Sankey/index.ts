@@ -1,1 +1,3 @@
-export { default as sankeyPresentation } from './Sankey.module.css';
+import styles from './Sankey.module.css';
+
+export const sankeyPresentation = styles;

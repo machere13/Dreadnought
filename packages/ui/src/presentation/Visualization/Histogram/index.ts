@@ -1,1 +1,3 @@
-export { default as histogramPresentation } from './Histogram.module.css';
+import styles from './Histogram.module.css';
+
+export const histogramPresentation = styles;

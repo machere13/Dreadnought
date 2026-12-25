@@ -1,1 +1,3 @@
-export { default as funnelChartPresentation } from './FunnelChart.module.css';
+import styles from './FunnelChart.module.css';
+
+export const funnelChartPresentation = styles;

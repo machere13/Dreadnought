@@ -24,7 +24,6 @@
     "typecheck": "tsc -p tsconfig.build.json --noEmit"
   },
   "dependencies": {
-    "@ant-design/icons": "^6.3.4",
     "@dreadnought/themes": "workspace:*"
   },
   "peerDependencies": {
@@ -36,6 +35,7 @@
     "react": { "optional": true }
   },
   "devDependencies": {
+    "@ant-design/icons": "^6.3.4",
     "@dreadnought/react": "workspace:*",
     "postcss": "8.5.28",
     "react": "^19.0.0"
