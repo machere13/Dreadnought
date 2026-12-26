@@ -1,15 +1,17 @@
-import { pickerEmits } from '@dreadnought/vue/unstyled';
+import { pickerEmits, treePickerEmits } from '@dreadnought/vue/unstyled';
 import { defineComponent, h } from 'vue';
 import { treeFieldPresentation } from '@dreadnought/ui';
 import { treeSelectProps, TreeSelectAdapter } from '@dreadnought/vue/unstyled';
 export const DnTreeSelect = defineComponent({
   props: treeSelectProps,
-  emits: pickerEmits,
+  emits: treePickerEmits,
   setup(props, { emit }) {
     return () =>
       h(TreeSelectAdapter, {
         ...props,
         classes: treeFieldPresentation,
+        onExpandedKeysChange: (v: string[]) => emit('expandedKeysChange', v),
+        onOpenChange: (v: boolean) => emit('openChange', v),
         'onUpdate:modelValue': (v: string[]) => emit('update:modelValue', v),
       });
   },
@@ -24,6 +26,7 @@ export const DnCascader = defineComponent({
       h(CascaderAdapter, {
         ...props,
         classes: cascadeFieldPresentation,
+        onOpenChange: (v: boolean) => emit('openChange', v),
         'onUpdate:modelValue': (v: string[]) => emit('update:modelValue', v),
       });
   },

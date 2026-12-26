@@ -7,6 +7,8 @@ import {
   computed,
   booleanAttribute,
   afterRenderEffect,
+  DestroyRef,
+  untracked,
   viewChild,
   ElementRef,
   ChangeDetectionStrategy,
@@ -28,6 +30,12 @@ type Classes = Readonly<Record<string, string>>;
 let sequence = 0;
 @Directive()
 abstract class Picker {
+  readonly open = input<boolean>();
+  readonly defaultOpen = input(false, { transform: booleanAttribute });
+  readonly openChange = output<boolean>();
+  readonly allowClear = input(true, { transform: booleanAttribute });
+  readonly clearLabel = input<string>();
+  readonly invalid = input(false, { transform: booleanAttribute });
   readonly label = input.required<string>();
   readonly value = input<readonly string[]>();
   readonly defaultValue = input<readonly string[]>();
@@ -38,6 +46,11 @@ abstract class Picker {
 @Directive()
 export abstract class DnTreeSelectBinding extends Picker {
   readonly items = input.required<readonly NavigationItem[]>();
+  readonly showSearch = input(true, { transform: booleanAttribute });
+  readonly emptyContent = input('Ничего не найдено');
+  readonly expandedKeys = input<readonly string[]>();
+  readonly defaultExpandedKeys = input<readonly string[]>();
+  readonly expandedKeysChange = output<string[]>();
   readonly multiple = input(false, { transform: booleanAttribute });
 }
 @Directive()
@@ -58,17 +71,32 @@ abstract class PopupPicker extends Picker {
   protected abstract reset(): void;
   constructor() {
     super();
-    afterRenderEffect((clean) => {
-      if (this.disabled()) return;
-      this.handler = bindTrigger(this.trigger().nativeElement, this.panel().nativeElement, {
-        placement: 'bottom',
-        delay: 0,
-        tooltip: false,
-        onOpen: (open) => {
-          if (!open) this.reset();
-        },
+    inject(DestroyRef).onDestroy(() => this.handler?.destroy());
+    afterRenderEffect(() => {
+      const open = this.open(),
+        disabled = this.disabled(),
+        panel = this.panel().nativeElement,
+        trigger = this.trigger().nativeElement;
+      untracked(() => {
+        const initial = !this.handler;
+        this.handler ??= bindTrigger(trigger, panel, {
+          placement: 'bottom',
+          delay: 0,
+          tooltip: false,
+          requestOpen: (next) => {
+            this.openChange.emit(next);
+            return this.open() === undefined;
+          },
+          onOpen: (next) => {
+            if (!next) this.reset();
+          },
+        });
+        if (initial || disabled || open !== undefined)
+          this.handler.sync(
+            !disabled && (open ?? this.defaultOpen()),
+            panel.contains(panel.ownerDocument.activeElement),
+          );
       });
-      clean(this.handler.destroy);
     });
   }
   protected show(e: Event) {
@@ -81,7 +109,7 @@ abstract class PopupPicker extends Picker {
     this.valueChange.emit(next);
     if (close) {
       this.handler?.close();
-      this.trigger().nativeElement.focus();
+      if (this.panel().nativeElement.hidden) this.trigger().nativeElement.focus();
     }
   }
 }
@@ -100,6 +128,7 @@ abstract class PopupPicker extends Picker {
         type="button"
         data-slot="trigger"
         aria-haspopup="dialog"
+        [attr.aria-invalid]="invalid() || null"
         aria-expanded="false"
         [disabled]="disabled()"
         [attr.aria-label]="label() + ': ' + (model().title || placeholder())"
@@ -110,12 +139,12 @@ abstract class PopupPicker extends Picker {
         }}</span
         ><span aria-hidden="true" data-slot="indicator">⌄</span>
       </button>
-      @if (current().length) {
+      @if (allowClear() && current().length) {
         <button
           type="button"
           data-slot="clear"
           [disabled]="disabled()"
-          [attr.aria-label]="'Очистить ' + label()"
+          [attr.aria-label]="clearLabel() ?? 'Очистить ' + label()"
           (click)="set([])"
         >
           ×
@@ -132,15 +161,17 @@ abstract class PopupPicker extends Picker {
       [class]="c().popup"
       (keydown)="keys($event)"
     >
-      <div data-ui="input" [class]="c().input">
-        <input
-          data-slot="control"
-          placeholder="Поиск"
-          [attr.aria-label]="'Поиск: ' + label()"
-          [value]="query()"
-          (input)="query.set($any($event.target).value)"
-        />
-      </div>
+      @if (showSearch()) {
+        <div data-ui="input" [class]="c().input">
+          <input
+            data-slot="control"
+            placeholder="Поиск"
+            [attr.aria-label]="'Поиск: ' + label()"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
+          />
+        </div>
+      }
       <div [class]="c().viewport">
         @if (model().options.length) {
           <dn-tree-adapter
@@ -149,24 +180,36 @@ abstract class PopupPicker extends Picker {
             [label]="label()"
             [checkable]="multiple()"
             [expanded]="expanded()"
-            (expandedChange)="expanded.set($event)"
+            (expandedChange)="expand($event)"
             [checked]="model().checked"
             [value]="multiple() ? '' : (current()[0] ?? '')"
             (valueChange)="set(model().choose($event), !multiple())"
             (checkedChange)="set(model().check($event), false)"
           />
         } @else {
-          <div role="status" [class]="c().empty">Ничего не найдено</div>
+          <div role="status" [class]="c().empty">{{ emptyContent() }}</div>
         }
       </div>
     </div>`,
 })
 export class DnTreeSelectAdapter extends PopupPicker {
   readonly items = input.required<readonly NavigationItem[]>();
+  readonly showSearch = input(true, { transform: booleanAttribute });
+  readonly emptyContent = input('Ничего не найдено');
+  readonly expandedKeys = input<readonly string[]>();
+  readonly defaultExpandedKeys = input<readonly string[]>();
+  readonly expandedKeysChange = output<string[]>();
   readonly multiple = input(false, { transform: booleanAttribute });
   protected kind = 'tree-select';
   protected query = signal('');
-  protected expanded = signal<string[]>([]);
+  private localExpanded = signal<string[] | undefined>(undefined);
+  protected expanded = computed(
+    () => this.expandedKeys() ?? this.localExpanded() ?? this.defaultExpandedKeys() ?? [],
+  );
+  protected expand(keys: string[]) {
+    if (this.expandedKeys() === undefined) this.localExpanded.set(keys);
+    this.expandedKeysChange.emit(keys);
+  }
   protected model = computed(() =>
     treePicker(this.items(), this.current(), this.query(), this.multiple()),
   );
@@ -188,6 +231,7 @@ export class DnTreeSelectAdapter extends PopupPicker {
         type="button"
         data-slot="trigger"
         aria-haspopup="dialog"
+        [attr.aria-invalid]="invalid() || null"
         aria-expanded="false"
         [disabled]="disabled()"
         [attr.aria-label]="label() + ': ' + (model().title || placeholder())"
@@ -198,12 +242,12 @@ export class DnTreeSelectAdapter extends PopupPicker {
         }}</span
         ><span aria-hidden="true" data-slot="indicator">⌄</span>
       </button>
-      @if (current().length) {
+      @if (allowClear() && current().length) {
         <button
           type="button"
           data-slot="clear"
           [disabled]="disabled()"
-          [attr.aria-label]="'Очистить ' + label()"
+          [attr.aria-label]="clearLabel() ?? 'Очистить ' + label()"
           (click)="set([])"
         >
           ×

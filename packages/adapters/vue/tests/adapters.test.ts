@@ -912,3 +912,28 @@ it('resizes vertically, commits or cancels drags and respects controlled RTL siz
     events,
   );
 });
+
+import { verifyPickerOpen, popupOptions } from '../../tests/pickersContract.mjs';
+for (const tree of [true, false])
+  it('respects parent ownership of ' + (tree ? 'TreeSelect' : 'Cascader') + ' popup', async () => {
+    const props = ref(popupOptions(tree)),
+      events: unknown[] = [];
+    const log = (event: unknown) => {
+      events.push(event);
+    };
+    const root = mount(() =>
+      tree
+        ? h(TreeSelectAdapter, { ...props.value, onOpenChange: log, onExpandedKeysChange: log })
+        : h(CascaderAdapter, { ...props.value, onOpenChange: log }),
+    );
+    await nextTick();
+    await verifyPickerOpen(
+      root,
+      tree,
+      async (next: object) => {
+        Object.assign(props.value, next);
+        await nextTick();
+      },
+      events,
+    );
+  });

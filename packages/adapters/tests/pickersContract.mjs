@@ -56,3 +56,52 @@ export async function verifyPickers(root, flush, changes) {
   assert.equal(source.querySelectorAll('li').length, 3);
   assert.equal(source.querySelectorAll('input[type=checkbox]')[1].checked, true);
 }
+
+export async function verifyPickerOpen(root, tree, update, events) {
+  const button = root.querySelector('[data-slot=trigger]'),
+    panel = root.querySelector('[role=dialog]'),
+    win = root.ownerDocument.defaultView;
+  assert.equal(panel.hidden, false);
+  assert.equal(button.getAttribute('aria-invalid'), 'true');
+  assert.equal(root.querySelector('[data-slot=clear]'), null);
+  if (tree) {
+    assert.equal(panel.querySelector('input'), null);
+    assert.equal(panel.querySelectorAll('[role=treeitem]').length, 4);
+    const first = panel.querySelector('[role=treeitem]');
+    first.dispatchEvent(
+      new win.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }),
+    );
+    await update({});
+    assert.deepEqual(events.splice(0), [[]]);
+    assert.equal(panel.querySelectorAll('[role=treeitem]').length, 4);
+    await update({ expandedKeys: [] });
+    assert.equal(panel.querySelectorAll('[role=treeitem]').length, 2);
+  }
+  button.click();
+  await update({});
+  assert.equal(panel.hidden, false);
+  assert.deepEqual(events.splice(0), [false]);
+  await update({ open: false, allowClear: true, clearLabel: 'Reset' });
+  assert.equal(panel.hidden, true);
+  assert.equal(root.querySelector('[data-slot=clear]').getAttribute('aria-label'), 'Reset');
+  button.click();
+  await update({});
+  assert.equal(panel.hidden, true);
+  assert.deepEqual(events.splice(0), [true]);
+  await update({ open: true, disabled: true });
+  assert.equal(panel.hidden, true);
+  await update({ disabled: false });
+  assert.equal(panel.hidden, false);
+  assert.deepEqual(events, []);
+}
+export function popupOptions(tree) {
+  return {
+    label: 'Pick',
+    open: true,
+    invalid: true,
+    allowClear: false,
+    ...(tree
+      ? { items: choices, showSearch: false, expandedKeys: ['a'], defaultValue: ['b'] }
+      : { options: choices, defaultValue: ['a', 'b'] }),
+  };
+}

@@ -3,7 +3,9 @@ import {
   h,
   ref,
   computed,
-  watchEffect,
+  watch,
+  onMounted,
+  onBeforeUnmount,
   nextTick,
   useId,
   type PropType,
@@ -17,19 +19,32 @@ const common = {
   label: { type: String, required: true },
   modelValue: Array as PropType<readonly string[]>,
   defaultValue: Array as PropType<readonly string[]>,
+  open: { type: Boolean, default: undefined },
+  defaultOpen: Boolean,
+  allowClear: { type: Boolean, default: true },
+  invalid: Boolean,
+  clearLabel: String,
   disabled: Boolean,
   placeholder: { type: String, default: 'Выберите значение' },
 } as const;
 export const treeSelectProps = {
   ...common,
   items: { type: Array as PropType<readonly NavigationItem[]>, required: true },
+  expandedKeys: Array as PropType<readonly string[]>,
+  defaultExpandedKeys: Array as PropType<readonly string[]>,
+  showSearch: { type: Boolean, default: true },
+  emptyContent: { type: String, default: 'Ничего не найдено' },
   multiple: Boolean,
 } as const;
 export const cascaderProps = {
   ...common,
   options: { type: Array as PropType<readonly CascaderOption[]>, required: true },
 } as const;
-export const pickerEmits = { 'update:modelValue': (_v: string[]) => true };
+export const pickerEmits = {
+  openChange: (_open: boolean) => true,
+  'update:modelValue': (_v: string[]) => true,
+};
+export const treePickerEmits = { ...pickerEmits, expandedKeysChange: (_keys: string[]) => true };
 function usePicker(
   p: {
     label: string;
@@ -37,9 +52,17 @@ function usePicker(
     modelValue?: readonly string[];
     defaultValue?: readonly string[];
     disabled: boolean;
+    open?: boolean;
+    defaultOpen: boolean;
+    allowClear: boolean;
+    invalid: boolean;
+    clearLabel?: string;
     classes?: Classes;
   },
-  emit: (event: 'update:modelValue', value: string[]) => void,
+  emit: {
+    (event: 'update:modelValue', value: string[]): void;
+    (event: 'openChange', value: boolean): void;
+  },
   reset: () => void,
 ) {
   const id = useId(),
@@ -48,18 +71,27 @@ function usePicker(
     panel = ref<HTMLElement>();
   const value = computed(() => p.modelValue ?? local.value);
   let handler: ReturnType<typeof bindTrigger> | undefined;
-  watchEffect(
-    (clean) => {
-      if (!trigger.value || !panel.value || p.disabled) return;
-      handler = bindTrigger(trigger.value, panel.value, {
-        placement: 'bottom',
-        delay: 0,
-        tooltip: false,
-        onOpen(open) {
-          if (!open) reset();
-        },
-      });
-      clean(handler.destroy);
+  onMounted(() => {
+    handler = bindTrigger(trigger.value!, panel.value!, {
+      placement: 'bottom',
+      delay: 0,
+      tooltip: false,
+      requestOpen(open) {
+        emit('openChange', open);
+        return p.open === undefined;
+      },
+      onOpen(open) {
+        if (!open) reset();
+      },
+    });
+    handler.sync(!p.disabled && (p.open ?? p.defaultOpen));
+  });
+  onBeforeUnmount(() => handler?.destroy());
+  watch(
+    () => [p.open, p.disabled] as const,
+    ([open, disabled]) => {
+      if (disabled || open !== undefined)
+        handler?.sync(!disabled && !!open, !!panel.value?.contains(document.activeElement));
     },
     { flush: 'post' },
   );
@@ -69,7 +101,7 @@ function usePicker(
     emit('update:modelValue', next);
     if (close) {
       handler?.close();
-      trigger.value?.focus();
+      if (panel.value?.hidden) trigger.value?.focus();
     }
   }
   return {
@@ -91,6 +123,7 @@ function usePicker(
                 'data-slot': 'trigger',
                 'aria-expanded': 'false',
                 'aria-haspopup': 'dialog',
+                'aria-invalid': p.invalid || undefined,
                 'aria-label': p.label + ': ' + (title || p.placeholder),
                 disabled: p.disabled,
                 onKeydown: (e: KeyboardEvent) => {
@@ -109,14 +142,14 @@ function usePicker(
                 h('span', { 'aria-hidden': true, 'data-slot': 'indicator' }, '⌄'),
               ],
             ),
-            value.value.length
+            p.allowClear && value.value.length
               ? h(
                   'button',
                   {
                     'data-slot': 'clear',
                     type: 'button',
                     disabled: p.disabled,
-                    'aria-label': 'Очистить ' + p.label,
+                    'aria-label': p.clearLabel ?? 'Очистить ' + p.label,
                     onClick: () => set([]),
                   },
                   '×',
@@ -144,23 +177,27 @@ function usePicker(
 }
 export const TreeSelectAdapter = defineComponent({
   props: { ...treeSelectProps, classes: Object as PropType<Classes> },
-  emits: pickerEmits,
+  emits: treePickerEmits,
   setup(p, { emit }) {
     const query = ref(''),
-      expanded = ref<string[]>([]);
+      expanded = ref<readonly string[]>(p.defaultExpandedKeys ?? []);
     const picker = usePicker(p, emit, () => (query.value = ''));
     const model = computed(() => treePicker(p.items, picker.value.value, query.value, p.multiple));
     return () =>
       picker.render('tree-select', model.value.title, () => [
-        h('div', { 'data-ui': 'input', class: p.classes?.input }, [
-          h('input', {
-            'data-slot': 'control',
-            placeholder: 'Поиск',
-            'aria-label': 'Поиск: ' + p.label,
-            value: query.value,
-            onInput: (e: Event) => (query.value = (e.target as HTMLInputElement).value),
-          }),
-        ]),
+        ...(p.showSearch
+          ? [
+              h('div', { 'data-ui': 'input', class: p.classes?.input }, [
+                h('input', {
+                  'data-slot': 'control',
+                  placeholder: 'Поиск',
+                  'aria-label': 'Поиск: ' + p.label,
+                  value: query.value,
+                  onInput: (e: Event) => (query.value = (e.target as HTMLInputElement).value),
+                }),
+              ]),
+            ]
+          : []),
         h(
           'div',
           { class: p.classes?.viewport },
@@ -171,15 +208,18 @@ export const TreeSelectAdapter = defineComponent({
                   label: p.label,
                   items: model.value.options,
                   checkable: p.multiple,
-                  expanded: expanded.value,
+                  expanded: p.expandedKeys ?? expanded.value,
                   checked: model.value.checked,
                   value: p.multiple ? '' : (picker.value.value[0] ?? ''),
-                  onExpandedChange: (v: string[]) => (expanded.value = v),
+                  onExpandedChange: (v: string[]) => {
+                    if (p.expandedKeys === undefined) expanded.value = v;
+                    emit('expandedKeysChange', v);
+                  },
                   onValueChange: (key: string) => picker.set(model.value.choose(key), !p.multiple),
                   onCheckedChange: (keys: string[]) => picker.set(model.value.check(keys), false),
                 }),
               ]
-            : [h('div', { role: 'status', class: p.classes?.empty }, 'Ничего не найдено')],
+            : [h('div', { role: 'status', class: p.classes?.empty }, p.emptyContent)],
         ),
       ]);
   },

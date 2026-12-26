@@ -856,3 +856,21 @@ test('resizes vertically, commits or cancels drags and respects controlled RTL s
     events,
   );
 });
+
+import { verifyPickerOpen, popupOptions } from '../../tests/pickersContract.mjs';
+for (const tree of [true, false])
+  test(
+    'respects parent ownership of ' + (tree ? 'TreeSelect' : 'Cascader') + ' popup',
+    async (t) => {
+      const fixture = mount(t, tree ? DnTreeSelectAdapter : DnCascaderAdapter),
+        events = [];
+      fixture.componentInstance.openChange.subscribe((v) => events.push(v));
+      if (tree) fixture.componentInstance.expandedKeysChange.subscribe((v) => events.push(v));
+      const update = (opts) => {
+        for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+        fixture.detectChanges();
+      };
+      update(popupOptions(tree));
+      await verifyPickerOpen(fixture.nativeElement, tree, update, events);
+    },
+  );
