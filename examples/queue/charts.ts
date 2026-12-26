@@ -1,4 +1,45 @@
 export const metrics = {
+  axes: ['CPU', 'Память', 'Сеть', 'Диск', 'Кэш'].map((label) => ({
+    id: label,
+    label,
+    domain: [0, 100] as const,
+  })),
+  services: [
+    { id: 'api', label: 'API', values: { CPU: 65, Память: 84, Сеть: 52, Диск: 44, Кэш: 76 } },
+    { id: 'cdn', label: 'CDN', values: { CPU: 65, Память: 32, Сеть: 88, Диск: 64, Кэш: 52 } },
+  ],
+  days: ['Пн', 'Вт', 'Ср', 'Чт'].map((label) => ({ id: label, label })),
+  nodes: ['API', 'CDN', 'Поиск'].map((label) => ({ id: label, label })),
+  errors: [
+    [2, 0, 9, 5],
+    [0, null, 4, 0],
+    [6, 3, 7, 1],
+  ].flatMap((values, i) =>
+    values.map((value, j) => ({
+      row: ['API', 'CDN', 'Поиск'][i]!,
+      column: ['Пн', 'Вт', 'Ср', 'Чт'][j]!,
+      value,
+    })),
+  ),
+  times: [
+    { id: 'api', label: 'API', values: [20, 26, 32, 43, 59, 61, 75, 77, 160, 160] },
+    { id: 'cdn', label: 'CDN', values: [12, 23, 37, 41, 49, 66, 79] },
+    { id: 's', label: 'Поиск', values: [39, 56, 81, 90, 120] },
+  ],
+  prices: [
+    { id: '1', label: 'Пн', open: 40, high: 63, low: 37, close: 58 },
+    { id: '2', label: 'Вт', open: 58, high: 72, low: 43, close: 50 },
+    { id: '3', label: 'Ср', open: 50, high: 62, low: 46, close: 50 },
+    { id: '4', label: 'Чт', open: 50, high: 78, low: 44, close: 71 },
+    { id: '5', label: 'Пт', open: 71, high: 75, low: 56, close: 64 },
+  ],
+  cost: [
+    { id: '1', label: 'План', kind: 'start', value: 100 },
+    { id: '2', label: 'Сеть', kind: 'change', value: 40 },
+    { id: '3', label: 'Сумма', kind: 'total' },
+    { id: '4', label: 'Скидка', kind: 'change', value: -25 },
+    { id: '5', label: 'Итог', kind: 'total' },
+  ] as const,
   months: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн'].map((label, i) => ({ label, id: String(i) })),
   balance: [
     { id: 'api', label: 'API', values: { 0: 14, 1: 20, 2: -6, 3: 12, 4: 26, 5: 22 } },

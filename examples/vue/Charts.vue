@@ -5,6 +5,11 @@ import {
   DnLineChart,
   DnScatterChart,
   DnPieChart,
+  DnRadarChart,
+  DnHeatmap,
+  DnBoxPlot,
+  DnCandlestickChart,
+  DnWaterfallChart,
 } from '@dreadnought/ui/vue';
 import { metrics as m } from '../queue/charts';
 </script>
@@ -34,5 +39,10 @@ import { metrics as m } from '../queue/charts';
       yLabel="RAM"
     />
     <DnPieChart label="Источники запросов" :data="m.sources" :innerRadius="0.62" />
+    <DnRadarChart label="Использование ресурсов, %" :metrics="m.axes" :series="m.services" />
+    <DnHeatmap label="Ошибки по дням" :columns="m.days" :rows="m.nodes" :data="m.errors" />
+    <DnBoxPlot label="Время ответа по сервисам, мс" :data="m.times" />
+    <DnCandlestickChart label="Цена вычислений за час, ₽" :data="m.prices" />
+    <DnWaterfallChart label="Расходы на инфраструктуру, тыс. ₽" :data="m.cost" />
   </article>
 </template>
