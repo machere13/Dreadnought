@@ -207,7 +207,7 @@ export function bindTrigger(button, panel, options) {
       hover = false;
       if (!focus) {
         clearTimeout(timer);
-        timer = setTimeout(close, 120);
+        timer = setTimeout(close, options.closeDelay ?? 120);
       }
     });
     listen(panel, 'pointerenter', () => clearTimeout(timer));
@@ -325,3 +325,28 @@ export * from './select.js';
 export * from './slider.js';
 
 export * from './splitter.js';
+
+export function createPopupController(button, panel, request, visible) {
+  let binding, previous, settings;
+  function update(next) {
+    const initial = !settings;
+    const wasOpen = binding && !panel.hidden;
+    settings = next;
+    if (!binding || ['placement', 'delay', 'closeDelay'].some((k) => previous[k] !== next[k])) {
+      binding?.destroy();
+      binding = bindTrigger(button, panel, {
+        ...next,
+        onOpen: visible,
+        requestOpen(open) {
+          if (settings.disabled) return false;
+          request(open);
+          return settings.open === undefined;
+        },
+      });
+      previous = next;
+    }
+    const show = !next.disabled && (next.open ?? (initial ? next.defaultOpen : wasOpen));
+    binding.sync(!!show, panel.contains(panel.ownerDocument.activeElement));
+  }
+  return { update, close: () => binding?.close(), destroy: () => binding?.destroy() };
+}

@@ -45,6 +45,8 @@ import {
   TabsAdapter,
   AccordionAdapter,
   TreeAdapter,
+  TooltipAdapter,
+  PopoverAdapter,
   MenuAdapter,
   DropdownAdapter,
   PopconfirmAdapter,
@@ -386,6 +388,8 @@ it('navigates enabled menu actions and retries a failed confirmation', async () 
       h(PopconfirmAdapter, {
         label: 'Remove',
         title: 'Remove?',
+        description: 'Check selection',
+        errorMessage: 'Retry now',
         confirmAction: async () => {
           if (++calls === 1) throw Error('retry');
         },
@@ -980,3 +984,46 @@ for (const dropdown of [false, true])
     await nextTick();
     await verifyMenuAction(root, dropdown, nextTick, events);
   });
+
+import { verifyControlledPopup, verifyTooltip } from '../../tests/overlayContract.mjs';
+for (const kind of ['Tooltip', 'Popover', 'Dropdown'])
+  it('supports controlled visibility of ' + kind, async () => {
+    const settings = ref({ label: 'Actions', open: true }),
+      events: boolean[] = [];
+    const onOpenChange = (v: boolean) => {
+      events.push(v);
+    };
+    const root = mount(() => {
+      const props = { ...settings.value, onOpenChange };
+      return kind === 'Tooltip'
+        ? h(TooltipAdapter, { ...props, description: 'Note' })
+        : kind === 'Popover'
+          ? h(PopoverAdapter, props, { default: () => [h('span', 'Note')] })
+          : h(DropdownAdapter, { ...props, items: menuOptions });
+    });
+    await nextTick();
+    await (kind === 'Tooltip' ? verifyTooltip : verifyControlledPopup)(
+      root,
+      async (next: object) => {
+        Object.assign(settings.value, next);
+        await nextTick();
+      },
+      events,
+    );
+  });
+
+import { verifyPending } from '../../tests/overlayContract.mjs';
+it('blocks repeat confirmation during a pending action', async () => {
+  await verifyPending(
+    async (props: {
+      label: string;
+      title: string;
+      pendingLabel: string;
+      confirmAction: () => Promise<void>;
+    }) => {
+      const root = mount(() => h(PopconfirmAdapter, props));
+      await nextTick();
+      return [root, nextTick];
+    },
+  );
+});

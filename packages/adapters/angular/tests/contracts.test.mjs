@@ -53,6 +53,8 @@ import {
   DnTabsAdapter,
   DnAccordionAdapter,
   DnTreeAdapter,
+  DnTooltipAdapter,
+  DnPopoverAdapter,
   DnMenuAdapter,
   DnDropdownAdapter,
   DnPopconfirmAdapter,
@@ -360,7 +362,7 @@ test('navigates enabled menu actions and retries a failed confirmation', async (
   Component({
     imports: [DnDropdownAdapter, DnPopconfirmAdapter],
     template:
-      '<dn-dropdown-adapter label="Actions" [items]="items"/><dn-popconfirm-adapter label="Remove" title="Remove?" [confirmAction]="submit"/>',
+      '<dn-dropdown-adapter label="Actions" [items]="items"/><dn-popconfirm-adapter label="Remove" title="Remove?" description="Check selection" errorMessage="Retry now" [confirmAction]="submit"/>',
   })(Host);
   const fixture = mount(t, Host);
   fixture.detectChanges();
@@ -901,3 +903,42 @@ for (const dropdown of [false, true])
     fixture.detectChanges();
     await verifyMenuAction(fixture.nativeElement, dropdown, () => fixture.detectChanges(), events);
   });
+
+import { verifyControlledPopup, verifyTooltip } from '../../tests/overlayContract.mjs';
+for (const kind of ['Tooltip', 'Popover', 'Dropdown'])
+  test('supports controlled visibility of ' + kind, async (t) => {
+    const fixture = mount(
+        t,
+        { Tooltip: DnTooltipAdapter, Popover: DnPopoverAdapter, Dropdown: DnDropdownAdapter }[kind],
+      ),
+      events = [];
+    fixture.componentInstance.openChange.subscribe((v) => events.push(v));
+    const update = (opts) => {
+      for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+      fixture.detectChanges();
+    };
+    update({
+      label: 'Actions',
+      open: true,
+      ...(kind === 'Tooltip'
+        ? { description: 'Note' }
+        : kind === 'Dropdown'
+          ? { items: menuOptions }
+          : {}),
+    });
+    await (kind === 'Tooltip' ? verifyTooltip : verifyControlledPopup)(
+      fixture.nativeElement,
+      update,
+      events,
+    );
+  });
+
+import { verifyPending } from '../../tests/overlayContract.mjs';
+test('blocks repeat confirmation during a pending action', async (t) => {
+  await verifyPending(async (props) => {
+    const fixture = mount(t, DnPopconfirmAdapter);
+    for (const [k, v] of Object.entries(props)) fixture.componentRef.setInput(k, v);
+    fixture.detectChanges();
+    return [fixture.nativeElement, () => fixture.detectChanges()];
+  });
+});

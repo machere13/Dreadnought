@@ -17,6 +17,10 @@ import { DnTooltipBinding, DnTooltipAdapter } from '@dreadnought/angular/unstyle
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnTooltipAdapter],
   template: `<dn-tooltip-adapter
+    [open]="open()"
+    [defaultOpen]="defaultOpen()"
+    [openDelay]="openDelay()"
+    [closeDelay]="closeDelay()"
     [classes]="styles"
     [label]="label()"
     [placement]="placement()"
@@ -36,6 +40,8 @@ import { DnPopoverBinding, DnPopoverAdapter } from '@dreadnought/angular/unstyle
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnPopoverAdapter],
   template: `<dn-popover-adapter
+    [open]="open()"
+    [defaultOpen]="defaultOpen()"
     [classes]="styles"
     [label]="label()"
     [placement]="placement()"
@@ -54,6 +60,9 @@ import { DnPopconfirmBinding, DnPopconfirmAdapter } from '@dreadnought/angular/u
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnPopconfirmAdapter],
   template: `<dn-popconfirm-adapter
+    [description]="description()"
+    [pendingLabel]="pendingLabel()"
+    [errorMessage]="errorMessage()"
     [classes]="styles"
     [label]="label()"
     [placement]="placement()"
@@ -94,6 +103,8 @@ import { DnDropdownBinding, DnDropdownAdapter } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnDropdownAdapter],
   template: `<dn-dropdown-adapter
+    [open]="open()"
+    [defaultOpen]="defaultOpen()"
     [classes]="styles"
     [label]="label()"
     [placement]="placement()"

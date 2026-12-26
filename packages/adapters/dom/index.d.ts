@@ -19,6 +19,7 @@ export function bindTrigger(
   options: {
     tooltip: boolean;
     delay: number;
+    closeDelay?: number;
     placement: TooltipPlacement;
     onOpen: (open: boolean) => void;
     requestOpen?: (open: boolean) => boolean;
@@ -95,3 +96,22 @@ export * from './select.js';
 export * from './slider.js';
 
 export * from './splitter.js';
+
+export function createPopupController(
+  button: HTMLButtonElement,
+  panel: HTMLElement,
+  request: (next: boolean) => void,
+  visible: (next: boolean) => void,
+): {
+  update: (options: {
+    tooltip: boolean;
+    placement: TooltipPlacement;
+    disabled: boolean;
+    delay: number;
+    closeDelay?: number | undefined;
+    open?: boolean | undefined;
+    defaultOpen?: boolean | undefined;
+  }) => void;
+  close: () => void;
+  destroy: () => void;
+};

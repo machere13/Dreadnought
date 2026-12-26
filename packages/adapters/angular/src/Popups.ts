@@ -7,11 +7,14 @@ import {
   viewChild,
   ElementRef,
   afterRenderEffect,
+  inject,
+  DestroyRef,
+  untracked,
   signal,
   computed,
   booleanAttribute,
 } from '@angular/core';
-import { bindTrigger, menuKeys, type MenuEntry } from '@dreadnought/dom';
+import { createPopupController, menuKeys, type MenuEntry } from '@dreadnought/dom';
 import type { TooltipPlacement } from '@dreadnought/core';
 type Classes = Readonly<Record<string, string>>;
 let sequence = 0;
@@ -26,30 +29,60 @@ abstract class Popup {
   protected readonly panelId = 'dn-popup-' + ++sequence;
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
-  protected handler?: ReturnType<typeof bindTrigger>;
-  protected onVisibility(v: boolean) {
-    this.openChange.emit(v);
+  protected handler?: ReturnType<typeof createPopupController>;
+  protected onVisibility(_v: boolean) {}
+  protected settings(): {
+    open?: boolean | undefined;
+    defaultOpen?: boolean;
+    closeDelay?: number | undefined;
+  } {
+    return {};
   }
   constructor() {
-    afterRenderEffect((clean) => {
-      if (!this.trigger() || this.disabled()) return;
-      this.handler = bindTrigger(this.trigger()!.nativeElement, this.panel().nativeElement, {
+    inject(DestroyRef).onDestroy(() => this.handler?.destroy());
+    afterRenderEffect(() => {
+      const trigger = this.trigger()?.nativeElement;
+      if (!trigger) return;
+      const panel = this.panel().nativeElement;
+      const options = {
         tooltip: this.tooltip,
         placement: this.placement(),
+        disabled: this.disabled(),
         delay: this.delayMs(),
-        onOpen: (v) => this.onVisibility(v),
+        ...this.settings(),
+      };
+      untracked(() => {
+        this.handler ??= createPopupController(
+          trigger,
+          panel,
+          (v) => this.openChange.emit(v),
+          (v) => this.onVisibility(v),
+        );
+        this.handler.update(options);
       });
-      clean(this.handler.destroy);
     });
   }
 }
 @Directive()
-export abstract class DnTooltipBinding extends Popup {
+abstract class ControlledPopup extends Popup {
+  readonly open = input<boolean>();
+  readonly defaultOpen = input(false, { transform: booleanAttribute });
+  protected override settings() {
+    return { open: this.open(), defaultOpen: this.defaultOpen() };
+  }
+}
+@Directive()
+export abstract class DnTooltipBinding extends ControlledPopup {
   readonly description = input.required<string>();
   readonly delay = input<number>(300);
 
   protected override tooltip = true;
-  protected override delayMs = () => this.delay();
+  readonly openDelay = input<number>();
+  readonly closeDelay = input<number>();
+  protected override delayMs = () => this.openDelay() ?? this.delay();
+  protected override settings() {
+    return { ...super.settings(), closeDelay: this.closeDelay() };
+  }
 }
 @Component({
   styles: [':host { display: contents; }'],
@@ -66,7 +99,7 @@ export class DnTooltipAdapter extends DnTooltipBinding {
   readonly classes = input<Classes>({});
 }
 @Directive()
-export abstract class DnPopoverBinding extends Popup {}
+export abstract class DnPopoverBinding extends ControlledPopup {}
 @Component({
   styles: [':host { display: contents; }'],
   selector: 'dn-popover-adapter',
@@ -97,6 +130,9 @@ export class DnPopoverAdapter extends DnPopoverBinding {
 }
 @Directive()
 export abstract class DnPopconfirmBinding extends Popup {
+  readonly description = input<string>();
+  readonly pendingLabel = input('Выполняется…');
+  readonly errorMessage = input('Не удалось выполнить действие. Повторите попытку');
   readonly title = input.required<string>();
   readonly confirmText = input<string>('Подтвердить');
   readonly cancelText = input<string>('Отмена');
@@ -117,7 +153,7 @@ export abstract class DnPopconfirmBinding extends Popup {
       this.handler?.close();
       this.confirm.emit();
     } catch {
-      this.error.set('Не удалось выполнить действие. Повторите попытку');
+      this.error.set(this.errorMessage());
     } finally {
       this.pending.set(false);
     }
@@ -146,6 +182,9 @@ export abstract class DnPopconfirmBinding extends Popup {
       [attr.aria-label]="label()"
     >
       <strong>{{ title() }}</strong>
+      @if (description()) {
+        <p>{{ description() }}</p>
+      }
       <div role="alert">{{ error() }}</div>
       <div style="display:flex;gap:8px;margin-top:12px">
         <button
@@ -162,7 +201,7 @@ export abstract class DnPopconfirmBinding extends Popup {
           [disabled]="pending()"
           (click)="submit()"
         >
-          {{ confirmText() }}
+          {{ pending() ? pendingLabel() : confirmText() }}
         </button>
       </div>
     </div>`,
@@ -221,7 +260,7 @@ export class DnMenuAdapter extends DnMenuBinding {
   readonly classes = input<Classes>({});
 }
 @Directive()
-export abstract class DnDropdownBinding extends Popup {
+export abstract class DnDropdownBinding extends ControlledPopup {
   readonly items = input.required<readonly MenuEntry[]>();
   readonly value = input<string>('');
   readonly selectItem = output<string>();

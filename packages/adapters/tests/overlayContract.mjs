@@ -30,7 +30,8 @@ export async function verifyOverlays(root, flush) {
   await Promise.resolve();
   await flush();
   assert.ok(!panel.hidden);
-  assert.ok(panel.querySelector('[role=alert]').textContent.trim());
+  assert.equal(panel.querySelector('p').textContent.trim(), 'Check selection');
+  assert.equal(panel.querySelector('[role=alert]').textContent.trim(), 'Retry now');
   assert.equal(cancel.disabled, false);
   confirm.click();
   await Promise.resolve();
@@ -57,4 +58,81 @@ export async function verifyMenuAction(root, dropdown, flush, events) {
   assert.deepEqual(events, ['edit']);
   assert.equal(selected.getAttribute('aria-current'), 'page');
   if (trigger) assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+}
+
+export async function verifyControlledPopup(root, update, events) {
+  const button = root.querySelector('button'),
+    panel = button.nextElementSibling;
+  assert.equal(panel.hidden, false);
+  button.click();
+  await update({});
+  assert.equal(panel.hidden, false);
+  assert.deepEqual(events.splice(0), [false]);
+  await update({ open: false });
+  assert.equal(panel.hidden, true);
+  button.click();
+  await update({});
+  assert.equal(panel.hidden, true);
+  assert.deepEqual(events.splice(0), [true]);
+  await update({ open: true, disabled: true });
+  assert.equal(panel.hidden, true);
+  await update({ disabled: false });
+  assert.equal(panel.hidden, false);
+  assert.deepEqual(events, []);
+}
+export async function verifyTooltip(root, update, events) {
+  const button = root.querySelector('button'),
+    panel = button.nextElementSibling;
+  assert.equal(panel.hidden, false);
+  assert.equal(button.getAttribute('aria-describedby'), panel.id);
+  await update({ open: false });
+  assert.equal(button.hasAttribute('aria-describedby'), false);
+  button.focus();
+  await update({});
+  assert.deepEqual(events, [true]);
+  assert.equal(panel.hidden, true);
+  button.blur();
+  await update({ open: undefined, delay: 60000, openDelay: 0, closeDelay: 0 });
+  const win = root.ownerDocument.defaultView;
+  button.dispatchEvent(new win.Event('pointerenter'));
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(panel.hidden, false);
+  button.dispatchEvent(new win.Event('pointerleave'));
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(panel.hidden, true);
+  assert.deepEqual(events, [true, true, false]);
+}
+
+export async function verifyPending(mount) {
+  let release,
+    calls = 0;
+  const props = {
+    label: 'Remove',
+    title: 'Remove?',
+    pendingLabel: 'Saving',
+    confirmAction: () => {
+      calls++;
+      return new Promise((r) => {
+        release = r;
+      });
+    },
+  };
+  const [root, flush] = await mount(props);
+  const button = root.querySelector('button'),
+    panel = button.nextElementSibling;
+  const [cancel, confirm] = panel.querySelectorAll('button');
+  button.click();
+  await flush();
+  confirm.click();
+  await flush();
+  confirm.click();
+  assert.equal(confirm.textContent.trim(), 'Saving');
+  assert.equal(cancel.disabled, true);
+  assert.equal(confirm.disabled, true);
+  assert.equal(calls, 1);
+  release();
+  await Promise.resolve();
+  await flush();
+  assert.equal(panel.hidden, true);
+  assert.equal(root.ownerDocument.activeElement, button);
 }

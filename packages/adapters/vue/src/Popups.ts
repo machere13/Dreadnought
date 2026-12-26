@@ -3,13 +3,13 @@ import {
   h,
   ref,
   watchEffect,
-  onMounted,
+  onBeforeUnmount,
   useId,
   type PropType,
   type VNode,
   type SlotsType,
 } from 'vue';
-import { bindTrigger, menuKeys, type MenuEntry as Entry } from '@dreadnought/dom';
+import { createPopupController, menuKeys, type MenuEntry as Entry } from '@dreadnought/dom';
 import type { TooltipPlacement } from '@dreadnought/core';
 
 type Classes = Readonly<Record<string, string>>;
@@ -54,28 +54,37 @@ function usePopup(
     placement: TooltipPlacement;
     disabled: boolean;
     delay?: number;
+    openDelay?: number;
+    closeDelay?: number;
+    open?: boolean;
+    defaultOpen?: boolean;
     classes?: Classes;
   },
   tooltip: boolean,
   change: (v: boolean) => void,
+  visible: (v: boolean) => void = () => {},
 ) {
   const button = ref<HTMLButtonElement>(),
     panel = ref<HTMLElement>(),
     id = useId();
-  let handler: ReturnType<typeof bindTrigger> | undefined;
-  onMounted(() =>
-    watchEffect((clean) => {
-      const settings = {
+  let handler: ReturnType<typeof createPopupController> | undefined;
+  watchEffect(
+    () => {
+      if (!button.value || !panel.value) return;
+      handler ??= createPopupController(button.value, panel.value, change, visible);
+      handler.update({
         tooltip,
-        delay: props.delay ?? 0,
         placement: props.placement,
-        onOpen: change,
-      };
-      if (props.disabled) return;
-      handler = bindTrigger(button.value!, panel.value!, settings);
-      clean(handler.destroy);
-    }),
+        disabled: props.disabled,
+        open: props.open,
+        defaultOpen: props.defaultOpen,
+        delay: props.openDelay ?? props.delay ?? 0,
+        closeDelay: props.closeDelay,
+      });
+    },
+    { flush: 'post' },
   );
+  onBeforeUnmount(() => handler?.destroy());
   return {
     close: () => handler?.close(),
     render: (content: () => VNode[] | string | undefined) => [
@@ -106,7 +115,14 @@ function usePopup(
     ],
   };
 }
+const visibilityProps = {
+  open: { type: Boolean, default: undefined },
+  defaultOpen: Boolean,
+} as const;
 export const tooltipProps = {
+  ...visibilityProps,
+  openDelay: Number,
+  closeDelay: Number,
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
   disabled: { type: Boolean, default: false },
@@ -123,6 +139,7 @@ export const TooltipAdapter = defineComponent({
   },
 });
 export const popoverProps = {
+  ...visibilityProps,
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
   disabled: { type: Boolean, default: false },
@@ -138,6 +155,9 @@ export const PopoverAdapter = defineComponent({
   },
 });
 export const popconfirmProps = {
+  description: String,
+  pendingLabel: { type: String, default: 'Выполняется…' },
+  errorMessage: { type: String, default: 'Не удалось выполнить действие. Повторите попытку' },
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
   disabled: { type: Boolean, default: false },
@@ -157,10 +177,14 @@ export const PopconfirmAdapter = defineComponent({
   setup(props, { emit }) {
     const pending = ref(false),
       error = ref('');
-    const popup = usePopup(props, false, (v) => {
-      error.value = '';
-      emit('openChange', v);
-    });
+    const popup = usePopup(
+      props,
+      false,
+      (v) => emit('openChange', v),
+      () => {
+        error.value = '';
+      },
+    );
     async function confirm() {
       if (pending.value) return;
       pending.value = true;
@@ -169,7 +193,7 @@ export const PopconfirmAdapter = defineComponent({
         popup.close();
         emit('confirm');
       } catch {
-        error.value = 'Не удалось выполнить действие. Повторите попытку';
+        error.value = props.errorMessage;
       } finally {
         pending.value = false;
       }
@@ -177,6 +201,7 @@ export const PopconfirmAdapter = defineComponent({
     return () =>
       popup.render(() => [
         h('strong', props.title),
+        ...(props.description ? [h('p', props.description)] : []),
         h('div', { role: 'alert' }, error.value),
         h('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } }, [
           h(
@@ -200,7 +225,7 @@ export const PopconfirmAdapter = defineComponent({
               disabled: pending.value,
               onClick: confirm,
             },
-            props.confirmText,
+            pending.value ? props.pendingLabel : props.confirmText,
           ),
         ]),
       ]);
@@ -223,6 +248,7 @@ export const MenuAdapter = defineComponent({
   },
 });
 export const dropdownProps = {
+  ...visibilityProps,
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
   disabled: { type: Boolean, default: false },
