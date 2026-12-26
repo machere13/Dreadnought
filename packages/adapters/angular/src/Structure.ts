@@ -176,7 +176,7 @@ export abstract class DnCardBinding {
       @if (title()) {
         <div [class]="c.title">{{ title() }}</div>
       }
-      <ng-content select="[dnExtra]" />
+      <div [class]="c.extra" data-optional><ng-content select="[dnExtra]" /></div>
     </header>
     <div [class]="c.body"><ng-content /></div>
     <footer [class]="c.footer" data-optional><ng-content select="[dnFooter]" /></footer>

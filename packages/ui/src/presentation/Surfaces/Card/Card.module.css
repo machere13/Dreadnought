@@ -33,7 +33,7 @@
     border-bottom: var(--dreadnought-card-divider-width, 0px) solid var(--dreadnought-color-border-faint);
   }
 
-  .header + .body {
+  .header:not(:empty) + .body {
     padding-block-start: var(--dreadnought-spacing-x2);
   }
 
@@ -89,7 +89,7 @@
     overflow-wrap: anywhere;
   }
 
-  .footer:has(+ .actions) {
+  .footer:has(+ .actions:not(:empty)) {
     padding-block-end: 0;
   }
 

@@ -19,9 +19,11 @@ import { DnLayoutBinding, DnLayoutAdapter } from '@dreadnought/angular/unstyled'
     [defaultCollapsed]="defaultCollapsed()"
     [breakpoint]="breakpoint()"
     (collapsedChange)="collapsedChange.emit($event)"
-    ><ng-content select="[dnHeader]" /><ng-content select="[dnSidebar]" /><ng-content /><ng-content
-      select="[dnFooter]"
-  /></dn-layout-adapter>`,
+    ><ng-container ngProjectAs="[dnHeader]"><ng-content select="[dnHeader]" /></ng-container
+    ><ng-container ngProjectAs="[dnSidebar]"><ng-content select="[dnSidebar]" /></ng-container
+    ><ng-content /><ng-container ngProjectAs="[dnFooter]"
+      ><ng-content select="[dnFooter]" /></ng-container
+  ></dn-layout-adapter>`,
 })
 export class DnLayout extends DnLayoutBinding {
   protected readonly styles = layoutPresentation;
@@ -39,7 +41,8 @@ import { DnSplitterBinding, DnSplitterAdapter } from '@dreadnought/angular/unsty
     [minFirst]="minFirst()"
     [minSecond]="minSecond()"
     (sizeChange)="sizeChange.emit($event)"
-    ><ng-content select="[dnFirst]" /><ng-content
+    ><ng-container ngProjectAs="[dnFirst]"><ng-content select="[dnFirst]" /></ng-container
+    ><ng-content
   /></dn-splitter-adapter>`,
 })
 export class DnSplitter extends DnSplitterBinding {
@@ -52,9 +55,11 @@ import { DnCardBinding, DnCardAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnCardAdapter],
   template: `<dn-card-adapter [classes]="styles" [title]="title()" [compact]="compact()"
-    ><ng-content select="[dnExtra]" /><ng-content /><ng-content select="[dnFooter]" /><ng-content
-      select="[dnActions]"
-  /></dn-card-adapter>`,
+    ><ng-container ngProjectAs="[dnExtra]"><ng-content select="[dnExtra]" /></ng-container
+    ><ng-content /><ng-container ngProjectAs="[dnFooter]"
+      ><ng-content select="[dnFooter]" /></ng-container
+    ><ng-container ngProjectAs="[dnActions]"><ng-content select="[dnActions]" /></ng-container
+  ></dn-card-adapter>`,
 })
 export class DnCard extends DnCardBinding {
   protected readonly styles = cardPresentation;
