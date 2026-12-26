@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps и Tree. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline и Statistic. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
 
 ## Как запустить
 
@@ -199,3 +199,16 @@ Layout, Splitter и Card принимают содержимое через им
 - [Vue — модели и события](https://vuejs.org/guide/components/v-model.html), [идентификаторы при SSR](https://vuejs.org/api/composition-api-helpers.html#useid)
 - [Angular — inputs](https://angular.dev/guide/components/inputs), [outputs](https://angular.dev/guide/components/outputs), [ControlValueAccessor](https://angular.dev/api/forms/ControlValueAccessor), [формат пакета](https://angular.dev/tools/libraries/angular-package-format)
 - [Текущий usePagination](../../packages/adapters/react/src/Navigation/Pagination/usePagination.ts), [SwitchAdapter](../../packages/adapters/react/src/Fields/Switch/SwitchAdapter.tsx)
+
+## Сводка релиза
+
+Откройте `/?report` в [Vue](../../examples/vue/Report.vue) или [Angular](../../examples/angular/report.ts). Раскройте группу участников, завершите обе проверки и скопируйте команду сборки. Обе версии используют [общие данные](../../examples/queue/report.ts).
+
+- **Avatar**. Передайте имя в name и адрес фотографии в src. Если фотография не загрузится, появятся инициалы. Для группы используйте DnAvatarGroup с items и maxCount.
+- **Badge**. Для подписи задайте label, для числа — count. showZero оставляет ноль видимым. Чтобы разместить счётчик поверх аватара, включите overlay и вложите аватар в Badge.
+- **Mark**. Без text выводится декоративный маркер. Задайте text и query, чтобы выделить все вхождения строки без учёта регистра.
+- **CodeBlock**. Передайте исходный текст в code, а название языка в language. Событие copyResult возвращает true при успешном копировании и false при отказе браузера.
+- **List**. Каждой строке нужны уникальный id и label. Во Vue настройте слоты item и actions с параметрами item и index. В Angular передайте itemTemplate и actionsTemplate с let-row и let-i="index".
+- **Descriptions**. Задайте columns от 1 до 4. У каждой пары есть id, label и value. Для строки на всю ширину укажите span: «full».
+- **Timeline**. Передайте события с id и title. В timestamp укажите dateTime и label, в marker — символ. reverse меняет порядок без изменения исходного массива.
+- **Statistic**. Укажите label, value и единицу измерения unit. Для сравнения передайте change с полями value и label. Формат задают locale и formatOptions.

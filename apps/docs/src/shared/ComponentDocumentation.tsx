@@ -11,6 +11,38 @@ import styles from './Documentation.module.css';
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
 
 const choiceDocs: Record<string, { description: string; usage: string }> = {
+  avatar: {
+    description: 'Аватар с фотографией или инициалами.',
+    usage: 'Передайте имя в name и адрес фотографии в src. Если фотография не загрузится, появятся инициалы. Для группы используйте DnAvatarGroup с items и maxCount.',
+  },
+  badge: {
+    description: 'Подпись или счётчик.',
+    usage: 'Для подписи задайте label, для числа — count. showZero оставляет ноль видимым. Чтобы разместить счётчик поверх аватара, включите overlay и вложите аватар в Badge.',
+  },
+  mark: {
+    description: 'Маркер или подсветка совпадений.',
+    usage: 'Без text выводится декоративный маркер. Задайте text и query, чтобы выделить все вхождения строки без учёта регистра.',
+  },
+  codeblock: {
+    description: 'Блок кода с копированием.',
+    usage: 'Передайте исходный текст в code, а название языка в language. Событие copyResult возвращает true при успешном копировании и false при отказе браузера.',
+  },
+  list: {
+    description: 'Список с группами и действиями.',
+    usage: 'Каждой строке нужны уникальный id и label. Во Vue настройте слоты item и actions с параметрами item и index. В Angular передайте itemTemplate и actionsTemplate с let-row и let-i="index".',
+  },
+  descriptions: {
+    description: 'Пары подписей и значений.',
+    usage: 'Задайте columns от 1 до 4. У каждой пары есть id, label и value. Для строки на всю ширину укажите span: «full».',
+  },
+  timeline: {
+    description: 'События в хронологическом порядке.',
+    usage: 'Передайте события с id и title. В timestamp укажите dateTime и label, в marker — символ. reverse меняет порядок без изменения исходного массива.',
+  },
+  statistic: {
+    description: 'Числовой показатель и его изменение.',
+    usage: 'Укажите label, value и единицу измерения unit. Для сравнения передайте change с полями value и label. Формат задают locale и formatOptions.',
+  },
   layout: {
     description: 'Каркас страницы с боковой панелью.',
     usage: 'Включите sidebar. Во Vue используйте слоты header, sidebar и footer, в Angular — атрибуты dnHeader, dnSidebar и dnFooter. Основное содержимое передайте внутрь Layout. Порог breakpoint задаётся по ширине контейнера.',
