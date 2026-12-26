@@ -47,6 +47,7 @@ import {
   DnTransferAdapter,
   DnSplitterAdapter,
   DnToolbarAdapter,
+  DnSliderAdapter,
   DnTabsAdapter,
   DnAccordionAdapter,
   DnTreeAdapter,
@@ -749,3 +750,17 @@ for (const [name, component] of Object.entries({
     update(scenarios[name]);
     await verifyNavigationStates(name, fixture.nativeElement, update, events);
   });
+
+import { settings as sliderSettings, verifySlider } from '../../tests/sliderStates.mjs';
+test('constrains controlled slider values, keyboard and marks', async (t) => {
+  const fixture = mount(t, DnSliderAdapter),
+    events = [];
+  for (const name of ['valueChange', 'valuesChange'])
+    fixture.componentInstance[name].subscribe((v) => events.push(v));
+  const update = (opts) => {
+    for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+    fixture.detectChanges();
+  };
+  update(sliderSettings);
+  await verifySlider(fixture.nativeElement, update, events);
+});

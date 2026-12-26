@@ -11,7 +11,7 @@ import {
   computed,
   booleanAttribute,
 } from '@angular/core';
-import { rangeFill, floatPanel, enterDialog } from '@dreadnought/dom';
+import { mountSlider, floatPanel, enterDialog } from '@dreadnought/dom';
 import {
   getCommandPaletteState,
   type CommandPaletteFilter,
@@ -308,36 +308,60 @@ export class DnFloatingPanelAdapter extends DnFloatingPanelBinding {
     });
   }
 }
+import { bindField } from './fieldHost';
 @Directive()
 export abstract class DnSliderBinding {
   readonly label = input.required<string>();
-  readonly value = input<number>(0);
-  readonly min = input<number>(0);
-  readonly max = input<number>(100);
-  readonly step = input<number>(1);
+  readonly value = input<number>();
+  readonly defaultValue = input<number>();
+  readonly values = input<readonly [number, number]>();
+  readonly defaultValues = input<readonly [number, number]>();
+  readonly name = input<string>();
+  readonly form = input<string>();
+  readonly range = input(false, { transform: booleanAttribute });
+  readonly marks = input<Readonly<Record<number, string>>>();
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  readonly min = input(0);
+  readonly max = input(100);
+  readonly step = input<number | null>(1);
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly valueChange = output<number>();
-  protected fill = computed(() => rangeFill(this.value(), this.min(), this.max()));
+  readonly valuesChange = output<[number, number]>();
 }
 @Component({
-  styles: [':host { display: contents; }'],
+  styles: [':host{display:contents}'],
   selector: 'dn-slider-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<input
-    #slider
-    [style.--fill]="fill()"
-    type="range"
-    [class]="classes()['root']"
-    [attr.aria-label]="label()"
-    [title]="value()"
-    [min]="min()"
-    [max]="max()"
-    [step]="step()"
-    [value]="value()"
-    [disabled]="disabled()"
-    (input)="valueChange.emit(slider.valueAsNumber)"
-  />`,
+  template: '<div #host></div>',
 })
 export class DnSliderAdapter extends DnSliderBinding {
   readonly classes = input<Classes>({});
+  private host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) =>
+        mountSlider(root, (v) =>
+          Array.isArray(v) ? this.valuesChange.emit(v) : this.valueChange.emit(v),
+        ),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        value: this.value(),
+        defaultValue: this.defaultValue(),
+        name: this.name(),
+        form: this.form(),
+        range: this.range(),
+        values: this.values(),
+        defaultValues: this.defaultValues(),
+        marks: this.marks(),
+        orientation: this.orientation(),
+        min: this.min(),
+        max: this.max(),
+        step: this.step(),
+        disabled: this.disabled(),
+      }),
+    );
+  }
 }

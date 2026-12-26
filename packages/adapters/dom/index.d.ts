@@ -86,3 +86,5 @@ export * from './records.js';
 export * from './charts.js';
 
 export * from './select.js';
+
+export * from './slider.js';

@@ -39,6 +39,7 @@ import {
   TransferAdapter,
   SplitterAdapter,
   ToolbarAdapter,
+  SliderAdapter,
   TabsAdapter,
   AccordionAdapter,
   TreeAdapter,
@@ -759,3 +760,25 @@ for (const [name, component] of Object.entries({
       events,
     );
   });
+
+import { settings as sliderSettings, verifySlider } from '../../tests/sliderStates.mjs';
+it('constrains controlled slider values, keyboard and marks', async () => {
+  const settings = ref({ ...sliderSettings }),
+    events: (number | [number, number])[] = [];
+  const root = mount(() =>
+    h(SliderAdapter, {
+      ...settings.value,
+      onValuesChange: (v) => events.push(v),
+      onValueChange: (v) => events.push(v),
+    }),
+  );
+  await nextTick();
+  await verifySlider(
+    root,
+    async (next: object) => {
+      Object.assign(settings.value, next);
+      await nextTick();
+    },
+    events,
+  );
+});

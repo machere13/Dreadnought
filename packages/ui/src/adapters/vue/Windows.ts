@@ -113,7 +113,8 @@ export const DnSlider = defineComponent({
         SliderAdapter,
         {
           ...props,
-          classes: { root: sliderPresentation.native },
+          classes: { root: sliderPresentation.root },
+          onValuesChange: (v: [number, number]) => emit('valuesChange', v),
           onValueChange: (v: number) => emit('valueChange', v),
         },
         slots,

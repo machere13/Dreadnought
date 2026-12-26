@@ -127,6 +127,15 @@ import { DnSliderBinding, DnSliderAdapter } from '@dreadnought/angular/unstyled'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnSliderAdapter],
   template: `<dn-slider-adapter
+    (valuesChange)="valuesChange.emit($event)"
+    [defaultValue]="defaultValue()"
+    [name]="name()"
+    [form]="form()"
+    [range]="range()"
+    [values]="values()"
+    [defaultValues]="defaultValues()"
+    [marks]="marks()"
+    [orientation]="orientation()"
     [classes]="styles"
     [label]="label()"
     [value]="value()"
@@ -138,5 +147,5 @@ import { DnSliderBinding, DnSliderAdapter } from '@dreadnought/angular/unstyled'
   ></dn-slider-adapter>`,
 })
 export class DnSlider extends DnSliderBinding {
-  protected readonly styles = { root: sliderPresentation.native };
+  protected readonly styles = { root: sliderPresentation.root };
 }

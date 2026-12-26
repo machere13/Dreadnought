@@ -8,7 +8,7 @@ import {
   type VNode,
   type SlotsType,
 } from 'vue';
-import { rangeFill, floatPanel, enterDialog } from '@dreadnought/dom';
+import { mountSlider, floatPanel, enterDialog } from '@dreadnought/dom';
 import {
   getCommandPaletteState,
   type CommandPaletteFilter,
@@ -272,32 +272,37 @@ export const FloatingPanelAdapter = defineComponent({
     );
   },
 });
+import { useField } from './fieldHost.ts';
 export const sliderProps = {
   label: { type: String, required: true },
-  value: { type: Number, default: 0 },
+  value: Number,
+  defaultValue: Number,
+  name: String,
+  form: String,
+  range: Boolean,
+  values: Array as unknown as PropType<readonly [number, number]>,
+  defaultValues: Array as unknown as PropType<readonly [number, number]>,
+  marks: Object as PropType<Readonly<Record<number, string>>>,
+  orientation: { type: String as PropType<'vertical' | 'horizontal'>, default: 'horizontal' },
   min: { type: Number, default: 0 },
   max: { type: Number, default: 100 },
-  step: { type: Number, default: 1 },
-  disabled: { type: Boolean, default: false },
+  step: { type: Number as PropType<number | null>, default: 1 },
+  disabled: Boolean,
 } as const;
-export const sliderEmits = { valueChange: (_value: number) => true };
+export const sliderEmits = {
+  valueChange: (_value: number) => true,
+  valuesChange: (_value: [number, number]) => true,
+};
 export const SliderAdapter = defineComponent({
   props: { ...sliderProps, classes: Object as PropType<Classes> },
   emits: sliderEmits,
   setup(props, { emit }) {
-    return () =>
-      h('input', {
-        type: 'range',
-        style: { '--fill': rangeFill(props.value, props.min, props.max) },
-        'aria-label': props.label,
-        title: String(props.value),
-        min: props.min,
-        max: props.max,
-        step: props.step,
-        value: props.value,
-        disabled: props.disabled,
-        class: props.classes?.root,
-        onInput: (e: Event) => emit('valueChange', (e.target as HTMLInputElement).valueAsNumber),
-      });
+    return useField(
+      (root) =>
+        mountSlider(root, (v) =>
+          Array.isArray(v) ? emit('valuesChange', v) : emit('valueChange', v),
+        ),
+      () => ({ ...props }),
+    );
   },
 });
