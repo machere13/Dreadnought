@@ -22,7 +22,7 @@ it.each(['vue', 'angular'])(
     const call = (name: string, args: Record<string, unknown>) =>
       client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
     try {
-      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 61 } });
+      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 66 } });
       const components = [
         'Button',
         'Switch',
@@ -51,6 +51,7 @@ it.each(['vue', 'angular'])(
       }
       for (const layer of [2, 3]) {
         for (const names of [
+          ['RadarChart', 'Heatmap', 'BoxPlot', 'CandlestickChart', 'WaterfallChart'],
           ['BarChart', 'Histogram', 'LineChart', 'ScatterChart', 'PieChart'],
           ['Form.Field', 'Table.Head', 'Table.Body', 'Table.Row', 'Table.HeaderCell', 'Table.Cell'],
           ['Form', 'FormView', 'FilterBar', 'Table', 'DataGrid', 'CrudView'],
@@ -126,7 +127,7 @@ it.each(['vue', 'angular'])(
         (await call('get', { component: 'Switch', section: 'examples', binding: 'react-ui' }))
           .isError,
       ).toBe(true);
-      expect((await call('context', { components: ['RadarChart'] })).isError).toBe(true);
+      expect((await call('context', { components: ['Gauge'] })).isError).toBe(true);
       const prompt = await call('context', { components, maxBytes: 32768, format: 'prompt' });
       expect(prompt.content).toEqual([
         { type: 'text', text: expect.stringContaining('@dreadnought/ui/' + framework) },

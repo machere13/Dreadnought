@@ -166,6 +166,21 @@ const projectFields =
 const projects = `label="Проекты" @columns="${projectFields}" @rows="[{id:1,name:'Каталог',stage:'План'}]"`;
 const stages = `@filters="[{key:'stage',label:'Статус',options:['План','Готово']}]"`;
 const controls = {
+  RadarChart: recordsExample(
+    `<TAG label="Сервисы" @metrics="[{id:'a',label:'Скорость',domain:[0,100]},{id:'b',label:'Объём',domain:[0,100]},{id:'c',label:'Резерв',domain:[0,100]}]" @series="[{id:'api',label:'API',values:{a:60,b:80,c:45}}]" />`,
+  ),
+  Heatmap: recordsExample(
+    `<TAG label="Запросы" @columns="[{id:'mon',label:'Пн'},{id:'tue',label:'Вт'}]" @rows="[{id:'api',label:'API'}]" @data="[{column:'mon',row:'api',value:0},{column:'tue',row:'api',value:8}]" />`,
+  ),
+  BoxPlot: recordsExample(
+    `<TAG label="Отклик" @data="[{id:'api',label:'API',values:[1,2,3,4,5,6,7,30]}]" />`,
+  ),
+  CandlestickChart: recordsExample(
+    `<TAG label="Цена" @data="[{id:'a',label:'Пн',open:100,high:120,low:90,close:110}]" />`,
+  ),
+  WaterfallChart: recordsExample(
+    `<TAG label="Бюджет" @data="[{id:'a',label:'Старт',kind:'start',value:100},{id:'b',label:'Связь',kind:'change',value:-25},{id:'c',label:'Итог',kind:'total'}]" />`,
+  ),
   BarChart: recordsExample(
     `<TAG label="Баланс" @categories="[{id:'a',label:'Май'},{id:'b',label:'Июнь'}]" @series="[{id:'net',label:'Итого',values:{a:20,b:-10}}]" @domain="[-20,40]" />`,
   ),
@@ -441,6 +456,20 @@ const pathDescription = 'Массив ключей от первого уров�
 const treeDescription = 'Массив ключей узлов. В одиночном режиме содержит не более одного ключа';
 const transferDescription = 'Идентификаторы элементов в правой колонке';
 const componentDescriptions = {
+  RadarChart: {
+    metrics: 'Оси с id, label, domain и необязательным reverse',
+    series: 'Серии с id, label и значениями values по ключам осей',
+  },
+  Heatmap: {
+    columns: 'Столбцы с id и label',
+    rows: 'Строки с id и label',
+    data: 'Ячейки с column, row и числом или null в value',
+  },
+  BoxPlot: { data: 'Группы с id, label и числовой выборкой values' },
+  CandlestickChart: { data: 'Периоды с id, label, open, high, low и close в порядке отображения' },
+  WaterfallChart: {
+    data: 'Шаги с id, label и kind. Для start и change укажите value, для total опустите его',
+  },
   Histogram: { data: 'Числовая выборка' },
   PieChart: { data: 'Секторы с id, label и неотрицательным value' },
   DatePicker: {

@@ -341,6 +341,7 @@ describe('generated catalog over MCP', () => {
       expect(overview.bindings.map((binding: any) => binding.id)).toEqual([
         'react-adapter', 'react-adapter-plot', 'react-adapter-legend', 'react-adapter-table', 'react-adapter-context',
         'react-ui', 'react-ui-plot', 'react-ui-legend', 'react-ui-table', 'react-ui-context',
+        'vue-adapter', 'vue-ui', 'angular-adapter', 'angular-ui',
       ]);
       const api = await client.callTool({ name: 'dreadnought_get', arguments: { component: 'RadarChart', binding: 'react-adapter', section: 'api' } });
       expect(api.isError).toBeUndefined();
@@ -463,7 +464,7 @@ describe('generated catalog over MCP', () => {
         component: 'Button', binding: 'react-ui', section: 'examples'}})).result.examples.length).toBeGreaterThan(0);
       expect(replyPayload(await client.callTool({name: 'dreadnought_get', arguments: {
         component: 'Button', section: 'tokens'}})).result.tokens.length).toBeGreaterThan(0);
-      expect(replyPayload(await client.callTool({name: 'dreadnought_list', arguments: {framework: 'angular'}})).result.total).toBe(61);
+      expect(replyPayload(await client.callTool({name: 'dreadnought_list', arguments: {framework: 'angular'}})).result.total).toBe(66);
     });
   });
 });
