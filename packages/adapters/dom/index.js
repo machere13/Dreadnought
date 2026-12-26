@@ -1,4 +1,4 @@
-import { getTooltipPosition } from '@dreadnought/core';
+import { getVisibleMenuRows, getTooltipPosition } from '@dreadnought/core';
 
 const stacks = new WeakMap();
 function register(node, close, anchor) {
@@ -139,14 +139,62 @@ export function enterDialog(node, close, options = {}) {
   };
 }
 
+export function menuState(items, keys, value, mode) {
+  const rows = getVisibleMenuRows(items, {
+    getKey: (i) => i.value,
+    getChildren: (i) => i.children,
+    getKind: (i) => i.type ?? (i.children ? 'submenu' : 'item'),
+    getDisabled: (i) => !!i.disabled,
+    expandedKeys: keys,
+  });
+  const enabled = (r) => !r.disabled && (r.kind === 'item' || r.kind === 'submenu');
+  const first = rows.find((r) => enabled(r) && r.key === value) ?? rows.find(enabled);
+  return rows.map((r) => {
+    const branch = r.kind === 'submenu',
+      radio = mode === 'actions' && !branch && !!value,
+      nav = mode === 'navigation';
+    return {
+      ...r.record,
+      disabled: r.disabled,
+      depth: r.depth,
+      parent: r.parentKey,
+      expanded: branch ? r.expanded : undefined,
+      role: nav ? undefined : radio ? 'menuitemradio' : 'menuitem',
+      tabIndex: enabled(r) && (nav || first === r) ? 0 : -1,
+      checked: radio ? r.key === value : undefined,
+      current: !branch && !radio && r.key === value ? 'page' : undefined,
+      nextKeys: branch
+        ? r.expanded
+          ? keys.filter((k) => k !== r.key)
+          : [...keys, r.key]
+        : undefined,
+    };
+  });
+}
 export function menuKeys(e) {
   const root = e.currentTarget;
-  const items = [...root.querySelectorAll('[role=menuitem]:not(:disabled)')];
+  const items = [
+    ...root.querySelectorAll(
+      ':is([role=menuitem],[role=menuitemradio],[data-menu-key]):not(:disabled,[aria-disabled=true])',
+    ),
+  ];
   if (!items.length) return;
   const i = items.indexOf(e.target);
   const k = e.key;
   let next;
-  if (k === 'Home') next = items[0];
+  if (i < 0) return;
+  const active = items[i];
+  const expanded = active.getAttribute('aria-expanded');
+  if ((k === 'ArrowRight' && expanded === 'false') || (k === 'ArrowLeft' && expanded === 'true')) {
+    e.preventDefault();
+    active.click();
+    return;
+  }
+  if (k === 'ArrowRight' && expanded === 'true')
+    next = items.slice(i + 1).find((n) => n.dataset.menuParent === active.dataset.menuKey);
+  else if (k === 'ArrowLeft' && active.dataset.menuParent)
+    next = items.find((n) => n.dataset.menuKey === active.dataset.menuParent);
+  else if (k === 'Home') next = items[0];
   else if (k === 'End') next = items.at(-1);
   else if (k === 'ArrowDown' || k === 'ArrowUp')
     next = items[(i + (k === 'ArrowDown' ? 1 : -1) + items.length) % items.length];

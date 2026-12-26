@@ -72,7 +72,12 @@ export const DnMenu = defineComponent({
     return () =>
       h(
         MenuAdapter,
-        { ...props, classes: menuClasses, onSelectItem: (v: string) => emit('selectItem', v) },
+        {
+          ...props,
+          classes: menuClasses,
+          onOpenKeysChange: (keys: string[]) => emit('openKeysChange', keys),
+          onSelectItem: (v: string) => emit('selectItem', v),
+        },
         slots,
       );
   },

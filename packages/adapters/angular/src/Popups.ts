@@ -14,7 +14,13 @@ import {
   computed,
   booleanAttribute,
 } from '@angular/core';
-import { createPopupController, menuKeys, type MenuEntry } from '@dreadnought/dom';
+import {
+  createPopupController,
+  menuKeys,
+  menuState,
+  type NestedMenuEntry,
+  type MenuEntry,
+} from '@dreadnought/dom';
 import type { TooltipPlacement } from '@dreadnought/core';
 type Classes = Readonly<Record<string, string>>;
 let sequence = 0;
@@ -212,52 +218,98 @@ export class DnPopconfirmAdapter extends DnPopconfirmBinding {
 @Directive()
 export abstract class DnMenuBinding {
   readonly label = input.required<string>();
-  readonly items = input.required<readonly MenuEntry[]>();
+  readonly items = input.required<readonly NestedMenuEntry[]>();
   readonly value = input<string>('');
+  readonly mode = input<'actions' | 'navigation'>();
+  readonly openKeys = input<readonly string[]>();
+  readonly defaultOpenKeys = input<readonly string[]>();
+  readonly openKeysChange = output<string[]>();
   readonly selectItem = output<string>();
-  protected keys = menuKeys;
-  protected first = computed(
-    () =>
-      this.items().find((i) => !i.disabled && i.value === this.value()) ??
-      this.items().find((i) => !i.disabled),
-  );
-  protected choose(v: string) {
-    this.selectItem.emit(v);
-  }
 }
 @Component({
-  styles: [':host { display: contents; }'],
+  styles: [':host {display:contents}'],
   selector: 'dn-menu-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
-    role="menu"
+    [attr.role]="mode() === 'navigation' ? 'navigation' : 'menu'"
     [attr.aria-label]="label()"
     [class]="classes()['menu']"
     (keydown)="keys($event)"
   >
-    @for (item of items(); track item.value) {
-      <div role="none" data-slot="menu-entry">
-        @if (item.group && item.group !== items()[$index - 1]?.group) {
-          <div [class]="classes()['groupLabel']">{{ item.group }}</div>
-        }
-        <button
-          type="button"
-          role="menuitem"
-          [class]="classes()['item']"
-          [tabIndex]="first() === item ? 0 : -1"
-          [disabled]="!!item.disabled"
-          [attr.aria-disabled]="!!item.disabled"
-          [attr.aria-current]="item.value === value() ? 'page' : null"
-          (click)="choose(item.value)"
-        >
-          {{ item.label }}
-        </button>
-      </div>
+    @for (item of rows(); track item.value) {
+      @if (item.type === 'divider') {
+        <div role="separator" data-slot="menu-divider"></div>
+      } @else if (item.type === 'group') {
+        <div [class]="classes()['groupLabel']">{{ item.ariaLabel ?? item.label }}</div>
+      } @else {
+        <div role="none" data-slot="menu-entry" [style.paddingInlineStart.px]="item.depth * 16">
+          @if (item.group && item.group !== rows()[$index - 1]?.group) {
+            <div [class]="classes()['groupLabel']">{{ item.group }}</div>
+          }
+          @if (item.href !== undefined && !item.nextKeys) {
+            <a
+              [attr.href]="item.disabled ? null : item.href"
+              [attr.target]="item.target"
+              [attr.rel]="item.rel"
+              [class]="classes()['item']"
+              [attr.role]="item.role"
+              [tabIndex]="item.tabIndex"
+              [attr.aria-label]="item.ariaLabel"
+              [attr.aria-current]="item.current"
+              [attr.aria-checked]="item.checked"
+              [attr.aria-disabled]="item.disabled"
+              [attr.data-menu-key]="item.value"
+              [attr.data-menu-parent]="item.parent"
+              (click)="choose(item)"
+              >{{ item.label }}</a
+            >
+          } @else {
+            <button
+              type="button"
+              [disabled]="!!item.disabled"
+              [attr.aria-expanded]="item.expanded"
+              [class]="classes()['item']"
+              [attr.role]="item.role"
+              [tabIndex]="item.tabIndex"
+              [attr.aria-label]="item.ariaLabel"
+              [attr.aria-current]="item.current"
+              [attr.aria-checked]="item.checked"
+              [attr.aria-disabled]="item.disabled"
+              [attr.data-menu-key]="item.value"
+              [attr.data-menu-parent]="item.parent"
+              (click)="choose(item)"
+            >
+              {{ item.label }}
+              @if (item.nextKeys) {
+                <span aria-hidden="true" data-slot="menu-indicator">{{
+                  item.expanded ? '▾' : '▸'
+                }}</span>
+              }
+            </button>
+          }
+        </div>
+      }
     }
   </div>`,
 })
 export class DnMenuAdapter extends DnMenuBinding {
   readonly classes = input<Classes>({});
+  protected keys = menuKeys;
+  private internal = signal<readonly string[] | undefined>(undefined);
+  protected rows = computed(() =>
+    menuState(
+      this.items(),
+      this.openKeys() ?? this.internal() ?? this.defaultOpenKeys() ?? [],
+      this.value(),
+      this.mode(),
+    ),
+  );
+  protected choose(item: ReturnType<typeof menuState>[number]) {
+    if (item.disabled) return;
+    if (!item.nextKeys) return this.selectItem.emit(item.value);
+    if (this.openKeys() === undefined) this.internal.set(item.nextKeys);
+    this.openKeysChange.emit(item.nextKeys);
+  }
 }
 @Directive()
 export abstract class DnDropdownBinding extends ControlledPopup {

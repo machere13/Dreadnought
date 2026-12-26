@@ -942,3 +942,18 @@ test('blocks repeat confirmation during a pending action', async (t) => {
     return [fixture.nativeElement, () => fixture.detectChanges()];
   });
 });
+
+import { nested, checkNested } from '../../tests/nestedMenu.mjs';
+for (const controlled of [true, false])
+  test('tracks nested Menu, controlled=' + controlled, async (t) => {
+    const fixture = mount(t, DnMenuAdapter),
+      events = [];
+    for (const name of ['openKeysChange', 'selectItem'])
+      fixture.componentInstance[name].subscribe((v) => events.push(v));
+    const update = (opts) => {
+      for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+      fixture.detectChanges();
+    };
+    update({ ...nested, ...(controlled ? { openKeys: [] } : {}) });
+    await checkNested(fixture.nativeElement, events, update, controlled);
+  });

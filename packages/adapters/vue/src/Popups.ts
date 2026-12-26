@@ -9,7 +9,13 @@ import {
   type VNode,
   type SlotsType,
 } from 'vue';
-import { createPopupController, menuKeys, type MenuEntry as Entry } from '@dreadnought/dom';
+import {
+  createPopupController,
+  menuKeys,
+  menuState,
+  type NestedMenuEntry,
+  type MenuEntry as Entry,
+} from '@dreadnought/dom';
 import type { TooltipPlacement } from '@dreadnought/core';
 
 type Classes = Readonly<Record<string, string>>;
@@ -232,19 +238,100 @@ export const PopconfirmAdapter = defineComponent({
   },
 });
 export const menuProps = {
+  mode: String as PropType<'actions' | 'navigation'>,
+  openKeys: Array as PropType<readonly string[]>,
+  defaultOpenKeys: Array as PropType<readonly string[]>,
   label: { type: String, required: true },
-  items: { type: Array as PropType<readonly MenuEntry[]>, required: true },
+  items: { type: Array as PropType<readonly NestedMenuEntry[]>, required: true },
   value: { type: String, default: '' },
 } as const;
-export const menuEmits = { selectItem: (_value: string) => true };
+export const menuEmits = {
+  openKeysChange: (_keys: string[]) => true,
+  selectItem: (_value: string) => true,
+};
 export const MenuAdapter = defineComponent({
   props: { ...menuProps, classes: Object as PropType<Classes> },
   emits: menuEmits,
   setup(props, { emit }) {
-    return () =>
-      menu(props.items, props.label, props.value, props.classes ?? {}, (v) =>
-        emit('selectItem', v),
+    const internal = ref(props.defaultOpenKeys ?? []);
+    return () => {
+      const rows = menuState(
+        props.items,
+        props.openKeys ?? internal.value,
+        props.value,
+        props.mode,
       );
+      const c = props.classes ?? {};
+      return h(
+        'div',
+        {
+          role: props.mode === 'navigation' ? 'navigation' : 'menu',
+          'aria-label': props.label,
+          class: c.menu,
+          onKeydown: menuKeys,
+        },
+        rows.map((item, index) => {
+          const key = item.value;
+          if (item.type === 'divider')
+            return h('div', { key, role: 'separator', 'data-slot': 'menu-divider' });
+          if (item.type === 'group')
+            return h('div', { key, class: c.groupLabel }, item.ariaLabel ?? item.label);
+          const link = item.href !== undefined && !item.nextKeys;
+          return h(
+            'div',
+            {
+              key,
+              role: 'none',
+              'data-slot': 'menu-entry',
+              style: { paddingInlineStart: item.depth * 16 + 'px' },
+            },
+            [
+              item.group && item.group !== rows[index - 1]?.group
+                ? h('div', { class: c.groupLabel }, item.group)
+                : null,
+              h(
+                link ? 'a' : 'button',
+                {
+                  ...(link
+                    ? {
+                        href: item.disabled ? undefined : item.href,
+                        target: item.target,
+                        rel: item.rel,
+                      }
+                    : { type: 'button', disabled: item.disabled }),
+                  class: c.item,
+                  role: item.role,
+                  tabindex: item.tabIndex,
+                  'aria-label': item.ariaLabel,
+                  'aria-current': item.current,
+                  'aria-checked': item.checked,
+                  'aria-expanded': item.expanded,
+                  'aria-disabled': item.disabled,
+                  'data-menu-key': key,
+                  'data-menu-parent': item.parent,
+                  onClick: () => {
+                    if (item.disabled) return;
+                    if (!item.nextKeys) return emit('selectItem', key);
+                    if (props.openKeys === undefined) internal.value = item.nextKeys;
+                    emit('openKeysChange', item.nextKeys);
+                  },
+                },
+                [
+                  item.label,
+                  item.nextKeys
+                    ? h(
+                        'span',
+                        { 'aria-hidden': 'true', 'data-slot': 'menu-indicator' },
+                        item.expanded ? '▾' : '▸',
+                      )
+                    : null,
+                ],
+              ),
+            ],
+          );
+        }),
+      );
+    };
   },
 });
 export const dropdownProps = {

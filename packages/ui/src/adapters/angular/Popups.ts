@@ -86,6 +86,10 @@ import { DnMenuBinding, DnMenuAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnMenuAdapter],
   template: `<dn-menu-adapter
+    [mode]="mode()"
+    [openKeys]="openKeys()"
+    [defaultOpenKeys]="defaultOpenKeys()"
+    (openKeysChange)="openKeysChange.emit($event)"
     [classes]="styles"
     [label]="label()"
     [items]="items()"

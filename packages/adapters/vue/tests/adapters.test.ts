@@ -1045,3 +1045,30 @@ it('forwards native form, focus and link options', () => {
   expect(form.querySelector('a')).toMatchObject({ target: '_blank', tabIndex: -1 });
   expect(form.querySelector('button')).toMatchObject({ name: 'action', value: 'save' });
 });
+
+import { nested, checkNested } from '../../tests/nestedMenu.mjs';
+for (const controlled of [true, false])
+  it('tracks nested Menu, controlled=' + controlled, async () => {
+    const settings = ref({ ...nested, ...(controlled ? { openKeys: [] } : {}) }),
+      events: unknown[] = [];
+    const root = mount(() =>
+      h(MenuAdapter, {
+        ...settings.value,
+        onOpenKeysChange: (keys: string[]) => {
+          events.push(keys);
+        },
+        onSelectItem: (key: string) => {
+          events.push(key);
+        },
+      }),
+    );
+    await checkNested(
+      root,
+      events,
+      async (next: object) => {
+        Object.assign(settings.value, next);
+        await nextTick();
+      },
+      controlled,
+    );
+  });

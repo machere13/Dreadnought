@@ -1,4 +1,12 @@
 import type { TooltipPlacement } from '@dreadnought/core';
+export type NestedMenuEntry = MenuEntry & {
+  children?: readonly NestedMenuEntry[];
+  type?: 'group' | 'divider';
+  href?: string;
+  target?: string;
+  rel?: string;
+  ariaLabel?: string;
+};
 export type MenuEntry = { value: string; label: string; disabled?: boolean; group?: string };
 export function anchorPopup(
   anchor: HTMLElement,
@@ -115,3 +123,21 @@ export function createPopupController(
   close: () => void;
   destroy: () => void;
 };
+
+export function menuState(
+  items: readonly NestedMenuEntry[],
+  keys: readonly string[],
+  value: string,
+  mode?: 'actions' | 'navigation',
+): Array<
+  NestedMenuEntry & {
+    depth: number;
+    expanded: boolean | undefined;
+    parent: string | null;
+    tabIndex: number;
+    role: string | undefined;
+    current: string | undefined;
+    checked: boolean | undefined;
+    nextKeys: string[] | undefined;
+  }
+>;
