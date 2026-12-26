@@ -1,0 +1,135 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const catalog = JSON.parse(readFileSync(new URL('../dist/catalog.json', import.meta.url), 'utf8'));
+const native = {
+  Button: ['onClick', 'type', 'name', 'value', 'href', 'target', 'tabIndex'],
+  Switch: [
+    'checked',
+    'defaultChecked',
+    'disabled',
+    'required',
+    'name',
+    'value',
+    'onChange',
+    'onBlur',
+  ],
+  Icon: ['aria-label'],
+};
+const names = {
+  Button: { onClick: ['click', 'dnActivate'], tabIndex: ['tabindex', 'tabindex'] },
+  Switch: {
+    checked: ['modelValue', 'checked'],
+    onChange: ['update:modelValue', 'checkedChange'],
+    onBlur: ['blur', 'controlBlur'],
+  },
+  Icon: { 'aria-label': ['label', 'label'] },
+};
+function describe(binding, component) {
+  if (!binding) return null;
+  const fields = {};
+  for (const [i, contract] of binding.contracts.entries()) {
+    for (const [j, variant] of (contract.variants ?? []).entries()) {
+      for (const p of variant.properties) {
+        if (p.origin === 'dependency' && !native[component]?.includes(p.name)) continue;
+        (fields[p.name] ??= []).push({
+          contract: i,
+          variant: j,
+          type: p.type,
+          required: !p.optional,
+          kind: p.kind,
+          origin: p.origin,
+        });
+      }
+    }
+  }
+  return {
+    id: binding.id,
+    fields,
+    defaults: binding.defaults,
+    slots: binding.slots ?? [],
+    constraints: binding.constraints,
+  };
+}
+function differs(a, b, key) {
+  const values = (fields) => [...new Set(fields.map((p) => p[key]))].sort();
+  return JSON.stringify(values(a)) !== JSON.stringify(values(b));
+}
+const frameworks = ['vue', 'angular'];
+const entries = catalog.entries
+  .filter((e) => e.id.startsWith('component:'))
+  .map((e) => {
+    const byId = new Map(e.bindings.map((b) => [b.id, b]));
+    const bindings = e.bindings
+      .filter((b) => b.framework === 'react')
+      .map((b) => {
+        const source = describe(b, e.name);
+        const targets = frameworks.map((fw, index) => {
+          const target = describe(byId.get(b.id.replace(/^react-/, fw + '-')), e.name);
+          const mapping = Object.keys(source.fields).map((key) => {
+            const name = names[e.name]?.[key]?.[index] ?? key;
+            const path = b.id + '.' + key;
+            if (!target) return { path, status: 'missing-binding' };
+            if (target.slots.includes(name))
+              return { path, target: target.id + '.slots.' + name, status: 'slot' };
+            if (!Object.hasOwn(target.fields, name)) return { path, status: 'unmatched' };
+            const a = source.fields[key],
+              z = target.fields[name];
+            const flags = [];
+            if (a.length !== z.length) flags.push('variants');
+            if (differs(a, z, 'required')) flags.push('required');
+            if (differs(a, z, 'type')) flags.push('type');
+            if (JSON.stringify(source.defaults?.[key]) !== JSON.stringify(target.defaults?.[name]))
+              flags.push('default');
+            return {
+              path,
+              target: target.id + '.' + name,
+              status: name === key ? 'same-name' : 'alias',
+              flags,
+            };
+          });
+          return { fw, target, mapping };
+        });
+        return { source, targets };
+      });
+    return { name: e.name, bindings };
+  });
+const lines = [
+  '# Сопоставление API по каталогу',
+  '',
+  'После генерации каталога запустите `node tools/catalog/src/compareFrameworks.mjs`. Файл `tools/catalog/dist/framework-comparison.json` содержит пути свойств, варианты типов, обязательность, значения по умолчанию, ограничения привязок и слоты.',
+  '',
+  'В таблице перечислены имена из основного React UI, для которых в соответствующем UI не найдено одноимённого свойства, слота или известного аналога. Последняя колонка считает привязки React без прямой пары по идентификатору, включая хуки и составные части. Числа приведены в порядке Vue / Angular.',
+  '',
+  'Это список для ручной проверки. Нативные атрибуты HTML, проекция содержимого и события могут передаваться напрямую. Из унаследованных свойств отдельно проверяются основные атрибуты Button, Switch и Icon. Совпадение имени не подтверждает поведение.',
+  '',
+  '| Компонент | Vue | Angular | Привязки без пары |',
+  '| --- | --- | --- | --- |',
+];
+for (const { name, bindings } of entries) {
+  const main = bindings.find((b) => b.source.id === 'react-ui');
+  if (!main) throw Error('Missing react-ui for ' + name);
+  const missing = main.targets.map(
+    (t) =>
+      t.mapping
+        .filter((m) => m.status.startsWith('missing') || m.status === 'unmatched')
+        .map((m) => m.path.slice(9))
+        .join(', ') || '—',
+  );
+  lines.push(
+    '| ' +
+      [
+        name,
+        ...missing,
+        frameworks.map((_, i) => bindings.filter((b) => !b.targets[i].target).length).join(' / '),
+      ].join(' | ') +
+      ' |',
+  );
+}
+writeFileSync(
+  new URL('../dist/framework-comparison.json', import.meta.url),
+  JSON.stringify(entries, null, 2) + '\n',
+);
+writeFileSync(
+  new URL('../../../docs/adapters/api-inventory.md', import.meta.url),
+  lines.join('\n') + '\n',
+);
+console.log('Compared', entries.length, 'components');
