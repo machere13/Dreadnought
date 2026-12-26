@@ -1,4 +1,52 @@
 export const metrics = {
+  requests: [
+    { id: 'all', label: 'Получено', value: 12500 },
+    { id: 'valid', label: 'Проверено', value: 9300 },
+    { id: 'done', label: 'Исполнено', value: 7800 },
+    { id: 'retry', label: 'Повторно', value: 0 },
+  ],
+  limits: [
+    { id: 'free', label: 'Норма', to: 65 },
+    { id: 'busy', label: 'Нагрузка', to: 85 },
+    { id: 'max', label: 'Предел', to: 100 },
+  ],
+  nodesFlow: ['Сайт', 'Клиент', 'API', 'Файлы', 'Поиск'].map((label) => ({ id: label, label })),
+  flows: [
+    { id: 'web', source: 'Сайт', target: 'API', value: 540 },
+    { id: 'app', source: 'Клиент', target: 'API', value: 360 },
+    { id: 'storage', source: 'API', target: 'Файлы', value: 610 },
+    { id: 'search', source: 'API', target: 'Поиск', value: 290 },
+  ],
+  storage: {
+    id: 'all',
+    label: 'Хранилище',
+    children: [
+      {
+        id: 'media',
+        label: 'Медиа',
+        children: [
+          {
+            id: 'videos',
+            label: 'Видео',
+            children: [
+              { id: 'HD', label: 'HD', value: 210 },
+              { id: 'SD', label: 'SD', value: 120 },
+            ],
+          },
+          { id: 'images', label: 'Фото', value: 170 },
+        ],
+      },
+      {
+        id: 'archive',
+        label: 'Архив',
+        children: [
+          { id: 'backups', label: 'Копии', value: 180 },
+          { id: 'logs', label: 'Журналы', value: 60 },
+        ],
+      },
+      { id: 'docs', label: 'Документы', value: 160 },
+    ],
+  },
   axes: ['CPU', 'Память', 'Сеть', 'Диск', 'Кэш'].map((label) => ({
     id: label,
     label,

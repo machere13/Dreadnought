@@ -133,8 +133,12 @@ export function gauge(parent, opts, width) {
   );
   if (segments.length) {
     const legend = node(parent, 'div', opts.classes.legend);
+    legend.style.justifyContent = 'center';
+    legend.style.marginBlockStart = '12px';
     for (const segment of segments) {
       const item = node(legend, 'span');
+      item.style.display = 'inline-flex';
+      item.style.alignItems = 'center';
       const color = paint(opts.classes, segment.index % 6);
       svg(svg(item, 'svg', { width: 16, height: 12, 'aria-hidden': true }), 'circle', {
         cx: 6,
@@ -206,15 +210,18 @@ export function sankey(parent, opts, available) {
     if (n.layer === 0) caption(g, x - 6, y + h / 2 + 4, n.label, margin - 6, 'end');
     else if (n.layer === layers) caption(g, x + w + 6, y + h / 2 + 4, n.label, margin - 6, 'start');
     else {
-      const label = text(
-        g,
-        x + w / 2,
-        y + h / 2 + 4,
-        n.label.length > 8 ? n.label.slice(0, 7) + '…' : n.label,
-      );
-      label.style.paintOrder = 'stroke';
-      label.setAttribute('stroke', 'var(--dreadnought-color-surface-canvas, Canvas)');
-      label.setAttribute('stroke-width', 4);
+      const center = x + w / 2,
+        mid = y + h / 2;
+      const space = Math.min(8, n.label.length) * 8 + 12;
+      svg(g, 'rect', {
+        x: center - space / 2,
+        y: mid - 10,
+        width: space,
+        height: 20,
+        rx: 4,
+        fill: 'var(--dreadnought-color-surface-canvas, Canvas)',
+      });
+      caption(g, center, mid + 4, n.label, space - 12);
     }
   }
   return { head: ['Источник', 'Назначение', 'Поток'], rows, empty: !links.length };
@@ -269,6 +276,16 @@ export function treemap(parent, opts, width, rootId, go) {
           );
       }
       if (item.group && r.width > 4 && r.height > 4) {
+        if (r.width > 56 && r.height > 66) {
+          const x = r.x + r.width - 15,
+            y = r.y + 15;
+          svg(root, 'path', {
+            d: 'M ' + (x - 2) + ' ' + (y - 4) + ' l 4 4 -4 4',
+            fill: 'none',
+            stroke: 'currentColor',
+            'stroke-width': 1.5,
+          });
+        }
         const button = action(area, '', null, () => go(item.id));
         button.setAttribute('aria-label', item.label);
         button.title = title;

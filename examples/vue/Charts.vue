@@ -10,6 +10,10 @@ import {
   DnBoxPlot,
   DnCandlestickChart,
   DnWaterfallChart,
+  DnFunnelChart,
+  DnGauge,
+  DnSankey,
+  DnTreemap,
 } from '@dreadnought/ui/vue';
 import { metrics as m } from '../queue/charts';
 </script>
@@ -44,5 +48,9 @@ import { metrics as m } from '../queue/charts';
     <DnBoxPlot label="Время ответа по сервисам, мс" :data="m.times" />
     <DnCandlestickChart label="Цена вычислений за час, ₽" :data="m.prices" />
     <DnWaterfallChart label="Расходы на инфраструктуру, тыс. ₽" :data="m.cost" />
+    <DnFunnelChart label="Обработка запросов" :data="m.requests" />
+    <DnGauge label="Загрузка процессора, %" :value="72" :thresholds="m.limits" />
+    <DnSankey label="Маршруты запросов" :nodes="m.nodesFlow" :links="m.flows" />
+    <DnTreemap label="Занятое место, ГБ" :data="m.storage" />
   </article>
 </template>

@@ -9,6 +9,10 @@ import {
   DnBoxPlot,
   DnCandlestickChart,
   DnWaterfallChart,
+  DnFunnelChart,
+  DnGauge,
+  DnSankey,
+  DnTreemap,
 } from '@dreadnought/ui/angular';
 import { metrics } from '../queue/charts';
 import { Component } from '@angular/core';
@@ -25,6 +29,10 @@ import { Component } from '@angular/core';
     DnBoxPlot,
     DnCandlestickChart,
     DnWaterfallChart,
+    DnFunnelChart,
+    DnGauge,
+    DnSankey,
+    DnTreemap,
   ],
   template: `<article class="access metrics">
     <h1>Нагрузка на сервисы</h1>
@@ -56,6 +64,10 @@ import { Component } from '@angular/core';
     <dn-box-plot label="Время ответа по сервисам, мс" [data]="m.times" />
     <dn-candlestick-chart label="Цена вычислений за час, ₽" [data]="m.prices" />
     <dn-waterfall-chart label="Расходы на инфраструктуру, тыс. ₽" [data]="m.cost" />
+    <dn-funnel-chart label="Обработка запросов" [data]="m.requests" />
+    <dn-gauge label="Загрузка процессора, %" [value]="72" [thresholds]="m.limits" />
+    <dn-sankey label="Маршруты запросов" [nodes]="m.nodesFlow" [links]="m.flows" />
+    <dn-treemap label="Занятое место, ГБ" [data]="m.storage" />
   </article>`,
 })
 export class Charts {
