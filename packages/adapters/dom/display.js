@@ -1,0 +1,29 @@
+export function markParts(text, query = '') {
+  if (!query) return [text];
+  return text.split(new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'giu'));
+}
+export function badgeText(label, count, max, showZero) {
+  if (count === undefined) return label;
+  if (count === 0 && !showZero) return '';
+  return count > max ? max + '+' : String(count);
+}
+export function copyCode(code, notify) {
+  let timer,
+    active = true;
+
+  const finish = (ok) => {
+    if (!active) return;
+    notify(ok);
+    timer = setTimeout(() => notify(null), 1800);
+  };
+  Promise.resolve()
+    .then(() => navigator.clipboard.writeText(code))
+    .then(
+      () => finish(true),
+      () => finish(false),
+    );
+  return () => {
+    active = false;
+    clearTimeout(timer);
+  };
+}

@@ -1,0 +1,53 @@
+import { defineComponent, h, type SlotsType, type VNode } from 'vue';
+import {
+  avatarPresentation,
+  badgePresentation,
+  markPresentation,
+  codeBlockPresentation,
+} from '@dreadnought/ui';
+import { AvatarAdapter, avatarProps } from '@dreadnought/vue/unstyled';
+export const DnAvatar = defineComponent({
+  props: avatarProps,
+  setup(props, { slots }) {
+    return () => h(AvatarAdapter, { ...props, classes: avatarPresentation }, slots);
+  },
+});
+import { AvatarGroupAdapter, avatarGroupProps } from '@dreadnought/vue/unstyled';
+export const DnAvatarGroup = defineComponent({
+  props: avatarGroupProps,
+  setup(props, { slots }) {
+    return () => h(AvatarGroupAdapter, { ...props, classes: avatarPresentation }, slots);
+  },
+});
+import { BadgeAdapter, badgeProps } from '@dreadnought/vue/unstyled';
+export const DnBadge = defineComponent({
+  props: badgeProps,
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { slots }) {
+    return () => h(BadgeAdapter, { ...props, classes: badgePresentation }, slots);
+  },
+});
+import { MarkAdapter, markProps } from '@dreadnought/vue/unstyled';
+export const DnMark = defineComponent({
+  props: markProps,
+  setup(props, { slots }) {
+    return () => h(MarkAdapter, { ...props, classes: markPresentation }, slots);
+  },
+});
+import { CodeBlockAdapter, codeBlockProps } from '@dreadnought/vue/unstyled';
+export const DnCodeBlock = defineComponent({
+  props: codeBlockProps,
+  emits: { copyResult: (_ok: boolean) => true },
+  setup(props, { slots, emit }) {
+    return () =>
+      h(
+        CodeBlockAdapter,
+        {
+          ...props,
+          classes: codeBlockPresentation,
+          onCopyResult: (ok: boolean) => emit('copyResult', ok),
+        },
+        slots,
+      );
+  },
+});

@@ -67,3 +67,5 @@ export function treeModel(
     checkable: boolean,
   ) => TreeKeyAction<string> | undefined;
 };
+
+export * from './display.js';

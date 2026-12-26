@@ -1,0 +1,223 @@
+import {
+  Component,
+  Directive,
+  output,
+  input,
+  computed,
+  signal,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  inject,
+} from '@angular/core';
+import { getAvatarState, getAvatarGroupState } from '@dreadnought/core';
+import { type AvatarMember, markParts, badgeText, copyCode } from '@dreadnought/dom';
+type Classes = Readonly<Record<string, string>>;
+@Directive()
+export abstract class DnAvatarBinding {
+  readonly name = input.required<string>();
+  readonly src = input<string>();
+  readonly decorative = input<boolean, unknown>(false, { transform: booleanAttribute });
+  readonly shape = input<'circle' | 'square'>('circle');
+  readonly size = input<'compact' | 'default' | 'large'>('default');
+  readonly tone = input<string>();
+}
+@Component({
+  selector: 'dn-avatar-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
+  template: `<span
+    [class]="classes()?.root"
+    data-ui="avatar"
+    [attr.data-tone]="tone()"
+    [attr.data-size]="size()"
+    [attr.data-shape]="shape()"
+    [attr.aria-hidden]="decorative() || null"
+    [attr.role]="decorative() ? null : 'img'"
+    [attr.aria-label]="state().rootProps['aria-label']"
+  >
+    @if (src() && failed() !== src()) {
+      <img [src]="src()" alt="" (error)="failed.set(src())" />
+    } @else {
+      {{ state().initials }}
+    }
+  </span>`,
+})
+export class DnAvatarAdapter extends DnAvatarBinding {
+  readonly classes = input<Classes>();
+  readonly failed = signal<string | undefined>(undefined);
+  readonly state = computed(() =>
+    getAvatarState({ name: this.name(), decorative: this.decorative() }),
+  );
+}
+@Directive()
+export abstract class DnAvatarGroupBinding {
+  readonly items = input.required<readonly AvatarMember[]>();
+  readonly maxCount = input<number>(3);
+  readonly size = input<'compact' | 'default' | 'large'>('default');
+  readonly label = input<string>('Участники');
+}
+@Component({
+  selector: 'dn-avatar-group-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnAvatarAdapter],
+  template: `<span role="group" [attr.aria-label]="label()" [class]="classes()?.group">
+    @for (member of open() ? items() : state().visible; track member.id) {
+      <dn-avatar-adapter
+        [classes]="classes()"
+        [size]="size()"
+        [name]="member.name"
+        [src]="member.src"
+      />
+    }
+    @if (state().overflow.length) {
+      <button
+        type="button"
+        [class]="classes()?.more"
+        [attr.data-avatar-size]="size()"
+        [attr.aria-expanded]="open()"
+        [attr.aria-label]="open() ? 'Свернуть' : 'Показать ещё ' + state().overflow.length"
+        (click)="open.set(!open())"
+      >
+        {{ open() ? '−' : '+' + state().overflow.length }}
+      </button>
+    }
+  </span>`,
+})
+export class DnAvatarGroupAdapter extends DnAvatarGroupBinding {
+  readonly classes = input<Classes>();
+  readonly open = signal(false);
+  readonly state = computed(() => getAvatarGroupState(this.items(), this.maxCount()));
+}
+@Directive()
+export abstract class DnBadgeBinding {
+  readonly label = input<string>('');
+  readonly count = input<number>();
+  readonly max = input<number>(99);
+  readonly showZero = input<boolean, unknown>(false, { transform: booleanAttribute });
+  readonly overlay = input<boolean, unknown>(false, { transform: booleanAttribute });
+  readonly appearance = input<'outline' | 'solid' | 'ghosted'>('solid');
+  readonly status = input<string>();
+}
+@Component({
+  selector: 'dn-badge-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
+  template: `@if (overlay() || text()) {
+    <span
+      data-ui="badge"
+      [attr.data-phase]="status()"
+      [attr.data-mode]="overlay() ? 'overlay' : 'standalone'"
+      [class]="(classes()?.root ?? '') + ' ' + (classes()?.appearances?.[appearance()] ?? '')"
+    >
+      @if (overlay()) {
+        <span data-slot="target"><ng-content /></span>
+        @if (text()) {
+          <span data-slot="badge">{{ text() }}</span>
+        }
+      } @else {
+        {{ text() }}
+      }
+    </span>
+  }`,
+})
+export class DnBadgeAdapter extends DnBadgeBinding {
+  readonly classes = input<{ root: string; appearances: Record<string, string> }>();
+  readonly text = computed(() =>
+    badgeText(this.label(), this.count(), this.max(), this.showZero()),
+  );
+}
+@Directive()
+export abstract class DnMarkBinding {
+  readonly text = input<string>();
+  readonly query = input<string>();
+  readonly shape = input<'circle' | 'square'>('circle');
+}
+@Component({
+  selector: 'dn-mark-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
+  template: `@if (text() === undefined) {
+      <span
+        [class]="classes()?.root"
+        data-ui="mark"
+        [attr.data-shape]="shape()"
+        aria-hidden="true"
+      ></span>
+    } @else {
+      <span>
+        @for (part of parts(); track $index) {
+          @if ($odd) {
+            <mark>{{ part }}</mark>
+          } @else {
+            {{ part }}
+          }
+        }
+      </span>
+    }`,
+})
+export class DnMarkAdapter extends DnMarkBinding {
+  readonly classes = input<Classes>();
+  readonly parts = computed(() => markParts(this.text() ?? '', this.query()));
+}
+@Directive()
+export abstract class DnCodeBlockBinding {
+  readonly code = input.required<string>();
+  readonly language = input<string>();
+  readonly copyable = input<boolean, unknown>(true, { transform: booleanAttribute });
+  readonly copyResult = output<boolean>();
+}
+@Component({
+  selector: 'dn-code-block-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
+  template: `<div [class]="classes()?.root" data-ui="code-block">
+    @if (language() || copyable()) {
+      <div [class]="classes()?.header">
+        {{ language() }}
+        @if (copyable()) {
+          <button
+            type="button"
+            aria-live="polite"
+            [class]="
+              (classes()?.copyButton ?? '') +
+              ' ' +
+              (result() === null ? '' : result() ? classes()?.copied : classes()?.error)
+            "
+            (click)="copy()"
+          >
+            {{
+              result() === null ? 'Копировать' : result() ? 'Скопировано' : 'Не удалось скопировать'
+            }}
+          </button>
+        }
+      </div>
+    }
+    <pre [class]="classes()?.pre"><code [class]="classes()?.code">{{code()}}</code></pre>
+  </div>`,
+})
+export class DnCodeBlockAdapter extends DnCodeBlockBinding {
+  readonly classes = input<Classes>();
+  readonly result = signal<boolean | null>(null);
+  private cancel?: () => void;
+  constructor() {
+    super();
+    inject(DestroyRef).onDestroy(() => this.cancel?.());
+  }
+  ngOnChanges() {
+    this.cancel?.();
+    this.result.set(null);
+  }
+  copy() {
+    this.cancel?.();
+    this.cancel = copyCode(this.code(), (ok) => {
+      this.result.set(ok);
+      if (ok !== null) this.copyResult.emit(ok);
+    });
+  }
+}

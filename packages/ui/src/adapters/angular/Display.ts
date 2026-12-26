@@ -1,0 +1,97 @@
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {
+  avatarPresentation,
+  badgePresentation,
+  markPresentation,
+  codeBlockPresentation,
+} from '@dreadnought/ui';
+import { DnAvatarBinding, DnAvatarAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-avatar',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnAvatarAdapter],
+  template: `<dn-avatar-adapter
+    [classes]="styles"
+    [name]="name()"
+    [src]="src()"
+    [decorative]="decorative()"
+    [shape]="shape()"
+    [size]="size()"
+    [tone]="tone()"
+  ></dn-avatar-adapter>`,
+})
+export class DnAvatar extends DnAvatarBinding {
+  protected readonly styles = avatarPresentation;
+}
+import { DnAvatarGroupBinding, DnAvatarGroupAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-avatar-group',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnAvatarGroupAdapter],
+  template: `<dn-avatar-group-adapter
+    [classes]="styles"
+    [items]="items()"
+    [maxCount]="maxCount()"
+    [size]="size()"
+    [label]="label()"
+  ></dn-avatar-group-adapter>`,
+})
+export class DnAvatarGroup extends DnAvatarGroupBinding {
+  protected readonly styles = avatarPresentation;
+}
+import { DnBadgeBinding, DnBadgeAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-badge',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnBadgeAdapter],
+  template: `<dn-badge-adapter
+    [classes]="styles"
+    [label]="label()"
+    [count]="count()"
+    [max]="max()"
+    [showZero]="showZero()"
+    [overlay]="overlay()"
+    [appearance]="appearance()"
+    [status]="status()"
+    ><ng-content
+  /></dn-badge-adapter>`,
+})
+export class DnBadge extends DnBadgeBinding {
+  protected readonly styles = badgePresentation;
+}
+import { DnMarkBinding, DnMarkAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-mark',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnMarkAdapter],
+  template: `<dn-mark-adapter
+    [classes]="styles"
+    [text]="text()"
+    [query]="query()"
+    [shape]="shape()"
+  ></dn-mark-adapter>`,
+})
+export class DnMark extends DnMarkBinding {
+  protected readonly styles = markPresentation;
+}
+import { DnCodeBlockBinding, DnCodeBlockAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-code-block',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnCodeBlockAdapter],
+  template: `<dn-code-block-adapter
+    [classes]="styles"
+    [code]="code()"
+    [language]="language()"
+    [copyable]="copyable()"
+    (copyResult)="copyResult.emit($event)"
+  ></dn-code-block-adapter>`,
+})
+export class DnCodeBlock extends DnCodeBlockBinding {
+  protected readonly styles = codeBlockPresentation;
+}

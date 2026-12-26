@@ -46,9 +46,11 @@
     flex-wrap: wrap;
     row-gap: var(--dreadnought-spacing-x2);
   }
+  .group > dn-avatar-adapter > .root,
   .group > :is(.root, .more) {
     margin-inline-end: calc(-1 * var(--dreadnought-avatar-overlap));
   }
+  .group > dn-avatar-adapter:not(:first-child) > .root,
   .group > :is(.root, .more):not(:first-child) {
     box-shadow: 0 0 0 2px var(--dreadnought-avatar-ring);
   }
