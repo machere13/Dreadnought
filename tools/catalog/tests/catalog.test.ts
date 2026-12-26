@@ -196,10 +196,11 @@ describe('public catalog', () => {
   it('publishes Form logic, adapters, UI and reusable core behaviors', () => {
     const entry = catalog.entries.find(entry => entry.id === 'component:form');
     expect(entry).toMatchObject({ family: 'Fields', docsUrl: '/components/form/#form-api' });
-    expect(entry!.bindings.map(binding => binding.exportName)).toEqual([
+    const react = entry!.bindings.filter(b => b.framework === 'react');
+    expect(react.map(binding => binding.exportName)).toEqual([
       'useForm', 'FormAdapter', 'FormFieldAdapter', 'Form', 'FormField',
     ]);
-    expect(entry!.bindings.map(binding => binding.layer)).toEqual([2, 2, 2, 3, 3]);
+    expect(react.map(binding => binding.layer)).toEqual([2, 2, 2, 3, 3]);
     expect(entry!.tokens.some(token => token.name === '--dreadnought-form-gap')).toBe(true);
     for (const name of [
       'create-form-state', 'set-form-value', 'set-form-touched', 'set-form-error',
@@ -208,7 +209,7 @@ describe('public catalog', () => {
       const behavior = catalog.entries.find(entry => entry.id === `behavior:${name}`);
       expect(behavior!.bindings[0]).toMatchObject({ layer: 1, framework: null, importPath: '@dreadnought/core' });
     }
-    for (const binding of entry!.bindings) expect(() => checkExamples(context, binding.examples)).not.toThrow();
+    for (const binding of react) expect(() => checkExamples(context, binding.examples)).not.toThrow();
   });
   it('publishes Tree with checked core, adapter and ready UI examples', () => {
     const entry = catalog.entries.find(entry => entry.id === 'component:tree');

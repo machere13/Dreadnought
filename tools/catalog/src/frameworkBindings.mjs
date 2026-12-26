@@ -1,6 +1,17 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  field: 'Поле с key, label и необязательными required, initial, options и when',
+  fields: 'Поля формы с ключами key и подписями label. Условие when содержит key и value',
+  columns: 'Колонки с key, label и необязательными width в пикселях, sortable, options и required',
+  filters: 'Фильтры с key, label и списком строк options',
+
+  rowKey: 'Ключ идентификатора строки, по умолчанию id',
+  selectable: 'Разрешить выбор строк',
+  submitLabel: 'Текст кнопки отправки',
+  validate: 'Вернуть ошибки по именам полей',
+  save: 'Асинхронное сохранение с поддержкой отмены через AbortSignal',
+  load: 'Вернуть rows и total для запроса с фильтрами, сортировкой и страницей',
   sidebar: 'Показать боковую панель',
   defaultCollapsed: 'Свернуть панель при первом отображении',
   breakpoint: 'Ширина контейнера для перехода в мобильный режим, px',
@@ -85,7 +96,14 @@ const descriptions = {
   slotClassNames: 'Классы элементов',
 };
 
-const parts = { Avatar: 'Group', Checkbox: 'Group', Radio: 'Group', Toast: 'Viewport' };
+const parts = {
+  Form: ['Field'],
+  Table: ['Head', 'Body', 'Row', 'HeaderCell', 'Cell'],
+  Avatar: 'Group',
+  Checkbox: 'Group',
+  Radio: 'Group',
+  Toast: 'Viewport',
+};
 function overlay(template, state, initial) {
   const sample = (vue) => ({
     template: template
@@ -123,7 +141,44 @@ function composed(label, initial) {
     angular: { template: '<TAG label="' + label + '" [(value)]="value" />' },
   };
 }
+function recordsExample(template) {
+  return {
+    vue: { template: template.replace(/@(\w+)/g, ':$1') },
+    angular: { template: template.replace(/@(\w+)/g, '[$1]') },
+  };
+}
+const projectFields =
+  "[{key:'name',label:'Проект',required:true},{key:'stage',label:'Статус',options:['План','Готово']}]";
+const projects = `label="Проекты" @columns="${projectFields}" @rows="[{id:1,name:'Каталог',stage:'План'}]"`;
+const stages = `@filters="[{key:'stage',label:'Статус',options:['План','Готово']}]"`;
 const controls = {
+  Form: overlay('<TAG><label>Проект <input name="name" required /></label></TAG>'),
+  FormField: recordsExample(`<TAG @field="{key:'name',label:'Проект',required:true}" />`),
+  FormView: recordsExample(`<TAG @fields="${projectFields}" />`),
+  FilterBar: recordsExample(`<TAG ${stages} />`),
+  Table: recordsExample(`<TAG ${projects} selectable />`),
+  DataGrid: recordsExample(`<TAG ${projects} ${stages} />`),
+  CrudView: recordsExample(`<TAG ${projects} ${stages} />`),
+  TableHead: {
+    vue: { template: '<table><TAG><tr><th>Проект</th></tr></TAG></table>' },
+    angular: { template: '<table><thead TAG><tr><th>Проект</th></tr></thead></table>' },
+  },
+  TableBody: {
+    vue: { template: '<table><TAG><tr><td>Каталог</td></tr></TAG></table>' },
+    angular: { template: '<table><tbody TAG><tr><td>Каталог</td></tr></tbody></table>' },
+  },
+  TableRow: {
+    vue: { template: '<table><TAG><td>Каталог</td></TAG></table>' },
+    angular: { template: '<table><tr TAG><td>Каталог</td></tr></table>' },
+  },
+  TableHeaderCell: {
+    vue: { template: '<table><tr><TAG>Проект</TAG></tr></table>' },
+    angular: { template: '<table><tr><th TAG>Проект</th></tr></table>' },
+  },
+  TableCell: {
+    vue: { template: '<table><tr><TAG>Каталог</TAG></tr></table>' },
+    angular: { template: '<table><tr><td TAG>Каталог</td></tr></table>' },
+  },
   DatePicker: composed('Дата', "'2028-02-29'"),
   TimePicker: composed('Начало', "'09:30:00'"),
   Upload: overlay('<TAG label="Выбрать файл" accept=".pdf" />'),
@@ -479,6 +534,8 @@ const componentDescriptions = {
 
 function describeProperty(name, prop, vue) {
   if (prop.kind === 'event') return 'Событие ' + (vue ? '@' + prop.name : '(' + prop.name + ')');
+  if (prop.name === 'rows' && ['Table', 'DataGrid', 'CrudView'].includes(name))
+    return 'Строки с уникальным идентификатором';
   const description = componentDescriptions[name]?.[prop.name];
   if (description) return description;
   if (prop.name === 'value' && !['Switch', 'Radio', 'Checkbox'].includes(name))
@@ -498,6 +555,7 @@ function createBinding(name, control, framework, layer, read) {
   const template = (ui && control[framework].ui) || control[framework].template;
   const markup = template.replaceAll('TAG', tag);
   const statement = 'import { ' + exportName + " } from '" + importPath + "'";
+  const inputs = properties.filter((p) => p.kind === 'input').map((p) => p.name);
   const { state, initial } = control;
   const code = vue
     ? `<script setup lang="ts">
@@ -543,7 +601,7 @@ export class ExampleComponent {
         variants: [{ properties }],
       },
     ],
-    brief: { props: properties.filter((p) => p.kind === 'input').map((p) => p.name), note: markup },
+    ...(inputs.length ? { brief: { props: inputs, note: markup } } : {}),
     examples: [{ id: 'usage', code }],
   };
 }
@@ -559,8 +617,7 @@ export function addFrameworkBindings(entries, versions, root) {
         entry.bindings.push(
           createBinding(entry.name, controls[entry.name], framework, layer, read),
         );
-        const partName = parts[entry.name];
-        if (partName) {
+        for (const partName of [parts[entry.name] ?? []].flat()) {
           const name = entry.name + partName;
           const part = createBinding(name, controls[name], framework, layer, read);
           entry.bindings.push({ ...part, id: part.id + '-' + partName.toLowerCase(), partName });
