@@ -171,7 +171,67 @@ async function inspect(page, fw, name, url, row) {
     }
   }
   await page.setViewportSize({ width: 320, height: 700 });
+  if (fw !== 'react' && name === 'Select') {
+    const field = page.getByRole('combobox');
+    await field.fill('разр', { timeout: 3000 });
+    const options = page.getByRole('option');
+    if ((await options.count()) !== 1) row.errors.push('Select filtering failed');
+    await field.press('Enter');
+    await field.fill('');
+    await page.keyboard.press('Escape');
+    await field.click();
+    if ((await page.locator('[role=option][aria-selected=true]').count()) !== 2)
+      row.errors.push('Select ignored keyboard choice');
+    await page.screenshot({ path: join(output, fw + 'SelectOpen320.png') });
+    if (
+      (await page.locator('[data-slot=remove] svg').count()) !== 2 ||
+      (await page.locator('[data-slot=option-check] svg').count()) !== 2
+    )
+      row.errors.push('Select UI icons missing');
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Очистить' }).click({ timeout: 3000 });
+    if (await page.locator('[data-slot=tag]').count()) row.errors.push('Selection not cleared');
+    row.multiple = true;
+  }
+  if (fw !== 'react' && name === 'Pagination') {
+    const jump = page.locator('input');
+    await jump.fill('99', { timeout: 3000 });
+    await jump.press('Enter');
+    const current = page.locator('[aria-current=page]');
+    if ((await current.textContent({ timeout: 2000 })).trim() !== '4')
+      row.errors.push('Page jump failed');
+    await page.locator('select').selectOption({ label: '20 / стр.' }, { timeout: 2000 });
+    if ((await current.textContent({ timeout: 2000 })).trim() !== '1')
+      row.errors.push('Resize failed');
+    row.resized = true;
+  }
   await keyboard(page, name, row);
+  if (fw !== 'react' && name === 'Slider') {
+    const thumb = page.getByRole('slider');
+    if ((await thumb.getAttribute('aria-valuenow', { timeout: 2000 })) !== '26')
+      row.errors.push('ArrowRight did not advance slider');
+    await thumb.press('End');
+    if ((await thumb.getAttribute('aria-valuenow')) !== '100') row.errors.push('Slider End failed');
+    await thumb.press('Home');
+    if ((await thumb.getAttribute('aria-valuenow')) !== '0') row.errors.push('Slider Home failed');
+  }
+  if (fw !== 'react' && name === 'BarChart') {
+    const legend = page.locator('figure button[aria-pressed]').first();
+    if ((await legend.getAttribute('aria-pressed')) !== 'false')
+      row.errors.push('Enter did not hide the series');
+    await legend.press('Enter');
+    const marks = page.locator('[data-chart-index]');
+    if ((await marks.count()) < 1) throw Error('Missing focusable data marks');
+    await marks.first().focus();
+    await page.keyboard.press('End');
+    if (!(await marks.last().evaluate((el) => el === document.activeElement)))
+      row.errors.push('Chart end key failed');
+    await page.keyboard.press('Home');
+    if (!(await marks.first().evaluate((el) => el === document.activeElement)))
+      row.errors.push('Chart home key failed');
+    await page.screenshot({ path: join(output, fw + 'BarChartFocus320.png') });
+    await page.keyboard.press('Escape');
+  }
 }
 
 async function check(fw) {
@@ -224,4 +284,9 @@ async function check(fw) {
   }
 }
 if (!entries.length) throw Error('Empty component catalog');
-for (const fw of ['react', 'vue', 'angular']) await check(fw);
+const supported = ['react', 'vue', 'angular'];
+const requested = process.argv.slice(2);
+for (const fw of requested.length ? requested : supported) {
+  if (!supported.includes(fw)) throw Error('Unsupported framework ' + fw);
+  await check(fw);
+}
