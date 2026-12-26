@@ -10,6 +10,10 @@ import {
   StatisticAdapter,
   TreeSelectAdapter,
   CascaderAdapter,
+  FormAdapter,
+  FormFieldAdapter,
+  FormViewAdapter,
+  DataGridAdapter,
   DatePickerAdapter,
   TimePickerAdapter,
   UploadAdapter,
@@ -476,4 +480,35 @@ it('handles composed field interactions', async () => {
   await verifyCompose(root, nextTick, changes, requests);
   unmounts.pop()!();
   expect(requests[3].signal.aborted).toBe(true);
+});
+
+import { recordHarness, verifyRecords } from '../../tests/recordsContract.mjs';
+it('registers live fields and ignores stale grid responses', async () => {
+  const harness = recordHarness(),
+    visible = ref(true);
+  const onSubmitted = (values: Record<string, string>) => harness.submitted.push(values);
+  const columns = [harness.field];
+  const root = mount(() =>
+    h('div', [
+      h(
+        FormAdapter,
+        { onSubmitted },
+        { default: () => (visible.value ? [h(FormFieldAdapter, { field: harness.field })] : []) },
+      ),
+      h(FormViewAdapter, { fields: harness.fields, save: harness.save, onSubmitted }),
+      h(DataGridAdapter, {
+        label: 'Таблица',
+        columns,
+        pageSize: 1,
+        load: harness.load,
+        selectable: true,
+        onSelectionChange: (keys: (number | string)[]) => harness.changes.push(keys),
+      }),
+    ]),
+  );
+  await nextTick();
+  await verifyRecords(root, harness, () => {
+    visible.value = false;
+    return nextTick();
+  });
 });

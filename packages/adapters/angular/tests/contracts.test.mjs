@@ -18,6 +18,10 @@ import {
   DnStatisticAdapter,
   DnTreeSelectAdapter,
   DnCascaderAdapter,
+  DnFormAdapter,
+  DnFormFieldAdapter,
+  DnFormViewAdapter,
+  DnDataGridAdapter,
   DnDatePickerAdapter,
   DnTimePickerAdapter,
   DnUploadAdapter,
@@ -480,4 +484,28 @@ test('handles composed field interactions', async (t) => {
   const requests = fixture.componentInstance.requests;
   fixture.destroy();
   assert.ok(requests[3].signal.aborted);
+});
+
+import { recordHarness, verifyRecords } from '../../tests/recordsContract.mjs';
+test('registers live fields and ignores stale grid responses', async (t) => {
+  class Host {
+    h = recordHarness();
+    visible = true;
+    columns = [this.h.field];
+  }
+  Component({
+    imports: [DnFormAdapter, DnFormFieldAdapter, DnFormViewAdapter, DnDataGridAdapter],
+    template: `
+<dn-form-adapter (submitted)="h.submitted.push($event)">@if(visible){<dn-form-field-adapter [field]="h.field"/>}</dn-form-adapter>
+<dn-form-view-adapter [fields]="h.fields" [save]="h.save" (submitted)="h.submitted.push($event)"/>
+<dn-data-grid-adapter label="Таблица" [columns]="columns" [pageSize]="1" selectable [load]="h.load" (selectionChange)="h.changes.push($event)"/>
+`,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifyRecords(fixture.nativeElement, fixture.componentInstance.h, () => {
+    fixture.componentInstance.visible = false;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  });
 });
