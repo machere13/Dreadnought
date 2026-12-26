@@ -1,3 +1,4 @@
+import { getPaginationSizes, parsePaginationPage } from '@dreadnought/core';
 import { defineComponent, h, type PropType, type SlotsType } from 'vue';
 import { ButtonAdapter } from '../../Controls/Button/ButtonAdapter.ts';
 import { usePagination, type PaginationChange } from './usePagination.ts';
@@ -12,6 +13,11 @@ export const paginationProps = {
   pageSize: Number,
   defaultPageSize: { type: Number, default: 10 },
   showTotal: Boolean,
+  simple: Boolean,
+  showQuickJumper: Boolean,
+  showSizeChanger: Boolean,
+  pageSizeOptions: Array as PropType<readonly number[]>,
+  label: { type: String, default: 'Пагинация' },
   disabled: Boolean,
 } as const;
 export const paginationEmits = {
@@ -58,7 +64,7 @@ export const PaginationAdapter = defineComponent({
           () => text,
         );
       }
-      return h('nav', { 'aria-label': 'Пагинация' }, [
+      return h('nav', { 'aria-label': props.label }, [
         (props.showTotal || Boolean(slots.summary)) &&
           h(
             'span',
@@ -69,12 +75,51 @@ export const PaginationAdapter = defineComponent({
             slots.summary?.({ from, to: end, total }) ?? `${from}–${end} из ${total}`,
           ),
         button(previous, '‹', 'Предыдущая страница', 'previous'),
-        ...items.map((item) =>
-          typeof item === 'number'
-            ? button(item, String(item), `Страница ${item}`, item)
-            : h('span', { key: item, 'aria-hidden': 'true', class: classes?.ellipsis }, '…'),
-        ),
+        ...(props.simple
+          ? [h('span', { class: classes?.summary }, current + ' / ' + pageCount)]
+          : items.map((item) =>
+              typeof item === 'number'
+                ? button(item, String(item), `Страница ${item}`, item)
+                : h('span', { key: item, 'aria-hidden': 'true', class: classes?.ellipsis }, '…'),
+            )),
         button(next, '›', 'Следующая страница', 'next'),
+        props.showSizeChanger &&
+          h('div', { 'data-slot': 'size-changer' }, [
+            h(
+              'select',
+              {
+                'aria-label': 'Строк на странице',
+                disabled,
+                value: state.value.pageSize,
+                onChange: (event: Event) => {
+                  const select = event.target as HTMLSelectElement;
+                  changePageSize(Number(select.value));
+                  select.value = String(state.value.pageSize);
+                },
+              },
+              getPaginationSizes(state.value.pageSize, props.pageSizeOptions).map((size) =>
+                h('option', { key: size, value: size }, size + ' / стр.'),
+              ),
+            ),
+          ]),
+        props.showQuickJumper &&
+          h('label', { 'data-slot': 'quick-jumper' }, [
+            'К странице',
+            h('input', {
+              'aria-label': 'Перейти на страницу',
+              inputmode: 'numeric',
+              disabled,
+              onKeydown: (event: KeyboardEvent) => {
+                if (event.key !== 'Enter' || event.isComposing) return;
+                event.preventDefault();
+                const field = event.currentTarget as HTMLInputElement;
+                const page = parsePaginationPage(field.value);
+                if (page === undefined || disabled) return;
+                changePage(page);
+                field.value = '';
+              },
+            }),
+          ]),
       ]);
     };
   },

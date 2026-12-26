@@ -56,8 +56,26 @@
   .root > [data-slot='quick-jumper'] > [data-ui='input'] {
     width: var(--dreadnought-pagination-quick-jumper-width);
   }
+  .root > [data-slot='size-changer'] > select,
+  .root > [data-slot='quick-jumper'] > input {
+    box-sizing: border-box;
+    min-height: var(--dreadnought-input-min-height);
+    padding: var(--dreadnought-input-padding-y) var(--dreadnought-input-padding-x);
+    border: var(--dreadnought-input-border-width) solid var(--dreadnought-input-border-default);
+    background: var(--dreadnought-color-surface-wash);
+    color: inherit;
+    border-radius: var(--dreadnought-input-radius);
+    font: inherit;
+  }
+  .root > [data-slot='quick-jumper'] > input {
+    width: var(--dreadnought-pagination-quick-jumper-width);
+  }
+  .root > [data-slot='size-changer'] > select {
+    width: 100%;
+  }
   @media (max-width: 40rem) {
-    .root:has([aria-current='page']) > :is(.ellipsis, .button:not(:first-of-type, :last-of-type, [aria-current])) {
+    .root:has([aria-current='page'])
+      > :is(.ellipsis, .button:not(:first-of-type, :last-of-type, [aria-current])) {
       display: none;
     }
     .button[aria-current='page']::after {

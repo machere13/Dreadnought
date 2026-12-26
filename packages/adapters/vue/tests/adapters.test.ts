@@ -585,3 +585,45 @@ it('keeps flow values, thresholds and treemap navigation in sync', async () => {
   await nextTick();
   verifyFlows(root, changes);
 });
+
+it('validates quick jumps, clamps and resets on page size changes', async () => {
+  const changes = vi.fn();
+  const root = mount(() =>
+    h(PaginationAdapter, {
+      total: 37,
+      showQuickJumper: true,
+      showSizeChanger: true,
+      pageSizeOptions: [20, 20],
+      onChange: changes,
+    }),
+  );
+  const field = root.querySelector('input')!;
+  for (const value of ['2e1', '0', '99']) {
+    field.value = value;
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await nextTick();
+  }
+  expect(changes.mock.calls).toEqual([[{ current: 4, pageSize: 10 }]]);
+  expect(field.value).toBe('');
+  const select = root.querySelector('select')!;
+  expect([...select.options].map((o) => o.value)).toEqual(['10', '20']);
+  select.value = '20';
+  select.dispatchEvent(new Event('change'));
+  await nextTick();
+  expect(changes).toHaveBeenLastCalledWith({ current: 1, pageSize: 20 });
+});
+
+it('keeps a controlled mixed checkbox until accepted', async () => {
+  const change = vi.fn();
+  const root = mount(() =>
+    h(CheckboxAdapter, { modelValue: false, indeterminate: true, 'onUpdate:modelValue': change }),
+  );
+  const field = root.querySelector('input')!;
+  expect(field.indeterminate).toBe(true);
+  field.click();
+  await nextTick();
+  expect(change).toHaveBeenCalledWith(true);
+  expect(field.checked).toBe(false);
+  expect(field.indeterminate).toBe(true);
+  expect(field.getAttribute('aria-checked')).toBe('mixed');
+});

@@ -597,3 +597,51 @@ test('keeps flow values, thresholds and treemap navigation in sync', (t) => {
   fixture.detectChanges();
   verifyFlows(fixture.nativeElement, fixture.componentInstance.changes);
 });
+
+test('validates quick jumps, clamps and resets on page size changes', (t) => {
+  const fixture = mount(t, DnPaginationAdapter);
+  for (const [k, v] of Object.entries({
+    total: 37,
+    showQuickJumper: true,
+    showSizeChanger: true,
+    pageSizeOptions: [20, 20],
+  }))
+    fixture.componentRef.setInput(k, v);
+  const changes = [];
+  fixture.componentInstance.pageChange.subscribe((v) => changes.push(v));
+  fixture.detectChanges();
+  const field = fixture.nativeElement.querySelector('input');
+  for (const value of ['2e1', '0', '99']) {
+    field.value = value;
+    field.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+  }
+  assert.deepEqual(changes, [{ current: 4, pageSize: 10 }]);
+  assert.equal(field.value, '');
+  const select = fixture.nativeElement.querySelector('select');
+  assert.deepEqual(
+    [...select.options].map((o) => o.value),
+    ['10', '20'],
+  );
+  select.value = '20';
+  select.dispatchEvent(new window.Event('change'));
+  fixture.detectChanges();
+  assert.deepEqual(changes.at(-1), { current: 1, pageSize: 20 });
+});
+
+test('keeps a controlled mixed checkbox until accepted', (t) => {
+  const fixture = mount(t, DnCheckboxAdapter);
+  fixture.componentRef.setInput('checked', false);
+  fixture.componentRef.setInput('indeterminate', true);
+  const changes = [];
+  fixture.componentInstance.checkedChange.subscribe((v) => changes.push(v));
+  fixture.detectChanges();
+  const field = fixture.nativeElement.querySelector('input');
+  assert.equal(field.indeterminate, true);
+  field.click();
+  fixture.detectChanges();
+  assert.deepEqual(changes, [true]);
+  assert.equal(field.checked, false);
+  assert.equal(field.indeterminate, true);
+  assert.equal(field.getAttribute('aria-checked'), 'mixed');
+});

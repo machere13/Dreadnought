@@ -9,6 +9,7 @@ const common = {
   label: String,
 } as const;
 export const checkboxProps = {
+  indeterminate: Boolean,
   ...common,
   modelValue: { type: Boolean, required: true },
   value: String,
@@ -45,7 +46,11 @@ function attributes(props: {
 }
 function choice(
   type: 'checkbox' | 'radio',
-  props: Parameters<typeof attributes>[0] & { value?: string },
+  props: Parameters<typeof attributes>[0] & {
+    value?: string;
+    indeterminate?: boolean;
+    modelValue?: boolean | string;
+  },
   checked: boolean,
   change: (checked: boolean) => void,
   children: VNode[] | undefined,
@@ -64,13 +69,22 @@ function choice(
         type,
         'data-slot': 'control',
         checked: state.checked,
+        indeterminate: props.indeterminate ?? false,
+        'aria-checked': props.indeterminate ? 'mixed' : undefined,
         value: props.value ?? 'on',
         onChange(event: Event) {
           const el = event.target as HTMLInputElement;
           if (!state.disabled) change(el.checked);
+          if (type === 'checkbox')
+            void nextTick(() => {
+              el.checked = Boolean(props.modelValue);
+              el.indeterminate = props.indeterminate ?? false;
+            });
         },
       }),
-      h('span', { 'aria-hidden': 'true', 'data-slot': 'indicator' }, [mark]),
+      h('span', { 'aria-hidden': 'true', 'data-slot': 'indicator' }, [
+        props.indeterminate ? h('span', { 'data-slot': 'mixed-mark' }) : mark,
+      ]),
       h('span', { 'data-slot': 'label' }, children),
     ],
   );

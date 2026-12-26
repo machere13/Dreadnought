@@ -24,6 +24,7 @@ abstract class ChoiceBinding {
 export abstract class DnCheckboxBinding extends ChoiceBinding {
   readonly name = input<string>();
   readonly type = 'checkbox';
+  readonly indeterminate = input(false, { transform: booleanAttribute });
   readonly value = input('on');
   readonly checked = input.required<boolean>();
   readonly checkedChange = output<boolean>();
@@ -69,10 +70,14 @@ export abstract class DnRadioBinding extends ChoiceBinding {
         [disabled]="state.disabled"
         [value]="field.value()"
         [checked]="state.checked"
-        (change)="field.change(control.checked)"
+        [indeterminate]="mixed()"
+        [attr.aria-checked]="mixed() ? 'mixed' : null"
+        (change)="toggle(control)"
       />
       <span data-slot="indicator" aria-hidden="true">
-        @if (field.type === 'checkbox') {
+        @if (mixed()) {
+          <span data-slot="mixed-mark"></span>
+        } @else if (field.type === 'checkbox') {
           <svg
             viewBox="0 0 16 16"
             width="14"
@@ -90,6 +95,18 @@ export abstract class DnRadioBinding extends ChoiceBinding {
     </label>`,
 })
 export class DnCheckView {
+  protected readonly mixed = computed(() => {
+    const field = this.model();
+    return field.type === 'checkbox' && field.indeterminate();
+  });
+  protected toggle(control: HTMLInputElement) {
+    const field = this.model();
+    field.change(control.checked);
+    if (field.type === 'checkbox') {
+      control.checked = field.checked();
+      control.indeterminate = field.indeterminate();
+    }
+  }
   readonly model = input.required<DnCheckboxBinding | DnRadioBinding>();
   readonly rootClass = input('');
 }

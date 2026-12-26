@@ -1,3 +1,4 @@
+import { getPaginationSizes, parsePaginationPage } from '@dreadnought/core';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
@@ -28,6 +29,9 @@ export abstract class DnPaginationBinding {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly simple = input(false, { transform: booleanAttribute });
   readonly showTotal = input(false, { transform: booleanAttribute });
+  readonly showQuickJumper = input(false, { transform: booleanAttribute });
+  readonly showSizeChanger = input(false, { transform: booleanAttribute });
+  readonly pageSizeOptions = input<readonly number[]>();
   readonly label = input('Пагинация');
   readonly summary = input<TemplateRef<PaginationSummary>>();
   readonly currentChange = output<number>();
@@ -96,7 +100,9 @@ export abstract class DnPaginationBinding {
               [attr.aria-current]="item === page.current ? 'page' : null"
               [attr.data-page-count]="item === page.current ? page.pageCount : null"
               (click)="model().changePage(item)"
-            >{{ item }}</button>
+            >
+              {{ item }}
+            </button>
           } @else {
             <span aria-hidden="true" [class]="classes().ellipsis">…</span>
           }
@@ -112,6 +118,30 @@ export abstract class DnPaginationBinding {
       >
         ›
       </button>
+      @if (model().showSizeChanger()) {
+        <div data-slot="size-changer">
+          <select
+            #sizes
+            aria-label="Строк на странице"
+            [disabled]="page.disabled"
+            (change)="resize(sizes)"
+          >
+            @for (size of options(); track size) {
+              <option [value]="size" [selected]="page.pageSize === size">{{ size }} / стр.</option>
+            }
+          </select>
+        </div>
+      }
+      @if (model().showQuickJumper()) {
+        <label data-slot="quick-jumper"
+          >К странице<input
+            #jump
+            aria-label="Перейти на страницу"
+            inputmode="numeric"
+            [disabled]="page.disabled"
+            (keydown)="go($event, jump)"
+        /></label>
+      }
     </nav>
   `,
 })
@@ -119,6 +149,21 @@ export class DnPaginationView {
   readonly model = input.required<DnPaginationBinding>();
   readonly classes = input<Partial<Record<'root' | 'summary' | 'button' | 'ellipsis', string>>>({});
   protected readonly state = computed(() => this.model().pagination.state());
+  protected readonly options = computed(() =>
+    getPaginationSizes(this.state().pageSize, this.model().pageSizeOptions()),
+  );
+  protected resize(select: HTMLSelectElement) {
+    this.model().changePageSize(Number(select.value));
+    select.value = String(this.state().pageSize);
+  }
+  protected go(event: KeyboardEvent, field: HTMLInputElement) {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    const page = parsePaginationPage(field.value);
+    if (page === undefined || this.state().disabled) return;
+    this.model().changePage(page);
+    field.value = '';
+  }
   protected readonly range = computed(() => {
     const { total, offset, end } = this.state();
     return { from: total ? offset + 1 : 0, to: end, total };
