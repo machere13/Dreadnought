@@ -9,6 +9,7 @@ function literal(node) {
   if (node && ts.isAsExpression(node)) return literal(node.expression);
   if (!node || node.getText() === 'undefined') return undefined;
   if (ts.isObjectLiteralExpression(node) && !node.properties.length) return {};
+  if (ts.isArrayLiteralExpression(node)) return node.elements.map(literal);
   if (ts.isStringLiteralLike(node)) return node.text;
   if (ts.isNumericLiteral(node)) return Number(node.text);
   if (node.kind === ts.SyntaxKind.TrueKeyword) return true;

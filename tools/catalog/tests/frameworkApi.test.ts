@@ -16,6 +16,19 @@ it('reads inherited Angular signals, host aliases and Vue prop spreads from publ
     ]),
   );
   for (const fw of ['vue', 'angular']) {
+    const chart = read('@dreadnought/ui/' + fw, 'DnBarChart');
+    expect(chart.properties.map((p) => p.name)).toEqual(
+      expect.arrayContaining([
+        'formatValue',
+        'visibleSeries',
+        'defaultVisibleSeries',
+        'visibilityChange',
+      ]),
+    );
+    const dialog = read('@dreadnought/ui/' + fw, 'DnModal');
+    expect(dialog.defaults.closeOnEscape).toBe(true);
+    const select = read('@dreadnought/ui/' + fw, 'DnSelect');
+    if (fw === 'angular') expect(select.defaults.values).toEqual([]);
     const pagination = read('@dreadnought/ui/' + fw, 'DnPagination');
     expect(pagination.properties).toContainEqual(
       expect.objectContaining({ name: 'total', type: 'number', optional: false }),

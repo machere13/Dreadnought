@@ -14,7 +14,35 @@ const native = {
   ],
   Icon: ['aria-label'],
 };
+const both = (name) => [name, name];
 const names = {
+  Pagination: { onChange: ['change', 'pageChange'] },
+  Tabs: { onValueChange: both('valueChange') },
+  Steps: { onChange: both('currentChange') },
+  Slider: { onValueChange: both('valueChange') },
+  Accordion: {
+    value: both('expanded'),
+    defaultValue: both('defaultExpanded'),
+    onValueChange: both('expandedChange'),
+  },
+  Tree: {
+    expandedKeys: both('expanded'),
+    checkedKeys: both('checked'),
+    onExpandedKeysChange: both('expandedChange'),
+    onCheckedKeysChange: both('checkedChange'),
+    onSelectedKeysChange: both('selectedKeysChange'),
+  },
+  CommandPalette: { onOpenChange: both('openChange'), onQueryChange: both('queryChange') },
+  Modal: { onOpenChange: both('openChange') },
+  Drawer: { onOpenChange: both('openChange') },
+  FloatingPanel: { onOpenChange: both('openChange') },
+  Select: { onOpenChange: both('openChange') },
+  BarChart: { onVisibleSeriesChange: both('visibilityChange') },
+  RadarChart: { onVisibleSeriesChange: both('visibilityChange') },
+  LineChart: { onVisibleSeriesChange: both('visibilityChange') },
+  ScatterChart: { onVisibleSeriesChange: both('visibilityChange') },
+  PieChart: { onVisibleItemsChange: both('visibilityChange') },
+  Treemap: { onRootChange: both('rootChange') },
   Button: { onClick: ['click', 'dnActivate'], tabIndex: ['tabindex', 'tabindex'] },
   Switch: {
     checked: ['modelValue', 'checked'],

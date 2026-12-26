@@ -1,6 +1,45 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  visibleSeries: 'Идентификаторы видимых серий в управляемом режиме',
+  defaultVisibleSeries: 'Серии, видимые при первом отображении',
+  visibleItems: 'Идентификаторы видимых секторов',
+  defaultVisibleItems: 'Секторы, видимые при первом отображении',
+  formatX: 'Формат значения по оси X',
+  formatY: 'Формат значения по оси Y',
+  formatValue: 'Формат отображения чисел',
+  formatBoundary: 'Формат границ интервалов',
+  formatTick: 'Формат подписей делений',
+  formatPercent: 'Формат доли от 0 до 1',
+  minCategorySize: 'Минимальная ширина категории в пикселях',
+  nodeGap: 'Расстояние между узлами в пикселях',
+  showValues: 'Показывать значения в ячейках',
+  gapRatio: 'Доля свободного пространства между столбцами',
+  showQuickJumper: 'Показать поле перехода к странице',
+  showSizeChanger: 'Показать выбор числа строк на странице',
+  pageSizeOptions: 'Варианты размера страницы',
+  indeterminate: 'Промежуточное состояние флажка',
+  showSearch: 'Разрешить поиск по вариантам',
+  maxCount: 'Ограничение числа выбранных вариантов',
+  closeOnBackdrop: 'Закрыть окно, если нажатие и отпускание произошли на фоне',
+  closeOnEscape: 'Разрешить закрытие клавишей Escape',
+  queryChange: 'Запрос на изменение строки поиска',
+  defaultQuery: 'Начальный текст поиска',
+  inputLabel: 'Доступное имя поля ввода',
+  resultsLabel: 'Доступное имя списка результатов',
+  emptyContent: 'Сообщение при отсутствии результатов',
+  loadingContent: 'Сообщение во время загрузки',
+  selectedKeys: 'Ключи выбранных узлов',
+  selectedKeysChange: 'Новый набор выбранных узлов',
+  defaultSelectedKeys: 'Изначально выбранные узлы',
+  defaultCheckedKeys: 'Изначально отмеченные узлы',
+  defaultExpandedKeys: 'Изначально раскрытые ветки',
+  checkStrictly: 'Отмечать каждый узел независимо от родителей и потомков',
+  orientation: 'Горизонтальное или вертикальное размещение',
+  loop: 'Переходить с последнего действия на первое и обратно',
+  navigation:
+    'В режиме native все доступные кнопки входят в порядок Tab, в roving между ними перемещаются стрелками',
+  completeIndicator: 'Текст после названия завершённого шага',
   series: 'Серии с уникальными id и подписями',
   categories: 'Категории в порядке вывода столбцов',
   domain: 'Границы числовой шкалы',
@@ -415,14 +454,14 @@ const controls = {
   Select: {
     vue: {
       template:
-        "<TAG v-model=\"team\" label=\"Команда\" :options=\"[{value:'design',label:'Дизайн'},{value:'dev',label:'Разработка'}]\" />",
+        "<TAG multiple show-search allow-clear v-model:values=\"team\" label=\"Команда\" :options=\"[{value:'design',label:'Дизайн'},{value:'dev',label:'Разработка'}]\" />",
     },
     angular: {
       template:
-        "<TAG [(value)]=\"team\" label=\"Команда\" [options]=\"[{value:'design',label:'Дизайн'},{value:'dev',label:'Разработка'}]\" />",
+        "<TAG multiple showSearch allowClear [(values)]=\"team\" label=\"Команда\" [options]=\"[{value:'design',label:'Дизайн'},{value:'dev',label:'Разработка'}]\" />",
     },
     state: 'team',
-    initial: "'design'",
+    initial: "['design']",
   },
   Input: {
     vue: { template: '<TAG v-model="query" aria-label="Поиск" placeholder="Найти заявку" />' },
@@ -463,10 +502,11 @@ const controls = {
   },
   Pagination: {
     vue: {
-      template: '<TAG v-model:current="page" :total="37" :page-size="10" />',
+      template:
+        '<TAG v-model:current="page" :total="37" show-quick-jumper show-size-changer show-total />',
     },
     angular: {
-      template: '<TAG [(current)]="page" [total]="37" [pageSize]="10" />',
+      template: '<TAG [(current)]="page" [total]="37" showQuickJumper showSizeChanger showTotal />',
     },
     state: 'page',
     initial: 1,
@@ -477,6 +517,19 @@ const pathDescription = 'Массив ключей от первого уров�
 const treeDescription = 'Массив ключей узлов. В одиночном режиме содержит не более одного ключа';
 const transferDescription = 'Идентификаторы элементов в правой колонке';
 const componentDescriptions = {
+  Slider: {
+    range: 'Два бегунка с нижней и верхней границами',
+    values: 'Пара чисел для управляемого диапазона',
+    defaultValues: 'Начальные границы диапазона',
+    valuesChange: 'Запрос на изменение границ диапазона',
+    marks: 'Подписи для числовых значений',
+    step: 'Шаг изменения. При null доступны только значения из marks',
+  },
+  Select: {
+    values: 'Ключи для множественного выбора',
+    valuesChange: 'Новый набор выбранных ключей',
+    search: 'Изменение поискового запроса',
+  },
   FunnelChart: { data: 'Этапы с id, label и неотрицательным value в порядке невозрастания' },
   Gauge: {
     value: 'Число от min до max или null при отсутствии данных',
@@ -621,6 +674,7 @@ const componentDescriptions = {
     current: 'Номер текущего шага, начиная с 1',
   },
   Tree: {
+    selectable: 'Разрешить выбор узлов независимо от отметок флажками',
     items: 'Узлы с уникальным value, подписью label и необязательными children и disabled',
     checked: 'Ключи отмеченных узлов',
     value: 'Ключ выбранного узла',
