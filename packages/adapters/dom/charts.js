@@ -1,9 +1,11 @@
 import { paginateTableRows } from '@dreadnought/core';
 import { node, action } from './forms.js';
 import { plot, number } from './chartPlot.js';
+import { gauge, funnel, sankey, treemap } from './chartFlow.js';
 export function mountChart(root, kind, events) {
   const hidden = new Set();
-  let range,
+  let selectedRoot,
+    range,
     page = 1,
     width,
     draw,
@@ -76,6 +78,37 @@ export function mountChart(root, kind, events) {
       sync();
     } else range = undefined;
     const viewport = node(figure, 'div', c.scroll);
+    const available = () => viewport.clientWidth || root.clientWidth || 500;
+    if (kind === 'Gauge') {
+      draw = () => {
+        width = root.clientWidth;
+        viewport.replaceChildren();
+        gauge(viewport, opts, available());
+      };
+      draw();
+      return;
+    }
+    if (kind === 'Treemap') {
+      if (opts.rootId !== undefined) selectedRoot = undefined;
+      if (selectedRoot !== undefined) {
+        const groups = [opts.data];
+        while (groups.length && groups.at(-1).id !== selectedRoot) {
+          const group = groups.pop();
+          for (const child of group.children) if (child.children) groups.push(child);
+        }
+        if (!groups.length) selectedRoot = undefined;
+      }
+      page = 1;
+    }
+    function navigate(id) {
+      if (opts.rootId === undefined) {
+        selectedRoot = id;
+        page = 1;
+        draw();
+        viewport.querySelector('[aria-current="location"]')?.focus({ preventScroll: true });
+      }
+      events.rootChange?.(id);
+    }
     const details = node(figure, 'details', c.details);
     node(details, 'summary', null, 'Данные');
     details.open = expanded;
@@ -97,15 +130,21 @@ export function mountChart(root, kind, events) {
       page++;
       renderPage();
     });
-    let rows = [];
+    let rows = [],
+      groups;
     function renderPage() {
       const size = Math.max(1, Math.trunc(opts.pageSize) || 5);
       const count = Math.ceil(rows.length / size);
       page = Math.max(1, Math.min(count, page));
       body.replaceChildren();
-      for (const row of paginateTableRows(rows, page, size)) {
+      for (const [i, row] of paginateTableRows(rows, page, size).entries()) {
         const tr = node(body, 'tr');
-        for (const value of row) node(tr, 'td', c.cell, value);
+        const item = groups?.[(page - 1) * size + i];
+        row.forEach((value, j) => {
+          const cell = node(tr, 'td', c.cell);
+          if (j === 0 && item?.group) action(cell, value, c.button, () => navigate(item.id));
+          else cell.textContent = value;
+        });
       }
       pages.hidden = count <= 1;
       prev.disabled = page <= 1;
@@ -115,14 +154,13 @@ export function mountChart(root, kind, events) {
     draw = () => {
       width = root.clientWidth;
       viewport.replaceChildren();
-      const result = plot(
-        viewport,
-        kind,
-        opts,
-        hidden,
-        range,
-        viewport.clientWidth || width || 500,
-      );
+      let result;
+      if (kind === 'Treemap')
+        result = treemap(viewport, opts, available(), opts.rootId ?? selectedRoot, navigate);
+      else if (kind === 'Sankey') result = sankey(viewport, opts, available());
+      else if (kind === 'FunnelChart') result = funnel(viewport, opts, available());
+      else result = plot(viewport, kind, opts, hidden, range, available());
+      groups = result.groups;
       if (result.empty) {
         viewport.replaceChildren();
         node(viewport, 'p', null, 'Нет данных');

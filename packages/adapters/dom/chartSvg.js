@@ -20,3 +20,24 @@ export function paint(c, index) {
       : ['#5186cc', '#ba7438', '#3a917e', '#af67ad', '#7777cc', '#9a963b'][index],
   };
 }
+
+export function canvas(parent, opts, width, height) {
+  return svg(parent, 'svg', {
+    width,
+    height,
+    class: opts.classes.plot,
+    role: 'img',
+    'aria-label': opts.label,
+  });
+}
+export function text(g, x, y, label, anchor = 'middle') {
+  return svg(g, 'text', { x, y, fill: 'currentColor', 'text-anchor': anchor }, label);
+}
+export function line(g, x1, y1, x2, y2, attrs = {}) {
+  return svg(g, 'line', { x1, y1, x2, y2, stroke: 'currentColor', ...attrs });
+}
+export function caption(g, x, y, label, space, anchor) {
+  const max = Math.max(2, Math.floor(space / 8));
+  if (label.length <= max) return text(g, x, y, label, anchor);
+  hint(text(g, x, y, label.slice(0, max - 1) + '…', anchor), label);
+}

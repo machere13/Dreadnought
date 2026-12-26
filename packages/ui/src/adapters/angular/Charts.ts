@@ -204,3 +204,77 @@ import { DnWaterfallChartAdapter, DnWaterfallChartBinding } from '@dreadnought/a
 export class DnWaterfallChart extends DnWaterfallChartBinding {
   protected styles = chartsPresentation;
 }
+import { DnFunnelChartAdapter, DnFunnelChartBinding } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-funnel-chart',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnFunnelChartAdapter],
+  template: `<dn-funnel-chart-adapter
+    [classes]="styles"
+    [label]="label()"
+    [data]="data()"
+    [height]="height()"
+    [pageSize]="pageSize()"
+  />`,
+})
+export class DnFunnelChart extends DnFunnelChartBinding {
+  protected styles = chartsPresentation;
+}
+import { DnGaugeAdapter, DnGaugeBinding } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-gauge',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnGaugeAdapter],
+  template: `<dn-gauge-adapter
+    [classes]="styles"
+    [label]="label()"
+    [value]="value()"
+    [min]="min()"
+    [max]="max()"
+    [thresholds]="thresholds()"
+    [variant]="variant()"
+    [height]="height()"
+  />`,
+})
+export class DnGauge extends DnGaugeBinding {
+  protected styles = chartsPresentation;
+}
+import { DnSankeyAdapter, DnSankeyBinding } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-sankey',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnSankeyAdapter],
+  template: `<dn-sankey-adapter
+    [classes]="styles"
+    [label]="label()"
+    [nodes]="nodes()"
+    [links]="links()"
+    [height]="height()"
+    [pageSize]="pageSize()"
+  />`,
+})
+export class DnSankey extends DnSankeyBinding {
+  protected styles = chartsPresentation;
+}
+import { DnTreemapAdapter, DnTreemapBinding } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-treemap',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnTreemapAdapter],
+  template: `<dn-treemap-adapter
+    [classes]="styles"
+    [label]="label()"
+    [data]="data()"
+    [rootId]="rootId()"
+    [height]="height()"
+    [pageSize]="pageSize()"
+    (rootChange)="rootChange.emit($event)"
+  />`,
+})
+export class DnTreemap extends DnTreemapBinding {
+  protected styles = chartsPresentation;
+}

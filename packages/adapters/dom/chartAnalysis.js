@@ -5,28 +5,8 @@ import {
   buildCandlestickLayout,
   buildWaterfallLayout,
 } from '@dreadnought/core';
-import { number, svg, hint, paint } from './chartSvg.js';
+import { number, svg, hint, paint, canvas, text, line, caption } from './chartSvg.js';
 
-function canvas(parent, opts, width, height) {
-  return svg(parent, 'svg', {
-    width,
-    height,
-    class: opts.classes.plot,
-    role: 'img',
-    'aria-label': opts.label,
-  });
-}
-function text(g, x, y, label, anchor = 'middle') {
-  return svg(g, 'text', { x, y, fill: 'currentColor', 'text-anchor': anchor }, label);
-}
-function line(g, x1, y1, x2, y2, attrs = {}) {
-  return svg(g, 'line', { x1, y1, x2, y2, stroke: 'currentColor', ...attrs });
-}
-function caption(g, x, y, label, space, anchor) {
-  const max = Math.max(2, Math.floor(space / 8));
-  if (label.length <= max) return text(g, x, y, label, anchor);
-  hint(text(g, x, y, label.slice(0, max - 1) + '…', anchor), label);
-}
 export function radar(parent, opts, series, style, available) {
   const { metrics } = opts;
   if (!metrics.length || !series.length) return { head: [], rows: [], empty: true };

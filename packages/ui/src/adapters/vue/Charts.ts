@@ -109,3 +109,37 @@ export const DnWaterfallChart = defineComponent({
     return () => h(WaterfallChartAdapter, { ...p, classes: chartsPresentation });
   },
 });
+import { FunnelChartAdapter, funnelChartProps } from '@dreadnought/vue/unstyled';
+export const DnFunnelChart = defineComponent({
+  props: funnelChartProps,
+  setup(p) {
+    return () => h(FunnelChartAdapter, { ...p, classes: chartsPresentation });
+  },
+});
+import { GaugeAdapter, gaugeProps } from '@dreadnought/vue/unstyled';
+export const DnGauge = defineComponent({
+  props: gaugeProps,
+  setup(p) {
+    return () => h(GaugeAdapter, { ...p, classes: chartsPresentation });
+  },
+});
+import { SankeyAdapter, sankeyProps } from '@dreadnought/vue/unstyled';
+export const DnSankey = defineComponent({
+  props: sankeyProps,
+  setup(p) {
+    return () => h(SankeyAdapter, { ...p, classes: chartsPresentation });
+  },
+});
+import { TreemapAdapter, treemapProps, treemapPropsEmits } from '@dreadnought/vue/unstyled';
+export const DnTreemap = defineComponent({
+  props: treemapProps,
+  emits: treemapPropsEmits,
+  setup(p, { emit }) {
+    return () =>
+      h(TreemapAdapter, {
+        ...p,
+        classes: chartsPresentation,
+        onRootChange: (v: string) => emit('rootChange', v),
+      });
+  },
+});

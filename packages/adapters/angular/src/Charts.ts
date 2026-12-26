@@ -11,6 +11,12 @@ import type {
   BoxPlotDatum,
   CandlestickDatum,
   WaterfallDatum,
+  FunnelDatum,
+  GaugeVariant,
+  GaugeThreshold,
+  SankeyNode,
+  SankeyLink,
+  TreemapGroup,
 } from '@dreadnought/core';
 import { mountChart, type ChartClasses } from '@dreadnought/dom';
 import {
@@ -394,6 +400,141 @@ export class DnWaterfallChartAdapter extends DnWaterfallChartBinding {
         label: this.label(),
         data: this.data(),
         domain: this.domain(),
+        height: this.height(),
+        pageSize: this.pageSize(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnFunnelChartBinding {
+  readonly label = input.required<string>();
+  readonly data = input.required<readonly FunnelDatum[]>();
+  readonly height = input(220);
+  readonly pageSize = input(5);
+}
+@Component({
+  selector: 'dn-funnel-chart-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnFunnelChartAdapter extends DnFunnelChartBinding {
+  readonly classes = input<ChartClasses>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountChart(root, 'FunnelChart', {}),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        data: this.data(),
+        height: this.height(),
+        pageSize: this.pageSize(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnGaugeBinding {
+  readonly label = input.required<string>();
+  readonly value = input.required<number | null>();
+  readonly min = input<number>();
+  readonly max = input<number>();
+  readonly thresholds = input<readonly GaugeThreshold[]>();
+  readonly variant = input<GaugeVariant>();
+  readonly height = input(220);
+}
+@Component({
+  selector: 'dn-gauge-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnGaugeAdapter extends DnGaugeBinding {
+  readonly classes = input<ChartClasses>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountChart(root, 'Gauge', {}),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        value: this.value(),
+        min: this.min(),
+        max: this.max(),
+        thresholds: this.thresholds(),
+        variant: this.variant(),
+        height: this.height(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnSankeyBinding {
+  readonly label = input.required<string>();
+  readonly nodes = input.required<readonly SankeyNode[]>();
+  readonly links = input.required<readonly SankeyLink[]>();
+  readonly height = input(220);
+  readonly pageSize = input(5);
+}
+@Component({
+  selector: 'dn-sankey-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnSankeyAdapter extends DnSankeyBinding {
+  readonly classes = input<ChartClasses>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountChart(root, 'Sankey', {}),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        nodes: this.nodes(),
+        links: this.links(),
+        height: this.height(),
+        pageSize: this.pageSize(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnTreemapBinding {
+  readonly label = input.required<string>();
+  readonly data = input.required<TreemapGroup>();
+  readonly rootId = input<string>();
+  readonly height = input(220);
+  readonly pageSize = input(5);
+  readonly rootChange = output<string>();
+}
+@Component({
+  selector: 'dn-treemap-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnTreemapAdapter extends DnTreemapBinding {
+  readonly classes = input<ChartClasses>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountChart(root, 'Treemap', { rootChange: (v) => this.rootChange.emit(v) }),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        data: this.data(),
+        rootId: this.rootId(),
         height: this.height(),
         pageSize: this.pageSize(),
       }),

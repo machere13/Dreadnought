@@ -11,11 +11,17 @@ import type {
   BoxPlotDatum,
   CandlestickDatum,
   WaterfallDatum,
+  FunnelDatum,
+  GaugeVariant,
+  GaugeThreshold,
+  SankeyNode,
+  SankeyLink,
+  TreemapGroup,
 } from '@dreadnought/core';
 export type ChartClasses = Readonly<Record<string, string>>;
 interface ChartProps {
   label: string;
-  pageSize: number;
+  pageSize?: number;
   height: number;
   classes: ChartClasses;
 }
@@ -74,6 +80,24 @@ interface WaterfallChartProps extends ChartProps {
   data: readonly WaterfallDatum[];
   domain?: readonly [number, number] | undefined;
 }
+interface FunnelChartProps extends ChartProps {
+  data: readonly FunnelDatum[];
+}
+interface GaugeProps extends ChartProps {
+  value: number | null;
+  min?: number | undefined;
+  max?: number | undefined;
+  thresholds?: readonly GaugeThreshold[] | undefined;
+  variant?: GaugeVariant | undefined;
+}
+interface SankeyProps extends ChartProps {
+  nodes: readonly SankeyNode[];
+  links: readonly SankeyLink[];
+}
+interface TreemapProps extends ChartProps {
+  data: TreemapGroup;
+  rootId?: string | undefined;
+}
 export function mountChart(
   root: HTMLElement,
   kind:
@@ -86,8 +110,13 @@ export function mountChart(
     | 'Heatmap'
     | 'BoxPlot'
     | 'CandlestickChart'
-    | 'WaterfallChart',
+    | 'WaterfallChart'
+    | 'FunnelChart'
+    | 'Gauge'
+    | 'Sankey'
+    | 'Treemap',
   events: {
+    rootChange?: (id: string) => void;
     visibilityChange?: (ids: string[]) => void;
     rangeChange?: (range: [number, number]) => void;
   },
@@ -103,7 +132,11 @@ export function mountChart(
       | HeatmapProps
       | BoxPlotProps
       | CandlestickChartProps
-      | WaterfallChartProps,
+      | WaterfallChartProps
+      | FunnelChartProps
+      | GaugeProps
+      | SankeyProps
+      | TreemapProps,
   ): void;
   destroy(): void;
 };

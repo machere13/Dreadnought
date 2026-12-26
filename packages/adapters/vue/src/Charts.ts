@@ -11,6 +11,12 @@ import type {
   BoxPlotDatum,
   CandlestickDatum,
   WaterfallDatum,
+  FunnelDatum,
+  GaugeVariant,
+  GaugeThreshold,
+  SankeyNode,
+  SankeyLink,
+  TreemapGroup,
 } from '@dreadnought/core';
 import { mountChart, type ChartClasses } from '@dreadnought/dom';
 import { defineComponent, type PropType } from 'vue';
@@ -207,6 +213,73 @@ export const WaterfallChartAdapter = defineComponent({
   setup(p) {
     return useField(
       (root) => mountChart(root, 'WaterfallChart', {}),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const funnelChartProps = {
+  label: { type: String, required: true },
+  data: { type: Array as unknown as PropType<readonly FunnelDatum[]>, required: true },
+  height: { type: Number, default: 220 },
+  pageSize: { type: Number, default: 5 },
+} as const;
+export const FunnelChartAdapter = defineComponent({
+  props: { ...funnelChartProps, classes: Object as PropType<ChartClasses> },
+  setup(p) {
+    return useField(
+      (root) => mountChart(root, 'FunnelChart', {}),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const gaugeProps = {
+  label: { type: String, required: true },
+  value: { type: [Number, null] as unknown as PropType<number | null>, required: true },
+  min: Number,
+  max: Number,
+  thresholds: Array as unknown as PropType<readonly GaugeThreshold[]>,
+  variant: String as PropType<GaugeVariant>,
+  height: { type: Number, default: 220 },
+} as const;
+export const GaugeAdapter = defineComponent({
+  props: { ...gaugeProps, classes: Object as PropType<ChartClasses> },
+  setup(p) {
+    return useField(
+      (root) => mountChart(root, 'Gauge', {}),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const sankeyProps = {
+  label: { type: String, required: true },
+  nodes: { type: Array as unknown as PropType<readonly SankeyNode[]>, required: true },
+  links: { type: Array as unknown as PropType<readonly SankeyLink[]>, required: true },
+  height: { type: Number, default: 220 },
+  pageSize: { type: Number, default: 5 },
+} as const;
+export const SankeyAdapter = defineComponent({
+  props: { ...sankeyProps, classes: Object as PropType<ChartClasses> },
+  setup(p) {
+    return useField(
+      (root) => mountChart(root, 'Sankey', {}),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const treemapProps = {
+  label: { type: String, required: true },
+  data: { type: Object as PropType<TreemapGroup>, required: true },
+  rootId: String,
+  height: { type: Number, default: 220 },
+  pageSize: { type: Number, default: 5 },
+} as const;
+export const treemapPropsEmits = { rootChange: (_v: string) => true };
+export const TreemapAdapter = defineComponent({
+  props: { ...treemapProps, classes: Object as PropType<ChartClasses> },
+  emits: treemapPropsEmits,
+  setup(p, { emit }) {
+    return useField(
+      (root) => mountChart(root, 'Treemap', { rootChange: (v) => emit('rootChange', v) }),
       () => ({ ...p, classes: p.classes ?? {} }),
     );
   },
