@@ -345,8 +345,14 @@ const controls = {
     },
   },
   Splitter: {
-    vue: { template: '<TAG label="Ширина списка"><template #first>Список</template>Детали</TAG>' },
-    angular: { template: '<TAG label="Ширина списка"><div dnFirst>Список</div>Детали</TAG>' },
+    vue: {
+      template:
+        '<TAG label="Ширина списка" :minSecondarySize="120"><template #first>Список</template>Детали</TAG>',
+    },
+    angular: {
+      template:
+        '<TAG label="Ширина списка" [minSecondarySize]="120"><div dnFirst>Список</div>Детали</TAG>',
+    },
   },
   Card: {
     vue: { template: '<TAG title="Проект">Описание<template #footer>В работе</template></TAG>' },
@@ -545,6 +551,25 @@ const recordDescriptions = {
   rowKey: 'Имя поля или функция для вычисления ключа строки. По умолчанию id, затем key',
 };
 const componentDescriptions = {
+  MarkdownEditor: {
+    defaultValue: 'Начальный текст редактора',
+    preview: 'Управляемый режим edit, live или preview',
+    defaultPreview: 'Режим при первом отображении',
+    previewChange: 'Запрос на смену режима просмотра',
+    historyLimit: 'Число последних изменений для отмены и повтора',
+  },
+  Splitter: {
+    size: 'Размер первой панели в пикселях под управлением приложения',
+    defaultSize: 'Начальный размер первой панели в пикселях',
+    minSize: 'Минимум для первой панели, имеет приоритет над minFirst',
+    minSecondarySize: 'Минимум для второй панели, имеет приоритет над minSecond',
+    maxSize: 'Максимум для первой панели в пикселях',
+    orientation: 'Расположение панелей по горизонтали или по вертикали',
+    dir: 'Направление горизонтального изменения размера',
+    step: 'Шаг изменения размера стрелками в пикселях',
+    sizeChange: 'Новый размер первой панели в пикселях',
+    resizeEnd: 'Размер и причина завершения операции (commit или cancel)',
+  },
   Table: recordDescriptions,
   DataGrid: recordDescriptions,
   CrudView: { ...recordDescriptions, rowKey: 'Имя поля идентификатора. По умолчанию id' },
@@ -635,6 +660,12 @@ const componentDescriptions = {
   },
   MarkdownPreview: { source: 'Исходный текст Markdown' },
   TreeSelect: {
+    expandedKeys: 'Раскрытые ветки под управлением приложения',
+    defaultExpandedKeys: 'Ветки, раскрытые при первом показе',
+    expandedKeysChange: 'Новый набор раскрытых веток',
+    emptyContent: 'Текст при отсутствии результатов',
+    clearLabel: 'Доступное имя кнопки очистки',
+    openChange: 'Запрос на открытие или закрытие списка',
     items: 'Дерево с уникальными value, label и необязательными children и disabled',
     multiple: 'Выбирать несколько узлов с помощью флажков',
     value: treeDescription,
@@ -642,6 +673,8 @@ const componentDescriptions = {
     defaultValue: 'Начальный выбор узлов',
   },
   Cascader: {
+    clearLabel: 'Доступное имя кнопки очистки',
+    openChange: 'Запрос на открытие или закрытие списка',
     options: 'Уровни из пунктов с value, label, children и disabled. Ключи уникальны внутри уровня',
     value: pathDescription,
     modelValue: pathDescription,

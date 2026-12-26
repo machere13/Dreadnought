@@ -131,6 +131,10 @@ it.each(['vue', 'angular'])(
         ['TimePicker', 'secondStep'],
         ['Select', 'virtual'],
         ['CodeBlock', 'copyError'],
+        ['Splitter', 'resizeEnd'],
+        ['TreeSelect', 'expandedKeysChange'],
+        ['Cascader', 'openChange'],
+        ['MarkdownEditor', 'previewChange'],
       ]) {
         const response = await call('get', { component, section: 'api' });
         expect(response.structuredContent).toMatchObject({

@@ -18,7 +18,7 @@
 | Button | name, ref, tabIndex, value, target | icon, name, ref, value, target | 1 / 1 |
 | CandlestickChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
 | Card | cover, size, slotClassNames, variant | actions, cover, extra, footer, size, slotClassNames, variant | 0 / 0 |
-| Cascader | allowClear, aria-label, aria-labelledby, autoAdjustOverflow, clearContent, clearLabel, defaultOpen, displayRender, emptyContent, form, id, indicator, invalid, name, nextIndicator, onOpenChange, open, optionRender, placement, popupClassName, renderSelectionMark | allowClear, aria-label, aria-labelledby, autoAdjustOverflow, clearContent, clearLabel, defaultOpen, displayRender, emptyContent, form, id, indicator, invalid, name, nextIndicator, onOpenChange, open, optionRender, placement, popupClassName, renderSelectionMark | 1 / 1 |
+| Cascader | aria-label, aria-labelledby, autoAdjustOverflow, clearContent, displayRender, emptyContent, form, id, indicator, name, nextIndicator, optionRender, placement, popupClassName, renderSelectionMark | aria-label, aria-labelledby, autoAdjustOverflow, clearContent, displayRender, emptyContent, form, id, indicator, name, nextIndicator, optionRender, placement, popupClassName, renderSelectionMark | 1 / 1 |
 | Checkbox | slotProps | slotProps | 0 / 0 |
 | CodeBlock | copyIcons, slotClassNames | copyIcons, slotClassNames | 0 / 0 |
 | CommandPalette | children, className, closeIcon, defaultOpen, onSelect, shortcut | children, className, closeIcon, defaultOpen, onSelect, shortcut | 0 / 0 |
@@ -27,7 +27,7 @@
 | DatePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
 | Descriptions | — | — | 0 / 0 |
 | Drawer | children, content, defaultOpen, mountPolicy, placement, size | children, content, defaultOpen, mountPolicy, placement, size | 1 / 1 |
-| Dropdown | arrow, autoAdjustOverflow, children, defaultOpen, initialFocus, menuProps, onAction, open, selectedValue | arrow, autoAdjustOverflow, children, defaultOpen, initialFocus, menuProps, onAction, open, selectedValue | 0 / 0 |
+| Dropdown | arrow, autoAdjustOverflow, children, defaultOpen, initialFocus, menuProps, open | arrow, autoAdjustOverflow, children, defaultOpen, initialFocus, menuProps, open | 0 / 0 |
 | Empty | — | action, icon | 0 / 0 |
 | FilterBar | defaultValue, disabled, placeholder, renderAction, renderFilter, renderSearch, resetLabel, searchLabel | defaultValue, disabled, placeholder, renderAction, renderFilter, renderSearch, resetLabel, searchLabel | 1 / 1 |
 | FloatingPanel | children, closeIcon, content, defaultOpen, footer, placement, rootClassName, rootStyle | children, closeIcon, content, defaultOpen, footer, placement, rootClassName, rootStyle | 1 / 1 |
@@ -44,9 +44,9 @@
 | List | emptyContent, getGroup, getKey, loadingContent, renderActions, renderDescription, renderItem, size | emptyContent, getGroup, getKey, loadingContent, renderActions, renderDescription, renderItem, size | 0 / 0 |
 | Loader | — | — | 0 / 0 |
 | Mark | — | — | 0 / 0 |
-| MarkdownEditor | allowClear, autoSize, clearLabel, defaultPreview, defaultValue, historyLimit, invalid, labels, maxRows, minRows, onPreviewChange, preview, renderPreview, renderToolbar, showCount, toolbar, uploadImage | allowClear, autoSize, clearLabel, defaultPreview, defaultValue, historyLimit, invalid, labels, maxRows, minRows, onPreviewChange, preview, renderPreview, renderToolbar, showCount, toolbar, uploadImage | 1 / 1 |
+| MarkdownEditor | allowClear, autoSize, clearLabel, labels, maxRows, minRows, renderPreview, renderToolbar, showCount, toolbar, uploadImage | allowClear, autoSize, clearLabel, labels, maxRows, minRows, renderPreview, renderToolbar, showCount, toolbar, uploadImage | 1 / 1 |
 | MarkdownPreview | value | value | 0 / 0 |
-| Menu | defaultOpenKeys, mode, onAction, onOpenKeysChange, openKeys, renderIndicator, selectedValue, slotProps | defaultOpenKeys, mode, onAction, onOpenKeysChange, openKeys, renderIndicator, selectedValue, slotProps | 1 / 1 |
+| Menu | defaultOpenKeys, mode, onOpenKeysChange, openKeys, renderIndicator, slotProps | defaultOpenKeys, mode, onOpenKeysChange, openKeys, renderIndicator, slotProps | 1 / 1 |
 | Modal | children, closeIcon, content, defaultOpen, footer, mountPolicy | children, closeIcon, content, defaultOpen, footer, mountPolicy | 1 / 1 |
 | Pagination | slotClassNames, slotProps | slotClassNames, slotProps | 0 / 0 |
 | PieChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
@@ -60,7 +60,7 @@
 | Select | clearContent, indicator, optionRender, removeContent, slotProps, tagRender | clearContent, indicator, optionRender, removeContent, slotProps, tagRender | 1 / 1 |
 | Skeleton | — | — | 0 / 0 |
 | Slider | ref, renderThumb, slotProps, tooltip | ref, renderThumb, slotProps, tooltip | 1 / 1 |
-| Splitter | dir, disabled, maxSize, minSecondarySize, minSize, onResizeEnd, orientation, primary, secondary, size, slotProps, step | dir, disabled, maxSize, minSecondarySize, minSize, onResizeEnd, orientation, primary, secondary, size, slotProps, step | 1 / 1 |
+| Splitter | primary, secondary, slotProps | primary, secondary, slotProps | 1 / 1 |
 | Statistic | variant | variant | 0 / 0 |
 | Steps | — | — | 0 / 0 |
 | Switch | name, onBlur, slotProps, value | slotProps | 0 / 0 |
@@ -74,7 +74,7 @@
 | Tooltip | arrow, autoAdjustOverflow, children, closeDelay, content, defaultOpen, describedBy, open, openDelay | arrow, autoAdjustOverflow, children, closeDelay, content, defaultOpen, describedBy, open, openDelay | 1 / 1 |
 | Transfer | controls, labels | controls, labels | 0 / 0 |
 | Tree | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | 1 / 1 |
-| TreeSelect | allowClear, autoAdjustOverflow, checkStrictly, defaultExpandedKeys, defaultOpen, emptyContent, expandedKeys, getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, invalid, onExpandedKeysChange, onOpenChange, open, placement, records, ref, renderLabel, showSearch, slotClassNames, tagRender | allowClear, autoAdjustOverflow, checkStrictly, defaultExpandedKeys, defaultOpen, emptyContent, expandedKeys, getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, invalid, onExpandedKeysChange, onOpenChange, open, placement, records, ref, renderLabel, showSearch, slotClassNames, tagRender | 1 / 1 |
+| TreeSelect | autoAdjustOverflow, checkStrictly, getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, placement, records, ref, renderLabel, slotClassNames, tagRender | autoAdjustOverflow, checkStrictly, getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, placement, records, ref, renderLabel, slotClassNames, tagRender | 1 / 1 |
 | Treemap | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 14 / 14 |
 | Upload | dropzone, slotClassNames, upload | dropzone, slotClassNames, upload | 1 / 1 |
 | WaterfallChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
@@ -95,7 +95,7 @@
 | Button | onClick | click | dnActivate |
 | CandlestickChart | — | — | — |
 | Card | — | — | — |
-| Cascader | onOpenChange, onValueChange | update:modelValue | valueChange |
+| Cascader | onOpenChange, onValueChange | openChange, update:modelValue | openChange, valueChange |
 | Checkbox | — | update:modelValue | checkedChange |
 | CodeBlock | onCopy, onCopyError | copied, copyError, copyResult | copied, copyError, copyResult |
 | CommandPalette | onOpenChange, onQueryChange, onSelect | openChange, queryChange, selectItem | openChange, queryChange, selectItem |
@@ -121,7 +121,7 @@
 | List | — | — | — |
 | Loader | — | — | — |
 | Mark | — | — | — |
-| MarkdownEditor | onPreviewChange, onValueChange | update:modelValue | valueChange |
+| MarkdownEditor | onPreviewChange, onValueChange | previewChange, update:modelValue | previewChange, valueChange |
 | MarkdownPreview | — | — | — |
 | Menu | onAction, onOpenKeysChange | selectItem | selectItem |
 | Modal | onOpenChange | openChange | openChange |
@@ -137,7 +137,7 @@
 | Select | onOpenChange, onValueChange | openChange, search, update:modelValue, update:values | openChange, search, valueChange, valuesChange |
 | Skeleton | — | — | — |
 | Slider | onValueChange | valueChange, valuesChange | valueChange, valuesChange |
-| Splitter | onResizeEnd, onSizeChange | sizeChange | sizeChange |
+| Splitter | onResizeEnd, onSizeChange | resizeEnd, sizeChange | resizeEnd, sizeChange |
 | Statistic | — | — | — |
 | Steps | onChange | currentChange | currentChange |
 | Switch | onBlur, onChange | update:modelValue | checkedChange, controlBlur |
@@ -151,7 +151,7 @@
 | Tooltip | onOpenChange | openChange | openChange |
 | Transfer | onValueChange | update:modelValue | valueChange |
 | Tree | onCheckedKeysChange, onExpandedKeysChange, onSelectedKeysChange | checkedChange, expandedChange, selectedKeysChange, valueChange | checkedChange, expandedChange, selectedKeysChange, valueChange |
-| TreeSelect | onExpandedKeysChange, onOpenChange, onValueChange | update:modelValue | valueChange |
+| TreeSelect | onExpandedKeysChange, onOpenChange, onValueChange | expandedKeysChange, openChange, update:modelValue | expandedKeysChange, openChange, valueChange |
 | Treemap | onRootChange | rootChange | rootChange |
 | Upload | — | filesChange | filesChange |
 | WaterfallChart | — | — | — |

@@ -20,11 +20,15 @@ const model = {
   onValueChange: ['update:modelValue', 'valueChange'],
 };
 const names = {
-  Cascader: model,
-  TreeSelect: model,
+  Cascader: { ...model, onOpenChange: both('openChange') },
+  TreeSelect: {
+    ...model,
+    onOpenChange: both('openChange'),
+    onExpandedKeysChange: both('expandedKeysChange'),
+  },
   Transfer: model,
   FilterBar: model,
-  MarkdownEditor: model,
+  MarkdownEditor: { ...model, onPreviewChange: both('previewChange') },
   DatePicker: {
     value: model.value,
     onChange: model.onValueChange,
@@ -35,11 +39,16 @@ const names = {
     onChange: model.onValueChange,
     onOpenChange: both('openChange'),
   },
-  Dropdown: { onOpenChange: both('openChange') },
+  Menu: { selectedValue: both('value'), onAction: both('selectItem') },
+  Dropdown: {
+    selectedValue: both('value'),
+    onAction: both('selectItem'),
+    onOpenChange: both('openChange'),
+  },
   Popover: { onOpenChange: both('openChange') },
   Tooltip: { onOpenChange: both('openChange') },
   Toast: { onOpenChange: ['update:open', 'openChange'] },
-  Splitter: { onSizeChange: both('sizeChange') },
+  Splitter: { onResizeEnd: both('resizeEnd'), onSizeChange: both('sizeChange') },
   Pagination: { onChange: ['change', 'pageChange'] },
   CodeBlock: { onCopy: both('copied'), onCopyError: both('copyError') },
   Tabs: { onValueChange: both('valueChange') },
