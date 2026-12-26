@@ -6,6 +6,7 @@ function option(node, key) {
 }
 
 function literal(node) {
+  if (node && ts.isAsExpression(node)) return literal(node.expression);
   if (!node || node.getText() === 'undefined') return undefined;
   if (ts.isObjectLiteralExpression(node) && !node.properties.length) return {};
   if (ts.isStringLiteralLike(node)) return node.text;

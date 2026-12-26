@@ -85,7 +85,7 @@ const descriptions = {
   slotClassNames: 'Классы элементов',
 };
 
-const parts = { Checkbox: 'Group', Radio: 'Group', Toast: 'Viewport' };
+const parts = { Avatar: 'Group', Checkbox: 'Group', Radio: 'Group', Toast: 'Viewport' };
 function overlay(template, state, initial) {
   const sample = (vue) => ({
     template: template
@@ -105,6 +105,22 @@ const menuItems = "ITEMS=\"[{value:'edit',label:'Изменить'},{value:'copy
 const navItems =
   "ITEMS=\"[{value:'intro',label:'Обзор',description:'Данные проекта'},{value:'files',label:'Файлы',description:'Материалы проекта'}]\"";
 const controls = {
+  Avatar: overlay('<TAG name="Анна Орлова" />'),
+  AvatarGroup: overlay(
+    `<TAG ITEMS="[{id:'av',name:'Анна Волкова'},{id:'io',name:'Иван Орлов'}]" />`,
+  ),
+  Badge: overlay('<TAG label="Готово" appearance="outline" />'),
+  Mark: overlay('<TAG text="Задачи проекта" query="проект" />'),
+  CodeBlock: overlay('<TAG language="ts" code="const count = 42" />'),
+  List: overlay(
+    `<TAG label="Задачи" ITEMS="[{id:'test',label:'Проверить сборку',description:'До пятницы'}]" />`,
+  ),
+  Descriptions: overlay(`<TAG ITEMS="[{id:'owner',label:'Владелец',value:'Олег Петров'}]" />`),
+  Timeline: overlay(`<TAG ITEMS="[{id:'build',title:'Сборка готова'}]" />`),
+  Statistic: {
+    vue: { template: '<TAG label="Задачи" :value="42" />' },
+    angular: { template: '<TAG label="Задачи" [value]="42" />' },
+  },
   Layout: {
     vue: {
       template:
@@ -298,6 +314,54 @@ const controls = {
 };
 
 const componentDescriptions = {
+  Avatar: {
+    name: 'Имя для инициалов и доступной подписи',
+    src: 'Адрес фотографии',
+    tone: 'Цвет фона инициалов',
+  },
+  AvatarGroup: {
+    items: 'Участники с уникальным id, именем name и необязательной фотографией src',
+    maxCount: 'Сколько участников показывать до раскрытия',
+  },
+  Badge: {
+    count: 'Число вместо подписи',
+    max: 'Верхняя граница счётчика',
+    showZero: 'Показывать нулевой счётчик',
+    overlay: 'Расположить счётчик поверх вложенного элемента',
+    status: 'Состояние active, review или done',
+  },
+  Mark: {
+    text: 'Исходный текст. Без текста отображается маркер',
+    query: 'Строка для подсветки без учёта регистра',
+  },
+  CodeBlock: {
+    code: 'Исходный код',
+    language: 'Подпись языка',
+    copyable: 'Показать кнопку копирования',
+  },
+  List: {
+    items: 'Строки с id и label, необязательными description и group',
+    itemTemplate: 'Шаблон подписи строки',
+    actionsTemplate: 'Шаблон действий строки',
+    loadingText: 'Сообщение при загрузке',
+  },
+  Descriptions: {
+    items: 'Пары с id, label, value и шириной span',
+    columns: 'От одной до четырёх колонок',
+    layout: 'Расположение подписи относительно значения',
+  },
+  Timeline: {
+    items: 'События с id, title, необязательными description, marker и timestamp (dateTime, label)',
+    reverse: 'Показать события в обратном порядке',
+  },
+  Statistic: {
+    value: 'Число или null при отсутствии данных',
+    unit: 'Единица измерения',
+    locale: 'Локаль форматирования',
+    formatOptions: 'Параметры Intl.NumberFormat',
+    change: 'Изменение с числом value и необязательными label, tone, formatOptions',
+    outlined: 'Показать рамку',
+  },
   Toolbar: { items: 'Действия с ключом value, подписью label и необязательным disabled' },
   Breadcrumb: {
     items:
