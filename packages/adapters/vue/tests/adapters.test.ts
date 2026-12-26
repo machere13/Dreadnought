@@ -717,12 +717,13 @@ for (const [name, component] of Object.entries({ ModalAdapter, DrawerAdapter }))
 
 it('holds palette input until the controlled query changes', async () => {
   const restore = mockDialog(document),
-    events: (string | boolean)[] = [];
+    events: unknown[] = [];
   const settings = ref({ ...paletteSettings });
   try {
     const root = mount(() =>
       h(CommandPaletteAdapter, {
         ...settings.value,
+        onCommandSelected: (item) => events.push(item),
         onOpenChange: (v: boolean) => events.push(v),
         onQueryChange: (v: string) => events.push(v),
         onSelectItem: (v: string) => events.push(v),
@@ -1026,4 +1027,21 @@ it('blocks repeat confirmation during a pending action', async () => {
       return [root, nextTick];
     },
   );
+});
+
+it('forwards native form, focus and link options', () => {
+  const blur = vi.fn();
+  const root = mount(() =>
+    h('form', [
+      h(SwitchAdapter, { name: 'weekly', value: 'yes', defaultChecked: true, onBlur: blur }),
+      h(ButtonAdapter, { target: '_blank', href: '/docs', tabindex: -1 }),
+      h(ButtonAdapter, { name: 'action', value: 'save' }),
+    ]),
+  );
+  const form = root.querySelector('form')!;
+  expect(new FormData(form).get('weekly')).toBe('yes');
+  form.querySelector('input')!.dispatchEvent(new FocusEvent('blur'));
+  expect(blur).toHaveBeenCalledTimes(1);
+  expect(form.querySelector('a')).toMatchObject({ target: '_blank', tabIndex: -1 });
+  expect(form.querySelector('button')).toMatchObject({ name: 'action', value: 'save' });
 });

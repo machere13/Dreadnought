@@ -173,6 +173,7 @@ export const commandPaletteProps = {
 export const commandPaletteEmits = {
   queryChange: (_v: string) => true,
   openChange: (_value: boolean) => true,
+  commandSelected: (_item: CommandPaletteItem) => true,
   selectItem: (_value: string) => true,
 };
 export const CommandPaletteAdapter = defineComponent({
@@ -195,9 +196,11 @@ export const CommandPaletteAdapter = defineComponent({
       active.value = '';
       emit('openChange', false);
     }
-    function choose(v: string) {
+    function choose(item: CommandPaletteItem) {
+      if (item.disabled) return;
       close();
-      emit('selectItem', v);
+      emit('selectItem', item.value);
+      emit('commandSelected', item);
     }
     return windowView(props, close, () => [
       h('input', {
@@ -218,7 +221,7 @@ export const CommandPaletteAdapter = defineComponent({
           if (e.isComposing) return;
           if (e.key === 'Enter' && state.value.activeItem) {
             e.preventDefault();
-            choose(state.value.activeItem.value);
+            choose(state.value.activeItem);
           }
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
@@ -239,7 +242,7 @@ export const CommandPaletteAdapter = defineComponent({
               style: { display: 'block', width: '100%' },
               'aria-current': state.value.activeItem === i ? 'page' : undefined,
               disabled: i.disabled,
-              onClick: () => choose(i.value),
+              onClick: () => choose(i),
             },
             i.label,
           ),

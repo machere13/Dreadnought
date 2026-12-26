@@ -5,6 +5,10 @@ export const buttonProps = {
   disabled: Boolean,
   loading: Boolean,
   href: String,
+  name: String,
+  value: [String, Number],
+  target: String,
+  tabindex: [Number, String],
   type: { type: String as PropType<'button' | 'submit' | 'reset'>, default: 'button' },
   iconPosition: String as PropType<'start' | 'end'>,
 };
@@ -27,6 +31,9 @@ export const ButtonAdapter = defineComponent({
         link ? 'a' : 'button',
         {
           ...attrs,
+          name: props.name,
+          tabindex: props.tabindex,
+          ...(link ? { target: props.target } : { value: props.value }),
           ...(link
             ? {
                 href: actionBlocked ? undefined : props.href,

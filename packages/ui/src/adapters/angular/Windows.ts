@@ -86,6 +86,7 @@ import { DnCommandPaletteBinding, DnCommandPaletteAdapter } from '@dreadnought/a
     [resultsLabel]="resultsLabel()"
     [filter]="filter()"
     (queryChange)="queryChange.emit($event)"
+    (commandSelected)="commandSelected.emit($event)"
     (selectItem)="selectItem.emit($event)"
   ></dn-command-palette-adapter>`,
 })

@@ -727,7 +727,7 @@ test('holds palette input until the controlled query changes', async (t) => {
   const restore = mockDialog(fixture.nativeElement.ownerDocument);
   t.after(restore);
   const events = [];
-  for (const name of ['openChange', 'queryChange', 'selectItem'])
+  for (const name of ['openChange', 'queryChange', 'selectItem', 'commandSelected'])
     fixture.componentInstance[name].subscribe((v) => events.push(v));
   const update = (opts) => {
     for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);

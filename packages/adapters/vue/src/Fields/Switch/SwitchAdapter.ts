@@ -12,6 +12,8 @@ import {
 import { useSwitch } from './useSwitch.ts';
 
 export const switchProps = {
+  name: String,
+  value: [String, Number],
   modelValue: { type: Boolean, default: undefined },
   defaultChecked: Boolean,
   invalid: Boolean,
@@ -25,7 +27,7 @@ export const SwitchAdapter = defineComponent({
   inheritAttrs: false,
   slots: Object as SlotsType<{ default: () => VNode[]; indicator: () => VNode[] }>,
   props: switchProps,
-  emits: { 'update:modelValue': (_checked: boolean) => true },
+  emits: { blur: (_event: FocusEvent) => true, 'update:modelValue': (_checked: boolean) => true },
   setup(props, { attrs, slots, emit }) {
     const { state, change, reset } = useSwitch(props, (value) => emit('update:modelValue', value));
     const control = ref<HTMLInputElement>();
@@ -66,6 +68,9 @@ export const SwitchAdapter = defineComponent({
         [
           h('input', {
             ...inputAttrs,
+            name: props.name,
+            ...(props.value === undefined ? {} : { value: props.value }),
+            onBlur: (event: FocusEvent) => emit('blur', event),
             ref: control,
             type: 'checkbox',
             role: 'switch',

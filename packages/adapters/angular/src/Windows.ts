@@ -147,6 +147,7 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
   readonly resultsLabel = input('Команды');
   readonly filter = input<CommandPaletteFilter>();
   readonly queryChange = output<string>();
+  readonly commandSelected = output<CommandPaletteItem>();
   readonly selectItem = output<string>();
   private draft = signal<string | undefined>(undefined);
   protected text = computed(() => this.query() ?? this.draft() ?? this.defaultQuery());
@@ -166,9 +167,11 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
       activeValue: this.active(),
     }),
   );
-  protected choose(v: string) {
+  protected choose(item: CommandPaletteItem) {
+    if (item.disabled) return;
     this.close();
-    this.selectItem.emit(v);
+    this.selectItem.emit(item.value);
+    this.commandSelected.emit(item);
   }
   protected override close() {
     if (this.query() === undefined) this.draft.set('');
@@ -180,7 +183,7 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
     const item = this.state().activeItem;
     if (e.key === 'Enter' && item) {
       e.preventDefault();
-      this.choose(item.value);
+      this.choose(item);
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
@@ -231,7 +234,7 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
               [class]="classes()['item']"
               [attr.aria-current]="state().activeItem === item ? 'page' : null"
               [disabled]="!!item.disabled"
-              (click)="choose(item.value)"
+              (click)="choose(item)"
             >
               {{ item.label }}
             </button>

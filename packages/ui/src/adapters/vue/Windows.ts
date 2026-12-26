@@ -71,6 +71,7 @@ export const DnCommandPalette = defineComponent({
           },
           onOpenChange: (v: boolean) => emit('openChange', v),
           onQueryChange: (v: string) => emit('queryChange', v),
+          onCommandSelected: (item) => emit('commandSelected', item),
           onSelectItem: (v: string) => emit('selectItem', v),
         },
         slots,

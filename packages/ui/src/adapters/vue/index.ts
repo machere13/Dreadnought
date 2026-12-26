@@ -103,7 +103,7 @@ export const DnSwitch = defineComponent({
   name: 'DnSwitch',
   slots: Object as SlotsType<{ default: () => VNode[] }>,
   props: switchProps,
-  emits: { 'update:modelValue': (_value: boolean) => true },
+  emits: { blur: (_event: FocusEvent) => true, 'update:modelValue': (_value: boolean) => true },
   setup(props, { slots, emit }) {
     return () =>
       h(
@@ -111,6 +111,7 @@ export const DnSwitch = defineComponent({
         {
           ...props,
           class: switchPresentation.root,
+          onBlur: (event: FocusEvent) => emit('blur', event),
           'onUpdate:modelValue': (value: boolean) => emit('update:modelValue', value),
         },
         {

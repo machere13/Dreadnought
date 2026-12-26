@@ -90,5 +90,5 @@ export async function verifyPalette(root, events, update) {
   await update({ query: 'second' });
   assert.equal(root.querySelectorAll('[role=group] button').length, 1);
   enter();
-  assert.deepEqual(events, ['second', false, 'b']);
+  assert.deepEqual(events, ['second', false, 'b', paletteSettings.items[1]]);
 }
