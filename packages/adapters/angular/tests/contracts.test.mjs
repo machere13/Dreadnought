@@ -53,6 +53,7 @@ import {
   DnTabsAdapter,
   DnAccordionAdapter,
   DnTreeAdapter,
+  DnMenuAdapter,
   DnDropdownAdapter,
   DnPopconfirmAdapter,
   DnIconAdapter,
@@ -874,3 +875,29 @@ for (const tree of [true, false])
       await verifyPickerOpen(fixture.nativeElement, tree, update, events);
     },
   );
+
+import { editorSettings, verifyEditor } from '../../tests/composeContract.mjs';
+test('preserves bounded history across live and controlled preview changes', async (t) => {
+  const fixture = mount(t, DnMarkdownEditorAdapter),
+    events = [];
+  for (const key of ['previewChange', 'valueChange'])
+    fixture.componentInstance[key].subscribe((v) => events.push(v));
+  const update = (opts) => {
+    for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+    fixture.detectChanges();
+  };
+  update(editorSettings);
+  await verifyEditor(fixture.nativeElement, update, events);
+});
+
+import { verifyMenuAction } from '../../tests/overlayContract.mjs';
+for (const dropdown of [false, true])
+  test('reports the selected key for ' + (dropdown ? 'Dropdown' : 'Menu'), async (t) => {
+    const fixture = mount(t, dropdown ? DnDropdownAdapter : DnMenuAdapter),
+      events = [];
+    fixture.componentInstance.selectItem.subscribe((value) => events.push(value));
+    for (const [k, v] of Object.entries({ label: 'Actions', value: 'copy', items: menuOptions }))
+      fixture.componentRef.setInput(k, v);
+    fixture.detectChanges();
+    await verifyMenuAction(fixture.nativeElement, dropdown, () => fixture.detectChanges(), events);
+  });

@@ -65,6 +65,7 @@ export const DnMarkdownEditor = defineComponent({
       h(MarkdownEditorAdapter, {
         ...props,
         classes: markdownEditorFieldPresentation,
+        onPreviewChange: (v) => emit('previewChange', v),
         'onUpdate:modelValue': (v: string) => emit('update:modelValue', v),
       });
   },

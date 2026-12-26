@@ -220,6 +220,13 @@ export class DnMarkdownPreviewAdapter extends DnMarkdownPreviewBinding {
 }
 @Directive()
 export abstract class DnMarkdownEditorBinding {
+  readonly defaultValue = input<string>();
+  readonly preview = input<'edit' | 'live' | 'preview'>();
+  readonly defaultPreview = input<'edit' | 'live' | 'preview'>('edit');
+  readonly historyLimit = input(100);
+  readonly readOnly = input(false, { transform: booleanAttribute });
+  readonly invalid = input(false, { transform: booleanAttribute });
+  readonly previewChange = output<'edit' | 'live' | 'preview'>();
   readonly label = input.required<string>();
   readonly value = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -238,8 +245,19 @@ export class DnMarkdownEditorAdapter extends DnMarkdownEditorBinding {
     super();
     bindField(
       this.host,
-      (root) => mountMarkdownEditor(root, (v) => this.valueChange.emit(v)),
+      (root) =>
+        mountMarkdownEditor(
+          root,
+          (v) => this.valueChange.emit(v),
+          (v) => this.previewChange.emit(v),
+        ),
       () => ({
+        defaultValue: this.defaultValue(),
+        preview: this.preview(),
+        defaultPreview: this.defaultPreview(),
+        historyLimit: this.historyLimit(),
+        invalid: this.invalid(),
+        readOnly: this.readOnly(),
         classes: this.classes(),
         label: this.label(),
         value: this.value(),

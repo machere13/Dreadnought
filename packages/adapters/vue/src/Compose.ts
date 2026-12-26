@@ -133,11 +133,20 @@ export const MarkdownPreviewAdapter = defineComponent({
   },
 });
 export const markdownEditorProps = {
+  defaultValue: String,
+  readOnly: Boolean,
+  invalid: Boolean,
+  historyLimit: { type: Number, default: 100 },
+  preview: String as PropType<'edit' | 'live' | 'preview'>,
+  defaultPreview: { type: String as PropType<'edit' | 'live' | 'preview'>, default: 'edit' },
   label: { type: String, required: true },
   modelValue: String,
   disabled: Boolean,
 } as const;
-export const markdownEditorEmits = { 'update:modelValue': (_v: string) => true };
+export const markdownEditorEmits = {
+  previewChange: (_mode: 'edit' | 'live' | 'preview') => true,
+  'update:modelValue': (_v: string) => true,
+};
 export const MarkdownEditorAdapter = defineComponent({
   props: {
     ...markdownEditorProps,
@@ -146,7 +155,12 @@ export const MarkdownEditorAdapter = defineComponent({
   emits: markdownEditorEmits,
   setup(props, { emit }) {
     return useField(
-      (root) => mountMarkdownEditor(root, (v) => emit('update:modelValue', v)),
+      (root) =>
+        mountMarkdownEditor(
+          root,
+          (v) => emit('update:modelValue', v),
+          (v) => emit('previewChange', v),
+        ),
       () => ({ ...props, classes: props.classes ?? {}, value: props.modelValue }),
     );
   },

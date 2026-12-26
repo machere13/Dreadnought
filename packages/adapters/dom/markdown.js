@@ -55,12 +55,14 @@ export function mountMarkdownPreview(root) {
   };
 }
 
-export function mountMarkdownEditor(root, change) {
+export function mountMarkdownEditor(root, change, previewChange) {
   const doc = root.ownerDocument;
   const make = (parent, tag) => parent.appendChild(doc.createElement(tag));
-  const bar = make(root, 'div'),
+  const editor = make(root, 'div');
+  editor.dataset.ui = 'markdown-editor';
+  const bar = make(editor, 'div'),
     group = make(bar, 'div'),
-    panels = make(root, 'div'),
+    panels = make(editor, 'div'),
     edit = make(panels, 'div'),
     area = make(edit, 'textarea'),
     preview = make(panels, 'div');
@@ -70,6 +72,11 @@ export function mountMarkdownEditor(root, change) {
   preview.hidden = true;
   const undo = [],
     redo = [];
+  let mode,
+    controlledMode,
+    limit = 100,
+    initialized = false,
+    composing = false;
   let last = '',
     before;
   const snapshot = () => ({
@@ -78,11 +85,13 @@ export function mountMarkdownEditor(root, change) {
   });
   function save(state) {
     undo.push(state);
-    if (undo.length > 100) undo.shift();
+    if (undo.length > limit) undo.shift();
     redo.length = 0;
   }
   function publish() {
     last = area.value;
+    if (mode === 'live') render(preview, last);
+    sync();
     change(last);
   }
   function restore(state) {
@@ -99,20 +108,30 @@ export function mountMarkdownEditor(root, change) {
     heading: 'Заголовок',
     undo: 'Отменить',
     redo: 'Повторить',
-    preview: 'Просмотр',
+    edit: 'Редактирование',
+    live: 'Текст и предпросмотр',
+    preview: 'Предпросмотр',
   };
+  const modes = ['edit', 'live', 'preview'];
+  function display(next) {
+    if (!modes.includes(next)) throw new TypeError('Invalid Markdown preview mode');
+    mode = next;
+    editor.dataset.preview = mode;
+    preview.hidden = mode === 'edit';
+    edit.hidden = mode === 'preview';
+    for (const panel of [edit, preview]) panel.style.display = panel.hidden ? 'none' : '';
+    if (!preview.hidden) render(preview, area.value);
+    sync();
+  }
   function run(key) {
-    if (key === 'preview') {
-      preview.hidden = !preview.hidden;
-      edit.hidden = !preview.hidden;
-      toggle.setAttribute('aria-pressed', String(!preview.hidden));
-      toggle.textContent = preview.hidden ? 'Просмотр' : 'Редактировать';
-      if (preview.hidden) area.focus();
-      else render(preview, area.value);
-      sync();
+    if (composing || area.disabled) return;
+    if (modes.includes(key)) {
+      if (key === mode) return;
+      if (!controlledMode) display(key);
+      previewChange?.(key);
       return;
     }
-    if (area.disabled || edit.hidden) return;
+    if (area.readOnly || edit.hidden) return;
     if (key === 'undo' || key === 'redo') {
       const [from, to] = key === 'undo' ? [undo, redo] : [redo, undo];
       if (from.length) {
@@ -130,12 +149,29 @@ export function mountMarkdownEditor(root, change) {
     button.type = 'button';
     button.dataset.ui = 'button';
     button.textContent = name;
+    button.dataset.command = key;
     button.onclick = () => run(key);
   }
-  const toggle = group.lastElementChild;
   function sync() {
-    for (const b of group.children) b.disabled = b !== toggle && (edit.hidden || area.disabled);
+    for (const b of group.children) {
+      const key = b.dataset.command;
+      const view = modes.includes(key);
+      if (view) b.setAttribute('aria-pressed', String(key === mode));
+      b.disabled =
+        area.disabled ||
+        (!view &&
+          (edit.hidden ||
+            area.readOnly ||
+            (key === 'undo' && !undo.length) ||
+            (key === 'redo' && !redo.length)));
+    }
   }
+  area.oncompositionstart = () => {
+    composing = true;
+  };
+  area.oncompositionend = () => {
+    composing = false;
+  };
   area.onbeforeinput = () => {
     before = snapshot();
   };
@@ -145,7 +181,8 @@ export function mountMarkdownEditor(root, change) {
     publish();
   };
   area.onkeydown = (e) => {
-    if (!(e.ctrlKey || e.metaKey) || e.isComposing) return;
+    if (area.readOnly || area.disabled || composing || !(e.ctrlKey || e.metaKey) || e.isComposing)
+      return;
     const action = {
       b: 'bold',
       i: 'italic',
@@ -159,7 +196,33 @@ export function mountMarkdownEditor(root, change) {
     }
   };
   return {
-    update({ value, label, disabled, classes: c }) {
+    update({
+      value,
+      defaultValue = '',
+      label,
+      disabled,
+      readOnly = false,
+      invalid = false,
+      preview: current,
+      defaultPreview = 'edit',
+      historyLimit = 100,
+      classes: c,
+    }) {
+      if (!Number.isInteger(historyLimit) || historyLimit < 1)
+        throw new RangeError('Expected positive historyLimit');
+      limit = historyLimit;
+      for (const stack of [undo, redo])
+        if (stack.length > limit) stack.splice(0, stack.length - limit);
+      if (!initialized) {
+        last = area.value = value ?? defaultValue;
+        initialized = true;
+      }
+      controlledMode = current !== undefined;
+      root.toggleAttribute('data-invalid', invalid);
+      area.readOnly = readOnly;
+      if (invalid) area.setAttribute('aria-invalid', 'true');
+      else area.removeAttribute('aria-invalid');
+
       root.className = c.root ?? '';
       bar.className = c.toolbar ?? '';
       group.style.gridColumn = '1 / -1';
@@ -171,11 +234,14 @@ export function mountMarkdownEditor(root, change) {
       area.disabled = disabled;
       area.setAttribute('aria-label', label);
       if (value !== undefined && value !== last) {
+        before = null;
         last = area.value = value;
         undo.length = redo.length = 0;
         if (!preview.hidden) render(preview, value);
       }
-      sync();
+      const next = current ?? mode ?? defaultPreview;
+      if (mode !== next) display(next);
+      else sync();
     },
     destroy() {
       root.replaceChildren();

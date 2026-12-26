@@ -45,6 +45,7 @@ import {
   TabsAdapter,
   AccordionAdapter,
   TreeAdapter,
+  MenuAdapter,
   DropdownAdapter,
   PopconfirmAdapter,
   IconAdapter,
@@ -936,4 +937,46 @@ for (const tree of [true, false])
       },
       events,
     );
+  });
+
+import { editorSettings, verifyEditor } from '../../tests/composeContract.mjs';
+it('preserves bounded history across live and controlled preview changes', async () => {
+  const settings = ref({ ...editorSettings }),
+    events: string[] = [];
+  const log = (v: string) => {
+    events.push(v);
+  };
+  const root = mount(() =>
+    h(MarkdownEditorAdapter, {
+      ...settings.value,
+      'onUpdate:modelValue': log,
+      onPreviewChange: log,
+    }),
+  );
+  await nextTick();
+  await verifyEditor(
+    root,
+    async (next: object) => {
+      Object.assign(settings.value, next);
+      await nextTick();
+    },
+    events,
+  );
+});
+
+import { verifyMenuAction } from '../../tests/overlayContract.mjs';
+for (const dropdown of [false, true])
+  it('reports the selected key for ' + (dropdown ? 'Dropdown' : 'Menu'), async () => {
+    const events: string[] = [];
+    const props = {
+      label: 'Actions',
+      value: 'copy',
+      items: menuOptions,
+      onSelectItem: (value: string) => {
+        events.push(value);
+      },
+    };
+    const root = mount(() => (dropdown ? h(DropdownAdapter, props) : h(MenuAdapter, props)));
+    await nextTick();
+    await verifyMenuAction(root, dropdown, nextTick, events);
   });

@@ -112,6 +112,13 @@ import { markdownEditorFieldPresentation } from '@dreadnought/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnMarkdownEditorAdapter],
   template: `<dn-markdown-editor-adapter
+    [defaultValue]="defaultValue()"
+    [preview]="preview()"
+    [defaultPreview]="defaultPreview()"
+    [historyLimit]="historyLimit()"
+    [invalid]="invalid()"
+    [readOnly]="readOnly()"
+    (previewChange)="previewChange.emit($event)"
     [classes]="styles"
     [label]="label()"
     [value]="value()"

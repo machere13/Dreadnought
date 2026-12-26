@@ -76,3 +76,47 @@ export async function verifyCompose(root, flush, changes, requests) {
     .click();
   assert.equal(root.querySelector('[data-ui=markdown-editor-preview] strong').textContent, 'План');
 }
+
+export const editorSettings = {
+  label: 'Body',
+  defaultValue: '**First**',
+  historyLimit: 1,
+  defaultPreview: 'live',
+  invalid: true,
+};
+export async function verifyEditor(root, update, events) {
+  const area = root.querySelector('textarea'),
+    preview = root.querySelector('[data-ui=markdown-editor-preview]'),
+    win = root.ownerDocument.defaultView;
+  const action = (key) => root.querySelector('[data-command=' + key + ']');
+  assert.equal(preview.querySelector('strong').textContent, 'First');
+  assert.equal(area.getAttribute('aria-invalid'), 'true');
+  assert.ok(area.closest('[data-invalid]'));
+  for (const text of ['Second', 'Third']) {
+    area.value = text;
+    area.dispatchEvent(new win.Event('input', { bubbles: true }));
+    await update({});
+    assert.equal(preview.textContent, text);
+  }
+  action('undo').click();
+  assert.equal(area.value, 'Second');
+  assert.equal(action('undo').disabled, true);
+  action('preview').click();
+  await update({});
+  assert.equal(area.parentElement.hidden, true);
+  assert.deepEqual(events.splice(0), ['Second', 'Third', 'Second', 'preview']);
+  await update({ preview: 'live', readOnly: true });
+  assert.equal(area.readOnly, true);
+  assert.equal(action('bold').disabled, true);
+  action('edit').click();
+  await update({});
+  assert.equal(preview.hidden, false);
+  assert.deepEqual(events.splice(0), ['edit']);
+  await update({ preview: 'edit', readOnly: false });
+  assert.equal(preview.hidden, true);
+  assert.equal(action('redo').disabled, false);
+  action('redo').click();
+  assert.equal(area.value, 'Third');
+  await update({ disabled: true });
+  assert.equal(action('preview').disabled, true);
+}

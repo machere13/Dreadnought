@@ -80,7 +80,21 @@ export function mountUpload(
   }
 >;
 export function mountMarkdownPreview(root: HTMLElement): Field<Styles & { source: string }>;
+type ViewMode = 'edit' | 'live' | 'preview';
 export function mountMarkdownEditor(
   root: HTMLElement,
   change: (value: string) => void,
-): Field<Styles & { label: string; value?: string | undefined; disabled: boolean }>;
+  previewChange?: (value: ViewMode) => void,
+): Field<
+  Styles & {
+    label: string;
+    value?: string | undefined;
+    disabled: boolean;
+    defaultValue?: string | undefined;
+    preview?: ViewMode | undefined;
+    defaultPreview?: ViewMode | undefined;
+    historyLimit?: number;
+    readOnly?: boolean;
+    invalid?: boolean;
+  }
+>;

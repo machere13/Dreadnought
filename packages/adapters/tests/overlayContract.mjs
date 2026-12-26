@@ -37,3 +37,24 @@ export async function verifyOverlays(root, flush) {
   await flush();
   assert.ok(panel.hidden);
 }
+
+export async function verifyMenuAction(root, dropdown, flush, events) {
+  const trigger = dropdown ? root.querySelector('button') : null;
+  if (trigger) {
+    trigger.click();
+    await flush();
+  }
+  const menu = root.querySelector('[role=menu]');
+  const [first, blocked, selected] = menu.querySelectorAll('[role=menuitem]');
+  assert.equal(selected.getAttribute('aria-current'), 'page');
+  assert.equal(selected.tabIndex, 0);
+  assert.equal(first.tabIndex, -1);
+  blocked.click();
+  await flush();
+  assert.deepEqual(events, []);
+  first.click();
+  await flush();
+  assert.deepEqual(events, ['edit']);
+  assert.equal(selected.getAttribute('aria-current'), 'page');
+  if (trigger) assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+}
