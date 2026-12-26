@@ -43,3 +43,13 @@ li:has(.note) > small { padding-top: 2px }
 .controls :is([data-ui=input], [data-ui=text-area-field], textarea) { width: 100% }
 .controls .document { padding-block: 36px; text-align: center }
 .controls [data-loading] .document { visibility: hidden }
+
+.release { display:grid; gap:28px; grid-template-columns:minmax(0,1fr); color:var(--dreadnought-color-text-primary) }
+.release header, .releaseOwner, .release h2 { display:flex; align-items:center; gap:16px; flex-wrap:wrap }
+.release header { justify-content:space-between }
+.releaseGrid { display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:clamp(24px, 5vw, 72px) }
+.release section { display:grid; align-content:start; gap:20px; min-width:0 }
+.release h2 { margin:0; font-size:20px; letter-spacing:-.03em }
+.releaseOwner { padding-top: 12px; gap: 24px }
+.release mark { color:inherit; background:color-mix(in srgb,currentColor 14%,transparent) }
+@media (max-width:680px) { .releaseGrid { grid-template-columns:minmax(0,1fr) } }
