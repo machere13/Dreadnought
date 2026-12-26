@@ -6,7 +6,7 @@ import { getContext } from './getContext.mjs';
 import { checkProject, requireBindingPackage, requireExamplePackages } from './checkProject.mjs';
 import { CatalogQueryError } from './errors.mjs';
 
-export function executeQuery({operation, component, query, catalogPath, projectPath, options = {}}) {
+export function executeQuery({operation, component, query, catalogPath, projectPath, options = {}}, readCatalog = loadCatalog) {
   if (operation === 'help') return {responseVersion: 1, operation: 'help', commands: {
     list: 'list [--kind component|action|behavior|pattern|domain] [--family NAME] [--layer 1|2|3] [--framework NAME] [--limit 1..50] [--offset N]',
     search: 'search QUERY [list filters]',
@@ -14,7 +14,7 @@ export function executeQuery({operation, component, query, catalogPath, projectP
     context: 'context --components Button,Input [--recipe ID] [--layer 1|2|3] [--framework NAME] [--format usage|contract|brief] [--max-bytes 1024..32768] [--include-tokens]',
     check: 'check --project PATH',
   }, commonFlags: ['--catalog PATH', '--project PATH']};
-  const catalog = loadCatalog(catalogPath);
+  const catalog = readCatalog(catalogPath);
   const compatibility = projectPath ? checkProject(catalog, projectPath) : {status: 'unchecked'};
   if (operation === 'check') return {responseVersion: 1, operation, packageVersions: catalog.packageVersions, compatibility, result: compatibility};
   if (compatibility.status === 'incompatible') {

@@ -22,6 +22,11 @@ it.each(['vue', 'angular'])(
     const call = (name: string, args: Record<string, unknown>) =>
       client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
     try {
+      const { tools } = await client.listTools();
+      const list = tools.find((t) => t.name === 'dreadnought_list');
+      expect(JSON.stringify(list?.inputSchema.properties?.framework)).toContain(
+        'vue or angular for component adapters and UI',
+      );
       expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 70 } });
       const components = [
         'Button',
@@ -118,6 +123,19 @@ it.each(['vue', 'angular'])(
             },
           });
         }
+      }
+      for (const [component, key] of [
+        ['Table', 'rowSelection'],
+        ['DataGrid', 'expandable'],
+        ['DatePicker', 'weekStartsOn'],
+        ['TimePicker', 'secondStep'],
+        ['Select', 'virtual'],
+      ]) {
+        const response = await call('get', { component, section: 'api' });
+        expect(response.structuredContent).toMatchObject({
+          result: { binding: { framework, layer: 3 } },
+        });
+        expect(JSON.stringify(response.structuredContent)).toContain(key);
       }
       const api = await call('get', { component: 'Switch', section: 'api' });
       expect(api.structuredContent).toMatchObject({ result: { binding: { framework, layer: 3 } } });

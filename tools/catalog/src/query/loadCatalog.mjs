@@ -166,12 +166,33 @@ export function validateCatalog(value) {
   return value;
 }
 
-export function loadCatalog(filename) {
+function readCatalogBytes(filename) {
   let contents;
-  try { contents = readFileSync(filename, 'utf8'); }
+  try { contents = readFileSync(filename); }
   catch (error) { throw new CatalogQueryError('CATALOG_READ_FAILED', 'Cannot read catalog', {path: filename, cause: error.code}); }
+  return contents;
+}
+
+function parseCatalog(filename, contents) {
   let value;
-  try { value = JSON.parse(contents); }
+  try { value = JSON.parse(contents.toString('utf8')); }
   catch { throw new CatalogQueryError('INVALID_JSON', 'Catalog is not valid JSON', {path: filename}); }
   return validateCatalog(value);
+}
+
+export function loadCatalog(filename) {
+  return parseCatalog(filename, readCatalogBytes(filename));
+}
+
+export function createCatalogReader() {
+  let previous;
+  let catalog;
+  return (filename) => {
+    const bytes = readCatalogBytes(filename);
+    if (!previous?.equals(bytes)) {
+      catalog = parseCatalog(filename, bytes);
+      previous = bytes;
+    }
+    return catalog;
+  };
 }

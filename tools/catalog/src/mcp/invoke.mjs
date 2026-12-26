@@ -8,7 +8,7 @@ export function invokeCatalog(operation, args, config) {
     const prompt = operation === 'context' && options.format === 'prompt';
     if (prompt) options.format = 'brief';
     const payload = executeQuery({operation, catalogPath: config.catalogPath,
-      projectPath: config.projectPath, component, query, options});
+      projectPath: config.projectPath, component, query, options}, config.readCatalog);
     if (prompt) {
       if (payload.compatibility.status !== 'compatible')
         throw new CatalogQueryError('PROJECT_REQUIRED', 'Prompt requires a compatible project');

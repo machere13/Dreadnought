@@ -1,9 +1,10 @@
 import {McpServer} from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
+import {createCatalogReader} from '../query/loadCatalog.mjs';
 import {invokeCatalog} from './invoke.mjs';
 
 const nonempty = z.string().trim().min(1);
-const framework = nonempty.optional().describe('react (default for context), vue or angular (Button, Switch and Pagination), core for layer 1');
+const framework = nonempty.optional().describe('react (default for context), vue or angular for component adapters and UI, core for layer 1');
 const listShape = {
   kind: z.enum(['component', 'action', 'behavior', 'pattern', 'domain']).optional(),
   family: nonempty.optional(),
@@ -13,7 +14,8 @@ const listShape = {
   offset: z.number().int().nonnegative().optional(),
 };
 
-export function createCatalogMcpServer(config) {
+export function createCatalogMcpServer(paths) {
+  const config = {...paths, readCatalog: createCatalogReader()};
   const server = new McpServer({name: 'dreadnought-catalog', version: '0.1.0'}, {capabilities: {tools: {}}});
   server.registerTool('dreadnought_check', {
     annotations: {readOnlyHint: true, destructiveHint: false, openWorldHint: false},
