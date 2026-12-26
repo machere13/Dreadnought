@@ -1,6 +1,8 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  mountPolicy:
+    'eager сохраняет панель в DOM с начала работы, lazy — с первого открытия, unmount удаляет при закрытии',
   visibleSeries: 'Идентификаторы видимых серий в управляемом режиме',
   defaultVisibleSeries: 'Серии, видимые при первом отображении',
   visibleItems: 'Идентификаторы видимых секторов',
@@ -384,7 +386,9 @@ const controls = {
   Tooltip: overlay('<TAG label="Срок" description="До конца недели" />'),
   Popover: overlay('<TAG label="Детали">Срок сдачи в пятницу</TAG>'),
   Popconfirm: overlay('<TAG label="Удалить" title="Удалить запись?" />'),
-  Menu: overlay('<TAG label="Команды" ' + menuItems + ' />'),
+  Menu: overlay(
+    `<TAG label="Команды" ITEMS="[{value:'files',label:'Файлы',children:[{value:'edit',label:'Изменить'},{value:'copy',label:'Копировать'}]},{value:'archive',label:'Архив'}]" />`,
+  ),
   Dropdown: overlay('<TAG label="Действия" ' + menuItems + ' />'),
   Modal: overlay('<TAG title="Проверка" VISIBLE>Проверьте данные заявки</TAG>', 'shown', 'true'),
   Drawer: overlay('<TAG title="Заказ" VISIBLE>Заказ оплачен</TAG>', 'shown', 'true'),
@@ -537,6 +541,18 @@ const pathDescription = 'Массив ключей от первого уров�
 const treeDescription = 'Массив ключей узлов. В одиночном режиме содержит не более одного ключа';
 const transferDescription = 'Идентификаторы элементов в правой колонке';
 const recordDescriptions = {
+  dataSource: 'Строки для отображения. Если заданы rows, используются они',
+  rowProps: 'Функция получает запись и индекс строки, возвращает атрибуты и обработчики для tr',
+  headerRowProps:
+    'Функция получает столбцы и индекс строки заголовка, возвращает атрибуты и обработчики для tr',
+  tableChange:
+    'При сортировке, фильтрации и смене страницы получает параметры страницы, фильтры, сортировку и сведения о действии',
+  sticky: 'Закрепить заголовок. Для отступа сверху укажите offsetHeader в пикселях',
+  processing: 'В режиме manual приложение само сортирует строки и выбирает страницу',
+  scroll: 'Ширина таблицы x и максимальная высота области прокрутки y',
+  pagination:
+    'Номер страницы current, размер pageSize и обработчик onChange. Значение false отключает разбиение на страницы',
+
   rowSelection:
     'Выбор строк. Задайте type (checkbox или radio), selectedRowKeys или defaultSelectedRowKeys, getCheckboxProps и onChange(keys, rows)',
   expandable:
@@ -551,6 +567,30 @@ const recordDescriptions = {
   rowKey: 'Имя поля или функция для вычисления ключа строки. По умолчанию id, затем key',
 };
 const componentDescriptions = {
+  CommandPalette: {
+    shortcut: 'Открывать палитру по Ctrl+K или Cmd+K, если нет открытого диалога',
+    commandSelected: 'Выбранная команда вместе с подписью и ключевыми словами',
+    selectItem: 'Ключ выбранной команды',
+  },
+  Menu: {
+    mode: 'Режим действий actions или навигации navigation',
+    openKeys: 'Ключи раскрытых разделов',
+    defaultOpenKeys: 'Разделы, раскрытые при первом показе',
+    openKeysChange: 'Новый набор ключей после раскрытия или сворачивания раздела',
+  },
+  FilterBar: {
+    searchLabel: 'Доступное имя поля поиска',
+    resetLabel: 'Текст кнопки сброса',
+    defaultValue: 'Начальный запрос и фильтры',
+  },
+  FormView: {
+    submitAction:
+      'Принимает значения полей и AbortSignal. Возвращает результат сразу или через Promise. Имеет приоритет над save',
+    resetOnChange: 'Какие поля очистить при изменении указанного поля',
+    renderResult: 'Преобразует результат отправки в текст или число',
+    testIds: 'Записать ключ поля в data-testid',
+  },
+
   Tooltip: {
     openDelay: 'Задержка открытия в миллисекундах, имеет приоритет над delay',
     closeDelay: 'Задержка закрытия после ухода указателя в миллисекундах',
@@ -582,7 +622,16 @@ const componentDescriptions = {
   },
   Table: recordDescriptions,
   DataGrid: recordDescriptions,
-  CrudView: { ...recordDescriptions, rowKey: 'Имя поля идентификатора. По умолчанию id' },
+  CrudView: {
+    ...recordDescriptions,
+    defaultRows: 'Начальные записи до загрузки',
+    getLabel: 'Подпись записи при подтверждении удаления',
+    load: 'Загрузка записей с AbortSignal',
+    saveRecord:
+      'Получает черновик, исходную запись или undefined и AbortSignal. Возвращает сохранённую запись с уникальным ключом',
+    deleteRecord: 'Получает удаляемую запись и AbortSignal. При ошибке диалог остаётся открытым',
+    rowKey: 'Имя поля идентификатора. По умолчанию id',
+  },
   Slider: {
     range: 'Два бегунка с нижней и верхней границами',
     values: 'Пара чисел для управляемого диапазона',

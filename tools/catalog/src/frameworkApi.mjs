@@ -55,12 +55,17 @@ function vueApi(checker, declaration) {
   for (const prop of fields('props')) {
     const init = (prop.valueDeclaration ?? prop.declarations[0]).initializer;
     const ctor = option(init, 'type') ?? init;
-    const primitive = { Boolean: 'boolean', String: 'string', Number: 'number' }[ctor.getText()];
+    const primitives = { Boolean: 'boolean', String: 'string', Number: 'number' };
+    const constructors = ts.isArrayLiteralExpression(ctor) ? ctor.elements : [ctor];
+    const types = constructors.map((c) =>
+      Object.hasOwn(primitives, c.getText()) ? primitives[c.getText()] : undefined,
+    );
+    const primitive = types.length && types.every(Boolean) ? types.join(' | ') : undefined;
     const argument = ctor.type?.typeArguments?.[0];
     if (!primitive && !argument) throw Error('Unsupported Vue prop ' + prop.name);
     const type = primitive ?? typeText(checker, checker.getTypeFromTypeNode(argument));
     const fallback = option(init, 'default');
-    const value = fallback ? literal(fallback) : primitive === 'boolean' ? false : undefined;
+    const value = fallback ? literal(fallback) : types.includes('boolean') ? false : undefined;
     if (value !== undefined) api.defaults[prop.name] = value;
     api.properties.push({
       name: prop.name,

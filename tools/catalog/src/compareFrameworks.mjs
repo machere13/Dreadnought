@@ -19,7 +19,17 @@ const model = {
   value: ['modelValue', 'value'],
   onValueChange: ['update:modelValue', 'valueChange'],
 };
+const tableEvents = {
+  onChange: both('tableChange'),
+  onRow: both('rowProps'),
+  onHeaderRow: both('headerRowProps'),
+};
 const names = {
+  Table: tableEvents,
+  DataGrid: tableEvents,
+  CrudView: { onSave: both('saveRecord'), onDelete: both('deleteRecord') },
+  Form: { onFinish: both('save') },
+  FormView: { onSubmit: both('submitAction') },
   Cascader: { ...model, onOpenChange: both('openChange') },
   TreeSelect: {
     ...model,
@@ -39,7 +49,11 @@ const names = {
     onChange: model.onValueChange,
     onOpenChange: both('openChange'),
   },
-  Menu: { selectedValue: both('value'), onAction: both('selectItem') },
+  Menu: {
+    onOpenKeysChange: both('openKeysChange'),
+    selectedValue: both('value'),
+    onAction: both('selectItem'),
+  },
   Dropdown: {
     selectedValue: both('value'),
     onAction: both('selectItem'),
@@ -71,7 +85,11 @@ const names = {
     onCheckedKeysChange: both('checkedChange'),
     onSelectedKeysChange: both('selectedKeysChange'),
   },
-  CommandPalette: { onOpenChange: both('openChange'), onQueryChange: both('queryChange') },
+  CommandPalette: {
+    onSelect: both('commandSelected'),
+    onOpenChange: both('openChange'),
+    onQueryChange: both('queryChange'),
+  },
   Modal: { onOpenChange: both('openChange') },
   Drawer: { onOpenChange: both('openChange') },
   FloatingPanel: { onOpenChange: both('openChange') },

@@ -15,24 +15,24 @@
 | BarChart | children, dangerouslySetInnerHTML, orientation, slotProps | children, dangerouslySetInnerHTML, orientation, slotProps | 12 / 12 |
 | BoxPlot | children, dangerouslySetInnerHTML, slotProps, valueLabel | children, dangerouslySetInnerHTML, slotProps, valueLabel | 12 / 12 |
 | Breadcrumb | slotClassNames | slotClassNames | 0 / 0 |
-| Button | name, ref, tabIndex, value, target | icon, name, ref, value, target | 1 / 1 |
+| Button | ref | icon, name, ref, value, target | 1 / 1 |
 | CandlestickChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
 | Card | cover, size, slotClassNames, variant | actions, cover, extra, footer, size, slotClassNames, variant | 0 / 0 |
 | Cascader | aria-label, aria-labelledby, autoAdjustOverflow, clearContent, displayRender, emptyContent, form, id, indicator, name, nextIndicator, optionRender, placement, popupClassName, renderSelectionMark | aria-label, aria-labelledby, autoAdjustOverflow, clearContent, displayRender, emptyContent, form, id, indicator, name, nextIndicator, optionRender, placement, popupClassName, renderSelectionMark | 1 / 1 |
 | Checkbox | slotProps | slotProps | 0 / 0 |
 | CodeBlock | copyIcons, slotClassNames | copyIcons, slotClassNames | 0 / 0 |
-| CommandPalette | children, className, closeIcon, defaultOpen, onSelect, shortcut | children, className, closeIcon, defaultOpen, onSelect, shortcut | 0 / 0 |
-| CrudView | actions, controls, defaultRows, fields, getLabel, grid, headingLevel, load, onDelete, onSave, renderDialog, renderFields, renderGrid, title | actions, controls, defaultRows, fields, getLabel, grid, headingLevel, load, onDelete, onSave, renderDialog, renderFields, renderGrid, title | 1 / 1 |
-| DataGrid | actions, dataSource, filterBar, onChange, onHeaderRow, onRow, pagination, processing, renderFilters, renderTable, scroll, searchBy, slotProps, sticky | actions, dataSource, filterBar, onChange, onHeaderRow, onRow, pagination, processing, renderFilters, renderTable, scroll, searchBy, slotProps, sticky | 1 / 1 |
+| CommandPalette | children, className, closeIcon | children, className, closeIcon | 0 / 0 |
+| CrudView | actions, controls, fields, grid, headingLevel, renderDialog, renderFields, renderGrid, title | actions, controls, fields, grid, headingLevel, renderDialog, renderFields, renderGrid, title | 1 / 1 |
+| DataGrid | actions, filterBar, renderFilters, renderTable, searchBy, slotProps | actions, filterBar, renderFilters, renderTable, searchBy, slotProps | 1 / 1 |
 | DatePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
 | Descriptions | — | — | 0 / 0 |
-| Drawer | children, content, defaultOpen, mountPolicy, placement, size | children, content, defaultOpen, mountPolicy, placement, size | 1 / 1 |
+| Drawer | children, content, placement, size | children, content, placement, size | 1 / 1 |
 | Dropdown | arrow, autoAdjustOverflow, children, initialFocus, menuProps | arrow, autoAdjustOverflow, children, initialFocus, menuProps | 0 / 0 |
 | Empty | — | action, icon | 0 / 0 |
-| FilterBar | defaultValue, disabled, placeholder, renderAction, renderFilter, renderSearch, resetLabel, searchLabel | defaultValue, disabled, placeholder, renderAction, renderFilter, renderSearch, resetLabel, searchLabel | 1 / 1 |
-| FloatingPanel | children, closeIcon, content, defaultOpen, footer, placement, rootClassName, rootStyle | children, closeIcon, content, defaultOpen, footer, placement, rootClassName, rootStyle | 1 / 1 |
-| Form | form, onFinish | form, onFinish | 1 / 1 |
-| FormView | onSubmit, renderResult, resetOnChange, testIds, title | onSubmit, renderResult, resetOnChange, testIds, title | 0 / 0 |
+| FilterBar | renderAction, renderFilter, renderSearch | renderAction, renderFilter, renderSearch | 1 / 1 |
+| FloatingPanel | children, closeIcon, content, footer, placement, rootClassName, rootStyle | children, closeIcon, content, footer, placement, rootClassName, rootStyle | 1 / 1 |
+| Form | form | form | 1 / 1 |
+| FormView | — | — | 0 / 0 |
 | FunnelChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
 | Gauge | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 6 / 6 |
 | Heatmap | children, colorScale, dangerouslySetInnerHTML, slotProps | children, colorScale, dangerouslySetInnerHTML, slotProps | 12 / 12 |
@@ -46,8 +46,8 @@
 | Mark | — | — | 0 / 0 |
 | MarkdownEditor | allowClear, autoSize, clearLabel, labels, maxRows, minRows, renderPreview, renderToolbar, showCount, toolbar, uploadImage | allowClear, autoSize, clearLabel, labels, maxRows, minRows, renderPreview, renderToolbar, showCount, toolbar, uploadImage | 1 / 1 |
 | MarkdownPreview | value | value | 0 / 0 |
-| Menu | defaultOpenKeys, mode, onOpenKeysChange, openKeys, renderIndicator, slotProps | defaultOpenKeys, mode, onOpenKeysChange, openKeys, renderIndicator, slotProps | 1 / 1 |
-| Modal | children, closeIcon, content, defaultOpen, footer, mountPolicy | children, closeIcon, content, defaultOpen, footer, mountPolicy | 1 / 1 |
+| Menu | renderIndicator, slotProps | renderIndicator, slotProps | 1 / 1 |
+| Modal | children, closeIcon, content, footer | children, closeIcon, content, footer | 1 / 1 |
 | Pagination | slotClassNames, slotProps | slotClassNames, slotProps | 0 / 0 |
 | PieChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
 | Popconfirm | arrow, autoAdjustOverflow, children | arrow, autoAdjustOverflow, children | 0 / 0 |
@@ -63,8 +63,8 @@
 | Splitter | primary, secondary, slotProps | primary, secondary, slotProps | 1 / 1 |
 | Statistic | variant | variant | 0 / 0 |
 | Steps | — | — | 0 / 0 |
-| Switch | name, onBlur, slotProps, value | slotProps | 0 / 0 |
-| Table | dataSource, onChange, onHeaderRow, onRow, pagination, processing, scroll, slotProps, sticky | dataSource, onChange, onHeaderRow, onRow, pagination, processing, scroll, slotProps, sticky | 0 / 0 |
+| Switch | slotProps | slotProps | 0 / 0 |
+| Table | slotProps | slotProps | 0 / 0 |
 | Tabs | children | children | 7 / 7 |
 | TextArea | clearContent, clearLabel | clearContent, clearLabel | 1 / 1 |
 | TimePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
@@ -98,7 +98,7 @@
 | Cascader | onOpenChange, onValueChange | openChange, update:modelValue | openChange, valueChange |
 | Checkbox | — | update:modelValue | checkedChange |
 | CodeBlock | onCopy, onCopyError | copied, copyError, copyResult | copied, copyError, copyResult |
-| CommandPalette | onOpenChange, onQueryChange, onSelect | openChange, queryChange, selectItem | openChange, queryChange, selectItem |
+| CommandPalette | onOpenChange, onQueryChange, onSelect | commandSelected, openChange, queryChange, selectItem | commandSelected, openChange, queryChange, selectItem |
 | CrudView | onDelete, onSave | queryChange, rowsChange, selectionChange | queryChange, rowsChange, selectionChange |
 | DataGrid | onChange, onHeaderRow, onRow | queryChange, selectionChange | queryChange, selectionChange |
 | DatePicker | onChange, onOpenChange | openChange, update:modelValue | openChange, valueChange |
@@ -123,7 +123,7 @@
 | Mark | — | — | — |
 | MarkdownEditor | onPreviewChange, onValueChange | previewChange, update:modelValue | previewChange, valueChange |
 | MarkdownPreview | — | — | — |
-| Menu | onAction, onOpenKeysChange | selectItem | selectItem |
+| Menu | onAction, onOpenKeysChange | openKeysChange, selectItem | openKeysChange, selectItem |
 | Modal | onOpenChange | openChange | openChange |
 | Pagination | onChange | change, update:current, update:pageSize | currentChange, pageChange, pageSizeChange |
 | PieChart | onVisibleItemsChange | visibilityChange | visibilityChange |
@@ -140,7 +140,7 @@
 | Splitter | onResizeEnd, onSizeChange | resizeEnd, sizeChange | resizeEnd, sizeChange |
 | Statistic | — | — | — |
 | Steps | onChange | currentChange | currentChange |
-| Switch | onBlur, onChange | update:modelValue | checkedChange, controlBlur |
+| Switch | onBlur, onChange | blur, update:modelValue | checkedChange, controlBlur |
 | Table | onChange, onHeaderRow, onRow | queryChange, selectionChange | queryChange, selectionChange |
 | Tabs | onValueChange | valueChange | valueChange |
 | TextArea | — | update:modelValue | valueChange |

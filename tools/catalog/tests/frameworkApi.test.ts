@@ -6,6 +6,12 @@ import { tmpdir } from 'node:os';
 
 it('reads inherited Angular signals, host aliases and Vue prop spreads from public source', () => {
   const read = createFrameworkReader(process.cwd());
+  expect(read('@dreadnought/ui/vue', 'DnSwitch').properties).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: 'value', type: 'string | number' }),
+      expect.objectContaining({ name: 'blur', type: 'FocusEvent', kind: 'event' }),
+    ]),
+  );
   const button = read('@dreadnought/ui/angular', 'DnButton');
   expect(button.selector).toContain('button[dnButton]');
   expect(button.properties).toEqual(

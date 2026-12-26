@@ -125,7 +125,18 @@ it.each(['vue', 'angular'])(
         }
       }
       for (const [component, key] of [
+        ['FormView', 'submitAction'],
         ['Table', 'rowSelection'],
+        ['DataGrid', 'tableChange'],
+        ['Table', 'headerRowProps'],
+        ['CrudView', 'saveRecord'],
+        ['CrudView', 'deleteRecord'],
+        ['FilterBar', 'searchLabel'],
+        ['Menu', 'openKeysChange'],
+        ['Modal', 'mountPolicy'],
+        ['Drawer', 'defaultOpen'],
+        ['CommandPalette', 'shortcut'],
+        ['CommandPalette', 'commandSelected'],
         ['DataGrid', 'expandable'],
         ['DatePicker', 'weekStartsOn'],
         ['TimePicker', 'secondStep'],
