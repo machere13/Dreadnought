@@ -6,7 +6,11 @@ export function anchorPopup(
   placement: TooltipPlacement,
   close: (restore?: boolean) => void,
 ): () => void;
-export function enterDialog(node: HTMLDialogElement, close: () => void): () => void;
+export function enterDialog(
+  node: HTMLDialogElement,
+  close: () => void,
+  options?: { readonly closeOnEscape?: boolean; readonly closeOnBackdrop?: boolean },
+): () => void;
 export function menuKeys(event: KeyboardEvent): void;
 
 export function bindTrigger(

@@ -73,7 +73,7 @@ export function anchorPopup(anchor, node, placement, close) {
 }
 
 const locks = new WeakMap();
-export function enterDialog(node, close) {
+export function enterDialog(node, close, options = {}) {
   const doc = node.ownerDocument;
   const root = doc.documentElement;
   const lock = locks.get(doc) ?? { count: 0, overflow: root.style.overflow };
@@ -81,15 +81,52 @@ export function enterDialog(node, close) {
   lock.count++;
   root.style.overflow = 'hidden';
   const previous = doc.activeElement;
-  const remove = register(node, close);
+  const escape = () => {
+    if (options.closeOnEscape !== false) close();
+  };
+  const remove = register(node, escape);
+  let pointer;
+  const outside = (e) => {
+    if (
+      e.target !== node ||
+      e.button !== 0 ||
+      !options.closeOnBackdrop ||
+      stacks.get(doc)?.at(-1) !== node
+    )
+      return false;
+    const rect = node.getBoundingClientRect();
+    return (
+      e.clientX < rect.left ||
+      e.clientX >= rect.right ||
+      e.clientY < rect.top ||
+      e.clientY >= rect.bottom
+    );
+  };
+  const reset = () => {
+    pointer = null;
+  };
+  const down = (e) => {
+    pointer = outside(e) ? e.pointerId : null;
+  };
+  const up = (e) => {
+    const matched = pointer != null && pointer === e.pointerId && outside(e);
+    reset();
+    if (matched) close();
+  };
+  node.addEventListener('pointerdown', down);
+  doc.addEventListener('pointerup', up, true);
+  doc.addEventListener('pointercancel', reset, true);
   node.showModal();
   const cancel = (e) => {
     e.preventDefault();
-    close();
+    escape();
   };
   node.addEventListener('cancel', cancel);
   return () => {
     remove();
+    node.removeEventListener('pointerdown', down);
+    doc.removeEventListener('pointerup', up, true);
+    doc.removeEventListener('pointercancel', reset, true);
     node.removeEventListener('cancel', cancel);
     node.close();
     if (!--lock.count) {

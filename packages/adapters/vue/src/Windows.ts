@@ -9,10 +9,24 @@ import {
   type SlotsType,
 } from 'vue';
 import { rangeFill, floatPanel, enterDialog } from '@dreadnought/dom';
-import { getCommandPaletteState } from '@dreadnought/core';
-import type { MenuEntry } from './Popups.ts';
+import {
+  getCommandPaletteState,
+  type CommandPaletteFilter,
+  type CommandPaletteItem,
+} from '@dreadnought/core';
+
 type Classes = Readonly<Record<string, string>>;
-type WindowProps = { title: string; open: boolean; side?: string; classes?: Classes };
+type WindowProps = {
+  title: string;
+  open: boolean;
+  side?: string;
+  classes?: Classes;
+  disabled?: boolean;
+  closable?: boolean;
+  closeLabel?: string;
+  closeOnEscape?: boolean;
+  closeOnBackdrop?: boolean;
+};
 function windowView(
   props: WindowProps,
   close: () => void,
@@ -22,13 +36,15 @@ function windowView(
   const panel = ref<HTMLDialogElement>(),
     handle = ref<HTMLElement>();
   watchPostEffect((clean) => {
-    if (!props.open || !panel.value) return;
+    if (props.disabled || !props.open || !panel.value) return;
     clean(
-      floating ? floatPanel(panel.value, handle.value!, close) : enterDialog(panel.value, close),
+      floating
+        ? floatPanel(panel.value, handle.value!, close)
+        : enterDialog(panel.value, close, props),
     );
   });
   return () => {
-    if (!props.open) return null;
+    if (props.disabled || !props.open) return null;
     const c = props.classes ?? {};
     return h(
       floating ? 'section' : 'dialog',
@@ -69,11 +85,18 @@ function windowView(
               },
               props.title,
             ),
-            h(
-              'button',
-              { type: 'button', class: c.close, 'aria-label': 'Закрыть', onClick: close },
-              '×',
-            ),
+            props.closable === false
+              ? null
+              : h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: c.close,
+                    'aria-label': props.closeLabel,
+                    onClick: close,
+                  },
+                  '×',
+                ),
           ],
         ),
         h('div', { class: c.body, 'data-slot': 'drawer-body' }, content()),
@@ -83,6 +106,11 @@ function windowView(
 }
 export const modalProps = {
   open: { type: Boolean, default: false },
+  closeLabel: { type: String, default: 'Закрыть' },
+  closable: { type: Boolean, default: true },
+  disabled: { type: Boolean, default: false },
+  closeOnBackdrop: { type: Boolean, default: true },
+  closeOnEscape: { type: Boolean, default: true },
   title: { type: String, required: true },
 } as const;
 export const modalEmits = { openChange: (_value: boolean) => true };
@@ -101,6 +129,11 @@ export const ModalAdapter = defineComponent({
 });
 export const drawerProps = {
   open: { type: Boolean, default: false },
+  closeLabel: { type: String, default: 'Закрыть' },
+  closable: { type: Boolean, default: true },
+  disabled: { type: Boolean, default: false },
+  closeOnBackdrop: { type: Boolean, default: true },
+  closeOnEscape: { type: Boolean, default: true },
   title: { type: String, required: true },
   side: { type: String as PropType<'left' | 'right' | 'top' | 'bottom'>, default: 'right' },
 } as const;
@@ -119,12 +152,26 @@ export const DrawerAdapter = defineComponent({
   },
 });
 export const commandPaletteProps = {
+  query: String,
+  defaultQuery: { type: String, default: '' },
+  loading: { type: Boolean, default: false },
+  loadingContent: { type: String, default: 'Загрузка' },
+  emptyContent: { type: String, default: 'Ничего не найдено' },
+  inputLabel: String,
+  resultsLabel: { type: String, default: 'Команды' },
+  filter: { type: [Boolean, Function] as PropType<CommandPaletteFilter>, default: undefined },
   open: { type: Boolean, default: false },
+  closeLabel: { type: String, default: 'Закрыть' },
+  closable: { type: Boolean, default: true },
+  disabled: { type: Boolean, default: false },
+  closeOnBackdrop: { type: Boolean, default: true },
+  closeOnEscape: { type: Boolean, default: true },
   title: { type: String, required: true },
-  items: { type: Array as PropType<readonly MenuEntry[]>, required: true },
+  items: { type: Array as PropType<readonly CommandPaletteItem[]>, required: true },
   placeholder: { type: String, default: 'Поиск команд' },
 } as const;
 export const commandPaletteEmits = {
+  queryChange: (_v: string) => true,
   openChange: (_value: boolean) => true,
   selectItem: (_value: string) => true,
 };
@@ -132,13 +179,19 @@ export const CommandPaletteAdapter = defineComponent({
   props: { ...commandPaletteProps, classes: Object as PropType<Classes> },
   emits: commandPaletteEmits,
   setup(props, { emit }) {
-    const query = ref(''),
+    const draft = ref(props.defaultQuery),
+      query = computed(() => props.query ?? draft.value),
       active = ref('');
     const state = computed(() =>
-      getCommandPaletteState({ items: props.items, query: query.value, activeValue: active.value }),
+      getCommandPaletteState({
+        items: props.loading ? [] : props.items,
+        filter: props.filter,
+        query: query.value,
+        activeValue: active.value,
+      }),
     );
     function close() {
-      query.value = '';
+      if (props.query === undefined) draft.value = '';
       active.value = '';
       emit('openChange', false);
     }
@@ -150,12 +203,15 @@ export const CommandPaletteAdapter = defineComponent({
       h('input', {
         autofocus: true,
         placeholder: props.placeholder,
-        'aria-label': props.placeholder,
+        'aria-label': props.inputLabel ?? props.placeholder,
         value: query.value,
         style: { width: '100%' },
         class: props.classes?.field,
         onInput: (e: Event) => {
-          query.value = (e.target as HTMLInputElement).value;
+          const next = (e.target as HTMLInputElement).value;
+          if (props.query === undefined) draft.value = next;
+          else (e.target as HTMLInputElement).value = props.query;
+          emit('queryChange', next);
           active.value = '';
         },
         onKeydown: (e: KeyboardEvent) => {
@@ -170,27 +226,36 @@ export const CommandPaletteAdapter = defineComponent({
           }
         },
       }),
-      ...state.value.items.map((i) =>
-        h(
-          'button',
-          {
-            type: 'button',
-            key: i.value,
-            class: props.classes?.item,
-            style: { display: 'block', width: '100%' },
-            'aria-current': state.value.activeItem === i ? 'page' : undefined,
-            disabled: i.disabled,
-            onClick: () => choose(i.value),
-          },
-          i.label,
+      h(
+        'div',
+        { role: 'group', 'aria-label': props.resultsLabel, 'aria-busy': props.loading },
+        state.value.items.map((i) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              key: i.value,
+              class: props.classes?.item,
+              style: { display: 'block', width: '100%' },
+              'aria-current': state.value.activeItem === i ? 'page' : undefined,
+              disabled: i.disabled,
+              onClick: () => choose(i.value),
+            },
+            i.label,
+          ),
         ),
       ),
-      ...(!state.value.items.length ? [h('p', { role: 'status' }, 'Ничего не найдено')] : []),
+      ...(!state.value.items.length
+        ? [h('p', { role: 'status' }, props.loading ? props.loadingContent : props.emptyContent)]
+        : []),
     ]);
   },
 });
 export const floatingPanelProps = {
   open: { type: Boolean, default: false },
+  closeLabel: { type: String, default: 'Закрыть' },
+  closable: { type: Boolean, default: true },
+  disabled: { type: Boolean, default: false },
   title: { type: String, required: true },
 } as const;
 export const floatingPanelEmits = { openChange: (_value: boolean) => true };

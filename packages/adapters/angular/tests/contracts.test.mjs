@@ -9,6 +9,9 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { createPagination } from '@dreadnought/angular/logic';
 import {
+  DnCommandPaletteAdapter,
+  DnModalAdapter,
+  DnDrawerAdapter,
   DnAvatarAdapter,
   DnBadgeAdapter,
   DnMarkAdapter,
@@ -683,4 +686,46 @@ test('keeps controlled chart visibility until accepted', async (t) => {
     fixture.componentRef.setInput('visibleSeries', ids);
     fixture.detectChanges();
   });
+});
+
+import {
+  mockDialog,
+  verifyDialog,
+  paletteSettings,
+  verifyPalette,
+} from '../../tests/dialogInteractions.mjs';
+for (const component of [DnModalAdapter, DnDrawerAdapter])
+  test(component.name + ' respects dialog dismissal policies', async (t) => {
+    const fixture = mount(t, component);
+    const restore = mockDialog(fixture.nativeElement.ownerDocument);
+    t.after(restore);
+    const events = [];
+    fixture.componentInstance.openChange.subscribe((v) => events.push(v));
+    const update = (opts) => {
+      for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+      fixture.detectChanges();
+    };
+    update({
+      open: true,
+      title: 'Окно',
+      closable: false,
+      closeOnEscape: false,
+      closeOnBackdrop: false,
+    });
+    await verifyDialog(fixture.nativeElement, events, update);
+  });
+
+test('holds palette input until the controlled query changes', async (t) => {
+  const fixture = mount(t, DnCommandPaletteAdapter);
+  const restore = mockDialog(fixture.nativeElement.ownerDocument);
+  t.after(restore);
+  const events = [];
+  for (const name of ['openChange', 'queryChange', 'selectItem'])
+    fixture.componentInstance[name].subscribe((v) => events.push(v));
+  const update = (opts) => {
+    for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+    fixture.detectChanges();
+  };
+  update(paletteSettings);
+  await verifyPalette(fixture.nativeElement, events, update);
 });

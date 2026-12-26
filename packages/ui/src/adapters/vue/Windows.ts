@@ -70,6 +70,7 @@ export const DnCommandPalette = defineComponent({
             field: inputPresentation.root,
           },
           onOpenChange: (v: boolean) => emit('openChange', v),
+          onQueryChange: (v: string) => emit('queryChange', v),
           onSelectItem: (v: string) => emit('selectItem', v),
         },
         slots,

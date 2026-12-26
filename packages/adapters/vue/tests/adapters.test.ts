@@ -1,6 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref, type VNode } from 'vue';
 import {
+  CommandPaletteAdapter,
+  ModalAdapter,
+  DrawerAdapter,
   AvatarAdapter,
   BadgeAdapter,
   MarkAdapter,
@@ -670,4 +673,60 @@ it('keeps controlled chart visibility until accepted', async () => {
     visible.value = ids;
     await nextTick();
   });
+});
+
+import {
+  mockDialog,
+  verifyDialog,
+  paletteSettings,
+  verifyPalette,
+} from '../../tests/dialogInteractions.mjs';
+for (const [name, component] of Object.entries({ ModalAdapter, DrawerAdapter }))
+  it(name + ' respects dialog dismissal policies', async () => {
+    const restore = mockDialog(document);
+    try {
+      const events: boolean[] = [];
+      const settings = ref({
+        open: true,
+        title: 'Окно',
+        closable: false,
+        closeOnEscape: false,
+        closeOnBackdrop: false,
+      });
+      const root = mount(() =>
+        h(component, { ...settings.value, onOpenChange: (v: boolean) => events.push(v) }),
+      );
+      await nextTick();
+      await verifyDialog(root, events, async (next: object) => {
+        Object.assign(settings.value, next);
+        await nextTick();
+      });
+    } finally {
+      restore();
+    }
+  });
+
+it('holds palette input until the controlled query changes', async () => {
+  const restore = mockDialog(document),
+    events: (string | boolean)[] = [];
+  const settings = ref({ ...paletteSettings });
+  try {
+    const root = mount(() =>
+      h(CommandPaletteAdapter, {
+        ...settings.value,
+        onOpenChange: (v: boolean) => events.push(v),
+        onQueryChange: (v: string) => events.push(v),
+        onSelectItem: (v: string) => events.push(v),
+      }),
+    );
+    await nextTick();
+    await verifyPalette(root, events, async (next: object) => {
+      Object.assign(settings.value, next);
+      await nextTick();
+    });
+  } finally {
+    settings.value.open = false;
+    await nextTick();
+    restore();
+  }
 });

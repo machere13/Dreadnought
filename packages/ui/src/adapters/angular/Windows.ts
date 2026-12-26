@@ -23,6 +23,11 @@ import { DnModalBinding, DnModalAdapter } from '@dreadnought/angular/unstyled';
   template: `<dn-modal-adapter
     [classes]="styles"
     [open]="open()"
+    [closeLabel]="closeLabel()"
+    [closable]="closable()"
+    [disabled]="disabled()"
+    [closeOnBackdrop]="closeOnBackdrop()"
+    [closeOnEscape]="closeOnEscape()"
     [title]="title()"
     (openChange)="openChange.emit($event)"
     ><ng-content
@@ -40,6 +45,11 @@ import { DnDrawerBinding, DnDrawerAdapter } from '@dreadnought/angular/unstyled'
   template: `<dn-drawer-adapter
     [classes]="styles"
     [open]="open()"
+    [closeLabel]="closeLabel()"
+    [closable]="closable()"
+    [disabled]="disabled()"
+    [closeOnBackdrop]="closeOnBackdrop()"
+    [closeOnEscape]="closeOnEscape()"
     [title]="title()"
     [side]="side()"
     (openChange)="openChange.emit($event)"
@@ -58,10 +68,24 @@ import { DnCommandPaletteBinding, DnCommandPaletteAdapter } from '@dreadnought/a
   template: `<dn-command-palette-adapter
     [classes]="styles"
     [open]="open()"
+    [closeLabel]="closeLabel()"
+    [closable]="closable()"
+    [disabled]="disabled()"
+    [closeOnBackdrop]="closeOnBackdrop()"
+    [closeOnEscape]="closeOnEscape()"
     [title]="title()"
     [items]="items()"
     [placeholder]="placeholder()"
     (openChange)="openChange.emit($event)"
+    [query]="query()"
+    [defaultQuery]="defaultQuery()"
+    [loading]="loading()"
+    [loadingContent]="loadingContent()"
+    [emptyContent]="emptyContent()"
+    [inputLabel]="inputLabel()"
+    [resultsLabel]="resultsLabel()"
+    [filter]="filter()"
+    (queryChange)="queryChange.emit($event)"
     (selectItem)="selectItem.emit($event)"
   ></dn-command-palette-adapter>`,
 })
@@ -81,6 +105,9 @@ import { DnFloatingPanelBinding, DnFloatingPanelAdapter } from '@dreadnought/ang
   template: `<dn-floating-panel-adapter
     [classes]="styles"
     [open]="open()"
+    [closeLabel]="closeLabel()"
+    [closable]="closable()"
+    [disabled]="disabled()"
     [title]="title()"
     (openChange)="openChange.emit($event)"
     ><ng-content

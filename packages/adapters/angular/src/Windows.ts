@@ -11,25 +11,48 @@ import {
   computed,
   booleanAttribute,
 } from '@angular/core';
-import { rangeFill, floatPanel, enterDialog, type MenuEntry } from '@dreadnought/dom';
-import { getCommandPaletteState } from '@dreadnought/core';
+import { rangeFill, floatPanel, enterDialog } from '@dreadnought/dom';
+import {
+  getCommandPaletteState,
+  type CommandPaletteFilter,
+  type CommandPaletteItem,
+} from '@dreadnought/core';
 type Classes = Readonly<Record<string, string>>;
 @Directive()
 abstract class WindowBinding {
   readonly title = input.required<string>();
   readonly open = input(false, { transform: booleanAttribute });
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly closable = input(true, { transform: booleanAttribute });
+  readonly closeLabel = input('Закрыть');
   readonly openChange = output<boolean>();
   protected close() {
     this.openChange.emit(false);
   }
 }
 @Directive()
-export abstract class DnModalBinding extends WindowBinding {}
+abstract class DialogBinding extends WindowBinding {
+  readonly closeOnEscape = input(true, { transform: booleanAttribute });
+  readonly closeOnBackdrop = input(true, { transform: booleanAttribute });
+  protected connect(node: HTMLDialogElement) {
+    const binding = this;
+    return enterDialog(node, () => binding.close(), {
+      get closeOnEscape() {
+        return binding.closeOnEscape();
+      },
+      get closeOnBackdrop() {
+        return binding.closeOnBackdrop();
+      },
+    });
+  }
+}
+@Directive()
+export abstract class DnModalBinding extends DialogBinding {}
 @Component({
   styles: [':host { display: contents; }'],
   selector: 'dn-modal-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (open()) {
+  template: `@if (open() && !disabled()) {
     <dialog #panel [attr.aria-label]="title()" [class]="classes()['root']">
       <header
         [class]="classes()['header']"
@@ -37,9 +60,16 @@ export abstract class DnModalBinding extends WindowBinding {}
         style="display:flex;justify-content:space-between;align-items:center"
       >
         <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
-        <button type="button" aria-label="Закрыть" [class]="classes()['close']" (click)="close()">
-          ×
-        </button>
+        @if (closable()) {
+          <button
+            type="button"
+            [attr.aria-label]="closeLabel()"
+            [class]="classes()['close']"
+            (click)="close()"
+          >
+            ×
+          </button>
+        }
       </header>
       <div [class]="classes()['body']" data-slot="drawer-body"><ng-content /></div>
     </dialog>
@@ -53,19 +83,19 @@ export class DnModalAdapter extends DnModalBinding {
     super();
     afterRenderEffect((clean) => {
       const node = this.panel()?.nativeElement;
-      if (node) clean(enterDialog(node, () => this.close()));
+      if (node) clean(this.connect(node));
     });
   }
 }
 @Directive()
-export abstract class DnDrawerBinding extends WindowBinding {
+export abstract class DnDrawerBinding extends DialogBinding {
   readonly side = input<'left' | 'right' | 'top' | 'bottom'>('right');
 }
 @Component({
   styles: [':host { display: contents; }'],
   selector: 'dn-drawer-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (open()) {
+  template: `@if (open() && !disabled()) {
     <dialog
       #panel
       [attr.aria-label]="title()"
@@ -77,9 +107,16 @@ export abstract class DnDrawerBinding extends WindowBinding {
         style="display:flex;justify-content:space-between;align-items:center"
       >
         <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
-        <button type="button" aria-label="Закрыть" [class]="classes()['close']" (click)="close()">
-          ×
-        </button>
+        @if (closable()) {
+          <button
+            type="button"
+            [attr.aria-label]="closeLabel()"
+            [class]="classes()['close']"
+            (click)="close()"
+          >
+            ×
+          </button>
+        }
       </header>
       <div [class]="classes()['body']" data-slot="drawer-body"><ng-content /></div>
     </dialog>
@@ -93,21 +130,39 @@ export class DnDrawerAdapter extends DnDrawerBinding {
     super();
     afterRenderEffect((clean) => {
       const node = this.panel()?.nativeElement;
-      if (node) clean(enterDialog(node, () => this.close()));
+      if (node) clean(this.connect(node));
     });
   }
 }
 @Directive()
-export abstract class DnCommandPaletteBinding extends WindowBinding {
-  readonly items = input.required<readonly MenuEntry[]>();
+export abstract class DnCommandPaletteBinding extends DialogBinding {
+  readonly items = input.required<readonly CommandPaletteItem[]>();
   readonly placeholder = input<string>('Поиск команд');
+  readonly query = input<string>();
+  readonly defaultQuery = input('');
+  readonly loading = input(false, { transform: booleanAttribute });
+  readonly loadingContent = input('Загрузка');
+  readonly emptyContent = input('Ничего не найдено');
+  readonly inputLabel = input<string>();
+  readonly resultsLabel = input('Команды');
+  readonly filter = input<CommandPaletteFilter>();
+  readonly queryChange = output<string>();
   readonly selectItem = output<string>();
-  protected query = signal('');
+  private draft = signal<string | undefined>(undefined);
+  protected text = computed(() => this.query() ?? this.draft() ?? this.defaultQuery());
+  protected searchInput(field: HTMLInputElement) {
+    const next = field.value;
+    if (this.query() === undefined) this.draft.set(next);
+    else field.value = this.text();
+    this.active.set('');
+    this.queryChange.emit(next);
+  }
   protected active = signal('');
   protected state = computed(() =>
     getCommandPaletteState({
-      items: this.items(),
-      query: this.query(),
+      items: this.loading() ? [] : this.items(),
+      filter: this.filter(),
+      query: this.text(),
       activeValue: this.active(),
     }),
   );
@@ -116,7 +171,7 @@ export abstract class DnCommandPaletteBinding extends WindowBinding {
     this.selectItem.emit(v);
   }
   protected override close() {
-    this.query.set('');
+    if (this.query() === undefined) this.draft.set('');
     this.active.set('');
     super.close();
   }
@@ -137,7 +192,7 @@ export abstract class DnCommandPaletteBinding extends WindowBinding {
   styles: [':host { display: contents; }'],
   selector: 'dn-command-palette-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (open()) {
+  template: `@if (open() && !disabled()) {
     <dialog #panel [attr.aria-label]="title()" [class]="classes()['root']">
       <header
         [class]="classes()['header']"
@@ -145,9 +200,16 @@ export abstract class DnCommandPaletteBinding extends WindowBinding {
         style="display:flex;justify-content:space-between;align-items:center"
       >
         <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
-        <button type="button" aria-label="Закрыть" [class]="classes()['close']" (click)="close()">
-          ×
-        </button>
+        @if (closable()) {
+          <button
+            type="button"
+            [attr.aria-label]="closeLabel()"
+            [class]="classes()['close']"
+            (click)="close()"
+          >
+            ×
+          </button>
+        }
       </header>
       <div [class]="classes()['body']" data-slot="drawer-body">
         <input
@@ -156,25 +218,27 @@ export abstract class DnCommandPaletteBinding extends WindowBinding {
           style="width:100%"
           [class]="classes()['field']"
           [placeholder]="placeholder()"
-          [attr.aria-label]="placeholder()"
-          [value]="query()"
-          (input)="query.set(search.value); active.set('')"
+          [attr.aria-label]="inputLabel() ?? placeholder()"
+          [value]="text()"
+          (input)="searchInput(search)"
           (keydown)="key($event)"
         />
-        @for (item of state().items; track item.value) {
-          <button
-            type="button"
-            style="display:block;width:100%"
-            [class]="classes()['item']"
-            [attr.aria-current]="state().activeItem === item ? 'page' : null"
-            [disabled]="!!item.disabled"
-            (click)="choose(item.value)"
-          >
-            {{ item.label }}
-          </button>
-        } @empty {
-          <p role="status">Ничего не найдено</p>
-        }
+        <div role="group" [attr.aria-label]="resultsLabel()" [attr.aria-busy]="loading()">
+          @for (item of state().items; track item.value) {
+            <button
+              type="button"
+              style="display:block;width:100%"
+              [class]="classes()['item']"
+              [attr.aria-current]="state().activeItem === item ? 'page' : null"
+              [disabled]="!!item.disabled"
+              (click)="choose(item.value)"
+            >
+              {{ item.label }}
+            </button>
+          } @empty {
+            <p role="status">{{ loading() ? loadingContent() : emptyContent() }}</p>
+          }
+        </div>
       </div>
     </dialog>
   }`,
@@ -187,7 +251,7 @@ export class DnCommandPaletteAdapter extends DnCommandPaletteBinding {
     super();
     afterRenderEffect((clean) => {
       const node = this.panel()?.nativeElement;
-      if (node) clean(enterDialog(node, () => this.close()));
+      if (node) clean(this.connect(node));
     });
   }
 }
@@ -197,7 +261,7 @@ export abstract class DnFloatingPanelBinding extends WindowBinding {}
   styles: [':host { display: contents; }'],
   selector: 'dn-floating-panel-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (open()) {
+  template: `@if (open() && !disabled()) {
     <section
       #panel
       [attr.aria-label]="title()"
@@ -217,9 +281,16 @@ export abstract class DnFloatingPanelBinding extends WindowBinding {}
         >
           {{ title() }}
         </h2>
-        <button type="button" aria-label="Закрыть" [class]="classes()['close']" (click)="close()">
-          ×
-        </button>
+        @if (closable()) {
+          <button
+            type="button"
+            [attr.aria-label]="closeLabel()"
+            [class]="classes()['close']"
+            (click)="close()"
+          >
+            ×
+          </button>
+        }
       </header>
       <div [class]="classes()['body']" data-slot="drawer-body"><ng-content /></div>
     </section>
