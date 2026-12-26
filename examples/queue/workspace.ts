@@ -1,7 +1,7 @@
 export const workspace = {
   labels: { docs: 'Документы', api: 'API', intro: 'Обзор', tests: 'Тесты' } as Record<
     string,
-    string
+    string | undefined
   >,
   path: [
     { value: 'all', label: 'Проекты', href: '#projects' },
