@@ -105,6 +105,10 @@
 
   .textArea[data-auto-size] {
     field-sizing: content;
+    inline-size: calc(
+      20ch + 2 * var(--dreadnought-text-area-padding-x) + 2 *
+        var(--dreadnought-text-area-border-width)
+    );
     resize: none;
   }
 
