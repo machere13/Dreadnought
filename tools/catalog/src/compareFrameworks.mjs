@@ -25,8 +25,16 @@ const names = {
   Transfer: model,
   FilterBar: model,
   MarkdownEditor: model,
-  DatePicker: { value: model.value, onChange: model.onValueChange },
-  TimePicker: { value: model.value, onChange: model.onValueChange },
+  DatePicker: {
+    value: model.value,
+    onChange: model.onValueChange,
+    onOpenChange: both('openChange'),
+  },
+  TimePicker: {
+    value: model.value,
+    onChange: model.onValueChange,
+    onOpenChange: both('openChange'),
+  },
   Dropdown: { onOpenChange: both('openChange') },
   Popover: { onOpenChange: both('openChange') },
   Tooltip: { onOpenChange: both('openChange') },

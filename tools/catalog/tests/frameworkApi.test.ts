@@ -28,7 +28,30 @@ it('reads inherited Angular signals, host aliases and Vue prop spreads from publ
     const dialog = read('@dreadnought/ui/' + fw, 'DnModal');
     expect(dialog.defaults.closeOnEscape).toBe(true);
     const select = read('@dreadnought/ui/' + fw, 'DnSelect');
-    if (fw === 'angular') expect(select.defaults.values).toEqual([]);
+    expect(select.defaults.values).toBeUndefined();
+    expect(select.defaults.open).toBeUndefined();
+    expect(select.properties.map((p) => p.name)).toEqual(
+      expect.arrayContaining(['virtual', 'defaultValue', 'values', 'openChange', 'maxTagCount']),
+    );
+    for (const component of ['DnTable', 'DnDataGrid', 'DnCrudView']) {
+      const grid = read('@dreadnought/ui/' + fw, component);
+      expect(grid.properties.map((p) => p.name)).toEqual(
+        expect.arrayContaining(['rowSelection', 'expandable', 'summary', 'loading', 'size']),
+      );
+      expect(grid.defaults.rowHoverable).toBe(true);
+    }
+    for (const component of ['DnDatePicker', 'DnTimePicker']) {
+      const field = read('@dreadnought/ui/' + fw, component);
+      expect(field.properties.map((p) => p.name)).toEqual(
+        expect.arrayContaining([
+          'defaultValue',
+          'openChange',
+          'open',
+          component === 'DnDatePicker' ? 'weekStartsOn' : 'secondStep',
+        ]),
+      );
+      expect(field.defaults.allowClear).toBe(true);
+    }
     const pagination = read('@dreadnought/ui/' + fw, 'DnPagination');
     expect(pagination.properties).toContainEqual(
       expect.objectContaining({ name: 'total', type: 'number', optional: false }),

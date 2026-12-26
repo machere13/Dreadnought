@@ -260,8 +260,17 @@ const controls = {
   FormField: recordsExample(`<TAG @field="{key:'name',label:'Проект',required:true}" />`),
   FormView: recordsExample(`<TAG @fields="${projectFields}" />`),
   FilterBar: recordsExample(`<TAG ${stages} />`),
-  Table: recordsExample(`<TAG ${projects} selectable />`),
-  DataGrid: recordsExample(`<TAG ${projects} ${stages} />`),
+  Table: {
+    ...recordsExample(
+      `<TAG ${projects} @rowSelection="{defaultSelectedRowKeys:[1]}" @expandable="details" bordered />`,
+    ),
+    state: 'details',
+    initial:
+      "{expandedRowRender:(row:Record<string,string | number>)=>'Статус проекта — '+row['stage']}",
+  },
+  DataGrid: recordsExample(
+    `<TAG ${projects} ${stages} @rowSelection="{type:'radio'}" size="small" />`,
+  ),
   CrudView: recordsExample(`<TAG ${projects} ${stages} />`),
   TableHead: {
     vue: { template: '<table><TAG><tr><th>Проект</th></tr></TAG></table>' },
@@ -284,7 +293,12 @@ const controls = {
     angular: { template: '<table><tr><td TAG>Каталог</td></tr></table>' },
   },
   DatePicker: composed('Дата', "'2028-02-29'"),
-  TimePicker: composed('Начало', "'09:30:00'"),
+  TimePicker: {
+    state: 'value',
+    initial: "'09:30:15'",
+    vue: { template: '<TAG label="Начало" v-model="value" showSeconds :secondStep="15" />' },
+    angular: { template: '<TAG label="Начало" [(value)]="value" showSeconds [secondStep]="15" />' },
+  },
   Upload: overlay('<TAG label="Выбрать файл" accept=".pdf" />'),
   MarkdownPreview: overlay('<TAG source="## Описание" />'),
   MarkdownEditor: composed('Описание', "'Текст **заметки**'"),
@@ -454,11 +468,11 @@ const controls = {
   Select: {
     vue: {
       template:
-        "<TAG multiple show-search allow-clear v-model:values=\"team\" label=\"Команда\" :options=\"[{value:'design',label:'Дизайн'},{value:'dev',label:'Разработка'}]\" />",
+        "<TAG multiple virtual show-search allow-clear v-model:values=\"team\" label=\"Команда\" :options=\"[{value:'design',label:'Дизайн'},{value:'dev',label:'Разработка'}]\" />",
     },
     angular: {
       template:
-        "<TAG multiple showSearch allowClear [(values)]=\"team\" label=\"Команда\" [options]=\"[{value:'design',label:'Дизайн'},{value:'dev',label:'Разработка'}]\" />",
+        '<TAG multiple [virtual]="true" showSearch allowClear [(values)]="team" label="Команда" [options]="[{value:\'design\',label:\'Дизайн\'},{value:\'dev\',label:\'Разработка\'}]" />',
     },
     state: 'team',
     initial: "['design']",
@@ -516,7 +530,24 @@ const controls = {
 const pathDescription = 'Массив ключей от первого уровня до конечного пункта';
 const treeDescription = 'Массив ключей узлов. В одиночном режиме содержит не более одного ключа';
 const transferDescription = 'Идентификаторы элементов в правой колонке';
+const recordDescriptions = {
+  rowSelection:
+    'Выбор строк. Задайте type (checkbox или radio), selectedRowKeys или defaultSelectedRowKeys, getCheckboxProps и onChange(keys, rows)',
+  expandable:
+    'Детали строки. expandedRowRender возвращает текст или число. Доступны rowExpandable, expandedRowKeys, defaultExpandedRowKeys, onExpand и onExpandedRowsChange',
+  bordered: 'Показать границы ячеек',
+  rowHoverable: 'Подсвечивать строку под указателем',
+  size: 'Плотность таблицы — default, middle или small',
+  loading: 'Показать состояние загрузки вместо сообщения о пустой таблице',
+  summary:
+    'Функция получает строки текущей страницы и возвращает текст или число для итоговой строки',
+  locale: 'Текст пустой таблицы в поле emptyText',
+  rowKey: 'Имя поля или функция для вычисления ключа строки. По умолчанию id, затем key',
+};
 const componentDescriptions = {
+  Table: recordDescriptions,
+  DataGrid: recordDescriptions,
+  CrudView: { ...recordDescriptions, rowKey: 'Имя поля идентификатора. По умолчанию id' },
   Slider: {
     range: 'Два бегунка с нижней и верхней границами',
     values: 'Пара чисел для управляемого диапазона',
@@ -527,6 +558,15 @@ const componentDescriptions = {
   },
   Select: {
     values: 'Ключи для множественного выбора',
+    virtual:
+      'Выводить только видимые строки и активный пункт. Принимает true или объект с height, itemHeight и overscan',
+    maxTagCount: 'Сколько меток показывать до счётчика остальных значений',
+    loadingContent: 'Текст при загрузке вариантов',
+    emptyContent: 'Текст при пустом списке',
+    autoAdjustOverflow: 'Перенести список на противоположную сторону при нехватке места',
+    removeLabel: 'Функция возвращает доступное имя кнопки удаления выбранного варианта',
+    clearLabel: 'Доступное имя кнопки очистки выбора',
+    defaultValue: 'Начальный ключ или массив ключей для множественного выбора',
     valuesChange: 'Новый набор выбранных ключей',
     search: 'Изменение поискового запроса',
   },
@@ -563,6 +603,10 @@ const componentDescriptions = {
   Histogram: { data: 'Числовая выборка' },
   PieChart: { data: 'Секторы с id, label и неотрицательным value' },
   DatePicker: {
+    mode: 'Одна дата (single) или интервал (range). Имеет приоритет над range',
+    locale: 'Язык названия месяца и дней недели',
+    weekStartsOn: 'Первый день недели, от 0 (воскресенье) до 6 (суббота)',
+    placeholder: 'Подсказка поля или пара подсказок для начала и конца интервала',
     range: 'Выбрать интервал YYYY-MM-DD/YYYY-MM-DD',
     value: 'Дата YYYY-MM-DD или интервал через /',
     modelValue: 'Дата YYYY-MM-DD или интервал через /',
@@ -571,13 +615,16 @@ const componentDescriptions = {
     disabledDate: 'Запретить дату с учётом начала интервала',
   },
   TimePicker: {
+    secondStep: 'Шаг секунд',
+    showSeconds: 'Показывать и выбирать секунды',
+    disabledTime: 'Недоступные часы, минуты по часу и секунды по часу и минуте',
     hourStep: 'Шаг часов',
     minuteStep: 'Шаг минут',
     minTime: 'Начало доступного времени',
     maxTime: 'Конец доступного времени',
     disabledHours: 'Недоступные часы от 0 до 23',
-    value: 'Время HH:mm:ss с нулевыми секундами',
-    modelValue: 'Время HH:mm:ss с нулевыми секундами',
+    value: 'Время HH:mm:ss. Без showSeconds секунды равны нулю',
+    modelValue: 'Время HH:mm:ss. Без showSeconds секунды равны нулю',
   },
   Upload: {
     accept: 'Расширения или MIME-типы через запятую',

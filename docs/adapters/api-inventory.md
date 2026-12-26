@@ -23,8 +23,8 @@
 | CodeBlock | copyIcons, copyLabels, onCopy, onCopyError, slotClassNames | copyIcons, copyLabels, onCopy, onCopyError, slotClassNames | 0 / 0 |
 | CommandPalette | children, className, closeIcon, defaultOpen, onSelect, shortcut | children, className, closeIcon, defaultOpen, onSelect, shortcut | 0 / 0 |
 | CrudView | actions, controls, defaultRows, fields, getLabel, grid, headingLevel, load, onDelete, onSave, renderDialog, renderFields, renderGrid, title | actions, controls, defaultRows, fields, getLabel, grid, headingLevel, load, onDelete, onSave, renderDialog, renderFields, renderGrid, title | 1 / 1 |
-| DataGrid | actions, bordered, dataSource, expandable, filterBar, loading, locale, onChange, onHeaderRow, onRow, pagination, processing, renderFilters, renderTable, rowHoverable, rowSelection, scroll, searchBy, size, slotProps, sticky, summary | actions, bordered, dataSource, expandable, filterBar, loading, locale, onChange, onHeaderRow, onRow, pagination, processing, renderFilters, renderTable, rowHoverable, rowSelection, scroll, searchBy, size, slotProps, sticky, summary | 1 / 1 |
-| DatePicker | allowClear, defaultOpen, defaultValue, invalid, locale, mode, onOpenChange, open, placeholder, placement, ref, slotClassNames, weekStartsOn | allowClear, defaultOpen, defaultValue, invalid, locale, mode, onOpenChange, open, placeholder, placement, ref, slotClassNames, weekStartsOn | 1 / 1 |
+| DataGrid | actions, dataSource, filterBar, onChange, onHeaderRow, onRow, pagination, processing, renderFilters, renderTable, scroll, searchBy, slotProps, sticky | actions, dataSource, filterBar, onChange, onHeaderRow, onRow, pagination, processing, renderFilters, renderTable, scroll, searchBy, slotProps, sticky | 1 / 1 |
+| DatePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
 | Descriptions | — | — | 0 / 0 |
 | Drawer | children, content, defaultOpen, mountPolicy, placement, size | children, content, defaultOpen, mountPolicy, placement, size | 1 / 1 |
 | Dropdown | arrow, autoAdjustOverflow, children, defaultOpen, initialFocus, menuProps, onAction, open, selectedValue | arrow, autoAdjustOverflow, children, defaultOpen, initialFocus, menuProps, onAction, open, selectedValue | 0 / 0 |
@@ -57,17 +57,17 @@
 | Radio | slotProps | slotProps | 0 / 0 |
 | Sankey | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
 | ScatterChart | children, dangerouslySetInnerHTML, formatSize, sizeLabel, slotProps | children, dangerouslySetInnerHTML, formatSize, sizeLabel, slotProps | 12 / 12 |
-| Select | autoAdjustOverflow, clearContent, clearLabel, defaultOpen, defaultValue, emptyContent, indicator, loadingContent, maxTagCount, open, optionRender, placement, removeContent, removeLabel, slotProps, tagRender, virtual | autoAdjustOverflow, clearContent, clearLabel, defaultOpen, defaultValue, emptyContent, indicator, loadingContent, maxTagCount, open, optionRender, placement, removeContent, removeLabel, slotProps, tagRender, virtual | 1 / 1 |
+| Select | clearContent, indicator, optionRender, removeContent, slotProps, tagRender | clearContent, indicator, optionRender, removeContent, slotProps, tagRender | 1 / 1 |
 | Skeleton | — | — | 0 / 0 |
 | Slider | ref, renderThumb, slotProps, tooltip | ref, renderThumb, slotProps, tooltip | 1 / 1 |
 | Splitter | dir, disabled, maxSize, minSecondarySize, minSize, onResizeEnd, orientation, primary, secondary, size, slotProps, step | dir, disabled, maxSize, minSecondarySize, minSize, onResizeEnd, orientation, primary, secondary, size, slotProps, step | 1 / 1 |
 | Statistic | variant | variant | 0 / 0 |
 | Steps | — | — | 0 / 0 |
 | Switch | name, onBlur, slotProps, value | slotProps | 0 / 0 |
-| Table | bordered, dataSource, expandable, loading, locale, onChange, onHeaderRow, onRow, pagination, processing, rowHoverable, rowSelection, scroll, size, slotProps, sticky, summary | bordered, dataSource, expandable, loading, locale, onChange, onHeaderRow, onRow, pagination, processing, rowHoverable, rowSelection, scroll, size, slotProps, sticky, summary | 0 / 0 |
+| Table | dataSource, onChange, onHeaderRow, onRow, pagination, processing, scroll, slotProps, sticky | dataSource, onChange, onHeaderRow, onRow, pagination, processing, scroll, slotProps, sticky | 0 / 0 |
 | Tabs | children | children | 7 / 7 |
 | TextArea | clearContent, clearLabel | clearContent, clearLabel | 1 / 1 |
-| TimePicker | allowClear, defaultOpen, defaultValue, disabledTime, invalid, onOpenChange, open, placement, ref, secondStep, showSeconds, slotClassNames | allowClear, defaultOpen, defaultValue, disabledTime, invalid, onOpenChange, open, placement, ref, secondStep, showSeconds, slotClassNames | 1 / 1 |
+| TimePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
 | Timeline | — | — | 0 / 0 |
 | Toast | — | action, closeIcon, icon | 2 / 2 |
 | Toolbar | — | — | 1 / 1 |
@@ -101,7 +101,7 @@
 | CommandPalette | onOpenChange, onQueryChange, onSelect | openChange, queryChange, selectItem | openChange, queryChange, selectItem |
 | CrudView | onDelete, onSave | queryChange, rowsChange, selectionChange | queryChange, rowsChange, selectionChange |
 | DataGrid | onChange, onHeaderRow, onRow | queryChange, selectionChange | queryChange, selectionChange |
-| DatePicker | onChange, onOpenChange | update:modelValue | valueChange |
+| DatePicker | onChange, onOpenChange | openChange, update:modelValue | openChange, valueChange |
 | Descriptions | — | — | — |
 | Drawer | onOpenChange | openChange | openChange |
 | Dropdown | onAction, onOpenChange | openChange, selectItem | openChange, selectItem |
@@ -144,7 +144,7 @@
 | Table | onChange, onHeaderRow, onRow | queryChange, selectionChange | queryChange, selectionChange |
 | Tabs | onValueChange | valueChange | valueChange |
 | TextArea | — | update:modelValue | valueChange |
-| TimePicker | onChange, onOpenChange | update:modelValue | valueChange |
+| TimePicker | onChange, onOpenChange | openChange, update:modelValue | openChange, valueChange |
 | Timeline | — | — | — |
 | Toast | onOpenChange | update:open | openChange |
 | Toolbar | — | activate | activate |
