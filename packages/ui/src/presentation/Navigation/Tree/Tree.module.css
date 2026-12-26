@@ -123,6 +123,10 @@
 }
 
 @layer dreadnought {
+  .root:focus-visible:has(> .item[data-active='true']) {
+    outline: none;
+  }
+
   .root:focus-visible > .item[data-active='true'] > .content {
     outline: var(--dreadnought-tree-focus-width) solid var(--dreadnought-tree-focus-ring);
     outline-offset: calc(-1 * var(--dreadnought-tree-focus-width));
