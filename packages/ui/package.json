@@ -39,6 +39,7 @@
     "typecheck": "tsc -p tsconfig.build.json --noEmit"
   },
   "dependencies": {
+    "@dreadnought/core": "workspace:*",
     "@dreadnought/themes": "workspace:*"
   },
   "peerDependencies": {
