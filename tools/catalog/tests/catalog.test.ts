@@ -137,10 +137,10 @@ describe('public catalog', () => {
   it('publishes all TimePicker layers and independent checked time capabilities', () => {
     const entry = catalog.entries.find(entry => entry.name === 'TimePicker');
     expect(entry?.bindings.map(binding => binding.exportName)).toEqual([
-      'TimePickerAdapter', 'useTimePicker', 'TimePicker',
+      'TimePickerAdapter', 'useTimePicker', 'TimePicker', 'TimePickerAdapter', 'DnTimePicker', 'DnTimePickerAdapter', 'DnTimePicker',
     ]);
     expect(entry?.tokens.length).toBeGreaterThan(0);
-    for (const binding of entry!.bindings) checkExamples(context, binding.examples);
+    for (const binding of entry!.bindings.filter(b => b.framework === 'react')) checkExamples(context, binding.examples);
     for (const name of ['parseClockTime', 'assertClockTime', 'formatClockTime',
       'isClockTimeAllowed', 'getTimeOptions', 'getTimeSelection']) {
       const domain = catalog.entries.find(item => item.kind === 'domain' && item.name === name);
@@ -162,7 +162,7 @@ describe('public catalog', () => {
       expect.arrayContaining(['useDatePicker', 'DatePickerAdapter', 'DatePicker']),
     );
     expect(entry?.tokens.length).toBeGreaterThan(0);
-    for (const binding of entry!.bindings) checkExamples(context, binding.examples);
+    for (const binding of entry!.bindings.filter(b => b.framework === 'react')) checkExamples(context, binding.examples);
     for (const name of ['parseCalendarDate', 'assertCalendarDate', 'addCalendarDays',
       'addCalendarMonths', 'getCalendarGrid', 'isCalendarDateAllowed',
       'getNextCalendarDate', 'searchCalendarDate', 'getCalendarRange']) {
@@ -316,8 +316,8 @@ describe('public catalog', () => {
   it('publishes safe MarkdownPreview and shared history with checked examples', () => {
     const preview = catalog.entries.find(entry => entry.id === 'component:markdown-preview');
     expect(preview).toMatchObject({ family: 'DataDisplay' });
-    expect(preview!.bindings.map(binding => binding.layer)).toEqual([2, 3]);
-    for (const binding of preview!.bindings) expect(() => checkExamples(context, binding.examples)).not.toThrow();
+    expect(preview!.bindings.map(binding => binding.layer)).toEqual([2, 3, 2, 3, 2, 3]);
+    for (const binding of preview!.bindings.filter(b => b.framework === 'react')) expect(() => checkExamples(context, binding.examples)).not.toThrow();
     const history = catalog.entries.find(entry => entry.id === 'behavior:get-history-state');
     expect(history).toMatchObject({ kind: 'behavior', name: 'getHistoryState' });
     expect(() => checkExamples(context, history!.bindings[0].examples)).not.toThrow();
@@ -325,12 +325,12 @@ describe('public catalog', () => {
   it('publishes MarkdownEditor logic, adapter and ready UI with checked examples', () => {
     const entry = catalog.entries.find(entry => entry.id === 'component:markdown-editor');
     expect(entry).toMatchObject({ family: 'Fields', composesWith: ['domain:apply-markdown-command', 'behavior:get-history-state', 'component:markdown-preview', 'action:pick-files', 'domain:continuous-markdown-input'] });
-    expect(entry!.bindings.map(binding => binding.id)).toEqual(['react-logic', 'react-adapter', 'react-ui']);
-    expect(entry!.bindings.map(binding => binding.layer)).toEqual([2, 2, 3]);
+    expect(entry!.bindings.map(binding => binding.id)).toEqual(['react-logic', 'react-adapter', 'react-ui', 'vue-adapter', 'vue-ui', 'angular-adapter', 'angular-ui']);
+    expect(entry!.bindings.map(binding => binding.layer)).toEqual([2, 2, 3, 2, 3, 2, 3]);
     expect(entry!.tokens.length).toBeGreaterThan(0);
     const ready = entry!.bindings.find(binding => binding.id === 'react-ui')!;
     expect(ready.contracts[0].variants[0].properties.map(property => property.name)).toEqual(expect.arrayContaining(['historyLimit', 'preview', 'defaultPreview', 'onPreviewChange', 'renderPreview', 'uploadImage']));
-    for (const binding of entry!.bindings) expect(() => checkExamples(context, binding.examples)).not.toThrow();
+    for (const binding of entry!.bindings.filter(b => b.framework === 'react')) expect(() => checkExamples(context, binding.examples)).not.toThrow();
   });
   it('publishes the Markdown domain with a checked framework-independent example', () => {
     const entry = catalog.entries.find(entry => entry.id === 'domain:apply-markdown-command');

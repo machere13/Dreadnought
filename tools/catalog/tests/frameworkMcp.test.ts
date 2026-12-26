@@ -22,7 +22,7 @@ it.each(['vue', 'angular'])(
     const call = (name: string, args: Record<string, unknown>) =>
       client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
     try {
-      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 45 } });
+      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 50 } });
       const components = [
         'Button',
         'Switch',
@@ -51,6 +51,7 @@ it.each(['vue', 'angular'])(
       }
       for (const layer of [2, 3]) {
         for (const names of [
+          ['DatePicker', 'TimePicker', 'Upload', 'MarkdownPreview', 'MarkdownEditor'],
           ['TreeSelect', 'Cascader', 'Transfer'],
           [
             'Avatar',

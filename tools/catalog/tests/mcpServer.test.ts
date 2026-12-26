@@ -361,7 +361,7 @@ describe('generated catalog over MCP', () => {
       const overview = await client.callTool({ name: 'dreadnought_get', arguments: { component: 'TimePicker' } });
       expect(overview.isError).toBeUndefined();
       expect(replyPayload(overview).result.bindings.map((binding: any) => binding.exportName))
-        .toEqual(['TimePickerAdapter', 'useTimePicker', 'TimePicker']);
+        .toEqual(['TimePickerAdapter', 'useTimePicker', 'TimePicker', 'TimePickerAdapter', 'DnTimePicker', 'DnTimePickerAdapter', 'DnTimePicker']);
       const context = await client.callTool({ name: 'dreadnought_context', arguments: {
         components: ['TimePicker'], layer: 3, format: 'usage', maxBytes: 8192,
       } });
@@ -463,7 +463,7 @@ describe('generated catalog over MCP', () => {
         component: 'Button', binding: 'react-ui', section: 'examples'}})).result.examples.length).toBeGreaterThan(0);
       expect(replyPayload(await client.callTool({name: 'dreadnought_get', arguments: {
         component: 'Button', section: 'tokens'}})).result.tokens.length).toBeGreaterThan(0);
-      expect(replyPayload(await client.callTool({name: 'dreadnought_list', arguments: {framework: 'angular'}})).result.total).toBe(45);
+      expect(replyPayload(await client.callTool({name: 'dreadnought_list', arguments: {framework: 'angular'}})).result.total).toBe(50);
     });
   });
 });

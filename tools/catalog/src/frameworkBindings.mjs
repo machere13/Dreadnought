@@ -115,7 +115,20 @@ function selection(label, field, items, extra = '') {
     initial: '[] as string[]',
   };
 }
+function composed(label, initial) {
+  return {
+    state: 'value',
+    initial,
+    vue: { template: '<TAG label="' + label + '" v-model="value" />' },
+    angular: { template: '<TAG label="' + label + '" [(value)]="value" />' },
+  };
+}
 const controls = {
+  DatePicker: composed('Дата', "'2028-02-29'"),
+  TimePicker: composed('Начало', "'09:30:00'"),
+  Upload: overlay('<TAG label="Выбрать файл" accept=".pdf" />'),
+  MarkdownPreview: overlay('<TAG source="## Описание" />'),
+  MarkdownEditor: composed('Описание', "'Текст **заметки**'"),
   TreeSelect: selection(
     'Разделы',
     'items',
@@ -344,6 +357,31 @@ const pathDescription = 'Массив ключей от первого уров�
 const treeDescription = 'Массив ключей узлов. В одиночном режиме содержит не более одного ключа';
 const transferDescription = 'Идентификаторы элементов в правой колонке';
 const componentDescriptions = {
+  DatePicker: {
+    range: 'Выбрать интервал YYYY-MM-DD/YYYY-MM-DD',
+    value: 'Дата YYYY-MM-DD или интервал через /',
+    modelValue: 'Дата YYYY-MM-DD или интервал через /',
+    minDate: 'Первая доступная дата',
+    maxDate: 'Последняя доступная дата',
+    disabledDate: 'Запретить дату с учётом начала интервала',
+  },
+  TimePicker: {
+    hourStep: 'Шаг часов',
+    minuteStep: 'Шаг минут',
+    minTime: 'Начало доступного времени',
+    maxTime: 'Конец доступного времени',
+    disabledHours: 'Недоступные часы от 0 до 23',
+    value: 'Время HH:mm:ss с нулевыми секундами',
+    modelValue: 'Время HH:mm:ss с нулевыми секундами',
+  },
+  Upload: {
+    accept: 'Расширения или MIME-типы через запятую',
+    multiple: 'Выбор нескольких файлов',
+    maxSize: 'Максимальный размер файла в байтах',
+    maxCount: 'Лимит файлов',
+    request: 'Загрузить файл с AbortSignal и функцией обновления прогресса от 0 до 100',
+  },
+  MarkdownPreview: { source: 'Исходный текст Markdown' },
   TreeSelect: {
     items: 'Дерево с уникальными value, label и необязательными children и disabled',
     multiple: 'Выбирать несколько узлов с помощью флажков',
