@@ -208,7 +208,16 @@ const controls = {
   PieChart: recordsExample(
     `<TAG label="Источники" @data="[{id:'a',label:'Поиск',value:60},{id:'b',label:'Сеть',value:40}]" @innerRadius="0.6" />`,
   ),
-  Form: overlay('<TAG><label>Проект <input name="name" required /></label></TAG>'),
+  Form: {
+    vue: {
+      template: '<TAG><label>Проект <input name="name" required /></label></TAG>',
+      ui: '<TAG><label style="display:grid;gap:6px">Проект<DnInput name="name" required /></label></TAG>',
+    },
+    angular: {
+      template: '<TAG><label>Проект <input name="name" required /></label></TAG>',
+      ui: '<TAG><label style="display:grid;gap:6px">Проект<dn-input name="name" label="Проект" required /></label></TAG>',
+    },
+  },
   FormField: recordsExample(`<TAG @field="{key:'name',label:'Проект',required:true}" />`),
   FormView: recordsExample(`<TAG @fields="${projectFields}" />`),
   FilterBar: recordsExample(`<TAG ${stages} />`),
@@ -394,11 +403,11 @@ const controls = {
   Radio: {
     vue: {
       template:
-        '<TAG v-model="priority" name="priority" value="normal">Обычный</TAG><TAG v-model="priority" name="priority" value="high">Высокий</TAG>',
+        '<div role="radiogroup" aria-label="Приоритет" style="display:flex;flex-wrap:wrap;gap:12px"><TAG v-model="priority" name="priority" value="normal">Обычный</TAG><TAG v-model="priority" name="priority" value="high">Высокий</TAG></div>',
     },
     angular: {
       template:
-        '<TAG [(selected)]="priority" name="priority" value="normal">Обычный</TAG><TAG [(selected)]="priority" name="priority" value="high">Высокий</TAG>',
+        '<div role="radiogroup" aria-label="Приоритет" style="display:flex;flex-wrap:wrap;gap:12px"><TAG [(selected)]="priority" name="priority" value="normal">Обычный</TAG><TAG [(selected)]="priority" name="priority" value="high">Высокий</TAG></div>',
     },
     state: 'priority',
     initial: "'normal'",
@@ -644,7 +653,8 @@ function createBinding(name, control, framework, layer, read) {
   const tag = vue ? exportName : (selector.match(/\[([^\]]+)\]/)?.[1] ?? selector);
   const template = (ui && control[framework].ui) || control[framework].template;
   const markup = template.replaceAll('TAG', tag);
-  const statement = 'import { ' + exportName + " } from '" + importPath + "'";
+  const imports = ui && name === 'Form' ? exportName + ', DnInput' : exportName;
+  const statement = 'import { ' + imports + " } from '" + importPath + "'";
   const inputs = properties.filter((p) => p.kind === 'input').map((p) => p.name);
   const { state, initial } = control;
   const code = vue
@@ -664,7 +674,7 @@ ${statement}
 @Component({
   selector: 'app-example',
   standalone: true,
-  imports: [${exportName}],
+  imports: [${imports}],
   template: ${JSON.stringify(markup)},
 })
 export class ExampleComponent {
