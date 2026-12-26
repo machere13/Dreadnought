@@ -10,6 +10,7 @@ export const datasets = [
   },
   {
     label: 'Ошибки',
+    colorScale: 'diverging',
     columns: ['A', 'B', 'C'].map((id) => ({ id, label: id })),
     rows: [{ id: 'x', label: 'X' }],
     data: [
@@ -19,6 +20,7 @@ export const datasets = [
   },
   {
     label: 'Время',
+    valueLabel: 'Секунды',
     data: [
       { id: 'a', label: 'A', values: [1, 2, 3, 4, 5, 6, 7, 100, 100] },
       { id: 'b', label: 'B', values: [] },
@@ -44,6 +46,10 @@ export const datasets = [
 ];
 export function verifyAnalysis(root, changes) {
   const [radar, heat, box, candles, water] = root.querySelectorAll('figure');
+  const [cold, hot] = heat.querySelectorAll('g rect');
+  assert.notEqual(cold.getAttribute('fill'), hot.getAttribute('fill'));
+  assert.equal(cold.getAttribute('fill-opacity'), hot.getAttribute('fill-opacity'));
+  assert.match(box.textContent, /Секунды/);
   const column = (fig, index) =>
     Array.from(fig.querySelectorAll('tbody tr'), (tr) => tr.cells[index].textContent);
   assert.equal(root.querySelectorAll('svg').length, 5);

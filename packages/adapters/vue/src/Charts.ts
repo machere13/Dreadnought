@@ -22,6 +22,7 @@ import { mountChart, type ChartClasses } from '@dreadnought/dom';
 import { defineComponent, type PropType } from 'vue';
 import { useField } from './fieldHost.ts';
 export const barChartProps = {
+  orientation: String as PropType<'vertical' | 'horizontal'>,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   visibleSeries: Array as unknown as PropType<readonly string[]>,
@@ -77,6 +78,7 @@ export const HistogramAdapter = defineComponent({
   },
 });
 export const lineChartProps = {
+  zoom: { type: Boolean, default: undefined },
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   visibleSeries: Array as unknown as PropType<readonly string[]>,
@@ -113,6 +115,8 @@ export const LineChartAdapter = defineComponent({
   },
 });
 export const scatterChartProps = {
+  formatSize: Function as PropType<(value: number) => string>,
+  sizeLabel: String,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   visibleSeries: Array as unknown as PropType<readonly string[]>,
@@ -192,6 +196,7 @@ export const RadarChartAdapter = defineComponent({
   },
 });
 export const heatmapProps = {
+  colorScale: String as PropType<'sequential' | 'diverging'>,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   formatValue: Function as PropType<(value: number) => string>,
@@ -214,6 +219,7 @@ export const HeatmapAdapter = defineComponent({
   },
 });
 export const boxPlotProps = {
+  valueLabel: String,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   formatValue: Function as PropType<(value: number) => string>,

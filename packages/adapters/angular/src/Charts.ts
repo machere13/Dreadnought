@@ -32,6 +32,7 @@ import {
 import { bindField } from './fieldHost';
 @Directive()
 export abstract class DnBarChartBinding {
+  readonly orientation = input<'vertical' | 'horizontal'>();
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -67,6 +68,7 @@ export class DnBarChartAdapter extends DnBarChartBinding {
       (root) =>
         mountChart(root, 'BarChart', { visibilityChange: (v) => this.visibilityChange.emit(v) }),
       () => ({
+        orientation: this.orientation(),
         classes: this.classes(),
         label: this.label(),
         description: this.description(),
@@ -140,6 +142,7 @@ export class DnHistogramAdapter extends DnHistogramBinding {
 }
 @Directive()
 export abstract class DnLineChartBinding {
+  readonly zoom = input<boolean>();
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -178,6 +181,7 @@ export class DnLineChartAdapter extends DnLineChartBinding {
           rangeChange: (v) => this.rangeChange.emit(v),
         }),
       () => ({
+        zoom: this.zoom(),
         classes: this.classes(),
         label: this.label(),
         description: this.description(),
@@ -201,6 +205,8 @@ export class DnLineChartAdapter extends DnLineChartBinding {
 }
 @Directive()
 export abstract class DnScatterChartBinding {
+  readonly formatSize = input<(value: number) => string>();
+  readonly sizeLabel = input<string>();
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -238,6 +244,8 @@ export class DnScatterChartAdapter extends DnScatterChartBinding {
           visibilityChange: (v) => this.visibilityChange.emit(v),
         }),
       () => ({
+        formatSize: this.formatSize(),
+        sizeLabel: this.sizeLabel(),
         classes: this.classes(),
         label: this.label(),
         description: this.description(),
@@ -352,6 +360,7 @@ export class DnRadarChartAdapter extends DnRadarChartBinding {
 }
 @Directive()
 export abstract class DnHeatmapBinding {
+  readonly colorScale = input<'sequential' | 'diverging'>();
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -379,6 +388,7 @@ export class DnHeatmapAdapter extends DnHeatmapBinding {
       this.host,
       (root) => mountChart(root, 'Heatmap', {}),
       () => ({
+        colorScale: this.colorScale(),
         classes: this.classes(),
         label: this.label(),
         description: this.description(),
@@ -397,6 +407,7 @@ export class DnHeatmapAdapter extends DnHeatmapBinding {
 }
 @Directive()
 export abstract class DnBoxPlotBinding {
+  readonly valueLabel = input<string>();
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -421,6 +432,7 @@ export class DnBoxPlotAdapter extends DnBoxPlotBinding {
       this.host,
       (root) => mountChart(root, 'BoxPlot', {}),
       () => ({
+        valueLabel: this.valueLabel(),
         classes: this.classes(),
         label: this.label(),
         description: this.description(),

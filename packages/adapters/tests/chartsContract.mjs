@@ -30,12 +30,14 @@ export const fixtures = [
   },
   {
     label: 'Точки',
+    sizeLabel: 'Вес',
+    formatSize: (n) => n + ' кг',
     series: [
       {
         id: 's',
         label: 'S',
         data: [
-          { id: 'a', label: 'Alpha', x: 1, y: 2 },
+          { id: 'a', label: 'Alpha', size: 3, x: 1, y: 2 },
           { id: 'b', label: 'Beta', x: 1, y: 2 },
         ],
       },
@@ -94,6 +96,8 @@ export function checkCharts(root, changes) {
   assert.deepEqual(changes.at(-1), [1, 2]);
   assert.match(scatter.querySelector('title').textContent, /Alpha.*\n.*Beta/);
   assert.equal(scatter.querySelectorAll('tbody tr').length, 2);
+  assert.match(scatter.querySelector('title').textContent, /Вес 3 кг/);
+  assert.match(scatter.querySelector('table').textContent, /Вес.*3 кг/);
   pie.querySelectorAll('button')[1].click();
   assert.match(pie.textContent, /Нет данных/);
   assert.equal(pie.querySelector('svg'), null);
@@ -101,6 +105,7 @@ export function checkCharts(root, changes) {
 
 export const controlledBar = {
   ...fixtures[0],
+  orientation: 'horizontal',
   description: 'Оборот',
   labels: { legend: 'Ряды', empty: 'Скрыто', dataTable: 'Значения' },
   defaultVisibleSeries: [],
@@ -112,7 +117,10 @@ export async function checkControlledChart(root, changes, setVisible) {
   const button = () => root.querySelector('[aria-label="Ряды"] button');
   assert.match(root.textContent, /Оборот/);
   assert.match(root.querySelector('tbody').textContent, /20 ₽/);
-  assert.match(root.querySelector('svg text').textContent, /р$/);
+  assert.match(root.querySelector('svg').textContent, /р/);
+  const [plus, minus] = root.querySelectorAll('svg rect');
+  assert.ok(Number(plus.getAttribute('x')) > Number(minus.getAttribute('x')));
+  assert.ok(Number(plus.getAttribute('width')) > Number(minus.getAttribute('width')));
   assert.equal(root.querySelector('summary').textContent, 'Значения');
   button().click();
   assert.deepEqual(changes, [[]]);

@@ -30,6 +30,7 @@ export function mountChart(root, kind, events) {
     root.replaceChildren();
     const figure = node(root, 'figure', c.root);
     node(figure, 'figcaption', null, opts.label);
+    if (kind === 'BoxPlot' && opts.valueLabel) node(figure, 'span', null, opts.valueLabel);
     if (opts.description) node(figure, 'p', null, opts.description);
     if (items.length) {
       const legend = node(figure, 'div', c.legend);
@@ -56,7 +57,7 @@ export function mountChart(root, kind, events) {
         b.setAttribute('aria-pressed', String(!hidden.has(id)));
       });
     }
-    if (opts.rangeControls) {
+    if (kind === 'LineChart' && (opts.zoom ?? opts.rangeControls)) {
       const [min, max] = opts.xDomain;
       const xs = Array.from(
         new Set([

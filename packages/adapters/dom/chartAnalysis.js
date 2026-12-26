@@ -100,7 +100,14 @@ export function heatmap(parent, opts, available) {
     domain ? left + 84 + 8 * (number(domain[0]).length + number(domain[1]).length) : 0,
   );
   const root = canvas(parent, opts, width, step * rows.length + 66);
-  const color = paint(opts.classes, 0);
+  const swatch = (i) => {
+    const diverging = opts.colorScale === 'diverging';
+    const level = diverging ? Math.abs(2 * i - 1) : i;
+    return {
+      ...paint(opts.classes, diverging && i < 0.5 ? 1 : 0),
+      'fill-opacity': i === null ? 0 : 0.09 + 0.31 * level,
+    };
+  };
   columns.forEach((col, i) => caption(root, left + band * (i + 0.5), 16, col.label, band - 6));
   rows.forEach((row, i) =>
     caption(root, left - 8, 30 + step * (i + 0.5), row.label, left - 10, 'end'),
@@ -122,8 +129,7 @@ export function heatmap(parent, opts, available) {
       width: band - 4,
       height: step - 4,
       rx: 5,
-      ...color,
-      'fill-opacity': intensity === null ? 0 : 0.09 + 0.31 * intensity,
+      ...swatch(intensity),
       stroke: 'currentColor',
       'stroke-opacity': intensity === null ? 0.28 : 0,
       'stroke-dasharray': '3 3',
@@ -141,8 +147,7 @@ export function heatmap(parent, opts, available) {
         width: 11,
         height: 10,
         rx: 2,
-        ...color,
-        'fill-opacity': 0.09 + (0.31 * i) / 4,
+        ...swatch(i / 4),
       });
     text(root, start + 70, y + 4, number(domain[1]), 'start');
   }

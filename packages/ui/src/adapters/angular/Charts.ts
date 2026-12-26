@@ -7,6 +7,7 @@ import { DnBarChartAdapter, DnBarChartBinding } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnBarChartAdapter],
   template: `<dn-bar-chart-adapter
+    [orientation]="orientation()"
     [classes]="styles"
     [label]="label()"
     [description]="description()"
@@ -64,6 +65,7 @@ import { DnLineChartAdapter, DnLineChartBinding } from '@dreadnought/angular/uns
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnLineChartAdapter],
   template: `<dn-line-chart-adapter
+    [zoom]="zoom()"
     [classes]="styles"
     [label]="label()"
     [description]="description()"
@@ -95,6 +97,8 @@ import { DnScatterChartAdapter, DnScatterChartBinding } from '@dreadnought/angul
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnScatterChartAdapter],
   template: `<dn-scatter-chart-adapter
+    [formatSize]="formatSize()"
+    [sizeLabel]="sizeLabel()"
     [classes]="styles"
     [label]="label()"
     [description]="description()"
@@ -174,6 +178,7 @@ import { DnHeatmapAdapter, DnHeatmapBinding } from '@dreadnought/angular/unstyle
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnHeatmapAdapter],
   template: `<dn-heatmap-adapter
+    [colorScale]="colorScale()"
     [classes]="styles"
     [label]="label()"
     [description]="description()"
@@ -198,6 +203,7 @@ import { DnBoxPlotAdapter, DnBoxPlotBinding } from '@dreadnought/angular/unstyle
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnBoxPlotAdapter],
   template: `<dn-box-plot-adapter
+    [valueLabel]="valueLabel()"
     [classes]="styles"
     [label]="label()"
     [description]="description()"

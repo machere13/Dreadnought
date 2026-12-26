@@ -556,7 +556,7 @@ test('keeps chart legends, range and tabular data in sync', (t) => {
     template: `<dn-bar-chart-adapter [label]="data[0].label" [categories]="data[0].categories" [series]="data[0].series" [domain]="data[0].domain" [pageSize]="data[0].pageSize" (visibilityChange)="changes.push($event)"/>
 <dn-histogram-adapter [label]="data[1].label" [data]="data[1].data" [bins]="data[1].bins"/>
 <dn-line-chart-adapter [label]="data[2].label" [series]="data[2].series" [xDomain]="data[2].xDomain" [yDomain]="data[2].yDomain" [rangeControls]="data[2].rangeControls" (rangeChange)="changes.push($event)"/>
-<dn-scatter-chart-adapter [label]="data[3].label" [series]="data[3].series" [xDomain]="data[3].xDomain" [yDomain]="data[3].yDomain"/>
+<dn-scatter-chart-adapter [sizeLabel]="data[3].sizeLabel" [formatSize]="data[3].formatSize" [label]="data[3].label" [series]="data[3].series" [xDomain]="data[3].xDomain" [yDomain]="data[3].yDomain"/>
 <dn-pie-chart-adapter [label]="data[4].label" [data]="data[4].data" [innerRadius]="data[4].innerRadius"/>`,
   })(Host);
   const fixture = mount(t, Host);
@@ -579,8 +579,8 @@ test('preserves analytic chart semantics', (t) => {
       DnWaterfallChartAdapter,
     ],
     template: `<dn-radar-chart-adapter [label]="data[0].label" [metrics]="data[0].metrics" [series]="data[0].series" (visibilityChange)="changes.push($event)"/>
-<dn-heatmap-adapter [label]="data[1].label" [columns]="data[1].columns" [rows]="data[1].rows" [data]="data[1].data"/>
-<dn-box-plot-adapter [label]="data[2].label" [data]="data[2].data"/>
+<dn-heatmap-adapter [colorScale]="data[1].colorScale" [label]="data[1].label" [columns]="data[1].columns" [rows]="data[1].rows" [data]="data[1].data"/>
+<dn-box-plot-adapter [valueLabel]="data[2].valueLabel" [label]="data[2].label" [data]="data[2].data"/>
 <dn-candlestick-chart-adapter [label]="data[3].label" [data]="data[3].data"/>
 <dn-waterfall-chart-adapter [label]="data[4].label" [data]="data[4].data"/>`,
   })(Host);

@@ -28,6 +28,7 @@ interface ChartProps {
   classes: ChartClasses;
 }
 interface BarChartProps extends ChartProps {
+  orientation?: ('vertical' | 'horizontal') | undefined;
   visibleSeries?: readonly string[] | undefined;
   defaultVisibleSeries?: readonly string[] | undefined;
   width?: number | undefined;
@@ -52,6 +53,7 @@ interface HistogramProps extends ChartProps {
   valueLabel?: string | undefined;
 }
 interface LineChartProps extends ChartProps {
+  zoom?: boolean | undefined;
   visibleSeries?: readonly string[] | undefined;
   defaultVisibleSeries?: readonly string[] | undefined;
   width?: number | undefined;
@@ -65,6 +67,8 @@ interface LineChartProps extends ChartProps {
   yLabel?: string | undefined;
 }
 interface ScatterChartProps extends ChartProps {
+  formatSize?: ((value: number) => string) | undefined;
+  sizeLabel?: string | undefined;
   visibleSeries?: readonly string[] | undefined;
   defaultVisibleSeries?: readonly string[] | undefined;
   width?: number | undefined;
@@ -93,6 +97,7 @@ interface RadarChartProps extends ChartProps {
   series: readonly RadarSeries[];
 }
 interface HeatmapProps extends ChartProps {
+  colorScale?: ('sequential' | 'diverging') | undefined;
   formatValue?: ((value: number) => string) | undefined;
   showValues?: boolean | undefined;
   columns: readonly HeatmapCategory[];
@@ -101,6 +106,7 @@ interface HeatmapProps extends ChartProps {
   domain?: readonly [number, number] | undefined;
 }
 interface BoxPlotProps extends ChartProps {
+  valueLabel?: string | undefined;
   formatValue?: ((value: number) => string) | undefined;
   data: readonly BoxPlotDatum[];
   domain?: readonly [number, number] | undefined;
