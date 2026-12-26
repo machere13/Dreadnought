@@ -37,7 +37,11 @@ export const DnMark = defineComponent({
 import { CodeBlockAdapter, codeBlockProps } from '@dreadnought/vue/unstyled';
 export const DnCodeBlock = defineComponent({
   props: codeBlockProps,
-  emits: { copyResult: (_ok: boolean) => true },
+  emits: {
+    copied: (_code: string) => true,
+    copyError: (_error: unknown) => true,
+    copyResult: (_ok: boolean) => true,
+  },
   setup(props, { slots, emit }) {
     return () =>
       h(
@@ -45,6 +49,8 @@ export const DnCodeBlock = defineComponent({
         {
           ...props,
           classes: codeBlockPresentation,
+          onCopied: (code: string) => emit('copied', code),
+          onCopyError: (error: unknown) => emit('copyError', error),
           onCopyResult: (ok: boolean) => emit('copyResult', ok),
         },
         slots,

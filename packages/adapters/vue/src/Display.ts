@@ -149,11 +149,16 @@ export const MarkAdapter = defineComponent({
 export const codeBlockProps = {
   code: { type: String, required: true as const },
   language: { type: String },
+  copyLabels: Object as PropType<{ copy: string; copied: string; error: string }>,
   copyable: { type: Boolean, default: true },
 };
 export const CodeBlockAdapter = defineComponent({
   props: { ...codeBlockProps, classes: Object as PropType<Classes> },
-  emits: { copyResult: (_ok: boolean) => true },
+  emits: {
+    copied: (_code: string) => true,
+    copyError: (_error: unknown) => true,
+    copyResult: (_ok: boolean) => true,
+  },
   setup(p, { emit }) {
     const result = ref<boolean | null>(null);
     let cancel: (() => void) | undefined;
@@ -165,9 +170,13 @@ export const CodeBlockAdapter = defineComponent({
     onUnmounted(reset);
     function copy() {
       reset();
-      cancel = copyCode(p.code, (ok) => {
+      const code = p.code;
+      cancel = copyCode(code, (ok, error) => {
         result.value = ok;
-        if (ok !== null) emit('copyResult', ok);
+        if (ok === null) return;
+        if (ok) emit('copied', code);
+        else emit('copyError', error);
+        emit('copyResult', ok);
       });
     }
     return () => {
@@ -193,10 +202,10 @@ export const CodeBlockAdapter = defineComponent({
                       onClick: copy,
                     },
                     result.value === null
-                      ? 'Копировать'
+                      ? (p.copyLabels?.copy ?? 'Копировать')
                       : result.value
-                        ? 'Скопировано'
-                        : 'Не удалось скопировать',
+                        ? (p.copyLabels?.copied ?? 'Скопировано')
+                        : (p.copyLabels?.error ?? 'Не удалось скопировать'),
                   )
                 : null,
             ])

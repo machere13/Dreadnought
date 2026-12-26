@@ -169,6 +169,9 @@ export abstract class DnCodeBlockBinding {
   readonly code = input.required<string>();
   readonly language = input<string>();
   readonly copyable = input<boolean, unknown>(true, { transform: booleanAttribute });
+  readonly copyLabels = input<{ copy: string; copied: string; error: string }>();
+  readonly copied = output<string>();
+  readonly copyError = output<unknown>();
   readonly copyResult = output<boolean>();
 }
 @Component({
@@ -192,7 +195,11 @@ export abstract class DnCodeBlockBinding {
             (click)="copy()"
           >
             {{
-              result() === null ? 'Копировать' : result() ? 'Скопировано' : 'Не удалось скопировать'
+              result() === null
+                ? (copyLabels()?.copy ?? 'Копировать')
+                : result()
+                  ? (copyLabels()?.copied ?? 'Скопировано')
+                  : (copyLabels()?.error ?? 'Не удалось скопировать')
             }}
           </button>
         }
@@ -215,9 +222,13 @@ export class DnCodeBlockAdapter extends DnCodeBlockBinding {
   }
   copy() {
     this.cancel?.();
-    this.cancel = copyCode(this.code(), (ok) => {
+    const code = this.code();
+    this.cancel = copyCode(code, (ok, error) => {
       this.result.set(ok);
-      if (ok !== null) this.copyResult.emit(ok);
+      if (ok === null) return;
+      if (ok) this.copied.emit(code);
+      else this.copyError.emit(error);
+      this.copyResult.emit(ok);
     });
   }
 }

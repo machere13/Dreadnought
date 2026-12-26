@@ -4,6 +4,7 @@ import {
   CommandPaletteAdapter,
   ModalAdapter,
   DrawerAdapter,
+  CodeBlockAdapter,
   AvatarAdapter,
   BadgeAdapter,
   MarkAdapter,
@@ -863,5 +864,31 @@ it('keeps a virtual selection mounted and restores the default on form reset', a
     },
     opens,
     values,
+  );
+});
+
+import { blockSettings, verifyCopy } from '../../tests/codeBlockStates.mjs';
+it('reports copied text and clipboard failures and ignores stale writes', async () => {
+  const code = ref(blockSettings.code),
+    events: unknown[] = [];
+  const log = (event: unknown) => {
+    events.push(event);
+  };
+  const root = mount(() =>
+    h(CodeBlockAdapter, {
+      ...blockSettings,
+      code: code.value,
+      onCopied: log,
+      onCopyError: log,
+      onCopyResult: log,
+    }),
+  );
+  await verifyCopy(
+    root,
+    async (next?: string) => {
+      if (next !== undefined) code.value = next;
+      await nextTick();
+    },
+    events,
   );
 });

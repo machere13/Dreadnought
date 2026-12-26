@@ -6,7 +6,10 @@ export function badgeText(
   max: number,
   showZero: boolean,
 ): string;
-export function copyCode(code: string, notify: (ok: boolean | null) => void): () => void;
+export function copyCode(
+  code: string,
+  notify: (ok: boolean | null, error?: unknown) => void,
+): () => void;
 
 export type DisplayRow = { id: string; label: string; description?: string; group?: string };
 export type DetailRow = {

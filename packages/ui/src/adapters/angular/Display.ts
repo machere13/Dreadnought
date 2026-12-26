@@ -89,6 +89,9 @@ import { DnCodeBlockBinding, DnCodeBlockAdapter } from '@dreadnought/angular/uns
     [code]="code()"
     [language]="language()"
     [copyable]="copyable()"
+    [copyLabels]="copyLabels()"
+    (copied)="copied.emit($event)"
+    (copyError)="copyError.emit($event)"
     (copyResult)="copyResult.emit($event)"
   ></dn-code-block-adapter>`,
 })

@@ -12,6 +12,7 @@ import {
   DnCommandPaletteAdapter,
   DnModalAdapter,
   DnDrawerAdapter,
+  DnCodeBlockAdapter,
   DnAvatarAdapter,
   DnBadgeAdapter,
   DnMarkAdapter,
@@ -818,4 +819,22 @@ test('keeps a virtual selection mounted and restores the default on form reset',
   };
   update(windowSettings);
   await verifyWindow(fixture.nativeElement, update, opens, values);
+});
+
+import { blockSettings, verifyCopy } from '../../tests/codeBlockStates.mjs';
+test('reports copied text and clipboard failures and ignores stale writes', async (t) => {
+  const fixture = mount(t, DnCodeBlockAdapter),
+    events = [];
+  for (const name of ['copyResult', 'copied', 'copyError'])
+    fixture.componentInstance[name].subscribe((e) => events.push(e));
+  for (const [k, v] of Object.entries(blockSettings)) fixture.componentRef.setInput(k, v);
+  fixture.detectChanges();
+  await verifyCopy(
+    fixture.nativeElement,
+    (next) => {
+      if (next !== undefined) fixture.componentRef.setInput('code', next);
+      fixture.detectChanges();
+    },
+    events,
+  );
 });

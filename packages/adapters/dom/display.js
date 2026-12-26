@@ -12,16 +12,16 @@ export function copyCode(code, notify) {
   let timer,
     active = true;
 
-  const finish = (ok) => {
+  const finish = (ok, error) => {
     if (!active) return;
-    notify(ok);
     timer = setTimeout(() => notify(null), 1800);
+    notify(ok, error);
   };
   Promise.resolve()
     .then(() => navigator.clipboard.writeText(code))
     .then(
       () => finish(true),
-      () => finish(false),
+      (error) => finish(false, error),
     );
   return () => {
     active = false;
