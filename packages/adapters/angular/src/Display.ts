@@ -154,7 +154,7 @@ export abstract class DnMarkBinding {
           @if ($odd) {
             <mark>{{ part }}</mark>
           } @else {
-            {{ part }}
+            <ng-container>{{ part }}</ng-container>
           }
         }
       </span>

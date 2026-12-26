@@ -1027,3 +1027,12 @@ for (const component of [DnModalAdapter, DnDrawerAdapter, DnCommandPaletteAdapte
     update(initial);
     await verifyWindowState(fixture.nativeElement, events, update, palette);
   });
+
+test('Mark preserves whitespace around partial matches', (t) => {
+  const fixture = mount(t, DnMarkAdapter);
+  fixture.componentRef.setInput('text', 'Задачи проекта');
+  fixture.componentRef.setInput('query', 'проект');
+  fixture.detectChanges();
+  assert.equal(fixture.nativeElement.textContent, 'Задачи проекта');
+  assert.equal(fixture.nativeElement.querySelector('mark').textContent, 'проект');
+});
