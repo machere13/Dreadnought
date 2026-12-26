@@ -1077,6 +1077,7 @@ for (const controlled of [true, false])
 
 import {
   recordActions,
+  checkRemote,
   checkRows,
   checkFilter,
   filtersCase,
@@ -1117,4 +1118,20 @@ it('discards stale form results and clears dependent fields', async () => {
   const { props, calls } = formScenario();
   const root = mount(() => h(FormViewAdapter, props));
   await checkResults(root, calls);
+});
+
+it('waits for parent approval before loading a controlled page', async () => {
+  const settings = ref<Record<string, unknown>>();
+  const root = mount(() =>
+    h(
+      'div',
+      settings.value
+        ? [h(DataGridAdapter, { label: 'Remote', columns: [], ...settings.value })]
+        : [],
+    ),
+  );
+  await checkRemote(root, async (next: object) => {
+    settings.value = { ...settings.value, ...next };
+    await nextTick();
+  });
 });

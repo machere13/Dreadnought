@@ -962,6 +962,7 @@ for (const controlled of [true, false])
 
 import {
   recordActions,
+  checkRemote,
   checkRows,
   checkFilter,
   filtersCase,
@@ -995,4 +996,12 @@ test('discards stale form results and clears dependent fields', async (t) => {
   for (const [k, v] of Object.entries(props)) fixture.componentRef.setInput(k, v);
   fixture.detectChanges();
   await checkResults(fixture.nativeElement, calls);
+});
+
+test('waits for parent approval before loading a controlled page', async (t) => {
+  const fixture = mount(t, DnDataGridAdapter);
+  await checkRemote(fixture.nativeElement, (opts) => {
+    for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+    fixture.detectChanges();
+  });
 });

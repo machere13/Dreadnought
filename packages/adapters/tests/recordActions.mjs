@@ -114,3 +114,29 @@ export async function checkCrud(root, log, update) {
     restore();
   }
 }
+
+export async function checkRemote(root, update) {
+  const requests = [],
+    changes = [];
+  const props = {
+    columns,
+    label: 'Remote',
+    pagination: { current: 1, pageSize: 1 },
+    load: async ({ page }) => {
+      requests.push(page);
+      return { total: 2, rows: [dataSource[page - 1]] };
+    },
+    tableChange: (p, _f, _s, extra) => changes.push([p.current, extra.action]),
+  };
+  await update(props);
+  await flush();
+  root.querySelector('[data-focus=next]').click();
+  await flush();
+  assert.deepEqual(requests, [1]);
+  assert.deepEqual(changes, [[2, 'paginate']]);
+  assert.match(root.querySelector('tbody').textContent, /Bravo/);
+  await update({ pagination: { current: 2, pageSize: 1 } });
+  await flush();
+  assert.deepEqual(requests, [1, 2]);
+  assert.match(root.querySelector('tbody').textContent, /Alpha/);
+}

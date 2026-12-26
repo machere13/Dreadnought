@@ -178,13 +178,31 @@ export function mountRecords(root, events, mode) {
         action(status, 'Повторить', c.button, loadRecords);
       });
   }
+  function notifyChange(reason, sourceRows) {
+    const sorter = sortKey ? { columnKey: sortKey, order } : { order: null };
+    opts.tableChange?.(
+      { current: page, pageSize: opts.pageSize },
+      Object.fromEntries(Object.entries(filter.filters).map(([k, v]) => [k, [v]])),
+      sorter,
+      { action: reason, currentDataSource: sourceRows, sorters: sortKey ? [sorter] : [] },
+    );
+  }
   function refresh(reason) {
     if (initialRequest) return;
     request?.abort();
-    loaded = undefined;
     const state = { ...filter, page, pageSize: opts.pageSize, sortKey, order };
     events.queryChange?.(state);
     if (!opts.load || crud) return render(undefined, undefined, reason);
+    if (
+      reason === 'paginate' &&
+      opts.pagination?.current != null &&
+      page !== opts.pagination.current
+    ) {
+      notifyChange(reason, loaded?.rows ?? []);
+      page = opts.pagination.current;
+      return;
+    }
+    loaded = undefined;
     const load = opts.load;
     const { signal } = (request = new AbortController());
     status.hidden = false;
@@ -246,13 +264,7 @@ export function mountRecords(root, events, mode) {
       items = opts.pagination === false ? sorted : paginateTableRows(sorted, page, opts.pageSize);
     }
     if (typeof reason === 'string') {
-      const sorter = sortKey ? { columnKey: sortKey, order } : { order: null };
-      opts.tableChange?.(
-        { current: page, pageSize: opts.pageSize },
-        Object.fromEntries(Object.entries(filter.filters).map(([k, v]) => [k, [v]])),
-        sorter,
-        { action: reason, currentDataSource: sourceRows, sorters: sortKey ? [sorter] : [] },
-      );
+      notifyChange(reason, sourceRows);
       if (opts.pagination?.current != null && page !== opts.pagination.current) {
         page = opts.pagination.current;
         return render(remote, total);
@@ -541,6 +553,9 @@ export function mountRecords(root, events, mode) {
         pageSize:
           options.pagination?.pageSize ?? options.pagination?.defaultPageSize ?? options.pageSize,
       };
+      const start = options.pagination?.current ?? options.pagination?.defaultCurrent ?? 1;
+      if (!Number.isSafeInteger(start) || start < 1)
+        throw new RangeError('current must be a positive integer');
       if (!Number.isSafeInteger(options.pageSize) || options.pageSize < 1)
         throw new RangeError('pageSize must be a positive integer');
       opts = options;
@@ -587,7 +602,7 @@ export function mountRecords(root, events, mode) {
         old.pageSize !== opts.pageSize ||
         JSON.stringify(old.filters) !== JSON.stringify(opts.filters)
       ) {
-        page = opts.pagination?.current ?? opts.pagination?.defaultCurrent ?? 1;
+        page = start;
         filter = {
           ...filter,
           filters: Object.fromEntries(
