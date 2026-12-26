@@ -19,6 +19,8 @@ abstract class TextFieldBinding {
   readonly label = input<string>();
   readonly placeholder = input('');
   readonly name = input<string>();
+  readonly clearContent = input<string>();
+  readonly clearLabel = input<string>();
   readonly allowClear = input(false, { transform: booleanAttribute });
   readonly showCount = input(false, { transform: booleanAttribute });
   readonly maxLength = input<number>();
@@ -53,6 +55,8 @@ export abstract class DnInputBinding extends TextFieldBinding {
   readonly step = input<number>();
   readonly prefix = input<string>();
   readonly suffix = input<string>();
+  readonly passwordVisibilityLabels = input<{ show: string; hide: string }>();
+  readonly stepButtonLabels = input<{ increase: string; decrease: string }>();
   readonly passwordToggle = input(false, { transform: booleanAttribute });
   readonly state = computed(() => getInputState(this.options()));
 }
@@ -98,10 +102,10 @@ export abstract class DnInputBinding extends TextFieldBinding {
         <button
           type="button"
           data-slot="clear"
-          aria-label="Очистить"
+          [attr.aria-label]="field.clearLabel() ?? 'Очистить'"
           (click)="field.update(''); control.focus()"
         >
-          ×
+          {{ field.clearContent() ?? '×' }}
         </button>
       }
       @if (field.type() === 'number' && !state.readOnly) {
@@ -110,7 +114,7 @@ export abstract class DnInputBinding extends TextFieldBinding {
             type="button"
             data-slot="step-increase"
             [disabled]="state.disabled"
-            aria-label="Увеличить"
+            [attr.aria-label]="field.stepButtonLabels()?.increase ?? 'Увеличить'"
             (click)="stepBy(control, true)"
           >
             +
@@ -119,7 +123,7 @@ export abstract class DnInputBinding extends TextFieldBinding {
             type="button"
             data-slot="step-decrease"
             [disabled]="state.disabled"
-            aria-label="Уменьшить"
+            [attr.aria-label]="field.stepButtonLabels()?.decrease ?? 'Уменьшить'"
             (click)="stepBy(control, false)"
           >
             −
@@ -131,7 +135,11 @@ export abstract class DnInputBinding extends TextFieldBinding {
           type="button"
           data-slot="visibility-toggle"
           [disabled]="state.disabled"
-          aria-label="Показать пароль"
+          [attr.aria-label]="
+            revealed()
+              ? (field.passwordVisibilityLabels()?.hide ?? 'Скрыть пароль')
+              : (field.passwordVisibilityLabels()?.show ?? 'Показать пароль')
+          "
           [attr.aria-pressed]="revealed()"
           (click)="revealed.set(!revealed()); control.focus()"
         >
@@ -230,10 +238,10 @@ export abstract class DnTextAreaBinding extends TextFieldBinding {
         <button
           type="button"
           data-slot="clear"
-          aria-label="Очистить"
+          [attr.aria-label]="field.clearLabel() ?? 'Очистить'"
           (click)="field.update(''); control.focus()"
         >
-          ×
+          {{ field.clearContent() ?? '×' }}
         </button>
       }
       @if (field.showCount()) {

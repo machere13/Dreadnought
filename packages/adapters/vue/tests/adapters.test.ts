@@ -323,8 +323,23 @@ import { verifyFieldActions } from '../../tests/fieldContract.mjs';
 it('steps within limits and toggles password visibility', async () => {
   const root = mount(() =>
     h('div', [
-      h(InputAdapter, { type: 'number', defaultValue: '2', min: 0, max: 4, step: 2 }),
-      h(InputAdapter, { type: 'password', defaultValue: 'example', passwordToggle: true }),
+      h(InputAdapter, {
+        type: 'number',
+        defaultValue: '2',
+        min: 0,
+        max: 4,
+        step: 2,
+        stepButtonLabels: { increase: 'More', decrease: 'Less' },
+      }),
+      h(InputAdapter, {
+        type: 'password',
+        defaultValue: 'example',
+        passwordToggle: true,
+        allowClear: true,
+        clearLabel: 'Reset',
+        clearContent: 'Clear',
+        passwordVisibilityLabels: { show: 'Show', hide: 'Hide' },
+      }),
     ]),
   );
   await verifyFieldActions(root, () => nextTick());

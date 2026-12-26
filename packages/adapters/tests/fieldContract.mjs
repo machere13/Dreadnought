@@ -4,6 +4,8 @@ export async function verifyFieldActions(root, flush) {
   const number = root.querySelector('input[type="number"]');
   const increase = root.querySelector('[data-slot=step-increase]');
   const decrease = root.querySelector('[data-slot=step-decrease]');
+  assert.equal(increase.getAttribute('aria-label'), 'More');
+  assert.equal(decrease.getAttribute('aria-label'), 'Less');
   assert.equal(number.value, '2');
   increase.click();
   await flush();
@@ -17,12 +19,22 @@ export async function verifyFieldActions(root, flush) {
   assert.equal(number.ownerDocument.activeElement, number);
   const password = root.querySelector('input[type="password"]');
   const toggle = root.querySelector('[data-slot=visibility-toggle]');
+  assert.equal(toggle.getAttribute('aria-label'), 'Show');
   toggle.click();
   await flush();
+  assert.equal(toggle.getAttribute('aria-label'), 'Hide');
   assert.equal(password.type, 'text');
   assert.equal(password.value, 'example');
   assert.equal(password.ownerDocument.activeElement, password);
   toggle.click();
   await flush();
   assert.equal(password.type, 'password');
+  assert.equal(toggle.getAttribute('aria-label'), 'Show');
+  const clear = root.querySelector('[data-slot=clear]');
+  assert.equal(clear.getAttribute('aria-label'), 'Reset');
+  assert.equal(clear.textContent.trim(), 'Clear');
+  clear.click();
+  await flush();
+  assert.equal(password.value, '');
+  assert.equal(password.ownerDocument.activeElement, password);
 }

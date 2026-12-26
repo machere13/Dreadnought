@@ -8,6 +8,8 @@ const fieldProps = {
   name: String,
   maxLength: Number,
   allowClear: Boolean,
+  clearLabel: String,
+  clearContent: String,
   showCount: Boolean,
   disabled: Boolean,
   invalid: Boolean,
@@ -23,6 +25,8 @@ export const inputProps = {
   prefix: String,
   suffix: String,
   passwordToggle: Boolean,
+  passwordVisibilityLabels: Object as PropType<{ show: string; hide: string }>,
+  stepButtonLabels: Object as PropType<{ increase: string; decrease: string }>,
   type: {
     type: String as PropType<'text' | 'search' | 'email' | 'password' | 'tel' | 'url' | 'number'>,
     default: 'text',
@@ -58,7 +62,13 @@ function useField(
           control.value.value = props.modelValue;
       });
   }
-  function extras(options: { allowClear: boolean; showCount: boolean; maxLength?: number }) {
+  function extras(options: {
+    allowClear: boolean;
+    clearLabel?: string;
+    clearContent?: string;
+    showCount: boolean;
+    maxLength?: number;
+  }) {
     const value = props.modelValue ?? local.value;
     return [
       options.allowClear && value && !props.disabled && !props.readOnly
@@ -67,13 +77,13 @@ function useField(
             {
               type: 'button',
               'data-slot': 'clear',
-              'aria-label': 'Очистить',
+              'aria-label': options.clearLabel ?? 'Очистить',
               onClick: () => {
                 update('');
                 control.value?.focus();
               },
             },
-            '×',
+            options.clearContent ?? '×',
           )
         : null,
       options.showCount
@@ -159,7 +169,9 @@ export const InputAdapter = defineComponent({
                     {
                       type: 'button',
                       disabled: state.disabled,
-                      'aria-label': up ? 'Увеличить' : 'Уменьшить',
+                      'aria-label': up
+                        ? (props.stepButtonLabels?.increase ?? 'Увеличить')
+                        : (props.stepButtonLabels?.decrease ?? 'Уменьшить'),
                       'data-slot': up ? 'step-increase' : 'step-decrease',
                       onClick: () => {
                         const input = field.control.value as HTMLInputElement;
@@ -185,7 +197,9 @@ export const InputAdapter = defineComponent({
                   'data-slot': 'visibility-toggle',
                   disabled: props.disabled,
                   'aria-pressed': revealed.value,
-                  'aria-label': 'Показать пароль',
+                  'aria-label': revealed.value
+                    ? (props.passwordVisibilityLabels?.hide ?? 'Скрыть пароль')
+                    : (props.passwordVisibilityLabels?.show ?? 'Показать пароль'),
                   onClick: () => {
                     revealed.value = !revealed.value;
                     field.control.value?.focus();
