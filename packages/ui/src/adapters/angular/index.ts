@@ -124,6 +124,7 @@ export class DnPagination extends DnPaginationBinding {
 
 @Component({
   selector: 'dn-input',
+  styles: [':host {display:contents}'],
   imports: [DnInputView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<dn-input-view [model]="this" [rootClass]="classes()" />',
@@ -144,6 +145,7 @@ export class DnInput extends DnInputBinding {
 
 @Component({
   selector: 'dn-text-area',
+  styles: [':host {display:contents}'],
   imports: [DnTextAreaView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<dn-text-area-view [model]="this" [rootClass]="classes()" />',
@@ -164,6 +166,7 @@ export class DnTextArea extends DnTextAreaBinding {
 
 @Component({
   selector: 'dn-checkbox',
+  styles: [':host {display:contents}'],
   imports: [DnCheckView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<dn-check-view [model]="this" [rootClass]="rootClass"><ng-content /></dn-check-view>',
@@ -174,6 +177,7 @@ export class DnCheckbox extends DnCheckboxBinding {
 
 @Component({
   selector: 'dn-radio',
+  styles: [':host {display:contents}'],
   imports: [DnCheckView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<dn-check-view [model]="this" [rootClass]="rootClass"><ng-content /></dn-check-view>',
@@ -295,7 +299,7 @@ const noticeIcons = {
 } as const;
 @Component({
   selector: 'dn-alert',
-  styles: [':host { display: contents; }'],
+  styles: [':host, [dnNoticeIcon], [dnNoticeClose] { display: contents; }'],
   imports: [DnAlertView, DnIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` <dn-alert-view [model]="this" [classes]="classes" [variant]="variant()">
@@ -314,7 +318,7 @@ export class DnAlert extends DnAlertBinding {
 }
 @Component({
   selector: 'dn-toast',
-  styles: [':host { display: contents; }'],
+  styles: [':host, [dnNoticeIcon], [dnNoticeClose] { display: contents; }'],
   imports: [DnToastView, DnIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` <dn-toast-view [model]="this" [classes]="classes">
