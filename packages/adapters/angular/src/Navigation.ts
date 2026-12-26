@@ -255,7 +255,7 @@ export abstract class DnTreeBinding {
         [attr.data-active]="r === active()"
         [style.margin-inline-start.em]="r.depth"
       >
-        <div [class]="c.content" (click)="!r.record.disabled && click($event, r.key)">
+        <div data-slot="content" [class]="c.content" (click)="!r.record.disabled && click($event, r.key)">
           @if (r.expandable) {
             <span [class]="c.indicator" data-branch aria-hidden="true"><span>⌄</span></span>
           }

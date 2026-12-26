@@ -1,33 +1,33 @@
-import { getCascaderState, getTreeCheckState } from '@dreadnought/core';
+import { getCascaderState, getTreeCheckState, getTreeSearchRows } from '@dreadnought/core';
 const children = {
   getKey: (i) => i.value,
   getChildren: (i) => i.children,
   getDisabled: (i) => !!i.disabled,
 };
 export function treePicker(items, value, query, multiple) {
-  const q = query.trim().toLowerCase(),
-    matches = [],
-    labels = new Map(),
-    parents = new Map();
-  function visit(nodes, path = [], parent) {
-    for (const node of nodes) {
-      const full = [...path, node.label];
-      labels.set(node.value, node.label);
-      parents.set(node.value, parent);
-      if (q && node.label.toLowerCase().includes(q))
-        matches.push({ ...node, label: full.join(' / '), children: undefined });
-      if (node.children) visit(node.children, full, node.value);
-    }
-  }
-  visit(items);
+  const { allRows, matchedKeys } = getTreeSearchRows(items, {
+    ...children,
+    getLabel: (i) => i.label,
+    searchValue: query,
+  });
+  const byKey = new Map(allRows.map((row) => [row.key, row]));
+  const options = query.trim()
+    ? matchedKeys.map((key) => {
+        const row = byKey.get(key);
+        const labels = [];
+        for (let node = row; node; node = byKey.get(node.parentKey)) labels.push(node.record.label);
+        return { ...row.record, label: labels.reverse().join(' / '), children: undefined };
+      })
+    : items;
   const checked = multiple
     ? getTreeCheckState(items, { ...children, checkedKeys: value }).checkedKeys
     : value;
+  const selected = new Set(checked);
   const keys = multiple
-    ? checked.filter((key) => !checked.includes(parents.get(key)))
+    ? checked.filter((key) => !selected.has(byKey.get(key)?.parentKey))
     : value.slice(0, 1);
-  const title = keys.map((k) => labels.get(k) ?? k).join(', ');
-  const options = q ? matches : items;
+  const title = keys.map((k) => byKey.get(k)?.record.label ?? k).join(', ');
+
   function choose(key) {
     if (!multiple) return [key];
     return getTreeCheckState(items, {
@@ -37,7 +37,7 @@ export function treePicker(items, value, query, multiple) {
     }).checkedKeys;
   }
   function check(next) {
-    if (!q) return next;
+    if (options === items) return next;
     const key = options.find((i) => next.includes(i.value) !== checked.includes(i.value))?.value;
     return key === undefined ? [...checked] : choose(key);
   }

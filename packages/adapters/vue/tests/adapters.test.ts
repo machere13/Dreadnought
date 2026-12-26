@@ -8,6 +8,9 @@ import {
   DescriptionsAdapter,
   TimelineAdapter,
   StatisticAdapter,
+  TreeSelectAdapter,
+  CascaderAdapter,
+  TransferAdapter,
   SplitterAdapter,
   TabsAdapter,
   AccordionAdapter,
@@ -414,4 +417,24 @@ it('preserves keyed list rows and handles display edge cases', async () => {
     step.value = i;
     return nextTick();
   });
+});
+
+import { people, choices, verifyPickers } from '../../tests/pickersContract.mjs';
+
+it('keeps controlled field values when the parent rejects changes', async () => {
+  const changes: string[][] = [];
+  const props = {
+    label: 'Pick',
+    modelValue: [],
+    'onUpdate:modelValue': (v: string[]) => changes.push(v),
+  };
+  const root = mount(() =>
+    h('div', [
+      h(TreeSelectAdapter, { ...props, items: choices, multiple: true }),
+      h(CascaderAdapter, { ...props, options: choices }),
+      h(TransferAdapter, { ...props, items: people }),
+    ]),
+  );
+  await nextTick();
+  await verifyPickers(root, nextTick, changes);
 });

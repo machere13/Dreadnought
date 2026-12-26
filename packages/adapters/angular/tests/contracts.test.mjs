@@ -16,6 +16,9 @@ import {
   DnDescriptionsAdapter,
   DnTimelineAdapter,
   DnStatisticAdapter,
+  DnTreeSelectAdapter,
+  DnCascaderAdapter,
+  DnTransferAdapter,
   DnSplitterAdapter,
   DnTabsAdapter,
   DnAccordionAdapter,
@@ -409,4 +412,28 @@ test('preserves keyed list rows and handles display edge cases', async (t) => {
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
   });
+});
+
+import { people, choices, verifyPickers } from '../../tests/pickersContract.mjs';
+
+test('keeps controlled field values when the parent rejects changes', async (t) => {
+  class Host {
+    choices = choices;
+    people = people;
+    changes = [];
+  }
+  Component({
+    imports: [DnTreeSelectAdapter, DnCascaderAdapter, DnTransferAdapter],
+    template: `
+<dn-tree-select-adapter label="Pick" multiple [items]="choices" [value]="[]" (valueChange)="changes.push($event)"/>
+<dn-cascader-adapter label="Pick" [options]="choices" [value]="[]" (valueChange)="changes.push($event)"/>
+<dn-transfer-adapter label="Pick" [items]="people" [value]="[]" (valueChange)="changes.push($event)"/>`,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifyPickers(
+    fixture.nativeElement,
+    () => fixture.detectChanges(),
+    fixture.componentInstance.changes,
+  );
 });

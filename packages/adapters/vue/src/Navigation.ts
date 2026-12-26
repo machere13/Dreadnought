@@ -310,6 +310,7 @@ export const TreeAdapter = defineComponent({
               'div',
               {
                 class: c.content,
+                'data-slot': 'content',
                 onClick: (e: MouseEvent) => {
                   if (r.record.disabled) return;
                   const target = e.target as HTMLElement;

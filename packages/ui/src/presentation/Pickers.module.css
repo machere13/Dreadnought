@@ -11,6 +11,18 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+  .trigger [data-slot='indicator'] {
+    font-size: 0;
+  }
+  .trigger [data-slot='indicator']::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .trigger [data-slot='clear'] { font-size: 18px }
   .panel[hidden] {
     display: none;
   }
