@@ -67,7 +67,15 @@ export async function verifyRecordOptions(root, update, events, remote) {
   });
   assert.equal(all(), null);
   one('[data-focus=row-10]').click();
-  one('[data-focus=row-20]').click();
+  one('[data-focus=row-10]').focus();
+  one('[data-focus=row-10]').dispatchEvent(
+    new root.ownerDocument.defaultView.KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  assert.equal(root.ownerDocument.activeElement, one('[data-focus=row-20]'));
   assert.deepEqual(events.at(-1), [20]);
   assert.equal(many('input[type=radio]:checked').length, 1);
   one('[data-focus=expand-10]').click();

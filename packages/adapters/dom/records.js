@@ -228,9 +228,29 @@ export function mountRecords(root, events, mode) {
       return cell;
     }
     function toggle(parent, label, checked, fn) {
+      parent.dataset.slot = 'selection-cell';
       const input = node(parent, 'input');
       input.type = radio ? 'radio' : 'checkbox';
       input.checked = checked;
+      input.style.accentColor = 'currentColor';
+      if (radio) {
+        input.onkeydown = (e) => {
+          if (
+            !['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'].includes(e.key) ||
+            e.altKey ||
+            e.ctrlKey ||
+            e.metaKey ||
+            e.defaultPrevented
+          )
+            return;
+          e.preventDefault();
+          const group = Array.from(table.querySelectorAll('input[type=radio]:enabled'));
+          const delta = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1;
+          const target = group[(group.indexOf(input) + delta + group.length) % group.length];
+          target?.focus({ preventScroll: true });
+          target?.click();
+        };
+      }
       input.setAttribute('aria-label', label);
       input.onchange = () => {
         fn(input.checked);
@@ -257,7 +277,7 @@ export function mountRecords(root, events, mode) {
         all.dataset.focus = 'all';
       }
     }
-    if (details) th(details.columnTitle);
+    if (details) th(details.columnTitle).dataset.slot = 'expansion-cell';
     for (const col of columns) {
       const cell = th();
       if (col.sortable === false) {
@@ -300,9 +320,10 @@ export function mountRecords(root, events, mode) {
       }
       if (details) {
         const cell = node(tr, 'td', c.cell);
+        cell.dataset.slot = 'expansion-cell';
         if (details.rowExpandable?.(row) !== false) {
           const open = expandedKeys.has(key);
-          const btn = action(cell, open ? '−' : '+', c.button, () => {
+          const btn = action(cell, open ? '−' : '+', null, () => {
             if (open) expandedKeys.delete(key);
             else expandedKeys.add(key);
             if (details.expandedRowKeys === undefined) expanded = expandedKeys;
@@ -310,14 +331,16 @@ export function mountRecords(root, events, mode) {
             details.onExpandedRowsChange?.([...expandedKeys]);
             render(remote, total);
           });
+          btn.dataset.slot = 'expand-trigger';
           btn.dataset.focus = 'expand-' + key;
           btn.setAttribute('aria-expanded', String(open));
           btn.setAttribute('aria-label', (open ? 'Свернуть ' : 'Развернуть ') + title);
           if (open) {
             const detail = node(body, 'tr');
             detail.dataset.slot = 'expanded-row';
-            node(detail, 'td', c.cell, details.expandedRowRender(row, index)).colSpan =
-              widths.length;
+            const detailCell = node(detail, 'td', c.cell, details.expandedRowRender(row, index));
+            detailCell.dataset.slot = 'detail-cell';
+            detailCell.colSpan = widths.length;
           }
         }
       }
