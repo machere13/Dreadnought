@@ -1,0 +1,24 @@
+import type { NavigationItem } from './index.js';
+import type { CascaderOption, CascaderState } from '@dreadnought/core';
+export function treePicker(
+  items: readonly NavigationItem[],
+  value: readonly string[],
+  query: string,
+  multiple: boolean,
+): {
+  options: readonly NavigationItem[];
+  checked: readonly string[];
+  title: string;
+  choose: (key: string) => string[];
+  check: (keys: string[]) => string[];
+};
+export function cascadePicker(
+  options: readonly CascaderOption[],
+  value: readonly string[],
+  path?: readonly string[],
+): CascaderState & {
+  title: string;
+  choose: (depth: number, item: CascaderOption) => { next: string[]; complete: boolean };
+};
+export function pickerKeys(e: KeyboardEvent): void;
+export function focusColumn(panel: HTMLElement, depth: number): void;

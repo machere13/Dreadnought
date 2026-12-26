@@ -1,0 +1,30 @@
+@layer dreadnought {
+  .trigger.trigger {
+    width: 100%;
+    min-width: 0;
+  }
+  .trigger [data-slot='trigger'] {
+    width: 100%;
+  }
+  .trigger [data-slot='value'] {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .panel.panel {
+    box-sizing: border-box;
+    max-width: calc(100vw - 16px);
+    color: var(--dreadnought-color-text-primary);
+  }
+  .search.search {
+    width: min(24rem, 100vw - 16px);
+    font: inherit;
+  }
+  .search > [data-ui='input'] {
+    width: 100%;
+    margin-bottom: var(--dreadnought-spacing-x2);
+  }
+}

@@ -69,3 +69,5 @@ export function treeModel(
 };
 
 export * from './display.js';
+
+export * from './pickers.js';
