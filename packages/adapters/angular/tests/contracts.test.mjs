@@ -128,8 +128,9 @@ test('button preserves native actions and removes blocked link destinations', (t
   Component({
     imports: [DnButtonAdapter],
     template: `
-      <button dnButtonAdapter (dnActivate)="count = count + 1">Save</button>
-      <a dnButtonAdapter href="/docs" loading (dnActivate)="count = count + 1">Docs</a>
+      <button dnButtonAdapter iconPosition="end" (dnActivate)="count = count + 1">Save</button>
+      <button dnButtonAdapter loading (click)="count = count + 1">Wait</button>
+      <a dnButtonAdapter href="/docs" loading (click)="count = count + 1" (dnActivate)="count = count + 1">Docs</a>
     `,
   })(Host);
   const fixture = mount(t, Host);
@@ -137,10 +138,12 @@ test('button preserves native actions and removes blocked link destinations', (t
   const button = fixture.nativeElement.querySelector('button');
   const link = fixture.nativeElement.querySelector('a');
   assert.equal(button.type, 'button');
+  assert.equal(button.dataset.iconPosition, 'end');
   assert.equal(link.getAttribute('href'), null);
   assert.equal(link.getAttribute('aria-busy'), 'true');
   button.click();
   link.click();
+  fixture.nativeElement.querySelector('button[data-loading]').click();
   assert.equal(fixture.componentInstance.count, 1);
 });
 

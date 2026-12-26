@@ -65,11 +65,15 @@ import {
   hostDirectives: [
     {
       directive: DnButtonAdapter,
-      inputs: ['disabled', 'loading', 'type', 'href', 'tabindex'],
+      inputs: ['disabled', 'loading', 'type', 'href', 'tabindex', 'iconPosition'],
       outputs: ['dnActivate'],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: {
+    '[class]': 'classes()',
+    '[attr.data-size]': 'size()',
+    '[attr.data-variant]': 'variant()',
+  },
 })
 export class DnButton {
   readonly variant = input<keyof typeof buttonPresentation.variants>('primary');

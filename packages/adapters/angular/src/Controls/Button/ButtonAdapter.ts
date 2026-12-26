@@ -1,4 +1,6 @@
 import {
+  afterNextRender,
+  DestroyRef,
   booleanAttribute,
   computed,
   Directive,
@@ -13,6 +15,7 @@ import { getButtonState } from '@dreadnought/core';
   selector: 'button[dnButtonAdapter],a[dnButtonAdapter]',
   host: {
     'data-ui': 'button',
+    '[attr.data-icon-position]': 'iconPosition()',
     '[attr.type]': 'link ? null : type()',
     '[attr.disabled]': "!link && state().disabled ? '' : null",
     '[attr.href]': 'link && !state().actionBlocked ? href() : null',
@@ -25,8 +28,22 @@ import { getButtonState } from '@dreadnought/core';
   },
 })
 export class DnButtonAdapter {
-  protected readonly link =
-    inject(ElementRef<HTMLElement>).nativeElement.tagName.toLowerCase() === 'a';
+  private readonly element = inject(ElementRef<HTMLElement>).nativeElement;
+  protected readonly link = this.element.tagName.toLowerCase() === 'a';
+  readonly iconPosition = input<'start' | 'end'>('start');
+
+  constructor() {
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      const guard = (event: Event) => {
+        if (!this.state().actionBlocked) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      };
+      this.element.addEventListener('click', guard, true);
+      destroy.onDestroy(() => this.element.removeEventListener('click', guard, true));
+    });
+  }
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
   readonly type = input<'button' | 'submit' | 'reset'>('button');

@@ -38,6 +38,16 @@
     overflow-wrap: anywhere;
   }
 
+  .button[data-icon-position] > dn-icon > dn-icon-adapter > [data-ui='icon'] {
+    order: -1;
+  }
+
+  .button[data-icon-position='end'] > dn-icon > dn-icon-adapter > [data-ui='icon'],
+  .button[data-icon-position='end'][data-loading]::before {
+    order: 1;
+  }
+
+  .button[data-loading] > dn-icon > dn-icon-adapter > [data-ui='icon'],
   .button[data-loading] > [data-slot='icon'] {
     display: none;
   }
