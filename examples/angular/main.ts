@@ -1,4 +1,5 @@
 import '@angular/compiler'
+import { Overlays } from './overlays'
 import { Feedback } from './feedback'
 import { Component, computed, provideZonelessChangeDetection, signal } from '@angular/core'
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop'
@@ -102,4 +103,4 @@ class Controls {
 }
 
 const params = new URLSearchParams(location.search)
-bootstrapApplication(params.has('feedback') ? Feedback : params.has('controls') ? Controls : Queue, { providers: [provideZonelessChangeDetection()] })
+bootstrapApplication(params.has('overlays') ? Overlays : params.has('feedback') ? Feedback : params.has('controls') ? Controls : Queue, { providers: [provideZonelessChangeDetection()] })
