@@ -1,4 +1,5 @@
-import { defineComponent, h, ref, watchEffect, onBeforeUnmount, type PropType } from 'vue';
+import { useField } from './fieldHost.ts';
+import { defineComponent, type PropType } from 'vue';
 import {
   mountDatePicker,
   mountTimePicker,
@@ -8,24 +9,6 @@ import {
 } from '@dreadnought/dom';
 type Classes = Readonly<Record<string, string>>;
 
-function useField<T>(
-  mount: (root: HTMLElement) => { update: (options: T) => void; destroy(): void },
-  options: () => T,
-) {
-  const host = ref<HTMLElement>();
-  let controller: ReturnType<typeof mount> | undefined;
-  watchEffect(
-    () => {
-      if (host.value) {
-        controller ??= mount(host.value);
-        controller.update(options());
-      }
-    },
-    { flush: 'post' },
-  );
-  onBeforeUnmount(() => controller?.destroy());
-  return () => h('div', { ref: host });
-}
 export const datePickerProps = {
   label: { type: String, required: true },
   modelValue: String,

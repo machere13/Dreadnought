@@ -1,12 +1,10 @@
+import { bindField } from './fieldHost';
 import {
   Component,
   Directive,
   ChangeDetectionStrategy,
-  afterRenderEffect,
   viewChild,
   ElementRef,
-  inject,
-  DestroyRef,
   input,
   output,
   booleanAttribute,
@@ -20,18 +18,6 @@ import {
 } from '@dreadnought/dom';
 type Classes = Readonly<Record<string, string>>;
 
-function bindField<T>(
-  host: () => ElementRef<HTMLElement>,
-  mount: (root: HTMLElement) => { update: (options: T) => void; destroy(): void },
-  options: () => T,
-) {
-  let controller: ReturnType<typeof mount> | undefined;
-  afterRenderEffect(() => {
-    controller ??= mount(host().nativeElement);
-    controller.update(options());
-  });
-  inject(DestroyRef).onDestroy(() => controller?.destroy());
-}
 @Directive()
 export abstract class DnDatePickerBinding {
   readonly label = input.required<string>();
