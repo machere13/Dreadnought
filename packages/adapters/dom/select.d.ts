@@ -6,7 +6,9 @@ export interface SelectSettings extends SelectCoreOptions {
   showSearch?: boolean;
   allowClear?: boolean;
   loading?: boolean;
-  classes?: Partial<Record<'root' | 'clear' | 'popup' | 'option' | 'groupLabel', string>>;
+  classes?: Partial<
+    Record<'root' | 'clear' | 'popup' | 'option' | 'groupLabel' | 'mark' | 'icon', string>
+  > & { icons?: Record<'check' | 'close' | 'down', { viewBox: string; paths: readonly string[] }> };
 }
 export function mountSelect(
   root: HTMLElement,

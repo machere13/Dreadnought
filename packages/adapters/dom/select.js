@@ -10,6 +10,28 @@ export function mountSelect(root, events) {
     if (text !== undefined) node.textContent = text;
     return node;
   }
+  function icon(host, name, fallback) {
+    const classes = props.classes;
+    const data = classes?.icons?.[name];
+    if (!data) {
+      host.textContent = fallback;
+      return;
+    }
+    const wrapper = make('span');
+    wrapper.className = classes.icon ?? '';
+    wrapper.setAttribute('aria-hidden', 'true');
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', data.viewBox);
+    svg.setAttribute('fill', 'currentColor');
+    for (const d of data.paths) {
+      const path = doc.createElementNS(ns, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    wrapper.append(svg);
+    host.replaceChildren(wrapper);
+  }
   const box = make('div'),
     selection = make('span', 'selection'),
     field = make('input', 'control'),
@@ -108,6 +130,8 @@ export function mountSelect(root, events) {
   function render() {
     state = getSelectState({ ...props, query });
     const classes = props.classes ?? {};
+    icon(toggle, 'down', '⌄');
+    icon(clear, 'close', '×');
     box.className = classes.root ?? '';
     list.className = classes.popup ?? '';
     clear.className = classes.clear ?? '';
@@ -145,6 +169,8 @@ export function mountSelect(root, events) {
         const tag = make('span', 'tag');
         const remove = make('button', 'remove', '×');
         remove.type = 'button';
+        remove.className = classes.clear ?? '';
+        icon(remove, 'close', '×');
         remove.disabled = state.disabled || !!item.disabled;
         remove.setAttribute('aria-label', 'Удалить ' + item.label);
         remove.onmousedown = retain;
@@ -183,11 +209,11 @@ export function mountSelect(root, events) {
         const selected = state.values.includes(item.value);
         option.setAttribute('aria-selected', String(selected));
         option.append(make('span', 'option-label', item.label));
-        if (selected) {
-          const check = make('span', 'check', '✓');
-          check.setAttribute('aria-hidden', 'true');
-          option.append(check);
-        }
+        const check = make('span', 'option-check');
+        check.className = classes.mark ?? '';
+        check.setAttribute('aria-hidden', 'true');
+        if (selected) icon(check, 'check', '✓');
+        option.append(check);
         option.onclick = () => choose(item.value);
         list.append(option);
       }
