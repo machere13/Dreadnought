@@ -58,3 +58,5 @@ li:has(.note) > small { padding-top: 2px }
 .access h2 { font-size:17px; margin:28px 0 12px; letter-spacing:-.02em }
 .accessFields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px }
 @media(max-width:620px){ .accessFields { grid-template-columns:minmax(0,1fr); gap:0 } }
+
+.metrics { display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(32px, 5vw, 56px) }
