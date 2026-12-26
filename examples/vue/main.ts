@@ -1,3 +1,4 @@
+import Access from './Access.vue'
 import { createApp } from 'vue'
 import Report from './Report.vue'
 import Workspace from './Workspace.vue'
@@ -8,5 +9,5 @@ import Queue from './Queue.vue'
 import '../queue/styles.css'
 
 const params = new URLSearchParams(location.search)
-if (params.has('workspace') || params.has('report')) document.querySelector('main')?.setAttribute('data-workspace', '')
-createApp(params.has('report') ? Report : params.has('workspace') ? Workspace : params.has('overlays') ? Overlays : params.has('feedback') ? Feedback : params.has('controls') ? Controls : Queue).mount('main')
+if (params.has('access') || params.has('workspace') || params.has('report')) document.querySelector('main')?.setAttribute('data-workspace', '')
+createApp(params.has('access') ? Access : params.has('report') ? Report : params.has('workspace') ? Workspace : params.has('overlays') ? Overlays : params.has('feedback') ? Feedback : params.has('controls') ? Controls : Queue).mount('main')
