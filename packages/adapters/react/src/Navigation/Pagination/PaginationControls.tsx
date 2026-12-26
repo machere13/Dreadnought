@@ -1,3 +1,4 @@
+import { getPaginationSizes, parsePaginationPage } from '@dreadnought/core';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { InputAdapter } from '../../Fields/Input/InputAdapter.tsx';
@@ -38,17 +39,13 @@ export function PaginationControls({
     onKeyDown: (event) => {
       if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
       event.preventDefault();
-      const page = Number(draft.trim());
-      if (state.disabled || !/^\d+$/.test(draft.trim()) || !Number.isSafeInteger(page) || page < 1)
-        return;
+      const page = parsePaginationPage(draft);
+      if (state.disabled || page === undefined) return;
       state.changePage(page);
       setDraft('');
     },
   };
-  const sizes = [...new Set([...pageSizeOptions, state.pageSize])].sort((a, b) => a - b);
-  if (showSizeChanger && sizes.some((size) => !Number.isSafeInteger(size) || size < 1)) {
-    throw new RangeError('pageSizeOptions must contain positive safe integers.');
-  }
+  const sizes = showSizeChanger ? getPaginationSizes(state.pageSize, pageSizeOptions) : [];
   const selectProps: SelectAdapterProps = {
     'aria-label': 'Строк на странице',
     options: sizes.map((size) => ({ value: String(size), label: `${size} / стр.` })),
