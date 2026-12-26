@@ -1,6 +1,20 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  series: 'Серии с уникальными id и подписями',
+  categories: 'Категории в порядке вывода столбцов',
+  domain: 'Границы числовой шкалы',
+  xDomain: 'Границы оси X',
+  yDomain: 'Границы оси Y',
+  xLabel: 'Название столбца X',
+  yLabel: 'Название столбца Y',
+  bins: 'Число интервалов',
+  categoryLabel: 'Заголовок категорий',
+  valueLabel: 'Подпись значений',
+  rangeControls: 'Выбор диапазона по оси X',
+  innerRadius: 'Доля радиуса от 0 до 1, исключая 1',
+  visibilityChange: 'Идентификаторы видимых серий или секторов',
+  rangeChange: 'Новые границы оси X',
   field: 'Поле с key, label и необязательными required, initial, options и when',
   fields: 'Поля формы с ключами key и подписями label. Условие when содержит key и value',
   columns: 'Колонки с key, label и необязательными width в пикселях, sortable, options и required',
@@ -152,6 +166,21 @@ const projectFields =
 const projects = `label="Проекты" @columns="${projectFields}" @rows="[{id:1,name:'Каталог',stage:'План'}]"`;
 const stages = `@filters="[{key:'stage',label:'Статус',options:['План','Готово']}]"`;
 const controls = {
+  BarChart: recordsExample(
+    `<TAG label="Баланс" @categories="[{id:'a',label:'Май'},{id:'b',label:'Июнь'}]" @series="[{id:'net',label:'Итого',values:{a:20,b:-10}}]" @domain="[-20,40]" />`,
+  ),
+  Histogram: recordsExample(
+    `<TAG label="Время ответа" @data="[42,65,110,125,180,210]" @bins="3" @domain="[0,300]" />`,
+  ),
+  LineChart: recordsExample(
+    `<TAG label="Запросы" @series="[{id:'api',label:'API',data:[{x:0,y:20},{x:1,y:45},{x:2,y:30}]}]" @xDomain="[0,2]" @yDomain="[0,50]" rangeControls />`,
+  ),
+  ScatterChart: recordsExample(
+    `<TAG label="Кампании" @series="[{id:'a',label:'Реклама',data:[{id:'one',label:'Поиск',x:20,y:40},{id:'two',label:'Сеть',x:40,y:60}]}]" @xDomain="[0,50]" @yDomain="[0,80]" />`,
+  ),
+  PieChart: recordsExample(
+    `<TAG label="Источники" @data="[{id:'a',label:'Поиск',value:60},{id:'b',label:'Сеть',value:40}]" @innerRadius="0.6" />`,
+  ),
   Form: overlay('<TAG><label>Проект <input name="name" required /></label></TAG>'),
   FormField: recordsExample(`<TAG @field="{key:'name',label:'Проект',required:true}" />`),
   FormView: recordsExample(`<TAG @fields="${projectFields}" />`),
@@ -412,6 +441,8 @@ const pathDescription = 'Массив ключей от первого уров�
 const treeDescription = 'Массив ключей узлов. В одиночном режиме содержит не более одного ключа';
 const transferDescription = 'Идентификаторы элементов в правой колонке';
 const componentDescriptions = {
+  Histogram: { data: 'Числовая выборка' },
+  PieChart: { data: 'Секторы с id, label и неотрицательным value' },
   DatePicker: {
     range: 'Выбрать интервал YYYY-MM-DD/YYYY-MM-DD',
     value: 'Дата YYYY-MM-DD или интервал через /',
@@ -533,6 +564,8 @@ const componentDescriptions = {
 };
 
 function describeProperty(name, prop, vue) {
+  if (prop.kind === 'event' && ['visibilityChange', 'rangeChange'].includes(prop.name))
+    return descriptions[prop.name];
   if (prop.kind === 'event') return 'Событие ' + (vue ? '@' + prop.name : '(' + prop.name + ')');
   if (prop.name === 'rows' && ['Table', 'DataGrid', 'CrudView'].includes(name))
     return 'Строки с уникальным идентификатором';

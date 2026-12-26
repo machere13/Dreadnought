@@ -463,7 +463,7 @@ describe('generated catalog over MCP', () => {
         component: 'Button', binding: 'react-ui', section: 'examples'}})).result.examples.length).toBeGreaterThan(0);
       expect(replyPayload(await client.callTool({name: 'dreadnought_get', arguments: {
         component: 'Button', section: 'tokens'}})).result.tokens.length).toBeGreaterThan(0);
-      expect(replyPayload(await client.callTool({name: 'dreadnought_list', arguments: {framework: 'angular'}})).result.total).toBe(56);
+      expect(replyPayload(await client.callTool({name: 'dreadnought_list', arguments: {framework: 'angular'}})).result.total).toBe(61);
     });
   });
 });
