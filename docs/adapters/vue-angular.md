@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline, Statistic, TreeSelect, Cascader, Transfer, DatePicker, TimePicker, Upload, MarkdownPreview и MarkdownEditor. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline, Statistic, TreeSelect, Cascader, Transfer, DatePicker, TimePicker, Upload, MarkdownPreview, MarkdownEditor, Form, FormView, FilterBar, Table, DataGrid и CrudView. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
 
 ## Как запустить
 
@@ -231,3 +231,14 @@ Layout, Splitter и Card принимают содержимое через им
 - MarkdownEditor поддерживает выделение, отмену и повтор. Передайте его текст в source у MarkdownPreview для синхронного просмотра. Поддерживаются заголовки, списки, выделение, ссылки и блоки кода. HTML выводится текстом, изображения заменяются подписью.
 
 Поля монтируются в браузере после создания контейнера. Серверный рендеринг содержимого пока не поддерживается.
+
+## Проекты команды
+
+В примере `?records` обе сборки показывают один реестр. Изменения хранятся в памяти до перезагрузки.
+
+- **Form** собирает именованные поля из текущей формы. Вложите DnFormField с объектом field. Укажите key, label, initial и при необходимости required. Для проверки передайте validate(values), которая возвращает ошибки по ключам. В save(values, signal) можно отправить данные. Событие submitted приходит после успешного сохранения.
+- **FormView** строит форму по fields. Объект `when: { key: 'stage', value: 'В работе' }` показывает поле только на этом этапе. Скрытые поля очищаются и исключаются из результата.
+- **FilterBar** возвращает query и filters. В Vue для двусторонней связи используйте v-model, в Angular — [(value)]. Фильтр описывают key, label и массив строк options.
+- **Table** принимает rows и columns. У каждой строки должен быть уникальный id или другой ключ, заданный в rowKey. Включите selectable и слушайте selectionChange. Для ручной разметки без columns используйте DnTableHead, DnTableBody, DnTableRow, DnTableHeaderCell, DnTableCell. В Angular это директивы dnTableHead, dnTableBody, dnTableRow, dnTableHeaderCell, dnTableCell на thead, tbody, tr, th, td соответственно.
+- **DataGrid** обрабатывает локальный массив или вызывает load(query, signal). Запрос содержит query, filters, page (от 1), pageSize, sortKey и order (ascend, descend или null). Верните { rows, total }. Устаревший ответ игнорируется даже при отсутствии поддержки отмены на сервере.
+- **CrudView** создаёт форму по колонкам. В save(operation, row, signal) обработайте create, update и delete. При создании можно вернуть запись с серверным идентификатором. Список обновляется после успешной операции. В Vue используйте @rows-change, в Angular — (rowsChange).
