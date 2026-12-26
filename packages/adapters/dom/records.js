@@ -1,0 +1,355 @@
+import {
+  getFilterBarItems,
+  getFilterBarValue,
+  paginateTableRows,
+  sortTableRows,
+} from '@dreadnought/core';
+import { node, action, control, mountFormView } from './forms.js';
+import { enterDialog } from './index.js';
+
+const empty = () => ({ query: '', filters: {} });
+export function mountFilterBar(root, emit) {
+  let opts = {},
+    value = empty(),
+    search,
+    fields;
+  const bar = node(root, 'div'),
+    chips = node(root, 'div');
+  function sync() {
+    search.value = value.query;
+    chips.replaceChildren();
+    for (const [key, field] of fields) {
+      const selected = value.filters[key] ?? '';
+      field.value = selected;
+      if (selected)
+        action(
+          chips,
+          field.getAttribute('aria-label') + ' — ' + selected + ' ×',
+          opts.classes.button,
+          () => {
+            change({ type: 'filter', key, value: null });
+            field.focus();
+          },
+        );
+    }
+    chips.hidden = !chips.childElementCount;
+    bar.lastChild.disabled = !value.query && chips.hidden;
+  }
+  function change(event) {
+    const next = getFilterBarValue(value, event);
+    value = opts.value ?? next;
+    sync();
+    emit(next);
+  }
+  return {
+    update(options) {
+      const old = opts;
+      opts = options;
+      if (opts.value) value = opts.value;
+      const c = opts.classes;
+      if (
+        !search ||
+        old.classes !== c ||
+        JSON.stringify(old.filters) !== JSON.stringify(opts.filters)
+      ) {
+        bar.className = c.filters ?? '';
+        chips.className = c.chips ?? '';
+        bar.replaceChildren();
+        search = control(bar, { key: 'query', label: 'Поиск' }, c);
+        search.placeholder = 'Поиск';
+        search.oninput = () => change({ type: 'search', query: search.value });
+        fields = new Map();
+        for (const f of opts.filters ?? []) {
+          const field = control(bar, f, c);
+          fields.set(f.key, field);
+          field.onchange = () => change({ type: 'filter', key: f.key, value: field.value || null });
+        }
+        action(bar, 'Сбросить', c.button, () => change({ type: 'reset' }));
+      }
+      sync();
+    },
+    destroy() {
+      bar.remove();
+      chips.remove();
+    },
+  };
+}
+
+export function mountRecords(root, events, mode) {
+  const grid = mode !== 'Table',
+    crud = mode === 'CrudView';
+  const toolbar = node(root, 'div'),
+    filters = grid
+      ? mountFilterBar(node(toolbar, 'div'), (value) => {
+          filter = value;
+          page = 1;
+          refresh();
+        })
+      : null;
+  const add = crud ? action(toolbar, 'Добавить', null, () => edit()) : null;
+  const status = node(root, 'div');
+  status.setAttribute('role', 'status');
+  const scroll = node(root, 'div'),
+    pages = node(root, 'div');
+  const selected = new Set();
+  let opts = {},
+    rows = [],
+    c = {},
+    page = 1,
+    filter = empty(),
+    sortKey = '',
+    order = null,
+    request,
+    close;
+  const id = (row) => row[opts.rowKey ?? 'id'];
+  function refresh() {
+    request?.abort();
+    const state = { ...filter, page, pageSize: opts.pageSize, sortKey, order };
+    events.queryChange?.(state);
+    if (!opts.load) return render();
+    const { signal } = (request = new AbortController());
+    status.hidden = false;
+    status.textContent = 'Загрузка…';
+    scroll.replaceChildren();
+    pages.replaceChildren();
+    Promise.resolve()
+      .then(() => opts.load(state, signal))
+      .then((result) => {
+        if (signal.aborted) return;
+        const last = Math.max(1, Math.ceil(result.total / opts.pageSize));
+        if (page > last) {
+          page = last;
+          refresh();
+          return;
+        }
+        render(result.rows, result.total);
+      })
+      .catch((error) => {
+        if (signal.aborted) return;
+        status.textContent = error?.message || 'Ошибка загрузки';
+        action(status, 'Повторить', c.button, refresh);
+      });
+  }
+  function render(remote, total) {
+    const focus = scroll.ownerDocument.activeElement;
+    const restore = root.contains(focus) ? focus.dataset.focus : null;
+    status.hidden = true;
+    scroll.replaceChildren();
+    pages.replaceChildren();
+    const columns = opts.columns;
+    let items = remote;
+    if (!items) {
+      const filtered = getFilterBarItems(rows, filter, {
+        getSearchText: (r) => columns.map((f) => r[f.key]).join(' '),
+        filters: Object.fromEntries(
+          (opts.filters ?? []).map((f) => [f.key, (r) => String(r[f.key])]),
+        ),
+      });
+      total = filtered.length;
+      page = Math.min(page, Math.max(1, Math.ceil(total / opts.pageSize)));
+      const sorted = sortTableRows(
+        filtered,
+        (a, b) =>
+          String(a[sortKey] ?? '').localeCompare(String(b[sortKey] ?? ''), 'ru', { numeric: true }),
+        order,
+      );
+      items = paginateTableRows(sorted, page, opts.pageSize);
+    }
+    const table = node(scroll, 'table', c.table);
+    table.setAttribute('aria-label', opts.label);
+    table.dataset.rowHoverable = 'true';
+    table.style.tableLayout = 'fixed';
+    table.style.width = '100%';
+    const widths = [
+      ...(opts.selectable ? [48] : []),
+      ...columns.map((f) => Math.max(80, f.width ?? 168)),
+      ...(crud ? [212] : []),
+    ];
+    table.style.minWidth = widths.reduce((a, b) => a + b, 0) + 'px';
+    const group = node(table, 'colgroup');
+    for (const w of widths) node(group, 'col').style.width = w + 'px';
+    const head = node(node(table, 'thead'), 'tr');
+    function th(text) {
+      const cell = node(head, 'th', c.headerCell, text);
+      cell.scope = 'col';
+      return cell;
+    }
+    function toggle(parent, label, checked, fn) {
+      const input = node(parent, 'input');
+      input.type = 'checkbox';
+      input.checked = checked;
+      input.setAttribute('aria-label', label);
+      input.onchange = () => {
+        fn(input.checked);
+        events.selectionChange?.([...selected]);
+        render(remote, total);
+      };
+      return input;
+    }
+    const set = (r, on) => (on ? selected.add(id(r)) : selected.delete(id(r)));
+    if (opts.selectable) {
+      const count = items.filter((r) => selected.has(id(r))).length;
+      const all = toggle(th(), 'Выбрать страницу', count > 0 && count === items.length, (on) =>
+        items.forEach((r) => set(r, on)),
+      );
+      all.indeterminate = count > 0 && count < items.length;
+      all.disabled = !items.length;
+      all.dataset.focus = 'all';
+    }
+    for (const col of columns) {
+      const cell = th();
+      if (col.sortable === false) {
+        cell.textContent = col.label;
+        continue;
+      }
+      const current = sortKey === col.key ? order : null;
+      cell.setAttribute(
+        'aria-sort',
+        current === 'ascend' ? 'ascending' : current ? 'descending' : 'none',
+      );
+      const b = action(cell, col.label, null, () => {
+        order = current === 'ascend' ? 'descend' : current ? null : 'ascend';
+        sortKey = order ? col.key : '';
+        page = 1;
+        refresh();
+      });
+      b.dataset.slot = 'sort-trigger';
+      b.dataset.focus = 'sort-' + col.key;
+      const indicator = node(b, 'span', null, current === 'ascend' ? '↑' : current ? '↓' : '↕︎');
+      indicator.dataset.slot = 'sort-indicator';
+      indicator.setAttribute('aria-hidden', 'true');
+    }
+    if (crud) th('Действия');
+    const body = node(table, 'tbody');
+    for (const row of items) {
+      const tr = node(body, 'tr');
+      if (opts.selectable) {
+        tr.dataset.selected = String(selected.has(id(row)));
+        toggle(
+          node(tr, 'td', c.cell),
+          'Выбрать ' + row[columns[0].key],
+          selected.has(id(row)),
+          (on) => set(row, on),
+        ).dataset.focus = 'row-' + id(row);
+      }
+      for (const col of columns) node(tr, 'td', c.cell, row[col.key] ?? '—');
+      if (crud) {
+        const actions = node(node(tr, 'td', c.cell), 'div', c.actions);
+        action(actions, 'Изменить', c.button, () => edit(row));
+        action(actions, 'Удалить', c.danger, () => edit(row, true));
+      }
+    }
+    if (!items.length) node(node(body, 'tr'), 'td', c.cell, 'Нет записей').colSpan = widths.length;
+    const last = Math.max(1, Math.ceil(total / opts.pageSize));
+    if (last > 1) {
+      const go = (delta) => {
+        page += delta;
+        refresh();
+      };
+      const prev = action(pages, 'Назад', c.button, () => go(-1));
+      prev.disabled = page === 1;
+      prev.dataset.focus = 'prev';
+      node(pages, 'span', null, page + ' из ' + last);
+      const next = action(pages, 'Далее', c.button, () => go(1));
+      next.disabled = page === last;
+      next.dataset.focus = 'next';
+    }
+    if (restore)
+      Array.from(root.querySelectorAll('[data-focus]'))
+        .find((el) => el.dataset.focus === restore)
+        ?.focus({ preventScroll: true });
+  }
+  function edit(row, remove = false) {
+    const dialog = node(root, 'dialog', c.dialog);
+    const title = remove ? 'Удалить запись?' : row ? 'Изменить запись' : 'Новая запись';
+    dialog.setAttribute('aria-label', title);
+    node(dialog, 'h2', null, title);
+    const editor = mountFormView(node(dialog, 'div'), (record) => {
+      const next = remove
+        ? rows.filter((r) => id(r) !== id(row))
+        : row
+          ? rows.map((r) => (id(r) === id(row) ? record : r))
+          : [record, ...rows];
+      if (remove) selected.delete(id(row));
+      if (!row) page = 1;
+      close();
+      rows = next;
+      refresh();
+      events.rowsChange(next);
+    });
+    const key = opts.rowKey ?? 'id';
+    editor.update({
+      classes: c,
+      fields: remove
+        ? []
+        : opts.columns
+            .filter((f) => f.key !== key)
+            .map((f) => ({ ...f, initial: String(row?.[f.key] ?? f.initial ?? '') })),
+      submitLabel: remove ? 'Удалить' : 'Сохранить',
+      save: async (values, signal) => {
+        const record = { ...row, ...values, [key]: row ? id(row) : crypto.randomUUID() };
+        const saved = await opts.save?.(
+          remove ? 'delete' : row ? 'update' : 'create',
+          record,
+          signal,
+        );
+        Object.assign(values, saved ?? record);
+      },
+    });
+    const reset = dialog.querySelector('[type=reset]');
+    reset.type = 'button';
+    reset.textContent = 'Отмена';
+    reset.onclick = () => close();
+    const leave = enterDialog(dialog, () => close());
+    close = () => {
+      editor.destroy();
+      leave();
+      dialog.remove();
+      close = null;
+    };
+  }
+  return {
+    update(options) {
+      const old = opts;
+      opts = options;
+      c = opts.classes;
+      if (!opts.columns) {
+        root.hidden = true;
+        return;
+      }
+      root.hidden = false;
+      root.className = c.records ?? '';
+      scroll.className = c.scroll ?? '';
+      pages.className = c.pages ?? '';
+      toolbar.className = c.toolbar ?? '';
+      if (add) add.className = c.primary ?? '';
+      filters?.update({ filters: opts.filters, classes: c });
+      if (old.rows !== opts.rows) {
+        rows = opts.rows ?? [];
+        const ids = new Set(rows.map(id));
+        for (const key of selected) if (!ids.has(key)) selected.delete(key);
+      }
+      if (
+        !old.columns ||
+        old.load !== opts.load ||
+        old.pageSize !== opts.pageSize ||
+        JSON.stringify(old.filters) !== JSON.stringify(opts.filters)
+      ) {
+        page = 1;
+        filter = {
+          ...filter,
+          filters: Object.fromEntries(
+            Object.entries(filter.filters).filter(([k]) => opts.filters?.some((f) => f.key === k)),
+          ),
+        };
+        refresh();
+      } else if (!opts.load) render();
+    },
+    destroy() {
+      request?.abort();
+      close?.();
+      filters?.destroy();
+      root.replaceChildren();
+    },
+  };
+}

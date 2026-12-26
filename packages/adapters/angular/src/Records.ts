@@ -1,0 +1,313 @@
+import {
+  Component,
+  Directive,
+  ChangeDetectionStrategy,
+  ElementRef,
+  input,
+  output,
+  viewChild,
+  booleanAttribute,
+} from '@angular/core';
+import { bindField } from './fieldHost';
+import {
+  mountRecords,
+  mountFormView,
+  mountProjectedForm,
+  mountFormField,
+  mountFilterBar,
+} from '@dreadnought/dom';
+import type {
+  FormValues,
+  RecordField,
+  FilterValue,
+  GridQuery,
+  DataRow,
+  RowMutation,
+  GridLoader,
+  FormValidator,
+  FormSave,
+} from '@dreadnought/dom';
+export type {
+  FormValues,
+  RecordField,
+  FilterValue,
+  GridQuery,
+  DataRow,
+  RowMutation,
+  GridLoader,
+  FormValidator,
+  FormSave,
+} from '@dreadnought/dom';
+type Classes = Readonly<Record<string, string>>;
+@Directive()
+export abstract class DnFormBinding {
+  readonly submitLabel = input<string>();
+  readonly validate = input<FormValidator>();
+  readonly save = input<FormSave>();
+  readonly submitted = output<FormValues>();
+}
+@Component({
+  selector: 'dn-form-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<form #host>
+    <div [class]="classes().form"><ng-content /></div>
+  </form>`,
+})
+export class DnFormAdapter extends DnFormBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountProjectedForm(root, (v) => this.submitted.emit(v)),
+      () => ({
+        classes: this.classes(),
+        submitLabel: this.submitLabel(),
+        validate: this.validate(),
+        save: this.save(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnFormFieldBinding {
+  readonly field = input.required<RecordField>();
+}
+@Component({
+  selector: 'dn-form-field-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div #host></div>`,
+})
+export class DnFormFieldAdapter extends DnFormFieldBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountFormField(root),
+      () => ({ classes: this.classes(), field: this.field() }),
+    );
+  }
+}
+@Directive()
+export abstract class DnFormViewBinding {
+  readonly submitLabel = input<string>();
+  readonly validate = input<FormValidator>();
+  readonly save = input<FormSave>();
+  readonly fields = input.required<readonly RecordField[]>();
+  readonly submitted = output<FormValues>();
+}
+@Component({
+  selector: 'dn-form-view-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div #host></div>`,
+})
+export class DnFormViewAdapter extends DnFormViewBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountFormView(root, (v) => this.submitted.emit(v)),
+      () => ({
+        classes: this.classes(),
+        submitLabel: this.submitLabel(),
+        validate: this.validate(),
+        save: this.save(),
+        fields: this.fields(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnFilterBarBinding {
+  readonly filters = input<readonly RecordField[]>();
+  readonly value = input<FilterValue>();
+  readonly valueChange = output<FilterValue>();
+}
+@Component({
+  selector: 'dn-filter-bar-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div #host></div>`,
+})
+export class DnFilterBarAdapter extends DnFilterBarBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountFilterBar(root, (v) => this.valueChange.emit(v)),
+      () => ({ classes: this.classes(), filters: this.filters(), value: this.value() }),
+    );
+  }
+}
+@Directive()
+export abstract class DnTableBinding {
+  readonly label = input.required<string>();
+  readonly columns = input<readonly RecordField[]>();
+  readonly rows = input<readonly DataRow[]>();
+  readonly selectable = input(false, { transform: booleanAttribute });
+  readonly pageSize = input(10);
+  readonly rowKey = input<string>();
+  readonly queryChange = output<GridQuery>();
+  readonly selectionChange = output<(string | number)[]>();
+}
+@Component({
+  selector: 'dn-table-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div #host></div>
+    @if (!columns()) {
+      <div [class]="classes().scroll">
+        <table [class]="classes().table" [attr.aria-label]="label()">
+          <ng-content />
+        </table>
+      </div>
+    }`,
+})
+export class DnTableAdapter extends DnTableBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) =>
+        mountRecords(
+          root,
+          {
+            queryChange: (v) => this.queryChange.emit(v),
+            selectionChange: (v) => this.selectionChange.emit(v),
+          },
+          'Table',
+        ),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        columns: this.columns(),
+        rows: this.rows(),
+        selectable: this.selectable(),
+        pageSize: this.pageSize(),
+        rowKey: this.rowKey(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnDataGridBinding {
+  readonly label = input.required<string>();
+  readonly columns = input.required<readonly RecordField[]>();
+  readonly rows = input<readonly DataRow[]>();
+  readonly selectable = input(false, { transform: booleanAttribute });
+  readonly pageSize = input(10);
+  readonly rowKey = input<string>();
+  readonly filters = input<readonly RecordField[]>();
+  readonly load = input<GridLoader>();
+  readonly queryChange = output<GridQuery>();
+  readonly selectionChange = output<(string | number)[]>();
+}
+@Component({
+  selector: 'dn-data-grid-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div #host></div>`,
+})
+export class DnDataGridAdapter extends DnDataGridBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) =>
+        mountRecords(
+          root,
+          {
+            queryChange: (v) => this.queryChange.emit(v),
+            selectionChange: (v) => this.selectionChange.emit(v),
+          },
+          'DataGrid',
+        ),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        columns: this.columns(),
+        rows: this.rows(),
+        selectable: this.selectable(),
+        pageSize: this.pageSize(),
+        rowKey: this.rowKey(),
+        filters: this.filters(),
+        load: this.load(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnCrudViewBinding {
+  readonly label = input.required<string>();
+  readonly columns = input.required<readonly RecordField[]>();
+  readonly rows = input<readonly DataRow[]>();
+  readonly selectable = input(false, { transform: booleanAttribute });
+  readonly pageSize = input(10);
+  readonly rowKey = input<string>();
+  readonly filters = input<readonly RecordField[]>();
+  readonly save = input<RowMutation>();
+  readonly queryChange = output<GridQuery>();
+  readonly selectionChange = output<(string | number)[]>();
+  readonly rowsChange = output<DataRow[]>();
+}
+@Component({
+  selector: 'dn-crud-view-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div #host></div>`,
+})
+export class DnCrudViewAdapter extends DnCrudViewBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) =>
+        mountRecords(
+          root,
+          {
+            queryChange: (v) => this.queryChange.emit(v),
+            selectionChange: (v) => this.selectionChange.emit(v),
+            rowsChange: (v) => this.rowsChange.emit(v),
+          },
+          'CrudView',
+        ),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        columns: this.columns(),
+        rows: this.rows(),
+        selectable: this.selectable(),
+        pageSize: this.pageSize(),
+        rowKey: this.rowKey(),
+        filters: this.filters(),
+        save: this.save(),
+      }),
+    );
+  }
+}
+@Directive({ selector: 'thead[dnTableHeadAdapter]' })
+export class DnTableHeadAdapter {}
+@Directive({ selector: 'tbody[dnTableBodyAdapter]' })
+export class DnTableBodyAdapter {}
+@Directive({ selector: 'tr[dnTableRowAdapter]' })
+export class DnTableRowAdapter {}
+@Directive({ selector: 'th[dnTableHeaderCellAdapter]' })
+export class DnTableHeaderCellAdapter {}
+@Directive({ selector: 'td[dnTableCellAdapter]' })
+export class DnTableCellAdapter {}

@@ -1,0 +1,226 @@
+import { defineComponent, h, type PropType, type SlotsType, type VNode } from 'vue';
+import { useField } from './fieldHost.ts';
+import {
+  mountRecords,
+  mountFormView,
+  mountProjectedForm,
+  mountFormField,
+  mountFilterBar,
+} from '@dreadnought/dom';
+import type {
+  FormValues,
+  RecordField,
+  FilterValue,
+  GridQuery,
+  DataRow,
+  RowMutation,
+  GridLoader,
+  FormValidator,
+  FormSave,
+} from '@dreadnought/dom';
+export type {
+  FormValues,
+  RecordField,
+  FilterValue,
+  GridQuery,
+  DataRow,
+  RowMutation,
+  GridLoader,
+  FormValidator,
+  FormSave,
+} from '@dreadnought/dom';
+type Classes = Readonly<Record<string, string>>;
+export const formProps = {
+  submitLabel: String,
+  validate: Function as PropType<FormValidator>,
+  save: Function as PropType<FormSave>,
+} as const;
+export const formPropsEmits = { submitted: (_v: FormValues) => true };
+export const FormAdapter = defineComponent({
+  props: { ...formProps, classes: Object as PropType<Classes> },
+  emits: formPropsEmits,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  setup(p, { emit, slots }) {
+    return useField(
+      (root) => mountProjectedForm(root, (v) => emit('submitted', v)),
+      () => ({ ...p, classes: p.classes ?? {} }),
+      (host) => h('form', { ref: host }, [h('div', { class: p.classes?.form }, slots.default?.())]),
+    );
+  },
+});
+export const formFieldProps = {
+  field: { type: Object as PropType<RecordField>, required: true },
+} as const;
+export const FormFieldAdapter = defineComponent({
+  props: { ...formFieldProps, classes: Object as PropType<Classes> },
+  setup(p) {
+    return useField(
+      (root) => mountFormField(root),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const formViewProps = {
+  submitLabel: String,
+  validate: Function as PropType<FormValidator>,
+  save: Function as PropType<FormSave>,
+  fields: { type: Array as PropType<readonly RecordField[]>, required: true },
+} as const;
+export const formViewPropsEmits = { submitted: (_v: FormValues) => true };
+export const FormViewAdapter = defineComponent({
+  props: { ...formViewProps, classes: Object as PropType<Classes> },
+  emits: formViewPropsEmits,
+  setup(p, { emit }) {
+    return useField(
+      (root) => mountFormView(root, (v) => emit('submitted', v)),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const filterBarProps = {
+  filters: Array as PropType<readonly RecordField[]>,
+  modelValue: Object as PropType<FilterValue>,
+} as const;
+export const filterBarPropsEmits = { 'update:modelValue': (_v: FilterValue) => true };
+export const FilterBarAdapter = defineComponent({
+  props: { ...filterBarProps, classes: Object as PropType<Classes> },
+  emits: filterBarPropsEmits,
+  setup(p, { emit }) {
+    return useField(
+      (root) => mountFilterBar(root, (v) => emit('update:modelValue', v)),
+      () => ({ ...p, classes: p.classes ?? {}, value: p.modelValue }),
+    );
+  },
+});
+export const tableProps = {
+  label: { type: String, required: true },
+  columns: Array as PropType<readonly RecordField[]>,
+  rows: Array as PropType<readonly DataRow[]>,
+  selectable: Boolean,
+  pageSize: { type: Number, default: 10 },
+  rowKey: String,
+} as const;
+export const tablePropsEmits = {
+  queryChange: (_v: GridQuery) => true,
+  selectionChange: (_v: (string | number)[]) => true,
+};
+export const TableAdapter = defineComponent({
+  props: { ...tableProps, classes: Object as PropType<Classes> },
+  emits: tablePropsEmits,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  setup(p, { emit, slots }) {
+    if (!p.columns)
+      return () =>
+        h('div', { class: p.classes?.scroll }, [
+          h('table', { class: p.classes?.table, 'aria-label': p.label }, slots.default?.()),
+        ]);
+    return useField(
+      (root) =>
+        mountRecords(
+          root,
+          {
+            queryChange: (v) => emit('queryChange', v),
+            selectionChange: (v) => emit('selectionChange', v),
+          },
+          'Table',
+        ),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const dataGridProps = {
+  label: { type: String, required: true },
+  columns: { type: Array as PropType<readonly RecordField[]>, required: true },
+  rows: Array as PropType<readonly DataRow[]>,
+  selectable: Boolean,
+  pageSize: { type: Number, default: 10 },
+  rowKey: String,
+  filters: Array as PropType<readonly RecordField[]>,
+  load: Function as PropType<GridLoader>,
+} as const;
+export const dataGridPropsEmits = {
+  queryChange: (_v: GridQuery) => true,
+  selectionChange: (_v: (string | number)[]) => true,
+};
+export const DataGridAdapter = defineComponent({
+  props: { ...dataGridProps, classes: Object as PropType<Classes> },
+  emits: dataGridPropsEmits,
+  setup(p, { emit }) {
+    return useField(
+      (root) =>
+        mountRecords(
+          root,
+          {
+            queryChange: (v) => emit('queryChange', v),
+            selectionChange: (v) => emit('selectionChange', v),
+          },
+          'DataGrid',
+        ),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const crudViewProps = {
+  label: { type: String, required: true },
+  columns: { type: Array as PropType<readonly RecordField[]>, required: true },
+  rows: Array as PropType<readonly DataRow[]>,
+  selectable: Boolean,
+  pageSize: { type: Number, default: 10 },
+  rowKey: String,
+  filters: Array as PropType<readonly RecordField[]>,
+  save: Function as PropType<RowMutation>,
+} as const;
+export const crudViewPropsEmits = {
+  queryChange: (_v: GridQuery) => true,
+  selectionChange: (_v: (string | number)[]) => true,
+  rowsChange: (_v: DataRow[]) => true,
+};
+export const CrudViewAdapter = defineComponent({
+  props: { ...crudViewProps, classes: Object as PropType<Classes> },
+  emits: crudViewPropsEmits,
+  setup(p, { emit }) {
+    return useField(
+      (root) =>
+        mountRecords(
+          root,
+          {
+            queryChange: (v) => emit('queryChange', v),
+            selectionChange: (v) => emit('selectionChange', v),
+            rowsChange: (v) => emit('rowsChange', v),
+          },
+          'CrudView',
+        ),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const TableHeadAdapter = defineComponent({
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  setup(_p, { slots }) {
+    return () => h('thead', slots.default?.());
+  },
+});
+export const TableBodyAdapter = defineComponent({
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  setup(_p, { slots }) {
+    return () => h('tbody', slots.default?.());
+  },
+});
+export const TableRowAdapter = defineComponent({
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  setup(_p, { slots }) {
+    return () => h('tr', slots.default?.());
+  },
+});
+export const TableHeaderCellAdapter = defineComponent({
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  setup(_p, { slots }) {
+    return () => h('th', slots.default?.());
+  },
+});
+export const TableCellAdapter = defineComponent({
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  setup(_p, { slots }) {
+    return () => h('td', slots.default?.());
+  },
+});

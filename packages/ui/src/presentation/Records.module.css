@@ -1,0 +1,88 @@
+@layer dreadnought {
+  .records {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-width: 0;
+    color: var(--dreadnought-table-text);
+  }
+  .scroll {
+    overflow-x: auto;
+    min-width: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dreadnought-table-border) transparent;
+  }
+  .scroll td,
+  .scroll th {
+    overflow-wrap: anywhere;
+  }
+  .scroll input[type='checkbox'] {
+    accent-color: currentColor;
+    inline-size: 16px;
+    block-size: 16px;
+  }
+  .actions,
+  .toolbar,
+  .filters,
+  .chips,
+  .pages {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .toolbar {
+    align-items: flex-start;
+  }
+  .toolbar:empty,
+  .pages:empty,
+  .chips[hidden] {
+    display: none;
+  }
+  .toolbar > div {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+  .filters > [data-ui='input'] {
+    flex: 1 1 145px;
+    min-width: 0;
+  }
+  .filters > [data-ui='input']:first-child {
+    flex-grow: 2;
+  }
+  .chips {
+    margin-top: 8px;
+  }
+  .chips button {
+    background: var(--dreadnought-table-header-bg);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .pages {
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+  .dialog {
+    width: min(420px, calc(100vw - 32px));
+    box-sizing: border-box;
+    padding: 24px;
+    color: var(--dreadnought-table-text);
+    background: var(--dreadnought-table-bg);
+    border: 1px solid var(--dreadnought-table-border);
+    border-radius: 16px;
+  }
+  .dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+  .dialog h2 {
+    margin: 0 0 20px;
+    font-size: 22px;
+  }
+  .dialog .actions {
+    justify-content: flex-end;
+  }
+  .danger,
+  .error {
+    color: var(--dreadnought-form-error-color);
+  }
+}
