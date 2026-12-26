@@ -166,6 +166,18 @@ const projectFields =
 const projects = `label="Проекты" @columns="${projectFields}" @rows="[{id:1,name:'Каталог',stage:'План'}]"`;
 const stages = `@filters="[{key:'stage',label:'Статус',options:['План','Готово']}]"`;
 const controls = {
+  FunnelChart: recordsExample(
+    `<TAG label="Регистрация" @data="[{id:'a',label:'Открыли',value:100},{id:'b',label:'Завершили',value:65}]" />`,
+  ),
+  Gauge: recordsExample(
+    `<TAG label="Загрузка" @value="72" @thresholds="[{id:'ok',label:'Норма',to:80},{id:'hot',label:'Пик',to:100}]" />`,
+  ),
+  Sankey: recordsExample(
+    `<TAG label="Переходы" @nodes="[{id:'a',label:'Поиск'},{id:'b',label:'Сайт'}]" @links="[{id:'ab',source:'a',target:'b',value:42}]" />`,
+  ),
+  Treemap: recordsExample(
+    `<TAG label="Файлы" @data="{id:'root',label:'Все файлы',children:[{id:'a',label:'Медиа',children:[{id:'b',label:'Музыка',value:24}]},{id:'c',label:'Тексты',value:4}]}" />`,
+  ),
   RadarChart: recordsExample(
     `<TAG label="Сервисы" @metrics="[{id:'a',label:'Скорость',domain:[0,100]},{id:'b',label:'Объём',domain:[0,100]},{id:'c',label:'Резерв',domain:[0,100]}]" @series="[{id:'api',label:'API',values:{a:60,b:80,c:45}}]" />`,
   ),
@@ -456,6 +468,22 @@ const pathDescription = 'Массив ключей от первого уров�
 const treeDescription = 'Массив ключей узлов. В одиночном режиме содержит не более одного ключа';
 const transferDescription = 'Идентификаторы элементов в правой колонке';
 const componentDescriptions = {
+  FunnelChart: { data: 'Этапы с id, label и неотрицательным value в порядке невозрастания' },
+  Gauge: {
+    value: 'Число от min до max или null при отсутствии данных',
+    variant: 'Форма шкалы semicircle или circle',
+    thresholds: 'Диапазоны с id, label и растущей верхней границей to. Последняя граница равна max',
+    min: 'Минимум шкалы',
+    max: 'Максимум шкалы',
+  },
+  Sankey: {
+    nodes: 'Узлы с уникальными id и подписями label',
+    links: 'Связи с id, source, target и положительным value без циклов',
+  },
+  Treemap: {
+    data: 'Корневая группа с id, label и children. Листья содержат value',
+    rootId: 'Идентификатор отображаемой группы',
+  },
   RadarChart: {
     metrics: 'Оси с id, label, domain и необязательным reverse',
     series: 'Серии с id, label и значениями values по ключам осей',
