@@ -12,8 +12,8 @@
 | Alert | — | action, icon | 0 / 0 |
 | Avatar | fallback | fallback | 0 / 0 |
 | Badge | children, icon, iconPosition, target | children, icon, iconPosition, target | 0 / 0 |
-| BarChart | children, dangerouslySetInnerHTML, orientation, slotProps | children, dangerouslySetInnerHTML, orientation, slotProps | 12 / 12 |
-| BoxPlot | children, dangerouslySetInnerHTML, slotProps, valueLabel | children, dangerouslySetInnerHTML, slotProps, valueLabel | 12 / 12 |
+| BarChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 12 / 12 |
+| BoxPlot | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 12 / 12 |
 | Breadcrumb | slotClassNames | slotClassNames | 0 / 0 |
 | Button | ref | icon, name, ref, value, target | 1 / 1 |
 | CandlestickChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
@@ -35,12 +35,12 @@
 | FormView | — | — | 0 / 0 |
 | FunnelChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
 | Gauge | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 6 / 6 |
-| Heatmap | children, colorScale, dangerouslySetInnerHTML, slotProps | children, colorScale, dangerouslySetInnerHTML, slotProps | 12 / 12 |
+| Heatmap | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 12 / 12 |
 | Histogram | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
 | Icon | — | — | 0 / 0 |
-| Input | clearContent, clearLabel, passwordVisibilityContent, passwordVisibilityLabels, renderStepButton, stepButtonLabels | clearContent, clearLabel, passwordVisibilityContent, passwordVisibilityLabels, renderStepButton, stepButtonLabels | 1 / 1 |
+| Input | passwordVisibilityContent, renderStepButton | passwordVisibilityContent, renderStepButton | 1 / 1 |
 | Layout | direction | direction | 8 / 8 |
-| LineChart | children, dangerouslySetInnerHTML, slotProps, zoom | children, dangerouslySetInnerHTML, slotProps, zoom | 14 / 14 |
+| LineChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 14 / 14 |
 | List | emptyContent, getGroup, getKey, loadingContent, renderActions, renderDescription, renderItem, size | emptyContent, getGroup, getKey, loadingContent, renderActions, renderDescription, renderItem, size | 0 / 0 |
 | Loader | — | — | 0 / 0 |
 | Mark | — | — | 0 / 0 |
@@ -56,7 +56,7 @@
 | RadarChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 8 / 8 |
 | Radio | slotProps | slotProps | 0 / 0 |
 | Sankey | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
-| ScatterChart | children, dangerouslySetInnerHTML, formatSize, sizeLabel, slotProps | children, dangerouslySetInnerHTML, formatSize, sizeLabel, slotProps | 12 / 12 |
+| ScatterChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 12 / 12 |
 | Select | clearContent, indicator, optionRender, removeContent, slotProps, tagRender | clearContent, indicator, optionRender, removeContent, slotProps, tagRender | 1 / 1 |
 | Skeleton | — | — | 0 / 0 |
 | Slider | ref, renderThumb, slotProps, tooltip | ref, renderThumb, slotProps, tooltip | 1 / 1 |
@@ -66,7 +66,7 @@
 | Switch | slotProps | slotProps | 0 / 0 |
 | Table | slotProps | slotProps | 0 / 0 |
 | Tabs | children | children | 7 / 7 |
-| TextArea | clearContent, clearLabel | clearContent, clearLabel | 1 / 1 |
+| TextArea | — | — | 1 / 1 |
 | TimePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
 | Timeline | — | — | 0 / 0 |
 | Toast | — | action, closeIcon, icon | 2 / 2 |
