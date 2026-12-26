@@ -92,3 +92,54 @@ export async function verifyPalette(root, events, update) {
   enter();
   assert.deepEqual(events, ['second', false, 'b', paletteSettings.items[1]]);
 }
+
+export async function verifyWindowState(root, events, update, palette) {
+  const doc = root.ownerDocument;
+  const panel = () => root.querySelector('dialog');
+  const press = (options) =>
+    doc.dispatchEvent(
+      new doc.defaultView.KeyboardEvent('keydown', {
+        key: 'k',
+        ctrlKey: true,
+        cancelable: true,
+        ...options,
+      }),
+    );
+  const initial = panel();
+  assert.ok(initial.open);
+  initial.querySelector('button').click();
+  await update({});
+  assert.deepEqual(events, [false]);
+  if (palette) {
+    assert.equal(panel(), null);
+    for (const options of [
+      { repeat: true },
+      { isComposing: true },
+      { shiftKey: true },
+      { altKey: true },
+    ])
+      assert.equal(press(options), true);
+    assert.equal(press({ ctrlKey: false, metaKey: true }), false);
+    await update({});
+    assert.ok(panel().open);
+    assert.deepEqual(events, [false, true]);
+    await update({ open: false });
+    assert.equal(press({}), false);
+    await update({});
+    assert.equal(panel(), null);
+    assert.deepEqual(events, [false, true, true]);
+    await update({ disabled: true });
+    assert.equal(press({}), true);
+  } else {
+    assert.equal(panel(), initial);
+    assert.equal(initial.open, false);
+    assert.notEqual(doc.documentElement.style.overflow, 'hidden');
+    await update({ open: true });
+    assert.equal(panel(), initial);
+    assert.ok(initial.open);
+    await update({ open: false, mountPolicy: 'unmount' });
+    assert.equal(panel(), null);
+    await update({ mountPolicy: 'eager' });
+    assert.equal(panel().open, false);
+  }
+}

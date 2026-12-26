@@ -21,8 +21,10 @@ import { DnModalBinding, DnModalAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnModalAdapter],
   template: `<dn-modal-adapter
+    [mountPolicy]="mountPolicy()"
     [classes]="styles"
     [open]="open()"
+    [defaultOpen]="defaultOpen()"
     [closeLabel]="closeLabel()"
     [closable]="closable()"
     [disabled]="disabled()"
@@ -43,8 +45,10 @@ import { DnDrawerBinding, DnDrawerAdapter } from '@dreadnought/angular/unstyled'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnDrawerAdapter],
   template: `<dn-drawer-adapter
+    [mountPolicy]="mountPolicy()"
     [classes]="styles"
     [open]="open()"
+    [defaultOpen]="defaultOpen()"
     [closeLabel]="closeLabel()"
     [closable]="closable()"
     [disabled]="disabled()"
@@ -66,8 +70,10 @@ import { DnCommandPaletteBinding, DnCommandPaletteAdapter } from '@dreadnought/a
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnCommandPaletteAdapter],
   template: `<dn-command-palette-adapter
+    [shortcut]="shortcut()"
     [classes]="styles"
     [open]="open()"
+    [defaultOpen]="defaultOpen()"
     [closeLabel]="closeLabel()"
     [closable]="closable()"
     [disabled]="disabled()"
@@ -106,6 +112,7 @@ import { DnFloatingPanelBinding, DnFloatingPanelAdapter } from '@dreadnought/ang
   template: `<dn-floating-panel-adapter
     [classes]="styles"
     [open]="open()"
+    [defaultOpen]="defaultOpen()"
     [closeLabel]="closeLabel()"
     [closable]="closable()"
     [disabled]="disabled()"

@@ -1,5 +1,6 @@
 import {
   Component,
+  inject,
   Directive,
   ChangeDetectionStrategy,
   input,
@@ -11,7 +12,7 @@ import {
   computed,
   booleanAttribute,
 } from '@angular/core';
-import { mountSlider, floatPanel, enterDialog } from '@dreadnought/dom';
+import { bindPaletteShortcut, mountSlider, floatPanel, enterDialog } from '@dreadnought/dom';
 import {
   getCommandPaletteState,
   type CommandPaletteFilter,
@@ -21,13 +22,24 @@ type Classes = Readonly<Record<string, string>>;
 @Directive()
 abstract class WindowBinding {
   readonly title = input.required<string>();
-  readonly open = input(false, { transform: booleanAttribute });
+  readonly open = input<boolean | undefined, unknown>(undefined, {
+    transform: (v) => (v === undefined ? undefined : booleanAttribute(v)),
+  });
+  readonly defaultOpen = input(false, { transform: booleanAttribute });
+  private internal = signal<boolean | undefined>(undefined);
+  protected windowOpen = computed(
+    () => !this.disabled() && (this.open() ?? this.internal() ?? this.defaultOpen()),
+  );
+  protected request(value: boolean) {
+    if (this.open() === undefined) this.internal.set(value);
+    this.openChange.emit(value);
+  }
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly closable = input(true, { transform: booleanAttribute });
   readonly closeLabel = input('Закрыть');
   readonly openChange = output<boolean>();
   protected close() {
-    this.openChange.emit(false);
+    this.request(false);
   }
 }
 @Directive()
@@ -47,12 +59,17 @@ abstract class DialogBinding extends WindowBinding {
   }
 }
 @Directive()
-export abstract class DnModalBinding extends DialogBinding {}
+export abstract class DnModalBinding extends DialogBinding {
+  readonly mountPolicy = input<'eager' | 'lazy' | 'unmount'>();
+}
 @Component({
   styles: [':host { display: contents; }'],
   selector: 'dn-modal-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (open() && !disabled()) {
+  template: `@if (
+    !disabled() &&
+    (windowOpen() || mountPolicy() === 'eager' || (mountPolicy() === 'lazy' && visited()))
+  ) {
     <dialog #panel [attr.aria-label]="title()" [class]="classes()['root']">
       <header
         [class]="classes()['header']"
@@ -76,6 +93,7 @@ export abstract class DnModalBinding extends DialogBinding {}
   }`,
 })
 export class DnModalAdapter extends DnModalBinding {
+  protected visited = signal(false);
   readonly classes = input<Classes>({});
   private panel = viewChild<ElementRef<HTMLDialogElement>>('panel');
   private handle = viewChild<ElementRef<HTMLElement>>('handle');
@@ -83,19 +101,26 @@ export class DnModalAdapter extends DnModalBinding {
     super();
     afterRenderEffect((clean) => {
       const node = this.panel()?.nativeElement;
-      if (node) clean(this.connect(node));
+      if (node && this.windowOpen()) {
+        this.visited.set(true);
+        clean(this.connect(node));
+      }
     });
   }
 }
 @Directive()
 export abstract class DnDrawerBinding extends DialogBinding {
+  readonly mountPolicy = input<'eager' | 'lazy' | 'unmount'>();
   readonly side = input<'left' | 'right' | 'top' | 'bottom'>('right');
 }
 @Component({
   styles: [':host { display: contents; }'],
   selector: 'dn-drawer-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (open() && !disabled()) {
+  template: `@if (
+    !disabled() &&
+    (windowOpen() || mountPolicy() === 'eager' || (mountPolicy() === 'lazy' && visited()))
+  ) {
     <dialog
       #panel
       [attr.aria-label]="title()"
@@ -123,6 +148,7 @@ export abstract class DnDrawerBinding extends DialogBinding {
   }`,
 })
 export class DnDrawerAdapter extends DnDrawerBinding {
+  protected visited = signal(false);
   readonly classes = input<Classes>({});
   private panel = viewChild<ElementRef<HTMLDialogElement>>('panel');
   private handle = viewChild<ElementRef<HTMLElement>>('handle');
@@ -130,12 +156,16 @@ export class DnDrawerAdapter extends DnDrawerBinding {
     super();
     afterRenderEffect((clean) => {
       const node = this.panel()?.nativeElement;
-      if (node) clean(this.connect(node));
+      if (node && this.windowOpen()) {
+        this.visited.set(true);
+        clean(this.connect(node));
+      }
     });
   }
 }
 @Directive()
 export abstract class DnCommandPaletteBinding extends DialogBinding {
+  readonly shortcut = input(false, { transform: booleanAttribute });
   readonly items = input.required<readonly CommandPaletteItem[]>();
   readonly placeholder = input<string>('Поиск команд');
   readonly query = input<string>();
@@ -174,7 +204,6 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
     this.commandSelected.emit(item);
   }
   protected override close() {
-    if (this.query() === undefined) this.draft.set('');
     this.active.set('');
     super.close();
   }
@@ -195,7 +224,7 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
   styles: [':host { display: contents; }'],
   selector: 'dn-command-palette-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (open() && !disabled()) {
+  template: `@if (windowOpen()) {
     <dialog #panel [attr.aria-label]="title()" [class]="classes()['root']">
       <header
         [class]="classes()['header']"
@@ -247,11 +276,16 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
   }`,
 })
 export class DnCommandPaletteAdapter extends DnCommandPaletteBinding {
+  private host = inject(ElementRef<HTMLElement>);
   readonly classes = input<Classes>({});
   private panel = viewChild<ElementRef<HTMLDialogElement>>('panel');
   private handle = viewChild<ElementRef<HTMLElement>>('handle');
   constructor() {
     super();
+    afterRenderEffect((clean) => {
+      if (this.shortcut() && !this.disabled() && !this.windowOpen())
+        clean(bindPaletteShortcut(this.host.nativeElement.ownerDocument, () => this.request(true)));
+    });
     afterRenderEffect((clean) => {
       const node = this.panel()?.nativeElement;
       if (node) clean(this.connect(node));
@@ -264,7 +298,7 @@ export abstract class DnFloatingPanelBinding extends WindowBinding {}
   styles: [':host { display: contents; }'],
   selector: 'dn-floating-panel-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (open() && !disabled()) {
+  template: `@if (windowOpen()) {
     <section
       #panel
       [attr.aria-label]="title()"

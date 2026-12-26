@@ -8,7 +8,7 @@ import {
   type VNode,
   type SlotsType,
 } from 'vue';
-import { mountSlider, floatPanel, enterDialog } from '@dreadnought/dom';
+import { bindPaletteShortcut, mountSlider, floatPanel, enterDialog } from '@dreadnought/dom';
 import {
   getCommandPaletteState,
   type CommandPaletteFilter,
@@ -18,7 +18,10 @@ import {
 type Classes = Readonly<Record<string, string>>;
 type WindowProps = {
   title: string;
-  open: boolean;
+  open?: boolean | undefined;
+  defaultOpen: boolean;
+  shortcut?: boolean;
+  mountPolicy?: 'lazy' | 'eager' | 'unmount' | undefined;
   side?: string;
   classes?: Classes;
   disabled?: boolean;
@@ -29,14 +32,27 @@ type WindowProps = {
 };
 function windowView(
   props: WindowProps,
-  close: () => void,
-  content: () => VNode[] | undefined,
+  change: (value: boolean) => void,
+  content: (close: () => void) => VNode[] | undefined,
   floating = false,
 ) {
+  const internal = ref(props.defaultOpen);
+  const active = computed(() => !props.disabled && (props.open ?? internal.value));
+  const visited = ref(active.value);
+  function request(value: boolean) {
+    if (props.open === undefined) internal.value = value;
+    change(value);
+  }
+  const close = () => request(false);
+  watchPostEffect((clean) => {
+    if (active.value) visited.value = true;
+    else if (props.shortcut && !props.disabled && typeof document !== 'undefined')
+      clean(bindPaletteShortcut(document, () => request(true)));
+  });
   const panel = ref<HTMLDialogElement>(),
     handle = ref<HTMLElement>();
   watchPostEffect((clean) => {
-    if (props.disabled || !props.open || !panel.value) return;
+    if (!active.value || !panel.value) return;
     clean(
       floating
         ? floatPanel(panel.value, handle.value!, close)
@@ -44,7 +60,12 @@ function windowView(
     );
   });
   return () => {
-    if (props.disabled || !props.open) return null;
+    if (
+      props.disabled ||
+      (!active.value &&
+        !(props.mountPolicy === 'eager' || (props.mountPolicy === 'lazy' && visited.value)))
+    )
+      return null;
     const c = props.classes ?? {};
     return h(
       floating ? 'section' : 'dialog',
@@ -99,13 +120,15 @@ function windowView(
                 ),
           ],
         ),
-        h('div', { class: c.body, 'data-slot': 'drawer-body' }, content()),
+        h('div', { class: c.body, 'data-slot': 'drawer-body' }, content(close)),
       ],
     );
   };
 }
 export const modalProps = {
-  open: { type: Boolean, default: false },
+  mountPolicy: String as PropType<'lazy' | 'eager' | 'unmount'>,
+  open: { type: Boolean, default: undefined },
+  defaultOpen: Boolean,
   closeLabel: { type: String, default: 'Закрыть' },
   closable: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
@@ -121,14 +144,16 @@ export const ModalAdapter = defineComponent({
   setup(props, { slots, emit }) {
     return windowView(
       props,
-      () => emit('openChange', false),
+      (value) => emit('openChange', value),
       () => slots.default?.(),
       false,
     );
   },
 });
 export const drawerProps = {
-  open: { type: Boolean, default: false },
+  mountPolicy: String as PropType<'lazy' | 'eager' | 'unmount'>,
+  open: { type: Boolean, default: undefined },
+  defaultOpen: Boolean,
   closeLabel: { type: String, default: 'Закрыть' },
   closable: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
@@ -145,13 +170,14 @@ export const DrawerAdapter = defineComponent({
   setup(props, { slots, emit }) {
     return windowView(
       props,
-      () => emit('openChange', false),
+      (value) => emit('openChange', value),
       () => slots.default?.(),
       false,
     );
   },
 });
 export const commandPaletteProps = {
+  shortcut: Boolean,
   query: String,
   defaultQuery: { type: String, default: '' },
   loading: { type: Boolean, default: false },
@@ -160,7 +186,8 @@ export const commandPaletteProps = {
   inputLabel: String,
   resultsLabel: { type: String, default: 'Команды' },
   filter: { type: [Boolean, Function] as PropType<CommandPaletteFilter>, default: undefined },
-  open: { type: Boolean, default: false },
+  open: { type: Boolean, default: undefined },
+  defaultOpen: Boolean,
   closeLabel: { type: String, default: 'Закрыть' },
   closable: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
@@ -191,18 +218,17 @@ export const CommandPaletteAdapter = defineComponent({
         activeValue: active.value,
       }),
     );
-    function close() {
-      if (props.query === undefined) draft.value = '';
+    function changeOpen(value: boolean) {
       active.value = '';
-      emit('openChange', false);
+      emit('openChange', value);
     }
-    function choose(item: CommandPaletteItem) {
+    function choose(item: CommandPaletteItem, requestClose: () => void) {
       if (item.disabled) return;
-      close();
+      requestClose();
       emit('selectItem', item.value);
       emit('commandSelected', item);
     }
-    return windowView(props, close, () => [
+    return windowView(props, changeOpen, (close) => [
       h('input', {
         autofocus: true,
         placeholder: props.placeholder,
@@ -221,7 +247,7 @@ export const CommandPaletteAdapter = defineComponent({
           if (e.isComposing) return;
           if (e.key === 'Enter' && state.value.activeItem) {
             e.preventDefault();
-            choose(state.value.activeItem);
+            choose(state.value.activeItem, close);
           }
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
@@ -242,7 +268,7 @@ export const CommandPaletteAdapter = defineComponent({
               style: { display: 'block', width: '100%' },
               'aria-current': state.value.activeItem === i ? 'page' : undefined,
               disabled: i.disabled,
-              onClick: () => choose(i),
+              onClick: () => choose(i, close),
             },
             i.label,
           ),
@@ -255,7 +281,8 @@ export const CommandPaletteAdapter = defineComponent({
   },
 });
 export const floatingPanelProps = {
-  open: { type: Boolean, default: false },
+  open: { type: Boolean, default: undefined },
+  defaultOpen: Boolean,
   closeLabel: { type: String, default: 'Закрыть' },
   closable: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
@@ -269,7 +296,7 @@ export const FloatingPanelAdapter = defineComponent({
   setup(props, { slots, emit }) {
     return windowView(
       props,
-      () => emit('openChange', false),
+      (value) => emit('openChange', value),
       () => slots.default?.(),
       true,
     );

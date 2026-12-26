@@ -688,6 +688,7 @@ it('keeps controlled chart visibility until accepted', async () => {
 
 import {
   mockDialog,
+  verifyWindowState,
   verifyDialog,
   paletteSettings,
   verifyPalette,
@@ -1135,3 +1136,36 @@ it('waits for parent approval before loading a controlled page', async () => {
     await nextTick();
   });
 });
+
+for (const component of [ModalAdapter, DrawerAdapter, CommandPaletteAdapter])
+  it('tracks window state ' + component.name, async () => {
+    const palette = component === CommandPaletteAdapter;
+    const initial = {
+      title: 'Actions',
+      defaultOpen: true,
+      ...(palette ? { items: paletteSettings.items, shortcut: true } : { mountPolicy: 'lazy' }),
+    };
+    const restore = mockDialog(document),
+      events: boolean[] = [];
+    const settings = ref(initial);
+    try {
+      const root = mount(() =>
+        h(component as import('vue').Component, {
+          ...settings.value,
+          onOpenChange: (v: boolean) => events.push(v),
+        }),
+      );
+      await nextTick();
+      await verifyWindowState(
+        root,
+        events,
+        async (next: object) => {
+          Object.assign(settings.value, next);
+          await nextTick();
+        },
+        palette,
+      );
+    } finally {
+      restore();
+    }
+  });

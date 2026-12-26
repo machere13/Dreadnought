@@ -398,3 +398,24 @@ export function createPopupController(button, panel, request, visible) {
   }
   return { update, close: () => binding?.close(), destroy: () => binding?.destroy() };
 }
+
+export function bindPaletteShortcut(doc, open) {
+  function key(event) {
+    if (
+      event.defaultPrevented ||
+      event.repeat ||
+      event.isComposing ||
+      event.keyCode === 229 ||
+      event.altKey ||
+      event.shiftKey ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.key.toLowerCase() !== 'k' ||
+      doc.querySelector('dialog[open]')
+    )
+      return;
+    event.preventDefault();
+    open();
+  }
+  doc.addEventListener('keydown', key);
+  return () => doc.removeEventListener('keydown', key);
+}

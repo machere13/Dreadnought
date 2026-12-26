@@ -141,3 +141,5 @@ export function menuState(
     nextKeys: string[] | undefined;
   }
 >;
+
+export function bindPaletteShortcut(doc: Document, open: () => void): () => void;

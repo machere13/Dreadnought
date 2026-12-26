@@ -699,6 +699,7 @@ test('keeps controlled chart visibility until accepted', async (t) => {
 
 import {
   mockDialog,
+  verifyWindowState,
   verifyDialog,
   paletteSettings,
   verifyPalette,
@@ -1005,3 +1006,24 @@ test('waits for parent approval before loading a controlled page', async (t) => 
     fixture.detectChanges();
   });
 });
+
+for (const component of [DnModalAdapter, DnDrawerAdapter, DnCommandPaletteAdapter])
+  test('tracks window state ' + component.name, async (t) => {
+    const palette = component === DnCommandPaletteAdapter;
+    const initial = {
+      title: 'Actions',
+      defaultOpen: true,
+      ...(palette ? { items: paletteSettings.items, shortcut: true } : { mountPolicy: 'lazy' }),
+    };
+    const fixture = mount(t, component),
+      events = [];
+    const restore = mockDialog(fixture.nativeElement.ownerDocument);
+    t.after(restore);
+    fixture.componentInstance.openChange.subscribe((v) => events.push(v));
+    const update = (opts) => {
+      for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+      fixture.detectChanges();
+    };
+    update(initial);
+    await verifyWindowState(fixture.nativeElement, events, update, palette);
+  });
