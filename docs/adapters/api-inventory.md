@@ -27,7 +27,7 @@
 | DatePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
 | Descriptions | — | — | 0 / 0 |
 | Drawer | children, content, defaultOpen, mountPolicy, placement, size | children, content, defaultOpen, mountPolicy, placement, size | 1 / 1 |
-| Dropdown | arrow, autoAdjustOverflow, children, defaultOpen, initialFocus, menuProps, open | arrow, autoAdjustOverflow, children, defaultOpen, initialFocus, menuProps, open | 0 / 0 |
+| Dropdown | arrow, autoAdjustOverflow, children, initialFocus, menuProps | arrow, autoAdjustOverflow, children, initialFocus, menuProps | 0 / 0 |
 | Empty | — | action, icon | 0 / 0 |
 | FilterBar | defaultValue, disabled, placeholder, renderAction, renderFilter, renderSearch, resetLabel, searchLabel | defaultValue, disabled, placeholder, renderAction, renderFilter, renderSearch, resetLabel, searchLabel | 1 / 1 |
 | FloatingPanel | children, closeIcon, content, defaultOpen, footer, placement, rootClassName, rootStyle | children, closeIcon, content, defaultOpen, footer, placement, rootClassName, rootStyle | 1 / 1 |
@@ -50,8 +50,8 @@
 | Modal | children, closeIcon, content, defaultOpen, footer, mountPolicy | children, closeIcon, content, defaultOpen, footer, mountPolicy | 1 / 1 |
 | Pagination | slotClassNames, slotProps | slotClassNames, slotProps | 0 / 0 |
 | PieChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
-| Popconfirm | arrow, autoAdjustOverflow, cancelLabel, children, confirmLabel, description, errorMessage, onConfirm, pendingLabel | arrow, autoAdjustOverflow, cancelLabel, children, confirmLabel, description, errorMessage, onConfirm, pendingLabel | 0 / 0 |
-| Popover | arrow, autoAdjustOverflow, children, content, defaultOpen, open | arrow, autoAdjustOverflow, children, content, defaultOpen, open | 3 / 3 |
+| Popconfirm | arrow, autoAdjustOverflow, children | arrow, autoAdjustOverflow, children | 0 / 0 |
+| Popover | arrow, autoAdjustOverflow, children, content | arrow, autoAdjustOverflow, children, content | 3 / 3 |
 | Progress | aria-valuemax, aria-valuemin, aria-valuenow | aria-valuemax, aria-valuemin, aria-valuenow | 0 / 0 |
 | RadarChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 8 / 8 |
 | Radio | slotProps | slotProps | 0 / 0 |
@@ -71,7 +71,7 @@
 | Timeline | — | — | 0 / 0 |
 | Toast | — | action, closeIcon, icon | 2 / 2 |
 | Toolbar | — | — | 1 / 1 |
-| Tooltip | arrow, autoAdjustOverflow, children, closeDelay, content, defaultOpen, describedBy, open, openDelay | arrow, autoAdjustOverflow, children, closeDelay, content, defaultOpen, describedBy, open, openDelay | 1 / 1 |
+| Tooltip | arrow, autoAdjustOverflow, children, content, describedBy | arrow, autoAdjustOverflow, children, content, describedBy | 1 / 1 |
 | Transfer | controls, labels | controls, labels | 0 / 0 |
 | Tree | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | 1 / 1 |
 | TreeSelect | autoAdjustOverflow, checkStrictly, getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, placement, records, ref, renderLabel, slotClassNames, tagRender | autoAdjustOverflow, checkStrictly, getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, placement, records, ref, renderLabel, slotClassNames, tagRender | 1 / 1 |

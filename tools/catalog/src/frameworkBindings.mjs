@@ -551,6 +551,16 @@ const recordDescriptions = {
   rowKey: 'Имя поля или функция для вычисления ключа строки. По умолчанию id, затем key',
 };
 const componentDescriptions = {
+  Tooltip: {
+    openDelay: 'Задержка открытия в миллисекундах, имеет приоритет над delay',
+    closeDelay: 'Задержка закрытия после ухода указателя в миллисекундах',
+  },
+  Popconfirm: {
+    errorMessage: 'Сообщение при ошибке confirmAction',
+    pendingLabel: 'Подпись кнопки во время подтверждения',
+    description: 'Пояснение к действию',
+  },
+
   MarkdownEditor: {
     defaultValue: 'Начальный текст редактора',
     preview: 'Управляемый режим edit, live или preview',

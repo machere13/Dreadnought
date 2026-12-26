@@ -45,6 +45,11 @@ const names = {
     onAction: both('selectItem'),
     onOpenChange: both('openChange'),
   },
+  Popconfirm: {
+    onConfirm: both('confirmAction'),
+    confirmLabel: both('confirmText'),
+    cancelLabel: both('cancelText'),
+  },
   Popover: { onOpenChange: both('openChange') },
   Tooltip: { onOpenChange: both('openChange') },
   Toast: { onOpenChange: ['update:open', 'openChange'] },
