@@ -840,3 +840,28 @@ for (const time of [false, true])
       );
     },
   );
+
+import { windowSettings, verifyWindow } from '../../tests/selectWindow.mjs';
+it('keeps a virtual selection mounted and restores the default on form reset', async () => {
+  const settings = ref({ ...windowSettings }),
+    opens: boolean[] = [],
+    values: (string | string[])[] = [];
+  const root = mount(() =>
+    h(SelectAdapter, {
+      ...settings.value,
+      onOpenChange: (v: boolean) => opens.push(v),
+      'onUpdate:modelValue': (v: string) => values.push(v),
+      'onUpdate:values': (v: string[]) => values.push(v),
+    }),
+  );
+  await nextTick();
+  await verifyWindow(
+    root,
+    async (next: object) => {
+      Object.assign(settings.value, next);
+      await nextTick();
+    },
+    opens,
+    values,
+  );
+});

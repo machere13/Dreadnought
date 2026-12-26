@@ -116,8 +116,34 @@ export class DnCheckView {
 @Directive()
 export abstract class DnSelectBinding extends ChoiceBinding {
   readonly name = input<string>();
-  readonly value = input('');
-  readonly values = input<readonly string[]>([]);
+  readonly value = input<string>();
+  readonly values = input<readonly string[]>();
+  readonly open = input<boolean>();
+  readonly defaultOpen = input(false, { transform: booleanAttribute });
+  readonly autoAdjustOverflow = input(true, { transform: booleanAttribute });
+  readonly virtual = input<SelectSettings['virtual']>();
+  readonly defaultValue = input<SelectSettings['defaultValue']>();
+  readonly placement = input<SelectSettings['placement']>();
+  readonly maxTagCount = input<number>();
+  readonly emptyContent = input<string>();
+  readonly loadingContent = input<string>();
+  readonly clearLabel = input<string>();
+  readonly removeLabel = input<SelectSettings['removeLabel']>();
+  readonly custom = computed(
+    () =>
+      this.open() !== undefined ||
+      this.defaultOpen() ||
+      this.defaultValue() !== undefined ||
+      !!this.virtual() ||
+      this.maxTagCount() !== undefined ||
+      !!this.placement() ||
+      !this.autoAdjustOverflow() ||
+      !!this.emptyContent() ||
+      !!this.loadingContent() ||
+      !!this.clearLabel() ||
+      !!this.removeLabel() ||
+      this.options().some((o) => 'options' in o),
+  );
   readonly valuesChange = output<string[]>();
   readonly multiple = input(false, { transform: booleanAttribute });
   readonly showSearch = input(false, { transform: booleanAttribute });
@@ -130,8 +156,7 @@ export abstract class DnSelectBinding extends ChoiceBinding {
   readonly openChange = output<boolean>();
   readonly search = output<string>();
   readonly valueChange = output<string>();
-  readonly options =
-    input.required<readonly { value: string; label: string; disabled?: boolean }[]>();
+  readonly options = input.required<SelectSettings['options']>();
   readonly placeholder = input('');
   readonly state = computed(() =>
     getSelectState({ ...this.flags(), value: this.value() || null, options: this.options() }),
@@ -165,7 +190,18 @@ export class DnSelectField {
         const f = this.model();
         return {
           classes: this.classes(),
-          value: f.multiple() ? f.values() : f.value() || null,
+          value: f.multiple() ? f.values() : f.value(),
+          open: f.open(),
+          defaultOpen: f.defaultOpen(),
+          defaultValue: f.defaultValue(),
+          virtual: f.virtual(),
+          maxTagCount: f.maxTagCount(),
+          placement: f.placement(),
+          autoAdjustOverflow: f.autoAdjustOverflow(),
+          emptyContent: f.emptyContent(),
+          loadingContent: f.loadingContent(),
+          clearLabel: f.clearLabel(),
+          removeLabel: f.removeLabel(),
           options: f.options(),
           label: f.label(),
           name: f.name(),
@@ -193,7 +229,13 @@ export class DnSelectField {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` @let field = model();
     @let state = field.state();
-    @if (field.multiple() || field.showSearch() || field.allowClear() || field.loading()) {
+    @if (
+      field.custom() ||
+      field.multiple() ||
+      field.showSearch() ||
+      field.allowClear() ||
+      field.loading()
+    ) {
       <dn-select-field [model]="field" [classes]="classes()" />
     } @else {
       <select
@@ -224,7 +266,7 @@ export class DnSelectView {
   readonly model = input.required<DnSelectBinding>();
   protected onChange(control: HTMLSelectElement) {
     const next = control.value;
-    control.value = this.model().value();
+    control.value = this.model().value() ?? '';
     this.model().change(next);
   }
   readonly rootClass = input('');

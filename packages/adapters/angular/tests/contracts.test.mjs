@@ -803,3 +803,19 @@ for (const time of [false, true])
       await verifySchedule(fixture.nativeElement, update, time, opens, values);
     },
   );
+
+import { windowSettings, verifyWindow } from '../../tests/selectWindow.mjs';
+test('keeps a virtual selection mounted and restores the default on form reset', async (t) => {
+  const fixture = mount(t, DnSelectAdapter),
+    opens = [],
+    values = [];
+  fixture.componentInstance.openChange.subscribe((v) => opens.push(v));
+  for (const event of ['valueChange', 'valuesChange'])
+    fixture.componentInstance[event].subscribe((v) => values.push(v));
+  const update = (opts) => {
+    for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+    fixture.detectChanges();
+  };
+  update(windowSettings);
+  await verifyWindow(fixture.nativeElement, update, opens, values);
+});

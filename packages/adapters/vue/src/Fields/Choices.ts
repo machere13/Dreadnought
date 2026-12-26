@@ -27,6 +27,17 @@ export const selectProps = {
   modelValue: String,
   multiple: Boolean,
   values: Array as PropType<readonly string[]>,
+  open: { type: Boolean, default: undefined },
+  defaultOpen: Boolean,
+  defaultValue: [String, Array] as PropType<SelectSettings['defaultValue']>,
+  virtual: [Boolean, Object] as PropType<SelectSettings['virtual']>,
+  maxTagCount: Number,
+  placement: String as PropType<SelectSettings['placement']>,
+  autoAdjustOverflow: { type: Boolean, default: true },
+  emptyContent: String,
+  loadingContent: String,
+  clearLabel: String,
+  removeLabel: Function as PropType<SelectSettings['removeLabel']>,
   showSearch: Boolean,
   allowClear: Boolean,
   loading: Boolean,
@@ -39,7 +50,7 @@ export const selectProps = {
   filterSort: Function as PropType<SelectSettings['filterSort']>,
   placeholder: String,
   options: {
-    type: Array as PropType<readonly { value: string; label: string; disabled?: boolean }[]>,
+    type: Array as PropType<SelectSettings['options']>,
     required: true,
   },
 } as const;
@@ -168,7 +179,7 @@ const SelectField = defineComponent({
           open: (v) => emit('openChange', v),
           search: (v) => emit('search', v),
         }),
-      () => ({ ...props, value: props.multiple ? (props.values ?? []) : props.modelValue || null }),
+      () => ({ ...props, value: props.multiple ? props.values : props.modelValue }),
     );
   },
 });
@@ -177,7 +188,24 @@ export const SelectAdapter = defineComponent({
   emits: selectEmits,
   setup(props, { emit, attrs }) {
     return () => {
-      if (props.multiple || props.showSearch || props.allowClear || props.loading)
+      if (
+        props.multiple ||
+        props.showSearch ||
+        props.allowClear ||
+        props.loading ||
+        props.open !== undefined ||
+        props.defaultValue !== undefined ||
+        props.maxTagCount !== undefined ||
+        !props.autoAdjustOverflow ||
+        props.defaultOpen ||
+        props.virtual ||
+        props.placement ||
+        props.emptyContent ||
+        props.loadingContent ||
+        props.clearLabel ||
+        props.removeLabel ||
+        props.options.some((o) => 'options' in o)
+      )
         return h(SelectField, {
           ...props,
           label: props.label ?? (attrs['aria-label'] as string | undefined),

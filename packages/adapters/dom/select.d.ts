@@ -1,5 +1,16 @@
 import type { SelectCoreOptions } from '@dreadnought/core';
 export interface SelectSettings extends SelectCoreOptions {
+  open?: boolean;
+  defaultOpen?: boolean;
+  defaultValue?: string | readonly string[];
+  virtual?: boolean | { height?: number; itemHeight?: number; overscan?: number };
+  maxTagCount?: number;
+  placement?: 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight';
+  autoAdjustOverflow?: boolean;
+  emptyContent?: string;
+  loadingContent?: string;
+  clearLabel?: string;
+  removeLabel?: (option: { value: string; label: string; disabled?: boolean }) => string;
   name?: string;
   label?: string;
   placeholder?: string;
