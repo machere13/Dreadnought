@@ -186,10 +186,22 @@ export class DnRadio extends DnRadioBinding {
   selector: 'dn-select',
   imports: [DnSelectView],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<dn-select-view [model]="this" [rootClass]="rootClass"></dn-select-view>',
+  template:
+    '<dn-select-view [model]="this" [rootClass]="appearance().root" [classes]="appearance()"></dn-select-view>',
 })
 export class DnSelect extends DnSelectBinding {
-  protected readonly rootClass = selectPresentation.root + ' ' + selectPresentation.variants.filled;
+  readonly variant = input<keyof typeof selectPresentation.variants>('filled');
+  readonly controlSize = input<keyof typeof selectPresentation.sizes>('default');
+  protected readonly appearance = computed(() => ({
+    ...selectPresentation,
+    root: [
+      selectPresentation.root,
+      selectPresentation.variants[this.variant()],
+      selectPresentation.sizes[this.controlSize()],
+    ]
+      .filter(Boolean)
+      .join(' '),
+  }));
 }
 
 @Component({

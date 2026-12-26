@@ -627,3 +627,30 @@ it('keeps a controlled mixed checkbox until accepted', async () => {
   expect(field.indeterminate).toBe(true);
   expect(field.getAttribute('aria-checked')).toBe('mixed');
 });
+
+import { verifySelect } from '../../tests/selectInteractions.mjs';
+it('navigates and filters a multiple select', async () => {
+  const actions: string[][] = [];
+  const values = ref<string[]>([]);
+  const root = mount(() =>
+    h(SelectAdapter, {
+      multiple: true,
+      showSearch: true,
+      allowClear: true,
+      values: values.value,
+      name: 'team',
+      maxCount: 1,
+      options: [
+        { label: 'Disabled', value: 'c', disabled: true },
+        { label: 'Alpha', value: 'a' },
+        { label: 'Beta', value: 'b' },
+      ],
+      'onUpdate:values': (v: string[]) => {
+        actions.push(v);
+        values.value = v;
+      },
+    }),
+  );
+  await nextTick();
+  await verifySelect(root, nextTick, actions);
+});

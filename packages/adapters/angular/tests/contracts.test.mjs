@@ -645,3 +645,29 @@ test('keeps a controlled mixed checkbox until accepted', (t) => {
   assert.equal(field.indeterminate, true);
   assert.equal(field.getAttribute('aria-checked'), 'mixed');
 });
+
+import { verifySelect } from '../../tests/selectInteractions.mjs';
+test('navigates and filters a multiple select', async (t) => {
+  const fixture = mount(t, DnSelectAdapter);
+  const actions = [];
+  for (const [k, v] of Object.entries({
+    multiple: true,
+    showSearch: true,
+    allowClear: true,
+    values: [],
+    name: 'team',
+    maxCount: 1,
+    options: [
+      { label: 'Disabled', value: 'c', disabled: true },
+      { label: 'Alpha', value: 'a' },
+      { label: 'Beta', value: 'b' },
+    ],
+  }))
+    fixture.componentRef.setInput(k, v);
+  fixture.componentInstance.valuesChange.subscribe((v) => {
+    actions.push(v);
+    fixture.componentRef.setInput('values', v);
+  });
+  fixture.detectChanges();
+  await verifySelect(fixture.nativeElement, () => fixture.detectChanges(), actions);
+});

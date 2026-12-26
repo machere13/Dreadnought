@@ -1,3 +1,6 @@
+import { mountSelect, type SelectSettings } from '@dreadnought/dom';
+import { bindField } from '../fieldHost';
+import { viewChild, ElementRef } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -113,7 +116,19 @@ export class DnCheckView {
 @Directive()
 export abstract class DnSelectBinding extends ChoiceBinding {
   readonly name = input<string>();
-  readonly value = input.required<string>();
+  readonly value = input('');
+  readonly values = input<readonly string[]>([]);
+  readonly valuesChange = output<string[]>();
+  readonly multiple = input(false, { transform: booleanAttribute });
+  readonly showSearch = input(false, { transform: booleanAttribute });
+  readonly allowClear = input(false, { transform: booleanAttribute });
+  readonly loading = input(false, { transform: booleanAttribute });
+  readonly maxCount = input<number>();
+  readonly filterOption = input<SelectSettings['filterOption']>(true);
+  readonly optionFilterProp = input<SelectSettings['optionFilterProp']>();
+  readonly filterSort = input<SelectSettings['filterSort']>();
+  readonly openChange = output<boolean>();
+  readonly search = output<string>();
   readonly valueChange = output<string>();
   readonly options =
     input.required<readonly { value: string; label: string; disabled?: boolean }[]>();
@@ -127,34 +142,85 @@ export abstract class DnSelectBinding extends ChoiceBinding {
   }
 }
 @Component({
+  selector: 'dn-select-field',
+  template: '<div #host></div>',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DnSelectField {
+  readonly model = input.required<DnSelectBinding>();
+  readonly classes = input<SelectSettings['classes']>();
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    bindField(
+      this.host,
+      (root) =>
+        mountSelect(root, {
+          change: (v) =>
+            Array.isArray(v) ? this.model().valuesChange.emit(v) : this.model().valueChange.emit(v),
+          open: (v) => this.model().openChange.emit(v),
+          search: (v) => this.model().search.emit(v),
+        }),
+      () => {
+        const f = this.model();
+        return {
+          classes: this.classes(),
+          value: f.multiple() ? f.values() : f.value() || null,
+          options: f.options(),
+          label: f.label(),
+          name: f.name(),
+          placeholder: f.placeholder(),
+          multiple: f.multiple(),
+          showSearch: f.showSearch(),
+          allowClear: f.allowClear(),
+          loading: f.loading(),
+          maxCount: f.maxCount(),
+          disabled: f.disabled(),
+          invalid: f.invalid(),
+          required: f.required(),
+          filterOption: f.filterOption(),
+          filterSort: f.filterSort(),
+          optionFilterProp: f.optionFilterProp(),
+        };
+      },
+    );
+  }
+}
+@Component({
   selector: 'dn-select-view',
+  imports: [DnSelectField],
   styles: [':host {display:contents}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` @let field = model();
     @let state = field.state();
-    <select
-      #control
-      [class]="rootClass()"
-      [attr.name]="field.name()"
-      [attr.aria-label]="field.label()"
-      [attr.aria-invalid]="state.invalid || null"
-      [required]="state.required"
-      [disabled]="state.disabled"
-      (change)="onChange(control)"
-    >
-      <option disabled value="" [selected]="!field.value()">{{ field.placeholder() }}</option>
-      @for (item of state.options; track item.value) {
-        <option
-          [value]="item.value"
-          [selected]="field.value() === item.value"
-          [disabled]="!!item.disabled"
-        >
-          {{ item.label }}
-        </option>
-      }
-    </select>`,
+    @if (field.multiple() || field.showSearch() || field.allowClear() || field.loading()) {
+      <dn-select-field [model]="field" [classes]="classes()" />
+    } @else {
+      <select
+        #control
+        [class]="rootClass()"
+        [attr.name]="field.name()"
+        [attr.aria-label]="field.label()"
+        [attr.aria-invalid]="state.invalid || null"
+        [required]="state.required"
+        [disabled]="state.disabled"
+        (change)="onChange(control)"
+      >
+        <option disabled value="" [selected]="!field.value()">{{ field.placeholder() }}</option>
+        @for (item of state.options; track item.value) {
+          <option
+            [value]="item.value"
+            [selected]="field.value() === item.value"
+            [disabled]="!!item.disabled"
+          >
+            {{ item.label }}
+          </option>
+        }
+      </select>
+    }`,
 })
 export class DnSelectView {
+  readonly classes = input<SelectSettings['classes']>();
   readonly model = input.required<DnSelectBinding>();
   protected onChange(control: HTMLSelectElement) {
     const next = control.value;

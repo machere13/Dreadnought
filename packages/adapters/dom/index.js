@@ -278,3 +278,5 @@ export { mountProjectedForm, mountFormView, mountFormField } from './forms.js';
 export { mountFilterBar, mountRecords } from './records.js';
 
 export * from './charts.js';
+
+export * from './select.js';

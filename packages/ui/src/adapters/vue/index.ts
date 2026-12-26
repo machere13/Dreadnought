@@ -49,6 +49,7 @@ import {
   checkboxProps,
   radioProps,
   selectProps,
+  selectEmits,
   InputAdapter,
   TextAreaAdapter,
   inputProps,
@@ -228,15 +229,37 @@ export const DnRadio = defineComponent({
 });
 export const DnSelect = defineComponent({
   name: 'DnSelect',
-  props: selectProps,
-  emits: { 'update:modelValue': (v: string) => typeof v === 'string' },
+  props: {
+    ...selectProps,
+    variant: {
+      type: String as PropType<keyof typeof selectPresentation.variants>,
+      default: 'filled',
+    },
+    controlSize: {
+      type: String as PropType<keyof typeof selectPresentation.sizes>,
+      default: 'default',
+    },
+  },
+  emits: selectEmits,
   setup(props, { emit, slots }) {
     return () =>
       h(
         SelectAdapter,
         {
           ...props,
-          class: [selectPresentation.root, selectPresentation.variants.filled],
+          classes: {
+            ...selectPresentation,
+            root: [
+              selectPresentation.root,
+              selectPresentation.variants[props.variant],
+              selectPresentation.sizes[props.controlSize],
+            ]
+              .filter(Boolean)
+              .join(' '),
+          },
+          'onUpdate:values': (v: string[]) => emit('update:values', v),
+          onSearch: (v: string) => emit('search', v),
+          onOpenChange: (v: boolean) => emit('openChange', v),
           'onUpdate:modelValue': (v) => emit('update:modelValue', v),
         },
         slots,

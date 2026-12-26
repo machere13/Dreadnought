@@ -1,3 +1,5 @@
+import { mountSelect, type SelectSettings } from '@dreadnought/dom';
+import { useField } from '../fieldHost.ts';
 import { defineComponent, h, type PropType, type SlotsType, type VNode, nextTick } from 'vue';
 import { getCheckableState, getSelectState } from '@dreadnought/core';
 
@@ -22,7 +24,19 @@ export const radioProps = {
 } as const;
 export const selectProps = {
   ...common,
-  modelValue: { type: String, required: true },
+  modelValue: String,
+  multiple: Boolean,
+  values: Array as PropType<readonly string[]>,
+  showSearch: Boolean,
+  allowClear: Boolean,
+  loading: Boolean,
+  maxCount: Number,
+  filterOption: {
+    type: [Boolean, Function] as PropType<SelectSettings['filterOption']>,
+    default: true,
+  },
+  optionFilterProp: [String, Array] as PropType<SelectSettings['optionFilterProp']>,
+  filterSort: Function as PropType<SelectSettings['filterSort']>,
   placeholder: String,
   options: {
     type: Array as PropType<readonly { value: string; label: string; disabled?: boolean }[]>,
@@ -132,23 +146,59 @@ export const RadioAdapter = defineComponent({
       );
   },
 });
-export const SelectAdapter = defineComponent({
-  props: selectProps,
-  emits: { 'update:modelValue': (v: string) => typeof v === 'string' },
+export const selectEmits = {
+  'update:modelValue': (v: string) => typeof v === 'string',
+  'update:values': (v: string[]) => Array.isArray(v),
+  search: (v: string) => typeof v === 'string',
+  openChange: (v: boolean) => typeof v === 'boolean',
+};
+const selectBindingProps = {
+  ...selectProps,
+  classes: Object as PropType<SelectSettings['classes']>,
+};
+const SelectField = defineComponent({
+  props: selectBindingProps,
+  emits: selectEmits,
   setup(props, { emit }) {
+    return useField(
+      (root) =>
+        mountSelect(root, {
+          change: (v) =>
+            Array.isArray(v) ? emit('update:values', v) : emit('update:modelValue', v),
+          open: (v) => emit('openChange', v),
+          search: (v) => emit('search', v),
+        }),
+      () => ({ ...props, value: props.multiple ? (props.values ?? []) : props.modelValue || null }),
+    );
+  },
+});
+export const SelectAdapter = defineComponent({
+  props: selectBindingProps,
+  emits: selectEmits,
+  setup(props, { emit, attrs }) {
     return () => {
+      if (props.multiple || props.showSearch || props.allowClear || props.loading)
+        return h(SelectField, {
+          ...props,
+          label: props.label ?? (attrs['aria-label'] as string | undefined),
+          'onUpdate:modelValue': (v: string) => emit('update:modelValue', v),
+          'onUpdate:values': (v: string[]) => emit('update:values', v),
+          onSearch: (v: string) => emit('search', v),
+          onOpenChange: (v: boolean) => emit('openChange', v),
+        });
       const state = getSelectState({ ...props, value: props.modelValue || null });
       return h(
         'select',
         {
           ...attributes(props),
-          value: props.modelValue,
+          class: props.classes?.root,
+          value: props.modelValue ?? '',
           onChange(event: Event) {
             const el = event.target as HTMLSelectElement;
             if (!state.disabled && state.options.some((o) => o.value === el.value && !o.disabled))
               emit('update:modelValue', el.value);
             void nextTick(() => {
-              el.value = props.modelValue;
+              el.value = props.modelValue ?? '';
             });
           },
         },
