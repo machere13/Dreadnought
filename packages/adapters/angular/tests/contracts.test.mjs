@@ -23,6 +23,11 @@ import {
   DnLineChartAdapter,
   DnScatterChartAdapter,
   DnPieChartAdapter,
+  DnRadarChartAdapter,
+  DnHeatmapAdapter,
+  DnBoxPlotAdapter,
+  DnCandlestickChartAdapter,
+  DnWaterfallChartAdapter,
   DnFormAdapter,
   DnFormFieldAdapter,
   DnFormViewAdapter,
@@ -538,4 +543,29 @@ test('keeps chart legends, range and tabular data in sync', (t) => {
   const fixture = mount(t, Host);
   fixture.detectChanges();
   checkCharts(fixture.nativeElement, fixture.componentInstance.changes);
+});
+
+import { datasets, verifyAnalysis } from '../../tests/chartAnalysisContract.mjs';
+test('preserves analytic chart semantics', (t) => {
+  class Host {
+    data = datasets;
+    changes = [];
+  }
+  Component({
+    imports: [
+      DnRadarChartAdapter,
+      DnHeatmapAdapter,
+      DnBoxPlotAdapter,
+      DnCandlestickChartAdapter,
+      DnWaterfallChartAdapter,
+    ],
+    template: `<dn-radar-chart-adapter [label]="data[0].label" [metrics]="data[0].metrics" [series]="data[0].series" (visibilityChange)="changes.push($event)"/>
+<dn-heatmap-adapter [label]="data[1].label" [columns]="data[1].columns" [rows]="data[1].rows" [data]="data[1].data"/>
+<dn-box-plot-adapter [label]="data[2].label" [data]="data[2].data"/>
+<dn-candlestick-chart-adapter [label]="data[3].label" [data]="data[3].data"/>
+<dn-waterfall-chart-adapter [label]="data[4].label" [data]="data[4].data"/>`,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  verifyAnalysis(fixture.nativeElement, fixture.componentInstance.changes);
 });

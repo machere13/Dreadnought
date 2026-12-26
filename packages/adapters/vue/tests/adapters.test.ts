@@ -15,6 +15,11 @@ import {
   LineChartAdapter,
   ScatterChartAdapter,
   PieChartAdapter,
+  RadarChartAdapter,
+  HeatmapAdapter,
+  BoxPlotAdapter,
+  CandlestickChartAdapter,
+  WaterfallChartAdapter,
   FormAdapter,
   FormFieldAdapter,
   FormViewAdapter,
@@ -538,4 +543,23 @@ it('keeps chart legends, range and tabular data in sync', async () => {
   );
   await nextTick();
   checkCharts(root, changes);
+});
+
+import { datasets, verifyAnalysis } from '../../tests/chartAnalysisContract.mjs';
+it('preserves analytic chart semantics', async () => {
+  const changes: unknown[] = [];
+  const root = mount(() =>
+    h('div', [
+      h(RadarChartAdapter, {
+        ...datasets[0],
+        onVisibilityChange: (ids: string[]) => changes.push(ids),
+      }),
+      h(HeatmapAdapter, { ...datasets[1] }),
+      h(BoxPlotAdapter, { ...datasets[2] }),
+      h(CandlestickChartAdapter, { ...datasets[3] }),
+      h(WaterfallChartAdapter, { ...datasets[4] }),
+    ]),
+  );
+  await nextTick();
+  verifyAnalysis(root, changes);
 });
