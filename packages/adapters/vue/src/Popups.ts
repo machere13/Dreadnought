@@ -1,0 +1,252 @@
+import {
+  defineComponent,
+  h,
+  ref,
+  watchEffect,
+  onMounted,
+  onBeforeUnmount,
+  useId,
+  type PropType,
+  type VNode,
+  type SlotsType,
+} from 'vue';
+import { bindTrigger, menuKeys, enterDialog, type MenuEntry as Entry } from '@dreadnought/dom';
+import type { TooltipPlacement } from '@dreadnought/core';
+
+type Classes = Readonly<Record<string, string>>;
+function menu(
+  items: readonly MenuEntry[],
+  label: string,
+  value: string,
+  c: Classes,
+  choose: (key: string) => void,
+) {
+  const first =
+    items.find((i) => !i.disabled && i.value === value) ?? items.find((i) => !i.disabled);
+  return h(
+    'div',
+    { role: 'menu', 'aria-label': label, class: c.menu, onKeydown: menuKeys },
+    items.map((item, index) =>
+      h('div', { 'data-slot': 'menu-entry', key: item.value, role: 'none' }, [
+        item.group && item.group !== items[index - 1]?.group
+          ? h('div', { class: c.groupLabel }, item.group)
+          : null,
+        h(
+          'button',
+          {
+            type: 'button',
+            role: 'menuitem',
+            tabindex: first === item ? 0 : -1,
+            class: c.item,
+            disabled: item.disabled,
+            'aria-disabled': !!item.disabled,
+            'aria-current': value === item.value ? 'page' : undefined,
+            onClick: () => choose(item.value),
+          },
+          item.label,
+        ),
+      ]),
+    ),
+  );
+}
+function usePopup(
+  props: {
+    label: string;
+    placement: TooltipPlacement;
+    disabled: boolean;
+    delay?: number;
+    classes?: Classes;
+  },
+  tooltip: boolean,
+  change: (v: boolean) => void,
+) {
+  const button = ref<HTMLButtonElement>(),
+    panel = ref<HTMLElement>(),
+    id = useId();
+  let handler: ReturnType<typeof bindTrigger> | undefined;
+  onMounted(() =>
+    watchEffect((clean) => {
+      const settings = {
+        tooltip,
+        delay: props.delay ?? 0,
+        placement: props.placement,
+        onOpen: change,
+      };
+      if (props.disabled) return;
+      handler = bindTrigger(button.value!, panel.value!, settings);
+      clean(handler.destroy);
+    }),
+  );
+  return {
+    close: () => handler?.close(),
+    render: (content: () => VNode[] | string | undefined) => [
+      h(
+        'button',
+        {
+          type: 'button',
+          ref: button,
+          class: props.classes?.trigger,
+          disabled: props.disabled,
+          'aria-haspopup': tooltip ? undefined : 'dialog',
+        },
+        props.label,
+      ),
+      h(
+        'div',
+        {
+          ref: panel,
+          id,
+          hidden: true,
+          class: props.classes?.root,
+          role: tooltip ? 'tooltip' : 'dialog',
+          tabindex: -1,
+          'aria-label': tooltip ? undefined : props.label,
+        },
+        content(),
+      ),
+    ],
+  };
+}
+export const tooltipProps = {
+  label: { type: String, required: true },
+  placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
+  disabled: { type: Boolean, default: false },
+  description: { type: String, required: true },
+  delay: { type: Number, default: 300 },
+} as const;
+export const tooltipEmits = { openChange: (_value: boolean) => true };
+export const TooltipAdapter = defineComponent({
+  props: { ...tooltipProps, classes: Object as PropType<Classes> },
+  emits: tooltipEmits,
+  setup(props, { emit }) {
+    const popup = usePopup(props, true, (v) => emit('openChange', v));
+    return () => popup.render(() => props.description);
+  },
+});
+export const popoverProps = {
+  label: { type: String, required: true },
+  placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
+  disabled: { type: Boolean, default: false },
+} as const;
+export const popoverEmits = { openChange: (_value: boolean) => true };
+export const PopoverAdapter = defineComponent({
+  props: { ...popoverProps, classes: Object as PropType<Classes> },
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  emits: popoverEmits,
+  setup(props, { slots, emit }) {
+    const popup = usePopup(props, false, (v) => emit('openChange', v));
+    return () => popup.render(() => slots.default?.());
+  },
+});
+export const popconfirmProps = {
+  label: { type: String, required: true },
+  placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
+  disabled: { type: Boolean, default: false },
+  title: { type: String, required: true },
+  confirmText: { type: String, default: 'Подтвердить' },
+  cancelText: { type: String, default: 'Отмена' },
+  confirmAction: { type: Function as PropType<() => void | Promise<void>> },
+} as const;
+export const popconfirmEmits = {
+  openChange: (_value: boolean) => true,
+  confirm: () => true,
+  cancel: () => true,
+};
+export const PopconfirmAdapter = defineComponent({
+  props: { ...popconfirmProps, classes: Object as PropType<Classes> },
+  emits: popconfirmEmits,
+  setup(props, { emit }) {
+    const pending = ref(false),
+      error = ref('');
+    const popup = usePopup(props, false, (v) => {
+      error.value = '';
+      emit('openChange', v);
+    });
+    async function confirm() {
+      if (pending.value) return;
+      pending.value = true;
+      try {
+        await props.confirmAction?.();
+        popup.close();
+        emit('confirm');
+      } catch {
+        error.value = 'Не удалось выполнить действие. Повторите попытку';
+      } finally {
+        pending.value = false;
+      }
+    }
+    return () =>
+      popup.render(() => [
+        h('strong', props.title),
+        h('div', { role: 'alert' }, error.value),
+        h('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } }, [
+          h(
+            'button',
+            {
+              type: 'button',
+              class: props.classes?.trigger,
+              disabled: pending.value,
+              onClick: () => {
+                popup.close();
+                emit('cancel');
+              },
+            },
+            props.cancelText,
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: props.classes?.primary,
+              disabled: pending.value,
+              onClick: confirm,
+            },
+            props.confirmText,
+          ),
+        ]),
+      ]);
+  },
+});
+export const menuProps = {
+  label: { type: String, required: true },
+  items: { type: Array as PropType<readonly MenuEntry[]>, required: true },
+  value: { type: String, default: '' },
+} as const;
+export const menuEmits = { selectItem: (_value: string) => true };
+export const MenuAdapter = defineComponent({
+  props: { ...menuProps, classes: Object as PropType<Classes> },
+  emits: menuEmits,
+  setup(props, { emit }) {
+    return () =>
+      menu(props.items, props.label, props.value, props.classes ?? {}, (v) =>
+        emit('selectItem', v),
+      );
+  },
+});
+export const dropdownProps = {
+  label: { type: String, required: true },
+  placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
+  disabled: { type: Boolean, default: false },
+  items: { type: Array as PropType<readonly MenuEntry[]>, required: true },
+  value: { type: String, default: '' },
+} as const;
+export const dropdownEmits = {
+  openChange: (_value: boolean) => true,
+  selectItem: (_value: string) => true,
+};
+export const DropdownAdapter = defineComponent({
+  props: { ...dropdownProps, classes: Object as PropType<Classes> },
+  emits: dropdownEmits,
+  setup(props, { emit }) {
+    const popup = usePopup(props, false, (v) => emit('openChange', v));
+    return () =>
+      popup.render(() => [
+        menu(props.items, props.label, props.value, props.classes ?? {}, (v) => {
+          popup.close();
+          emit('selectItem', v);
+        }),
+      ]);
+  },
+});
+
+export interface MenuEntry extends Entry {}

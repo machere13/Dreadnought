@@ -331,3 +331,5 @@ export class DnToast extends DnToastBinding {
 export class DnToastViewport extends DnViewportBinding {
   protected readonly viewport = toastPresentation.viewport;
 }
+
+export * from './Popups';

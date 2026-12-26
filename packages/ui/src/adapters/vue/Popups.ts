@@ -1,0 +1,97 @@
+import { defineComponent, h, type VNode, type SlotsType } from 'vue';
+import {
+  tooltipPresentation,
+  popoverPresentation,
+  buttonPresentation,
+  menuPresentation,
+} from '@dreadnought/ui';
+const actions = {
+  trigger: buttonPresentation.root + ' ' + buttonPresentation.variants.outlined,
+  primary: buttonPresentation.root + ' ' + buttonPresentation.variants.primary,
+};
+const menuClasses = { ...menuPresentation, menu: menuPresentation.root };
+import { TooltipAdapter, tooltipProps, tooltipEmits } from '@dreadnought/vue/unstyled';
+export const DnTooltip = defineComponent({
+  props: tooltipProps,
+  emits: tooltipEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        TooltipAdapter,
+        {
+          ...props,
+          classes: { ...actions, ...tooltipPresentation },
+          onOpenChange: (v: boolean) => emit('openChange', v),
+        },
+        slots,
+      );
+  },
+});
+import { PopoverAdapter, popoverProps, popoverEmits } from '@dreadnought/vue/unstyled';
+export const DnPopover = defineComponent({
+  props: popoverProps,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  emits: popoverEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        PopoverAdapter,
+        {
+          ...props,
+          classes: { ...actions, ...popoverPresentation },
+          onOpenChange: (v: boolean) => emit('openChange', v),
+        },
+        slots,
+      );
+  },
+});
+import { PopconfirmAdapter, popconfirmProps, popconfirmEmits } from '@dreadnought/vue/unstyled';
+export const DnPopconfirm = defineComponent({
+  props: popconfirmProps,
+  emits: popconfirmEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        PopconfirmAdapter,
+        {
+          ...props,
+          classes: { ...actions, ...popoverPresentation },
+          onOpenChange: (v: boolean) => emit('openChange', v),
+          onConfirm: () => emit('confirm'),
+          onCancel: () => emit('cancel'),
+        },
+        slots,
+      );
+  },
+});
+import { MenuAdapter, menuProps, menuEmits } from '@dreadnought/vue/unstyled';
+export const DnMenu = defineComponent({
+  props: menuProps,
+  emits: menuEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        MenuAdapter,
+        { ...props, classes: menuClasses, onSelectItem: (v: string) => emit('selectItem', v) },
+        slots,
+      );
+  },
+});
+import { DropdownAdapter, dropdownProps, dropdownEmits } from '@dreadnought/vue/unstyled';
+export const DnDropdown = defineComponent({
+  props: dropdownProps,
+  emits: dropdownEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        DropdownAdapter,
+        {
+          ...props,
+          classes: { ...actions, ...menuClasses, root: '' },
+          onOpenChange: (v: boolean) => emit('openChange', v),
+          onSelectItem: (v: string) => emit('selectItem', v),
+        },
+        slots,
+      );
+  },
+});

@@ -7,3 +7,5 @@ export * from './Indicators';
 export * from './Fields/Groups';
 export * from './States';
 export * from './Notices';
+
+export * from './Popups';
