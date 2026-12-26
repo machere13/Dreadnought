@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel и Slider. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps и Tree. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
 
 ## Как запустить
 
@@ -126,7 +126,7 @@ export class Queue {
 
 ## Каталог, MCP и документация
 
-У каждого компонента один идентификатор. Для Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel и Slider доступны готовые компоненты `vue-ui` и `angular-ui` и варианты без оформления `vue-adapter` и `angular-adapter`. Для контекста по умолчанию используется React. Запрос неподдерживаемой пары компонента и фреймворка возвращает `UNKNOWN_BINDING`.
+У каждого компонента один идентификатор. Для Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps и Tree доступны готовые компоненты `vue-ui` и `angular-ui` и варианты без оформления `vue-adapter` и `angular-adapter`. Для контекста по умолчанию используется React. Запрос неподдерживаемой пары компонента и фреймворка возвращает `UNKNOWN_BINDING`.
 
 На странице компонента выберите фреймворк рядом с хлебными крошками. Ссылку можно передать вместе с параметром, например `/components/switch/?framework=vue`. Указанный в ссылке фреймворк имеет приоритет над сохранённым выбором.
 
@@ -174,6 +174,12 @@ DnCheckboxGroup принимает массив выбранных значен�
 Для Modal, Drawer, FloatingPanel и CommandPalette передайте open и обработайте openChange. В Angular можно использовать [(open)]. Меню принимают массив items с полями value, label и необязательными group и disabled. Событие selectItem возвращает value выбранного пункта. В этой версии группы плоские, без вложенных подменю. Slider использует нативное поле range с одним значением.
 
 Общий пакет @dreadnought/dom связывает DOM с расчётами Core. Он следит за размерами и прокруткой, управляет стеком окон и блокирует прокрутку до закрытия последнего диалога. Для размещения поверх страницы используются нативные popover и dialog.
+
+## Рабочее пространство
+
+Откройте `/?workspace` в приложении [Vue](../../examples/vue/Workspace.vue) или [Angular](../../examples/angular/workspace.ts). Оба экрана используют [один набор данных](../../examples/queue/workspace.ts). Сузьте окно, разверните боковую панель и проверьте навигацию в дереве. В области «Файлы» отметьте один из дочерних узлов. Родительская ветка получит частичную отметку.
+
+Layout, Splitter и Card принимают содержимое через именованные слоты во Vue и проекцию по атрибутам в Angular. Tabs и Accordion принимают массив items. Для Tabs можно передать содержимое активной панели, для Accordion текст раздела берётся из description. Для Steps передавайте номер текущего шага от единицы и обновляйте его по currentChange.
 
 ## План внедрения
 

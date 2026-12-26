@@ -11,6 +11,42 @@ import styles from './Documentation.module.css';
 const copyLabels = { copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' };
 
 const choiceDocs: Record<string, { description: string; usage: string }> = {
+  layout: {
+    description: 'Каркас страницы с боковой панелью.',
+    usage: 'Включите sidebar. Во Vue используйте слоты header, sidebar и footer, в Angular — атрибуты dnHeader, dnSidebar и dnFooter. Основное содержимое передайте внутрь Layout. Порог breakpoint задаётся по ширине контейнера.',
+  },
+  splitter: {
+    description: 'Две панели с подвижной границей.',
+    usage: 'Первую панель передайте через слот first или атрибут dnFirst. Вторую поместите внутрь Splitter. Если места меньше суммы минимальных ширин и разделителя, панели встанут друг под другом. Стрелки сдвигают границу на 10 пикселей, Home и End перемещают её к пределам.',
+  },
+  toolbar: {
+    description: 'Группа действий с одной точкой входа по Tab.',
+    usage: 'Для каждого действия задайте value и label. Стрелки пропускают пункты с disabled. Событие activate возвращает value выбранного действия.',
+  },
+  card: {
+    description: 'Карточка с заголовком и областью действий.',
+    usage: 'Задайте title и передайте основное содержимое внутрь Card. Для дополнительных областей используйте слоты extra, footer и actions или атрибуты dnExtra, dnFooter и dnActions.',
+  },
+  breadcrumb: {
+    description: 'Путь от корневого раздела до текущей страницы.',
+    usage: 'Передайте элементы с value, label и href. Последний элемент обозначает текущую страницу и выводится без ссылки.',
+  },
+  accordion: {
+    description: 'Список раскрывающихся разделов.',
+    usage: 'В каждом элементе задайте value, заголовок label и текст description. Включите multiple, чтобы открыть несколько разделов. Для внешнего управления используйте expanded и expandedChange.',
+  },
+  tabs: {
+    description: 'Вкладки с переключением по стрелкам.',
+    usage: 'В items укажите value, label и description. Дополнительное содержимое активной панели поместите внутрь Tabs. Событие valueChange сообщает о смене вкладки.',
+  },
+  steps: {
+    description: 'Этапы процесса с переходом к доступному шагу.',
+    usage: 'Нумерация current начинается с единицы. Обновляйте номер по currentChange. Укажите error для шага с ошибкой или disabled для недоступного шага.',
+  },
+  tree: {
+    description: 'Иерархический список с выбором веток.',
+    usage: 'Укажите уникальные value, подписи label и вложенные children. Стрелки управляют фокусом и раскрытием, Enter выбирает узел. В режиме checkable пробел отмечает всю ветку.',
+  },
   tooltip: {
     description: 'Короткая подсказка к кнопке.',
     usage: 'В label передайте текст кнопки, в description — пояснение. Задержка delay действует при наведении. С клавиатуры подсказка открывается сразу.',
