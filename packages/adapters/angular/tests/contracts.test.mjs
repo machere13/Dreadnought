@@ -9,6 +9,13 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { createPagination } from '@dreadnought/angular/logic';
 import {
+  DnAvatarAdapter,
+  DnBadgeAdapter,
+  DnMarkAdapter,
+  DnListAdapter,
+  DnDescriptionsAdapter,
+  DnTimelineAdapter,
+  DnStatisticAdapter,
   DnSplitterAdapter,
   DnTabsAdapter,
   DnAccordionAdapter,
@@ -364,4 +371,42 @@ test('stacks panels below the minimum width and restores the resized split', asy
   const fixture = mount(t, Host);
   fixture.detectChanges();
   await verifySplit(fixture.nativeElement, () => fixture.detectChanges());
+});
+
+import { records, verifyDisplay } from '../../tests/displayContract.mjs';
+
+test('preserves keyed list rows and handles display edge cases', async (t) => {
+  class Host {
+    records = records;
+    rows = records;
+    step = 0;
+  }
+  Component({
+    imports: [
+      DnAvatarAdapter,
+      DnBadgeAdapter,
+      DnMarkAdapter,
+      DnListAdapter,
+      DnDescriptionsAdapter,
+      DnTimelineAdapter,
+      DnStatisticAdapter,
+    ],
+    template: `
+<dn-avatar-adapter name="Анна Орлова" src="broken.jpg"/>
+<dn-badge-adapter [count]="100"/>
+<dn-mark-adapter text="a+b A+B" query="a+b"/>
+<dn-descriptions-adapter [items]="records"/>
+<dn-timeline-adapter [items]="records" reverse/>
+<dn-statistic-adapter label="Value" [value]="step?0:-23"/>
+<dn-list-adapter [items]="rows" [loading]="step===2"/>
+`,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifyDisplay(fixture.nativeElement, (i) => {
+    fixture.componentInstance.step = i;
+    fixture.componentInstance.rows = i === 1 ? [...records].reverse() : [];
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  });
 });

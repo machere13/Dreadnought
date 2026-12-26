@@ -1,6 +1,13 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref, type VNode } from 'vue';
 import {
+  AvatarAdapter,
+  BadgeAdapter,
+  MarkAdapter,
+  ListAdapter,
+  DescriptionsAdapter,
+  TimelineAdapter,
+  StatisticAdapter,
   SplitterAdapter,
   TabsAdapter,
   AccordionAdapter,
@@ -383,4 +390,28 @@ it('stacks panels below the minimum width and restores the resized split', async
     ),
   );
   await verifySplit(root, nextTick);
+});
+
+import { records, verifyDisplay } from '../../tests/displayContract.mjs';
+
+it('preserves keyed list rows and handles display edge cases', async () => {
+  const step = ref(0);
+  const root = mount(() =>
+    h('section', [
+      h(AvatarAdapter, { name: 'Анна Орлова', src: 'broken.jpg' }),
+      h(BadgeAdapter, { count: 100 }),
+      h(MarkAdapter, { text: 'a+b A+B', query: 'a+b' }),
+      h(DescriptionsAdapter, { items: records }),
+      h(TimelineAdapter, { items: records, reverse: true }),
+      h(StatisticAdapter, { label: 'Value', value: step.value ? 0 : -23 }),
+      h(ListAdapter, {
+        items: step.value === 0 ? records : step.value === 1 ? [...records].reverse() : [],
+        loading: step.value === 2,
+      }),
+    ]),
+  );
+  await verifyDisplay(root, (i: number) => {
+    step.value = i;
+    return nextTick();
+  });
 });
