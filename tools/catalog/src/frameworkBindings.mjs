@@ -1,6 +1,17 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  sidebar: 'Показать боковую панель',
+  defaultCollapsed: 'Свернуть панель при первом отображении',
+  breakpoint: 'Ширина контейнера для перехода в мобильный режим, px',
+  defaultSize: 'Начальная ширина первой панели, px',
+  minFirst: 'Минимальная ширина первой панели, px',
+  minSecond: 'Минимальная ширина второй панели, px',
+  vertical: 'Расположить элементы вертикально',
+  compact: 'Сократить отступы',
+  multiple: 'Разрешить открывать несколько разделов',
+  expanded: 'Ключи раскрытых элементов',
+  checkable: 'Показывать флажки для выбора веток',
   items: 'Пункты с уникальным value, подписью label и необязательными полями group и disabled',
   confirmText: 'Подпись кнопки подтверждения',
   cancelText: 'Подпись кнопки отмены',
@@ -91,7 +102,50 @@ function overlay(template, state, initial) {
   return { vue: sample(true), angular: sample(false), state, initial };
 }
 const menuItems = "ITEMS=\"[{value:'edit',label:'Изменить'},{value:'copy',label:'Копировать'}]\"";
+const navItems =
+  "ITEMS=\"[{value:'intro',label:'Обзор',description:'Данные проекта'},{value:'files',label:'Файлы',description:'Материалы проекта'}]\"";
 const controls = {
+  Layout: {
+    vue: {
+      template:
+        '<TAG sidebar><template #header>Проект</template><template #sidebar>Разделы</template>Материалы<template #footer>Помощь</template></TAG>',
+    },
+    angular: {
+      template:
+        '<TAG sidebar><div dnHeader>Проект</div><div dnSidebar>Разделы</div>Материалы<div dnFooter>Помощь</div></TAG>',
+    },
+  },
+  Splitter: {
+    vue: { template: '<TAG label="Ширина списка"><template #first>Список</template>Детали</TAG>' },
+    angular: { template: '<TAG label="Ширина списка"><div dnFirst>Список</div>Детали</TAG>' },
+  },
+  Card: {
+    vue: { template: '<TAG title="Проект">Описание<template #footer>В работе</template></TAG>' },
+    angular: { template: '<TAG title="Проект">Описание<div dnFooter>В работе</div></TAG>' },
+  },
+  Toolbar: overlay('<TAG label="Инструменты" ' + menuItems + ' />'),
+  Breadcrumb: overlay(
+    `<TAG label="Путь" ITEMS="[{value:'home',label:'Главная',href:'/'},{value:'files',label:'Файлы'}]" />`,
+  ),
+  Accordion: overlay('<TAG ' + navItems + ' />'),
+  Tabs: overlay('<TAG label="Проект" ' + navItems + ' />'),
+  Steps: {
+    state: 'step',
+    initial: '1',
+    vue: {
+      template:
+        '<TAG label="Этапы" :current="step" @current-change="step=$event" ' +
+        navItems.replace('ITEMS', ':items') +
+        ' />',
+    },
+    angular: {
+      template:
+        '<TAG label="Этапы" [(current)]="step" ' + navItems.replace('ITEMS', '[items]') + ' />',
+    },
+  },
+  Tree: overlay(
+    `<TAG label="Папки" checkable ITEMS="[{value:'docs',label:'Документы',children:[{value:'file',label:'План'}]}]" />`,
+  ),
   Tooltip: overlay('<TAG label="Срок" description="До конца недели" />'),
   Popover: overlay('<TAG label="Детали">Срок сдачи в пятницу</TAG>'),
   Popconfirm: overlay('<TAG label="Удалить" title="Удалить запись?" />'),
@@ -243,6 +297,42 @@ const controls = {
   },
 };
 
+const componentDescriptions = {
+  Toolbar: { items: 'Действия с ключом value, подписью label и необязательным disabled' },
+  Breadcrumb: {
+    items:
+      'Путь из элементов с value, label и необязательным href. Последний элемент обозначает текущую страницу',
+  },
+  Accordion: {
+    items:
+      'Разделы с ключом value, заголовком label и содержимым description. Для недоступного раздела укажите disabled',
+  },
+  Tabs: {
+    items: 'Вкладки с value, label и необязательными description и disabled',
+    value: 'Ключ активной вкладки',
+  },
+  Steps: {
+    items: 'Этапы с value, label и необязательными description, disabled и error',
+    current: 'Номер текущего шага, начиная с 1',
+  },
+  Tree: {
+    items: 'Узлы с уникальным value, подписью label и необязательными children и disabled',
+    checked: 'Ключи отмеченных узлов',
+    value: 'Ключ выбранного узла',
+  },
+  Icon: { name: 'Имя иконки' },
+  Loader: { loading: 'Включает индикатор загрузки' },
+};
+
+function describeProperty(name, prop, vue) {
+  if (prop.kind === 'event') return 'Событие ' + (vue ? '@' + prop.name : '(' + prop.name + ')');
+  const description = componentDescriptions[name]?.[prop.name];
+  if (description) return description;
+  if (prop.name === 'value' && !['Switch', 'Radio', 'Checkbox'].includes(name))
+    return 'Текущее значение поля';
+  return descriptions[prop.name] ?? prop.name;
+}
+
 function createBinding(name, control, framework, layer, read) {
   const ui = layer === 3;
   const vue = framework === 'vue';
@@ -289,18 +379,7 @@ export class ExampleComponent {
     constraints: [markup],
     slots,
     propertyDescriptions: Object.fromEntries(
-      properties.map((prop) => [
-        prop.name,
-        name === 'Icon' && prop.name === 'name'
-          ? 'Имя иконки'
-          : name === 'Loader' && prop.name === 'loading'
-            ? 'Включает индикатор загрузки'
-            : prop.kind === 'event'
-              ? 'Событие ' + (vue ? '@' + prop.name : '(' + prop.name + ')')
-              : prop.name === 'value' && !['Switch', 'Radio', 'Checkbox'].includes(name)
-                ? 'Текущее значение поля'
-                : (descriptions[prop.name] ?? prop.name),
-      ]),
+      properties.map((prop) => [prop.name, describeProperty(name, prop, vue)]),
     ),
     defaults,
     ...(selector ? { selector } : {}),

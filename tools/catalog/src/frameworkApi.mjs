@@ -93,6 +93,13 @@ function angularApi(checker, declaration) {
     selector: literal(option(meta, 'selector')),
     returnType: decorator.expression.getText(),
   };
+  const template = option(meta, 'template');
+  if (template && ts.isStringLiteralLike(template)) {
+    for (const match of template.text.matchAll(/<ng-content\b([^>]*)>/g)) {
+      const slot = match[1].match(/select=["']([^"']+)["']/)?.[1] ?? 'default';
+      if (!api.slots.includes(slot)) api.slots.push(slot);
+    }
+  }
   for (const member of checker.getTypeAtLocation(declaration).getProperties()) {
     const call = member.valueDeclaration?.initializer;
     if (!call || !ts.isCallExpression(call)) continue;
