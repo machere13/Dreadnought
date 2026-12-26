@@ -40,6 +40,13 @@
 
   .button[data-icon-position] > dn-icon > dn-icon-adapter > [data-ui='icon'] {
     order: -1;
+    width: var(--dreadnought-button-icon-size);
+    height: var(--dreadnought-button-icon-size);
+  }
+
+  .button[data-icon-position] > dn-icon > dn-icon-adapter > [data-ui='icon'] svg {
+    width: var(--dreadnought-icon-size);
+    height: var(--dreadnought-icon-size);
   }
 
   .button[data-icon-position='end'] > dn-icon > dn-icon-adapter > [data-ui='icon'],

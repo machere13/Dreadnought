@@ -1,0 +1,12 @@
+.parity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  width: min(100%, 560px, 100vw - 32px);
+  margin: 32px auto;
+  padding: 12px;
+  box-sizing: border-box;
+  font: 16px/1.5 var(--dreadnought-font-family-ui);
+  color: var(--dreadnought-color-text-primary);
+}
