@@ -1,0 +1,142 @@
+import {getTooltipPosition} from '@dreadnought/core'
+
+const stacks=new WeakMap()
+function register(node,close,anchor){
+ const doc=node.ownerDocument
+ const stack=stacks.get(doc)??[]
+ stacks.set(doc,stack)
+ stack.push(node)
+ const top=()=>stack.at(-1)===node
+ function key(e){
+ if(!top()||e.key!=='Escape'||e.defaultPrevented)return
+ e.preventDefault()
+ close()
+ }
+ function outside(e){
+ if(top()&&!node.contains(e.target)&&!anchor.contains(e.target))close(false)
+ }
+ doc.addEventListener('keydown',key)
+ if(anchor)doc.addEventListener('pointerdown',outside,true)
+ return ()=>{
+ stack.splice(stack.indexOf(node),1)
+ doc.removeEventListener('keydown',key)
+ doc.removeEventListener('pointerdown',outside,true)
+ }
+}
+
+export function anchorPopup(anchor,node,placement,close){
+ const win=node.ownerDocument.defaultView
+ const reposition=()=>{
+ if(!anchor.isConnected){close(false);return}
+ const popup=node.getBoundingClientRect()
+ const viewport={width:win.innerWidth,height:win.innerHeight}
+ const pos=getTooltipPosition({anchor:anchor.getBoundingClientRect(),popup,viewport,placement,gap:8})
+ node.dataset.placement=pos.placement
+ node.style.left=Math.max(0,Math.min(pos.left,viewport.width-popup.width))+'px'
+ node.style.top=Math.max(0,Math.min(pos.top,viewport.height-popup.height))+'px'
+ }
+ node.setAttribute('popover','manual')
+ Object.assign(node.style,{position:'fixed',margin:'0',inset:'auto',maxHeight:'100dvh',overflow:'auto',zIndex:'1000'})
+ node.showPopover?.()
+ reposition()
+ const observer=win.ResizeObserver&&new win.ResizeObserver(reposition)
+ observer?.observe(node)
+ observer?.observe(anchor)
+ win.addEventListener('resize',reposition)
+ win.addEventListener('scroll',reposition,true)
+ const remove=register(node,close,anchor)
+ return ()=>{
+ remove()
+ observer?.disconnect()
+ win.removeEventListener('resize',reposition)
+ win.removeEventListener('scroll',reposition,true)
+ if(node.isConnected)node.hidePopover?.()
+ }
+}
+
+const locks=new WeakMap()
+export function enterDialog(node,close){
+ const doc=node.ownerDocument
+ const root=doc.documentElement
+ const lock=locks.get(doc)??{count:0,overflow:root.style.overflow}
+ locks.set(doc,lock)
+ lock.count++
+ root.style.overflow='hidden'
+ const previous=doc.activeElement
+ const remove=register(node,close)
+ node.showModal()
+ const cancel=e=>{e.preventDefault();close()}
+ node.addEventListener('cancel',cancel)
+ return ()=>{
+ remove()
+ node.removeEventListener('cancel',cancel)
+ node.close()
+ if(!--lock.count){
+ root.style.overflow=lock.overflow
+ locks.delete(doc)
+ }
+ if(previous?.isConnected)previous.focus({preventScroll:true})
+ else if(doc.activeElement===doc.body)doc.querySelector('dialog[open] button,button:not(:disabled),a[href]')?.focus()
+ }
+}
+
+export function menuKeys(e){
+ const root=e.currentTarget
+ const items=[...root.querySelectorAll('[role=menuitem]:not(:disabled)')]
+ if(!items.length)return
+ const i=items.indexOf(e.target)
+ const k=e.key
+ let next
+ if(k==='Home')next=items[0]
+ else if(k==='End')next=items.at(-1)
+ else if(k==='ArrowDown'||k==='ArrowUp')next=items[(i+(k==='ArrowDown'?1:-1)+items.length)%items.length]
+ else if(k.length===1&&k.trim()&&!e.altKey&&!e.ctrlKey&&!e.metaKey)
+ next=items.slice(i+1).concat(items.slice(0,i+1)).find(b=>b.textContent.trim().toLowerCase().startsWith(k.toLowerCase()))
+ if(next){e.preventDefault();next.focus()}
+}
+
+export function bindTrigger(button,panel,options){
+ const {tooltip,delay,onOpen,placement}=options
+ let timer,cleanup,hover=false,focus=false
+ const events=new button.ownerDocument.defaultView.AbortController()
+ const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal:events.signal})
+ function close(restore=true){
+ clearTimeout(timer)
+ if(!cleanup)return
+ cleanup()
+ cleanup=null
+ panel.hidden=true
+ if(tooltip)button.removeAttribute('aria-describedby')
+ else button.setAttribute('aria-expanded','false')
+ if(restore&&!tooltip&&button.isConnected)button.focus({preventScroll:true})
+ onOpen(false)
+ }
+ function show(){
+ clearTimeout(timer)
+ if(cleanup||button.disabled)return
+ panel.hidden=false
+ cleanup=anchorPopup(button,panel,placement,close)
+ if(tooltip)button.setAttribute('aria-describedby',panel.id)
+ else {
+ button.setAttribute('aria-expanded','true')
+ const target=panel.querySelector('button:not(:disabled),input:not(:disabled),a[href]')??panel
+ target.focus({preventScroll:true})
+ }
+ onOpen(true)
+ }
+ panel.hidden=true
+ if(tooltip){
+ listen(button,'pointerenter',()=>{hover=true;clearTimeout(timer);timer=setTimeout(show,delay)})
+ listen(button,'pointerleave',()=>{hover=false;if(!focus){clearTimeout(timer);timer=setTimeout(close,120)}})
+ listen(panel,'pointerenter',()=>clearTimeout(timer))
+ listen(panel,'pointerleave',()=>{if(!focus)close()})
+ listen(button,'focus',()=>{focus=true;show()})
+ listen(button,'blur',()=>{focus=false;if(!hover)close()})
+ }else{
+ button.setAttribute('aria-expanded','false')
+ button.setAttribute('aria-controls',panel.id)
+ listen(button,'click',()=>cleanup?close():show())
+ listen(panel,'focusout',e=>{if(e.relatedTarget&&!panel.contains(e.relatedTarget)&&e.relatedTarget!==button)close(false)})
+ }
+ return {close,destroy(){events.abort();close(false)}}
+}

@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.build.json --noEmit"
   },
   "dependencies": {
-    "@dreadnought/core": "workspace:*"
+    "@dreadnought/core": "workspace:*",
+    "@dreadnought/dom": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

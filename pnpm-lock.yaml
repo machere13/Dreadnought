@@ -244,6 +244,9 @@ importers:
       '@dreadnought/core':
         specifier: workspace:*
         version: link:../../core
+      '@dreadnought/dom':
+        specifier: workspace:*
+        version: link:../dom
       ng-packagr:
         specifier: ^20.3.0
         version: 20.3.2(@angular/compiler-cli@20.3.36(@angular/compiler@20.3.36)(typescript@5.9.3))(tslib@2.8.1)(typescript@5.9.3)
@@ -253,6 +256,12 @@ importers:
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
+
+  packages/adapters/dom:
+    dependencies:
+      '@dreadnought/core':
+        specifier: workspace:*
+        version: link:../../core
 
   packages/adapters/react:
     dependencies:
@@ -277,6 +286,9 @@ importers:
       '@dreadnought/core':
         specifier: workspace:*
         version: link:../../core
+      '@dreadnought/dom':
+        specifier: workspace:*
+        version: link:../dom
     devDependencies:
       vue:
         specifier: ^3.5.0
