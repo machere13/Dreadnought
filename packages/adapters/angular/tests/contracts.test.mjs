@@ -28,6 +28,10 @@ import {
   DnBoxPlotAdapter,
   DnCandlestickChartAdapter,
   DnWaterfallChartAdapter,
+  DnFunnelChartAdapter,
+  DnGaugeAdapter,
+  DnSankeyAdapter,
+  DnTreemapAdapter,
   DnFormAdapter,
   DnFormFieldAdapter,
   DnFormViewAdapter,
@@ -568,4 +572,25 @@ test('preserves analytic chart semantics', (t) => {
   const fixture = mount(t, Host);
   fixture.detectChanges();
   verifyAnalysis(fixture.nativeElement, fixture.componentInstance.changes);
+});
+
+import { flows, verifyFlows } from '../../tests/chartFlowContract.mjs';
+test('keeps flow values, thresholds and treemap navigation in sync', (t) => {
+  class Host {
+    data = flows;
+    changes = [];
+  }
+  Component({
+    imports: [DnFunnelChartAdapter, DnGaugeAdapter, DnSankeyAdapter, DnTreemapAdapter],
+    template: `<dn-funnel-chart-adapter [label]="data[0].label" [data]="data[0].data"/>
+<dn-gauge-adapter [label]="data[1].label" [value]="data[1].value" [thresholds]="data[1].thresholds" [variant]="data[1].variant"/>
+<dn-sankey-adapter [label]="data[2].label" [nodes]="data[2].nodes" [links]="data[2].links"/>
+<dn-treemap-adapter [label]="data[3].label" [data]="data[3].data" [pageSize]="data[3].pageSize" (rootChange)="changes.push($event)"/>
+<dn-gauge-adapter [label]="data[4].label" [value]="data[4].value" [thresholds]="data[4].thresholds" [variant]="data[4].variant"/>
+<dn-gauge-adapter [label]="data[5].label" [value]="data[5].value" [thresholds]="data[5].thresholds" [variant]="data[5].variant"/>
+<dn-gauge-adapter [label]="data[6].label" [value]="data[6].value" [thresholds]="data[6].thresholds" [variant]="data[6].variant"/>`,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  verifyFlows(fixture.nativeElement, fixture.componentInstance.changes);
 });

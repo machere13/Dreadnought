@@ -20,6 +20,10 @@ import {
   BoxPlotAdapter,
   CandlestickChartAdapter,
   WaterfallChartAdapter,
+  FunnelChartAdapter,
+  GaugeAdapter,
+  SankeyAdapter,
+  TreemapAdapter,
   FormAdapter,
   FormFieldAdapter,
   FormViewAdapter,
@@ -562,4 +566,22 @@ it('preserves analytic chart semantics', async () => {
   );
   await nextTick();
   verifyAnalysis(root, changes);
+});
+
+import { flows, verifyFlows } from '../../tests/chartFlowContract.mjs';
+it('keeps flow values, thresholds and treemap navigation in sync', async () => {
+  const changes: string[] = [];
+  const root = mount(() =>
+    h('div', [
+      h(FunnelChartAdapter, { ...flows[0] }),
+      h(GaugeAdapter, { ...flows[1] }),
+      h(SankeyAdapter, { ...flows[2] }),
+      h(TreemapAdapter, { ...flows[3], onRootChange: (id: string) => changes.push(id) }),
+      h(GaugeAdapter, { ...flows[4] }),
+      h(GaugeAdapter, { ...flows[5] }),
+      h(GaugeAdapter, { ...flows[6] }),
+    ]),
+  );
+  await nextTick();
+  verifyFlows(root, changes);
 });
