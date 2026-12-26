@@ -6,10 +6,11 @@ import {
   buildHistogram,
 } from '@dreadnought/core';
 
-import { number, hint, svg, paint } from './chartSvg.js';
+import { formatter, number, hint, svg, paint } from './chartSvg.js';
 import { radar, heatmap, distributionPlot } from './chartAnalysis.js';
 export { number } from './chartSvg.js';
 function histogram(opts) {
+  const number = formatter(opts.formatBoundary);
   const { bins, total } = buildHistogram(opts);
   const categories = bins.map((b, i) => ({
     id: String(i),
@@ -105,6 +106,9 @@ export function plot(parent, kind, opts, hidden, range, available) {
   const hist = kind === 'Histogram' ? histogram(opts) : null;
   if (hist) series = hist.series;
   const { height } = opts;
+  const fx = formatter(hist ? opts.formatBoundary : opts.formatX),
+    fy = formatter(bar ? opts.formatTick : opts.formatY),
+    fv = formatter(opts.formatValue);
   const categories = hist?.categories ?? opts.categories;
   const domain = hist?.domain ?? opts.domain;
   const xDomain = range ?? opts.xDomain;
@@ -115,23 +119,26 @@ export function plot(parent, kind, opts, hidden, range, available) {
     }));
   const layout = (width) =>
     bar
-      ? buildBarLayout({ categories, series, domain, width, height })
+      ? buildBarLayout({ categories, series, domain, width, height, gapRatio: opts.gapRatio })
       : (kind === 'LineChart' ? buildLineLayout : buildScatterLayout)({
           series,
           width,
           height,
           xDomain,
           yDomain: opts.yDomain,
+          pointRadius: opts.pointRadius,
+          maxBubbleRadius: opts.maxBubbleRadius,
         });
   const left =
-    12 +
-    Math.max(...(bar ? layout(1).ticks : layout(1).yTicks).map((t) => number(t.value).length)) * 8;
+    12 + Math.max(...(bar ? layout(1).ticks : layout(1).yTicks).map((t) => fy(t.value).length)) * 8;
   const right =
-    bar && !hist ? 10 : Math.max(14, number((hist?.bounds ?? xDomain).at(-1)).length * 4 + 8);
+    bar && !hist ? 10 : Math.max(14, fx((hist?.bounds ?? xDomain).at(-1)).length * 4 + 8);
   const width = Math.max(
     160,
     available - left - right,
-    bar ? categories.length * (hist ? 7 : Math.max(40, series.length * 14)) : 0,
+    bar
+      ? categories.length * (opts.minCategorySize ?? (hist ? 7 : Math.max(40, series.length * 14)))
+      : 0,
   );
   const chart = layout(width);
   const root = svg(parent, 'svg', {
@@ -152,7 +159,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
       stroke: 'currentColor',
       'stroke-opacity': c.grid ? 1 : 0.25,
     });
-    svg(g, 'text', { x: -10, y: y + 4, 'text-anchor': 'end' }, number(value));
+    svg(g, 'text', { x: -10, y: y + 4, 'text-anchor': 'end' }, fy(value));
   }
   if (bar)
     svg(g, 'line', {
@@ -165,12 +172,12 @@ export function plot(parent, kind, opts, hidden, range, available) {
     });
   const ticks = hist
     ? hist.bounds.map((v, i) => ({
-        label: number(v),
+        label: fx(v),
         position: (i * width) / (hist.bounds.length - 1),
       }))
     : (chart.categories ?? chart.xTicks);
   let edge = -left;
-  const label = (t) => t.label ?? number(t.value);
+  const label = (t) => t.label ?? fx(t.value);
   const end = ticks.at(-1),
     limit = end ? end.position - label(end).length * 4 - 8 : width;
   ticks.forEach((t, i) => {
@@ -204,7 +211,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
           names.get(b.categoryId),
           labels.get(b.seriesId),
           opts.valueLabel && !hist ? opts.valueLabel : null,
-          number(b.value),
+          fv(b.value),
         ]
           .filter(Boolean)
           .join(' — '),
@@ -216,7 +223,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
         ...series.map((s) => s.label),
       ],
       rows: series.length
-        ? categories.map((item) => [item.label, ...series.map((s) => number(s.values[item.id]))])
+        ? categories.map((item) => [item.label, ...series.map((s) => fv(s.values[item.id]))])
         : [],
       empty: !chart.bars.length,
     };
@@ -247,7 +254,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
   for (const group of marks.values()) {
     const title = group
       .map(({ p, label }) =>
-        [label, p.value.label, number(p.value.x), number(p.value.y)].filter(Boolean).join(' — '),
+        [label, p.value.label, fx(p.value.x), fy(p.value.y)].filter(Boolean).join(' — '),
       )
       .join('\n');
     group.forEach(({ p, color }, i) => {
@@ -256,8 +263,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
     });
   }
   for (const s of series)
-    for (const p of s.data)
-      rows.push([s.label, ...(line ? [] : [p.label]), number(p.x), number(p.y)]);
+    for (const p of s.data) rows.push([s.label, ...(line ? [] : [p.label]), fx(p.x), fy(p.y)]);
   return {
     head: ['Серия', ...(line ? [] : ['Точка']), opts.xLabel ?? 'X', opts.yLabel ?? 'Y'],
     rows,

@@ -20,12 +20,21 @@ import type {
 } from '@dreadnought/core';
 export type ChartClasses = Readonly<Record<string, string>>;
 interface ChartProps {
+  description?: string | undefined;
+  labels?: { empty?: string; legend?: string; dataTable?: string } | undefined;
   label: string;
   pageSize?: number;
   height: number;
   classes: ChartClasses;
 }
 interface BarChartProps extends ChartProps {
+  visibleSeries?: readonly string[] | undefined;
+  defaultVisibleSeries?: readonly string[] | undefined;
+  width?: number | undefined;
+  formatValue?: ((value: number) => string) | undefined;
+  formatTick?: ((value: number) => string) | undefined;
+  minCategorySize?: number | undefined;
+  gapRatio?: number | undefined;
   categories: readonly BarCategory[];
   series: readonly BarSeries[];
   domain: readonly [number, number];
@@ -33,6 +42,9 @@ interface BarChartProps extends ChartProps {
   valueLabel?: string | undefined;
 }
 interface HistogramProps extends ChartProps {
+  formatBoundary?: ((value: number) => string) | undefined;
+  width?: number | undefined;
+  minCategorySize?: number | undefined;
   data: readonly number[];
   bins?: number | undefined;
   domain?: readonly [number, number] | undefined;
@@ -40,6 +52,11 @@ interface HistogramProps extends ChartProps {
   valueLabel?: string | undefined;
 }
 interface LineChartProps extends ChartProps {
+  visibleSeries?: readonly string[] | undefined;
+  defaultVisibleSeries?: readonly string[] | undefined;
+  width?: number | undefined;
+  formatX?: ((value: number) => string) | undefined;
+  formatY?: ((value: number) => string) | undefined;
   series: readonly LineSeries[];
   xDomain: readonly [number, number];
   yDomain: readonly [number, number];
@@ -48,6 +65,13 @@ interface LineChartProps extends ChartProps {
   yLabel?: string | undefined;
 }
 interface ScatterChartProps extends ChartProps {
+  visibleSeries?: readonly string[] | undefined;
+  defaultVisibleSeries?: readonly string[] | undefined;
+  width?: number | undefined;
+  formatX?: ((value: number) => string) | undefined;
+  formatY?: ((value: number) => string) | undefined;
+  pointRadius?: number | undefined;
+  maxBubbleRadius?: number | undefined;
   series: readonly ScatterSeries[];
   xDomain: readonly [number, number];
   yDomain: readonly [number, number];
@@ -55,35 +79,49 @@ interface ScatterChartProps extends ChartProps {
   yLabel?: string | undefined;
 }
 interface PieChartProps extends ChartProps {
+  visibleItems?: readonly string[] | undefined;
+  defaultVisibleItems?: readonly string[] | undefined;
+  width?: number | undefined;
   data: readonly PieDatum[];
   innerRadius?: number | undefined;
 }
 interface RadarChartProps extends ChartProps {
+  visibleSeries?: readonly string[] | undefined;
+  defaultVisibleSeries?: readonly string[] | undefined;
+  width?: number | undefined;
   metrics: readonly RadarMetric[];
   series: readonly RadarSeries[];
 }
 interface HeatmapProps extends ChartProps {
+  formatValue?: ((value: number) => string) | undefined;
+  showValues?: boolean | undefined;
   columns: readonly HeatmapCategory[];
   rows: readonly HeatmapCategory[];
   data: readonly HeatmapDatum[];
   domain?: readonly [number, number] | undefined;
 }
 interface BoxPlotProps extends ChartProps {
+  formatValue?: ((value: number) => string) | undefined;
   data: readonly BoxPlotDatum[];
   domain?: readonly [number, number] | undefined;
 }
 interface CandlestickChartProps extends ChartProps {
+  formatValue?: ((value: number) => string) | undefined;
   data: readonly CandlestickDatum[];
   domain?: readonly [number, number] | undefined;
 }
 interface WaterfallChartProps extends ChartProps {
+  formatValue?: ((value: number) => string) | undefined;
   data: readonly WaterfallDatum[];
   domain?: readonly [number, number] | undefined;
 }
 interface FunnelChartProps extends ChartProps {
+  formatValue?: ((value: number) => string) | undefined;
+  formatPercent?: ((value: number) => string) | undefined;
   data: readonly FunnelDatum[];
 }
 interface GaugeProps extends ChartProps {
+  formatValue?: ((value: number) => string) | undefined;
   value: number | null;
   min?: number | undefined;
   max?: number | undefined;
@@ -91,10 +129,14 @@ interface GaugeProps extends ChartProps {
   variant?: GaugeVariant | undefined;
 }
 interface SankeyProps extends ChartProps {
+  formatValue?: ((value: number) => string) | undefined;
+  nodeGap?: number | undefined;
   nodes: readonly SankeyNode[];
   links: readonly SankeyLink[];
 }
 interface TreemapProps extends ChartProps {
+  formatValue?: ((value: number) => string) | undefined;
+  formatPercent?: ((value: number) => string) | undefined;
   data: TreemapGroup;
   rootId?: string | undefined;
 }

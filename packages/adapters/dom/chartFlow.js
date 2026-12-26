@@ -5,13 +5,16 @@ import {
   buildTreemapLayout,
 } from '@dreadnought/core';
 import { node, action } from './forms.js';
-import { number, svg, hint, paint, canvas, text, line, caption } from './chartSvg.js';
+import { formatter, number, svg, hint, paint, canvas, text, line, caption } from './chartSvg.js';
 
-function percent(value) {
+function defaultPercent(value) {
   return value === null ? '—' : number(100 * value) + '%';
 }
 
 export function funnel(parent, opts, width) {
+  const number = formatter(opts.formatValue);
+  const percent = (ratio) =>
+    ratio == null || !opts.formatPercent ? defaultPercent(ratio) : opts.formatPercent(ratio);
   const { stages } = buildFunnelLayout(opts);
   const step = Math.max(40, opts.height / Math.max(1, stages.length));
   const left = Math.min(160, width * 0.33),
@@ -57,6 +60,7 @@ export function funnel(parent, opts, width) {
 }
 
 export function gauge(parent, opts, width) {
+  const number = formatter(opts.formatValue);
   const chart = buildGaugeLayout(opts);
   const { min, max, needle, segments, startAngle, endAngle, value } = chart;
   const circle = chart.variant === 'circle';
@@ -123,7 +127,7 @@ export function gauge(parent, opts, width) {
     const [x, y] = point(angle, radius);
     text(g, x, y + 23, number(label));
   }
-  const label = text(g, 0, 0, value == null ? 'Нет данных' : number(value));
+  const label = text(g, 0, 0, value == null ? (opts.labels?.empty ?? 'Нет данных') : number(value));
   label.style.fontSize = Math.min(radius * 0.38, (1.35 * radius) / label.textContent.length) + 'px';
   root.setAttribute(
     'aria-label',
@@ -163,12 +167,13 @@ export function gauge(parent, opts, width) {
 }
 
 export function sankey(parent, opts, available) {
+  const number = formatter(opts.formatValue);
   const nodeWidth = 12;
   const layout = buildSankeyLayout({
     nodes: opts.nodes,
     links: opts.links,
     nodeWidth,
-    nodeGap: 24,
+    nodeGap: opts.nodeGap ?? 24,
   });
   const { nodes, links } = layout;
   const layers = nodes.reduce((max, n) => Math.max(max, n.layer), 0);
@@ -228,6 +233,9 @@ export function sankey(parent, opts, available) {
 }
 
 export function treemap(parent, opts, width, rootId, go) {
+  const number = formatter(opts.formatValue);
+  const percent = (ratio) =>
+    ratio == null || !opts.formatPercent ? defaultPercent(ratio) : opts.formatPercent(ratio);
   const chart = buildTreemapLayout({ data: opts.data, width, height: opts.height, rootId });
   const nav = node(parent, 'nav', opts.classes.legend);
   nav.setAttribute('aria-label', 'Путь по группам');
@@ -306,7 +314,7 @@ export function treemap(parent, opts, width, rootId, go) {
     }
     return [item.label, number(item.value), percent(item.share), percent(item.totalShare)];
   });
-  if (!chart.root.value) node(area, 'p', null, 'Нет данных');
+  if (!chart.root.value) node(area, 'p', null, opts.labels?.empty ?? 'Нет данных');
   return {
     head: ['Раздел', 'Значение', 'В группе', 'От общего'],
     rows,

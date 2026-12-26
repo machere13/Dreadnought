@@ -654,3 +654,20 @@ it('navigates and filters a multiple select', async () => {
   await nextTick();
   await verifySelect(root, nextTick, actions);
 });
+
+import { controlledBar, checkControlledChart } from '../../tests/chartsContract.mjs';
+it('keeps controlled chart visibility until accepted', async () => {
+  const changes: string[][] = [],
+    visible = ref(['net']);
+  const root = mount(() =>
+    h(BarChartAdapter, {
+      ...controlledBar,
+      visibleSeries: visible.value,
+      onVisibilityChange: (ids: string[]) => changes.push(ids),
+    }),
+  );
+  await checkControlledChart(root, changes, async (ids: string[]) => {
+    visible.value = ids;
+    await nextTick();
+  });
+});

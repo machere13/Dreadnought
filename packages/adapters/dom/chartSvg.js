@@ -41,3 +41,7 @@ export function caption(g, x, y, label, space, anchor) {
   if (label.length <= max) return text(g, x, y, label, anchor);
   hint(text(g, x, y, label.slice(0, max - 1) + '…', anchor), label);
 }
+
+export function formatter(format) {
+  return (value) => (value == null || !format ? number(value) : format(value));
+}

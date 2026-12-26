@@ -33,6 +33,15 @@ import { bindField } from './fieldHost';
 @Directive()
 export abstract class DnBarChartBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly visibleSeries = input<readonly string[]>();
+  readonly defaultVisibleSeries = input<readonly string[]>();
+  readonly width = input<number>();
+  readonly formatValue = input<(value: number) => string>();
+  readonly formatTick = input<(value: number) => string>();
+  readonly minCategorySize = input<number>();
+  readonly gapRatio = input<number>();
   readonly categories = input.required<readonly BarCategory[]>();
   readonly series = input.required<readonly BarSeries[]>();
   readonly domain = input.required<readonly [number, number]>();
@@ -60,6 +69,15 @@ export class DnBarChartAdapter extends DnBarChartBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        visibleSeries: this.visibleSeries(),
+        defaultVisibleSeries: this.defaultVisibleSeries(),
+        width: this.width(),
+        formatValue: this.formatValue(),
+        formatTick: this.formatTick(),
+        minCategorySize: this.minCategorySize(),
+        gapRatio: this.gapRatio(),
         categories: this.categories(),
         series: this.series(),
         domain: this.domain(),
@@ -74,6 +92,11 @@ export class DnBarChartAdapter extends DnBarChartBinding {
 @Directive()
 export abstract class DnHistogramBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly formatBoundary = input<(value: number) => string>();
+  readonly width = input<number>();
+  readonly minCategorySize = input<number>();
   readonly data = input.required<readonly number[]>();
   readonly bins = input<number>();
   readonly domain = input<readonly [number, number]>();
@@ -99,6 +122,11 @@ export class DnHistogramAdapter extends DnHistogramBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        formatBoundary: this.formatBoundary(),
+        width: this.width(),
+        minCategorySize: this.minCategorySize(),
         data: this.data(),
         bins: this.bins(),
         domain: this.domain(),
@@ -113,6 +141,13 @@ export class DnHistogramAdapter extends DnHistogramBinding {
 @Directive()
 export abstract class DnLineChartBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly visibleSeries = input<readonly string[]>();
+  readonly defaultVisibleSeries = input<readonly string[]>();
+  readonly width = input<number>();
+  readonly formatX = input<(value: number) => string>();
+  readonly formatY = input<(value: number) => string>();
   readonly series = input.required<readonly LineSeries[]>();
   readonly xDomain = input.required<readonly [number, number]>();
   readonly yDomain = input.required<readonly [number, number]>();
@@ -145,6 +180,13 @@ export class DnLineChartAdapter extends DnLineChartBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        visibleSeries: this.visibleSeries(),
+        defaultVisibleSeries: this.defaultVisibleSeries(),
+        width: this.width(),
+        formatX: this.formatX(),
+        formatY: this.formatY(),
         series: this.series(),
         xDomain: this.xDomain(),
         yDomain: this.yDomain(),
@@ -160,6 +202,15 @@ export class DnLineChartAdapter extends DnLineChartBinding {
 @Directive()
 export abstract class DnScatterChartBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly visibleSeries = input<readonly string[]>();
+  readonly defaultVisibleSeries = input<readonly string[]>();
+  readonly width = input<number>();
+  readonly formatX = input<(value: number) => string>();
+  readonly formatY = input<(value: number) => string>();
+  readonly pointRadius = input<number>();
+  readonly maxBubbleRadius = input<number>();
   readonly series = input.required<readonly ScatterSeries[]>();
   readonly xDomain = input.required<readonly [number, number]>();
   readonly yDomain = input.required<readonly [number, number]>();
@@ -189,6 +240,15 @@ export class DnScatterChartAdapter extends DnScatterChartBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        visibleSeries: this.visibleSeries(),
+        defaultVisibleSeries: this.defaultVisibleSeries(),
+        width: this.width(),
+        formatX: this.formatX(),
+        formatY: this.formatY(),
+        pointRadius: this.pointRadius(),
+        maxBubbleRadius: this.maxBubbleRadius(),
         series: this.series(),
         xDomain: this.xDomain(),
         yDomain: this.yDomain(),
@@ -203,6 +263,11 @@ export class DnScatterChartAdapter extends DnScatterChartBinding {
 @Directive()
 export abstract class DnPieChartBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly visibleItems = input<readonly string[]>();
+  readonly defaultVisibleItems = input<readonly string[]>();
+  readonly width = input<number>();
   readonly data = input.required<readonly PieDatum[]>();
   readonly innerRadius = input<number>();
   readonly height = input(220);
@@ -227,6 +292,11 @@ export class DnPieChartAdapter extends DnPieChartBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        visibleItems: this.visibleItems(),
+        defaultVisibleItems: this.defaultVisibleItems(),
+        width: this.width(),
         data: this.data(),
         innerRadius: this.innerRadius(),
         height: this.height(),
@@ -238,6 +308,11 @@ export class DnPieChartAdapter extends DnPieChartBinding {
 @Directive()
 export abstract class DnRadarChartBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly visibleSeries = input<readonly string[]>();
+  readonly defaultVisibleSeries = input<readonly string[]>();
+  readonly width = input<number>();
   readonly metrics = input.required<readonly RadarMetric[]>();
   readonly series = input.required<readonly RadarSeries[]>();
   readonly height = input(220);
@@ -262,6 +337,11 @@ export class DnRadarChartAdapter extends DnRadarChartBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        visibleSeries: this.visibleSeries(),
+        defaultVisibleSeries: this.defaultVisibleSeries(),
+        width: this.width(),
         metrics: this.metrics(),
         series: this.series(),
         height: this.height(),
@@ -273,6 +353,10 @@ export class DnRadarChartAdapter extends DnRadarChartBinding {
 @Directive()
 export abstract class DnHeatmapBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly formatValue = input<(value: number) => string>();
+  readonly showValues = input(true, { transform: booleanAttribute });
   readonly columns = input.required<readonly HeatmapCategory[]>();
   readonly rows = input.required<readonly HeatmapCategory[]>();
   readonly data = input.required<readonly HeatmapDatum[]>();
@@ -297,6 +381,10 @@ export class DnHeatmapAdapter extends DnHeatmapBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        formatValue: this.formatValue(),
+        showValues: this.showValues(),
         columns: this.columns(),
         rows: this.rows(),
         data: this.data(),
@@ -310,6 +398,9 @@ export class DnHeatmapAdapter extends DnHeatmapBinding {
 @Directive()
 export abstract class DnBoxPlotBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly formatValue = input<(value: number) => string>();
   readonly data = input.required<readonly BoxPlotDatum[]>();
   readonly domain = input<readonly [number, number]>();
   readonly height = input(220);
@@ -332,6 +423,9 @@ export class DnBoxPlotAdapter extends DnBoxPlotBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        formatValue: this.formatValue(),
         data: this.data(),
         domain: this.domain(),
         height: this.height(),
@@ -343,6 +437,9 @@ export class DnBoxPlotAdapter extends DnBoxPlotBinding {
 @Directive()
 export abstract class DnCandlestickChartBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly formatValue = input<(value: number) => string>();
   readonly data = input.required<readonly CandlestickDatum[]>();
   readonly domain = input<readonly [number, number]>();
   readonly height = input(220);
@@ -365,6 +462,9 @@ export class DnCandlestickChartAdapter extends DnCandlestickChartBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        formatValue: this.formatValue(),
         data: this.data(),
         domain: this.domain(),
         height: this.height(),
@@ -376,6 +476,9 @@ export class DnCandlestickChartAdapter extends DnCandlestickChartBinding {
 @Directive()
 export abstract class DnWaterfallChartBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly formatValue = input<(value: number) => string>();
   readonly data = input.required<readonly WaterfallDatum[]>();
   readonly domain = input<readonly [number, number]>();
   readonly height = input(220);
@@ -398,6 +501,9 @@ export class DnWaterfallChartAdapter extends DnWaterfallChartBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        formatValue: this.formatValue(),
         data: this.data(),
         domain: this.domain(),
         height: this.height(),
@@ -409,6 +515,10 @@ export class DnWaterfallChartAdapter extends DnWaterfallChartBinding {
 @Directive()
 export abstract class DnFunnelChartBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly formatValue = input<(value: number) => string>();
+  readonly formatPercent = input<(value: number) => string>();
   readonly data = input.required<readonly FunnelDatum[]>();
   readonly height = input(220);
   readonly pageSize = input(5);
@@ -430,6 +540,10 @@ export class DnFunnelChartAdapter extends DnFunnelChartBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        formatValue: this.formatValue(),
+        formatPercent: this.formatPercent(),
         data: this.data(),
         height: this.height(),
         pageSize: this.pageSize(),
@@ -440,6 +554,9 @@ export class DnFunnelChartAdapter extends DnFunnelChartBinding {
 @Directive()
 export abstract class DnGaugeBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly formatValue = input<(value: number) => string>();
   readonly value = input.required<number | null>();
   readonly min = input<number>();
   readonly max = input<number>();
@@ -464,6 +581,9 @@ export class DnGaugeAdapter extends DnGaugeBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        formatValue: this.formatValue(),
         value: this.value(),
         min: this.min(),
         max: this.max(),
@@ -477,6 +597,10 @@ export class DnGaugeAdapter extends DnGaugeBinding {
 @Directive()
 export abstract class DnSankeyBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly formatValue = input<(value: number) => string>();
+  readonly nodeGap = input<number>();
   readonly nodes = input.required<readonly SankeyNode[]>();
   readonly links = input.required<readonly SankeyLink[]>();
   readonly height = input(220);
@@ -499,6 +623,10 @@ export class DnSankeyAdapter extends DnSankeyBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        formatValue: this.formatValue(),
+        nodeGap: this.nodeGap(),
         nodes: this.nodes(),
         links: this.links(),
         height: this.height(),
@@ -510,6 +638,10 @@ export class DnSankeyAdapter extends DnSankeyBinding {
 @Directive()
 export abstract class DnTreemapBinding {
   readonly label = input.required<string>();
+  readonly description = input<string>();
+  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly formatValue = input<(value: number) => string>();
+  readonly formatPercent = input<(value: number) => string>();
   readonly data = input.required<TreemapGroup>();
   readonly rootId = input<string>();
   readonly height = input(220);
@@ -533,6 +665,10 @@ export class DnTreemapAdapter extends DnTreemapBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        description: this.description(),
+        labels: this.labels(),
+        formatValue: this.formatValue(),
+        formatPercent: this.formatPercent(),
         data: this.data(),
         rootId: this.rootId(),
         height: this.height(),

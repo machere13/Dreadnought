@@ -82,3 +82,30 @@ export function checkCharts(root, changes) {
   assert.match(pie.textContent, /Нет данных/);
   assert.equal(pie.querySelector('svg'), null);
 }
+
+export const controlledBar = {
+  ...fixtures[0],
+  description: 'Оборот',
+  labels: { legend: 'Ряды', empty: 'Скрыто', dataTable: 'Значения' },
+  defaultVisibleSeries: [],
+  visibleSeries: ['net'],
+  formatValue: (value) => value + ' ₽',
+  formatTick: (value) => value + 'р',
+};
+export async function checkControlledChart(root, changes, setVisible) {
+  const button = () => root.querySelector('[aria-label="Ряды"] button');
+  assert.match(root.textContent, /Оборот/);
+  assert.match(root.querySelector('tbody').textContent, /20 ₽/);
+  assert.match(root.querySelector('svg text').textContent, /р$/);
+  assert.equal(root.querySelector('summary').textContent, 'Значения');
+  button().click();
+  assert.deepEqual(changes, [[]]);
+  assert.equal(button().getAttribute('aria-pressed'), 'true');
+  await setVisible([]);
+  assert.equal(button().getAttribute('aria-pressed'), 'false');
+  assert.match(root.textContent, /Скрыто/);
+  button().click();
+  assert.deepEqual(changes, [[], ['net']]);
+  await setVisible(['net']);
+  assert.ok(root.querySelector('svg'));
+}

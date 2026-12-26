@@ -1,9 +1,10 @@
-import { paginateTableRows } from '@dreadnought/core';
+import { getSelectionValue, paginateTableRows } from '@dreadnought/core';
 import { node, action } from './forms.js';
+import { formatter } from './chartSvg.js';
 import { plot, number } from './chartPlot.js';
 import { gauge, funnel, sankey, treemap } from './chartFlow.js';
 export function mountChart(root, kind, events) {
-  const hidden = new Set();
+  let internal;
   let selectedRoot,
     range,
     page = 1,
@@ -20,24 +21,36 @@ export function mountChart(root, kind, events) {
   function update(opts) {
     const c = opts.classes;
     const items = opts.series ?? (kind === 'PieChart' ? opts.data : []);
-    for (const id of hidden) if (!items.some((s) => s.id === id)) hidden.delete(id);
+    const ids = items.map((s) => s.id);
+    const controlled = opts.visibleSeries ?? opts.visibleItems;
+    internal ??= [...(opts.defaultVisibleSeries ?? opts.defaultVisibleItems ?? ids)];
+    const visible = () => (controlled ?? internal).filter((id) => ids.includes(id));
+    const hidden = new Set(ids.filter((id) => !visible().includes(id)));
+    const labels = opts.labels ?? {};
     root.replaceChildren();
     const figure = node(root, 'figure', c.root);
     node(figure, 'figcaption', null, opts.label);
+    if (opts.description) node(figure, 'p', null, opts.description);
     if (items.length) {
       const legend = node(figure, 'div', c.legend);
+      legend.setAttribute('role', 'group');
+      legend.setAttribute('aria-label', labels.legend ?? 'Легенда');
       items.forEach(({ label, id, value }, i) => {
         const b = action(
           legend,
           kind === 'PieChart' ? label + ' ' + number(value) : label,
           [c.legendButton, c['series' + (i % 6)]].join(' '),
           () => {
-            if (hidden.has(id)) hidden.delete(id);
-            else hidden.add(id);
-            b.setAttribute('aria-pressed', String(!hidden.has(id)));
-            page = 1;
-            draw();
-            events.visibilityChange?.(items.filter((s) => !hidden.has(s.id)).map((s) => s.id));
+            const next = [...getSelectionValue(visible(), { type: 'toggle', value: id })];
+            if (controlled === undefined) {
+              internal = next;
+              if (next.includes(id)) hidden.delete(id);
+              else hidden.add(id);
+              b.setAttribute('aria-pressed', String(!hidden.has(id)));
+              page = 1;
+              draw();
+            }
+            events.visibilityChange?.([...next]);
           },
         );
         b.setAttribute('aria-pressed', String(!hidden.has(id)));
@@ -56,7 +69,8 @@ export function mountChart(root, kind, events) {
       const controls = node(figure, 'div', c.legend);
       const selects = ['От', 'До'].map((name, i) => {
         const select = node(node(controls, 'label', null, name + ' '), 'select', c.select);
-        for (const x of xs) node(select, 'option', null, number(x)).value = String(x);
+        for (const x of xs)
+          node(select, 'option', null, formatter(opts.formatX)(x)).value = String(x);
         select.onchange = () => {
           range = selects.map((s) => Number(s.value));
           sync();
@@ -78,7 +92,7 @@ export function mountChart(root, kind, events) {
       sync();
     } else range = undefined;
     const viewport = node(figure, 'div', c.scroll);
-    const available = () => viewport.clientWidth || root.clientWidth || 500;
+    const available = () => opts.width ?? (viewport.clientWidth || root.clientWidth || 500);
     if (kind === 'Gauge') {
       draw = () => {
         width = root.clientWidth;
@@ -110,7 +124,7 @@ export function mountChart(root, kind, events) {
       events.rootChange?.(id);
     }
     const details = node(figure, 'details', c.details);
-    node(details, 'summary', null, 'Данные');
+    node(details, 'summary', null, labels.dataTable ?? 'Данные');
     details.open = expanded;
     details.ontoggle = () => {
       if (root.contains(details)) expanded = details.open;
@@ -163,7 +177,7 @@ export function mountChart(root, kind, events) {
       groups = result.groups;
       if (result.empty) {
         viewport.replaceChildren();
-        node(viewport, 'p', null, 'Нет данных');
+        node(viewport, 'p', null, labels.empty ?? 'Нет данных');
       }
       details.hidden = !result.rows.length;
       head.replaceChildren();

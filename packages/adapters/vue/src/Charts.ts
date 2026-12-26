@@ -22,6 +22,15 @@ import { mountChart, type ChartClasses } from '@dreadnought/dom';
 import { defineComponent, type PropType } from 'vue';
 import { useField } from './fieldHost.ts';
 export const barChartProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  visibleSeries: Array as unknown as PropType<readonly string[]>,
+  defaultVisibleSeries: Array as unknown as PropType<readonly string[]>,
+  width: Number,
+  formatValue: Function as PropType<(value: number) => string>,
+  formatTick: Function as PropType<(value: number) => string>,
+  minCategorySize: Number,
+  gapRatio: Number,
   label: { type: String, required: true },
   categories: { type: Array as unknown as PropType<readonly BarCategory[]>, required: true },
   series: { type: Array as unknown as PropType<readonly BarSeries[]>, required: true },
@@ -44,6 +53,11 @@ export const BarChartAdapter = defineComponent({
   },
 });
 export const histogramProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  formatBoundary: Function as PropType<(value: number) => string>,
+  width: Number,
+  minCategorySize: Number,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly number[]>, required: true },
   bins: Number,
@@ -63,6 +77,13 @@ export const HistogramAdapter = defineComponent({
   },
 });
 export const lineChartProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  visibleSeries: Array as unknown as PropType<readonly string[]>,
+  defaultVisibleSeries: Array as unknown as PropType<readonly string[]>,
+  width: Number,
+  formatX: Function as PropType<(value: number) => string>,
+  formatY: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   series: { type: Array as unknown as PropType<readonly LineSeries[]>, required: true },
   xDomain: { type: Array as unknown as PropType<readonly [number, number]>, required: true },
@@ -92,6 +113,15 @@ export const LineChartAdapter = defineComponent({
   },
 });
 export const scatterChartProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  visibleSeries: Array as unknown as PropType<readonly string[]>,
+  defaultVisibleSeries: Array as unknown as PropType<readonly string[]>,
+  width: Number,
+  formatX: Function as PropType<(value: number) => string>,
+  formatY: Function as PropType<(value: number) => string>,
+  pointRadius: Number,
+  maxBubbleRadius: Number,
   label: { type: String, required: true },
   series: { type: Array as unknown as PropType<readonly ScatterSeries[]>, required: true },
   xDomain: { type: Array as unknown as PropType<readonly [number, number]>, required: true },
@@ -114,6 +144,11 @@ export const ScatterChartAdapter = defineComponent({
   },
 });
 export const pieChartProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  visibleItems: Array as unknown as PropType<readonly string[]>,
+  defaultVisibleItems: Array as unknown as PropType<readonly string[]>,
+  width: Number,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly PieDatum[]>, required: true },
   innerRadius: Number,
@@ -133,6 +168,11 @@ export const PieChartAdapter = defineComponent({
   },
 });
 export const radarChartProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  visibleSeries: Array as unknown as PropType<readonly string[]>,
+  defaultVisibleSeries: Array as unknown as PropType<readonly string[]>,
+  width: Number,
   label: { type: String, required: true },
   metrics: { type: Array as unknown as PropType<readonly RadarMetric[]>, required: true },
   series: { type: Array as unknown as PropType<readonly RadarSeries[]>, required: true },
@@ -152,6 +192,10 @@ export const RadarChartAdapter = defineComponent({
   },
 });
 export const heatmapProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  formatValue: Function as PropType<(value: number) => string>,
+  showValues: { type: Boolean, default: true },
   label: { type: String, required: true },
   columns: { type: Array as unknown as PropType<readonly HeatmapCategory[]>, required: true },
   rows: { type: Array as unknown as PropType<readonly HeatmapCategory[]>, required: true },
@@ -170,6 +214,9 @@ export const HeatmapAdapter = defineComponent({
   },
 });
 export const boxPlotProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  formatValue: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly BoxPlotDatum[]>, required: true },
   domain: Array as unknown as PropType<readonly [number, number]>,
@@ -186,6 +233,9 @@ export const BoxPlotAdapter = defineComponent({
   },
 });
 export const candlestickChartProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  formatValue: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly CandlestickDatum[]>, required: true },
   domain: Array as unknown as PropType<readonly [number, number]>,
@@ -202,6 +252,9 @@ export const CandlestickChartAdapter = defineComponent({
   },
 });
 export const waterfallChartProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  formatValue: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly WaterfallDatum[]>, required: true },
   domain: Array as unknown as PropType<readonly [number, number]>,
@@ -218,6 +271,10 @@ export const WaterfallChartAdapter = defineComponent({
   },
 });
 export const funnelChartProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  formatValue: Function as PropType<(value: number) => string>,
+  formatPercent: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly FunnelDatum[]>, required: true },
   height: { type: Number, default: 220 },
@@ -233,6 +290,9 @@ export const FunnelChartAdapter = defineComponent({
   },
 });
 export const gaugeProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  formatValue: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   value: { type: [Number, null] as unknown as PropType<number | null>, required: true },
   min: Number,
@@ -251,6 +311,10 @@ export const GaugeAdapter = defineComponent({
   },
 });
 export const sankeyProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  formatValue: Function as PropType<(value: number) => string>,
+  nodeGap: Number,
   label: { type: String, required: true },
   nodes: { type: Array as unknown as PropType<readonly SankeyNode[]>, required: true },
   links: { type: Array as unknown as PropType<readonly SankeyLink[]>, required: true },
@@ -267,6 +331,10 @@ export const SankeyAdapter = defineComponent({
   },
 });
 export const treemapProps = {
+  description: String,
+  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  formatValue: Function as PropType<(value: number) => string>,
+  formatPercent: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Object as PropType<TreemapGroup>, required: true },
   rootId: String,

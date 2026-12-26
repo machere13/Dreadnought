@@ -671,3 +671,16 @@ test('navigates and filters a multiple select', async (t) => {
   fixture.detectChanges();
   await verifySelect(fixture.nativeElement, () => fixture.detectChanges(), actions);
 });
+
+import { controlledBar, checkControlledChart } from '../../tests/chartsContract.mjs';
+test('keeps controlled chart visibility until accepted', async (t) => {
+  const fixture = mount(t, DnBarChartAdapter),
+    changes = [];
+  for (const [k, v] of Object.entries(controlledBar)) fixture.componentRef.setInput(k, v);
+  fixture.componentInstance.visibilityChange.subscribe((ids) => changes.push(ids));
+  fixture.detectChanges();
+  await checkControlledChart(fixture.nativeElement, changes, (ids) => {
+    fixture.componentRef.setInput('visibleSeries', ids);
+    fixture.detectChanges();
+  });
+});

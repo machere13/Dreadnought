@@ -5,7 +5,7 @@ import {
   buildCandlestickLayout,
   buildWaterfallLayout,
 } from '@dreadnought/core';
-import { number, svg, hint, paint, canvas, text, line, caption } from './chartSvg.js';
+import { formatter, number, svg, hint, paint, canvas, text, line, caption } from './chartSvg.js';
 
 export function radar(parent, opts, series, style, available) {
   const { metrics } = opts;
@@ -86,6 +86,7 @@ export function radar(parent, opts, series, style, available) {
 }
 
 export function heatmap(parent, opts, available) {
+  const number = formatter(opts.formatValue);
   const { columns, rows, cells, domain } = buildHeatmapLayout(opts);
   const left = Math.min(144, Math.max(54, ...rows.map((r) => r.label.length * 8 + 12)));
   const band = Math.max(
@@ -127,7 +128,7 @@ export function heatmap(parent, opts, available) {
       'stroke-opacity': intensity === null ? 0.28 : 0,
       'stroke-dasharray': '3 3',
     });
-    text(group, x + band / 2, y + step / 2 + 4, number(value));
+    if (opts.showValues !== false) text(group, x + band / 2, y + step / 2 + 4, number(value));
   }
   if (domain) {
     const y = step * rows.length + 49;
@@ -152,7 +153,7 @@ export function heatmap(parent, opts, available) {
   };
 }
 
-function boxes(group, item, x, w, height, color) {
+function boxes(group, item, x, w, height, color, number) {
   if (!item.positions) return;
   const y = (t) => (1 - t) * height;
   const { q1, q3, median, lowerWhisker, upperWhisker } = item.positions;
@@ -205,11 +206,11 @@ function waterfall(g, s, prev, width, color) {
     ...color,
   });
 }
-function boxRow(item) {
+function boxRow(item, number) {
   const summary = item.summary;
   return [
     item.label,
-    number(item.count),
+    String(item.count),
     ...['min', 'lowerWhisker', 'q1', 'median', 'q3', 'upperWhisker', 'max'].map((k) =>
       number(summary?.[k]),
     ),
@@ -217,6 +218,7 @@ function boxRow(item) {
   ];
 }
 export function distributionPlot(parent, kind, opts, available) {
+  const number = formatter(opts.formatValue);
   const { height } = opts;
   const box = kind === 'BoxPlot',
     candles = kind === 'CandlestickChart';
@@ -263,7 +265,7 @@ export function distributionPlot(parent, kind, opts, available) {
     } else caption(g, x, height + 23, item.label, space);
     const group = svg(g, 'g', {});
     const row = box
-      ? boxRow(item)
+      ? boxRow(item, number)
       : candles
         ? [item.label, ...[item.open, item.high, item.low, item.close].map(number)]
         : [
@@ -277,7 +279,7 @@ export function distributionPlot(parent, kind, opts, available) {
       opts.classes,
       item.trend === 'down' || item.tone === 'negative' ? 1 : item.tone === 'positive' ? 2 : 0,
     );
-    if (box) boxes(group, item, x, w, height, color);
+    if (box) boxes(group, item, x, w, height, color, number);
     else if (candles) candle(group, item, x, w, color);
     else waterfall(group, item, items[i - 1], width, color);
     return row;
