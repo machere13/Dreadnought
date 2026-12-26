@@ -338,3 +338,5 @@ export * from './Structure';
 export * from './Navigation';
 
 export * from './Display';
+
+export * from './Collections';

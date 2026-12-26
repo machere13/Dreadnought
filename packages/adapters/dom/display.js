@@ -1,3 +1,4 @@
+import { getListState } from '@dreadnought/core';
 export function markParts(text, query = '') {
   if (!query) return [text];
   return text.split(new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'giu'));
@@ -26,4 +27,16 @@ export function copyCode(code, notify) {
     active = false;
     clearTimeout(timer);
   };
+}
+export function displayList(items, loading) {
+  const state = getListState({
+    items,
+    loading,
+    getKey: (item) => item.id,
+    getGroup: (item) => item.group,
+  });
+  return { ...state, groups: Array.from(state.groups) };
+}
+export function deltaTone(dir) {
+  return dir === 'up' ? 'positive' : dir === 'down' ? 'negative' : 'neutral';
 }
