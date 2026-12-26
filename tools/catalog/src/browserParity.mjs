@@ -205,15 +205,97 @@ async function inspect(page, fw, name, url, row) {
       row.errors.push('Resize failed');
     row.resized = true;
   }
+  if (fw !== 'react' && (name === 'DatePicker' || name === 'TimePicker')) {
+    const field = page.getByRole('textbox').first();
+    await field.press('ArrowDown');
+    const panel = page.getByRole('dialog');
+    if (!(await panel.isVisible())) row.errors.push('Picker did not open');
+    if (name === 'TimePicker') {
+      const seconds = page.getByRole('listbox', { name: 'Секунды' });
+      if ((await seconds.getByRole('option').count()) !== 4)
+        row.errors.push('Incorrect second step');
+      await seconds.getByRole('option', { name: '30', exact: true }).press('Enter');
+    } else {
+      await page.keyboard.press('ArrowRight');
+      if ((await page.locator(':focus').getAttribute('aria-label')) !== '2028-03-01')
+        row.errors.push('Incorrect calendar focus');
+      await page.keyboard.press('Enter');
+    }
+    const expected = name === 'TimePicker' ? '09:30:30' : '2028-03-01';
+    row.immediateValue = await field.inputValue();
+    await page.waitForFunction(
+      (value) => document.querySelector('app-example input')?.value === value,
+      expected,
+      { timeout: 2000 },
+    );
+    row.committedValue = await field.inputValue();
+    if (row.committedValue !== expected) row.errors.push('Picker value changed after commit');
+    if (await panel.isVisible()) row.errors.push('Picker did not close');
+    await field.focus();
+  }
+  if (fw !== 'react' && name === 'Table') {
+    const checkbox = page.getByRole('checkbox', { name: 'Выбрать Каталог' });
+    if (!(await checkbox.isChecked())) row.errors.push('Missing default row selection');
+    await checkbox.press('Space');
+    if (await checkbox.isChecked()) row.errors.push('Could not uncheck row');
+    const toggle = page.locator('tbody button[aria-expanded]');
+    await toggle.press('Enter');
+    const detail = page.locator('[data-slot=expanded-row]');
+    if ((await detail.textContent()) !== 'Статус проекта — План')
+      row.errors.push('Incorrect detail row');
+    await page.screenshot({ path: join(output, fw + 'TableDetails320.png') });
+    await toggle.press('Space');
+    if (await detail.count()) row.errors.push('Detail row did not close');
+    await checkbox.focus();
+  }
+  if (fw !== 'react' && name === 'DataGrid') {
+    const radio = page.getByRole('radio');
+    await radio.press('Space');
+    if (!(await radio.isChecked())) row.errors.push('Radio selection failed');
+    await page.locator('input').first().focus();
+  }
+  if (fw !== 'react' && name === 'CodeBlock') {
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (code) => {
+            window.saved = code;
+          },
+        },
+        configurable: true,
+      }),
+    );
+    const button = page.locator('[data-ui=code-block] button');
+    await button.click({ timeout: 3000 });
+    await page.getByText('Скопировано', { exact: true }).waitFor({ timeout: 3000 });
+    if (await page.evaluate(() => window.saved !== document.querySelector('pre code').textContent))
+      throw Error('wrong text');
+    await page.evaluate(
+      () =>
+        (navigator.clipboard.writeText = async () => {
+          throw Error('denied');
+        }),
+    );
+    await button.click({ timeout: 3000 });
+    await page.getByText('Не удалось скопировать', { exact: true }).waitFor({ timeout: 3000 });
+  }
   await keyboard(page, name, row);
   if (fw !== 'react' && name === 'Slider') {
     const thumb = page.getByRole('slider');
-    if ((await thumb.getAttribute('aria-valuenow', { timeout: 2000 })) !== '26')
-      row.errors.push('ArrowRight did not advance slider');
-    await thumb.press('End');
-    if ((await thumb.getAttribute('aria-valuenow')) !== '100') row.errors.push('Slider End failed');
-    await thumb.press('Home');
-    if ((await thumb.getAttribute('aria-valuenow')) !== '0') row.errors.push('Slider Home failed');
+    for (const [key, expected] of [
+      ['ArrowRight', '26'],
+      ['End', '100'],
+      ['Home', '0'],
+    ]) {
+      if (key !== 'ArrowRight') await thumb.press(key);
+      row[key] = await thumb.getAttribute('aria-valuenow', { timeout: 2000 });
+      await page.waitForFunction(
+        (value) =>
+          document.querySelector('[role="slider"]')?.getAttribute('aria-valuenow') === value,
+        expected,
+        { timeout: 2000 },
+      );
+    }
   }
   if (fw !== 'react' && name === 'BarChart') {
     const legend = page.locator('figure button[aria-pressed]').first();
