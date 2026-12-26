@@ -10,6 +10,7 @@ it('reads inherited Angular signals, host aliases and Vue prop spreads from publ
   expect(button.selector).toContain('button[dnButton]');
   expect(button.properties).toEqual(
     expect.arrayContaining([
+      expect.objectContaining({ name: 'iconPosition', kind: 'input' }),
       expect.objectContaining({ name: 'tabindex', kind: 'input' }),
       expect.objectContaining({ name: 'dnActivate', type: 'MouseEvent', kind: 'event' }),
     ]),
