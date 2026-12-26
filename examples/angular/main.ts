@@ -1,4 +1,5 @@
 import '@angular/compiler'
+import { Workspace } from './workspace'
 import { Overlays } from './overlays'
 import { Feedback } from './feedback'
 import { Component, computed, provideZonelessChangeDetection, signal } from '@angular/core'
@@ -103,4 +104,5 @@ class Controls {
 }
 
 const params = new URLSearchParams(location.search)
-bootstrapApplication(params.has('overlays') ? Overlays : params.has('feedback') ? Feedback : params.has('controls') ? Controls : Queue, { providers: [provideZonelessChangeDetection()] })
+if (params.has('workspace')) document.querySelector('main')?.setAttribute('data-workspace', '')
+bootstrapApplication(params.has('workspace') ? Workspace : params.has('overlays') ? Overlays : params.has('feedback') ? Feedback : params.has('controls') ? Controls : Queue, { providers: [provideZonelessChangeDetection()] })

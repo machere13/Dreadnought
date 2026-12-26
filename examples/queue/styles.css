@@ -5,17 +5,17 @@ body {
   font: 15px/1.5 'Inter Variable', sans-serif;
 }
 main { width: min(940px, 92%); margin: clamp(24px, 6vw, 88px) auto }
-header, li, footer { display: flex; align-items: center; gap: 16px; justify-content: space-between }
-header, footer { flex-wrap: wrap }
+:where(main:not([data-workspace])) header, :where(main:not([data-workspace])) li, :where(main:not([data-workspace])) footer { display: flex; align-items: center; gap: 16px; justify-content: space-between }
+:where(main:not([data-workspace])) header, :where(main:not([data-workspace])) footer { flex-wrap: wrap }
 h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); letter-spacing: -.05em; font-weight: 600 }
-ul { padding: 0; margin: 24px 0; list-style: none }
-li { padding: 12px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent) }
-li:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent) }
-li > div { flex: 1 }
+:where(main:not([data-workspace])) ul { padding: 0; margin: 24px 0; list-style: none }
+:where(main:not([data-workspace])) li { padding: 12px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent) }
+:where(main:not([data-workspace])) li:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent) }
+:where(main:not([data-workspace])) li > div { flex: 1 }
 small, footer > span { display: block; opacity: .7; font-size: 13px }
 strong { font-weight: 600 }
 @media (max-width: 600px) {
-  li { gap: 8px; font-size: 14px }
+  :where(main:not([data-workspace])) li { gap: 8px; font-size: 14px }
   li > small { display: none }
   main { width: 90% }
 }
@@ -24,7 +24,7 @@ dn-input.search { display: block }
 .search { margin-top: 20px }
 .search, .search [data-ui="input"], .note textarea { width: 100% }
 .note { display: grid; gap: 6px; margin-top: 12px; font-size: 13px }
-li > div { min-width: 0; overflow-wrap: anywhere }
+:where(main:not([data-workspace])) li > div { min-width: 0; overflow-wrap: anywhere }
 li:has(.note) { align-items: flex-start }
 li:has(.note) > small { padding-top: 2px }
 
