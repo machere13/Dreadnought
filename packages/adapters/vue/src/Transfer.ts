@@ -1,0 +1,118 @@
+import { defineComponent, h, computed, ref, type PropType } from 'vue';
+import { getTransferState, type TransferItem, type TransferSide } from '@dreadnought/core';
+import { CheckboxAdapter } from './Fields/Choices.ts';
+export const transferProps = {
+  items: { type: Array as PropType<readonly TransferItem[]>, required: true },
+  modelValue: Array as PropType<readonly string[]>,
+  defaultValue: Array as PropType<readonly string[]>,
+  label: { type: String, required: true },
+  sourceTitle: { type: String, default: 'Доступные' },
+  targetTitle: { type: String, default: 'Выбранные' },
+  disabled: Boolean,
+} as const;
+export const transferEmits = { 'update:modelValue': (_v: string[]) => true };
+export const TransferAdapter = defineComponent({
+  props: { ...transferProps, classes: Object as PropType<Readonly<Record<string, string>>> },
+  emits: transferEmits,
+  setup(p, { emit }) {
+    const local = ref(p.defaultValue ?? []),
+      query = ref({ source: '', target: '' }),
+      selected = ref<Record<TransferSide, string[]>>({ source: [], target: [] });
+    const state = computed(() =>
+      getTransferState({
+        items: p.items,
+        value: p.modelValue ?? local.value,
+        selected: selected.value,
+        query: query.value,
+      }),
+    );
+    function move(side: TransferSide, e: MouseEvent) {
+      const change = state.value.getChange(side === 'source' ? 'add' : 'remove');
+      if (!change || p.disabled) return;
+      if (p.modelValue === undefined) local.value = change.value;
+      selected.value[side] = selected.value[side].filter((k) => !change.keys.includes(k));
+      emit('update:modelValue', change.value);
+      (e.currentTarget as HTMLElement).closest('section')?.querySelector('input')?.focus();
+    }
+    function panel(side: TransferSide) {
+      const c = p.classes ?? {},
+        list = state.value[side],
+        add = side === 'source',
+        title = add ? p.sourceTitle : p.targetTitle,
+        disabled = p.disabled || !list.selectedKeys.length;
+      return h('section', { 'data-slot': 'panel', 'aria-label': title }, [
+        h('strong', { 'data-slot': 'title' }, title),
+        h(
+          'span',
+          { 'data-slot': 'count', 'aria-live': 'polite' },
+          list.selectedKeys.length + ' из ' + list.total,
+        ),
+        h('div', { 'data-ui': 'input', class: c.input }, [
+          h('input', {
+            'data-slot': 'control',
+            placeholder: 'Поиск',
+            'aria-label': 'Поиск: ' + title,
+            value: query.value[side],
+            disabled: p.disabled,
+            onInput: (e: Event) => (query.value[side] = (e.target as HTMLInputElement).value),
+            onKeydown: (e: KeyboardEvent) => {
+              if (e.key === 'Enter' && !e.isComposing) e.preventDefault();
+            },
+          }),
+        ]),
+        h('div', { 'data-slot': 'entries' }, [
+          list.items.length
+            ? h(
+                'ul',
+                { 'data-slot': 'list' },
+                list.items.map((item) =>
+                  h('li', { key: item.id, 'data-slot': 'entry' }, [
+                    h(
+                      CheckboxAdapter,
+                      {
+                        class: c.checkbox,
+                        'data-ui': 'checkbox',
+                        modelValue: list.selectedKeys.includes(item.id),
+                        disabled: p.disabled || item.disabled,
+                        'onUpdate:modelValue': (checked: boolean) => {
+                          const rest = selected.value[side].filter((k) => k !== item.id);
+                          selected.value[side] = checked ? [...rest, item.id] : rest;
+                        },
+                      },
+                      {
+                        default: () => [
+                          h('span', { 'data-slot': 'entry-label' }, item.label),
+                          ...(item.description
+                            ? [h('span', { 'data-slot': 'entry-description' }, item.description)]
+                            : []),
+                        ],
+                      },
+                    ),
+                  ]),
+                ),
+              )
+            : h('div', { 'data-slot': 'empty' }, list.total ? 'Ничего не найдено' : 'Нет записей'),
+        ]),
+        h('div', { 'data-slot': 'footer' }, [
+          h(
+            'button',
+            {
+              type: 'button',
+              disabled,
+              class: disabled ? c.inactive : c.action,
+              'data-direction': add ? 'add' : 'remove',
+              onClick: (e: MouseEvent) => move(side, e),
+            },
+            add ? 'Добавить выбранные' : 'Убрать выбранные',
+          ),
+        ]),
+      ]);
+    }
+    return () =>
+      h(
+        'div',
+        { 'data-ui': 'transfer', role: 'group', 'aria-label': p.label, class: p.classes?.root },
+        [h('div', { 'data-slot': 'panels' }, [panel('source'), panel('target')])],
+      );
+  },
+});
