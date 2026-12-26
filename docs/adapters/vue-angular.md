@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline, Statistic, TreeSelect, Cascader, Transfer, DatePicker, TimePicker, Upload, MarkdownPreview, MarkdownEditor, Form, FormView, FilterBar, Table, DataGrid, CrudView, BarChart, Histogram, LineChart, ScatterChart, PieChart, RadarChart, Heatmap, BoxPlot, CandlestickChart и WaterfallChart. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline, Statistic, TreeSelect, Cascader, Transfer, DatePicker, TimePicker, Upload, MarkdownPreview, MarkdownEditor, Form, FormView, FilterBar, Table, DataGrid, CrudView, BarChart, Histogram, LineChart, ScatterChart, PieChart, RadarChart, Heatmap, BoxPlot, CandlestickChart, WaterfallChart, FunnelChart, Gauge, Sankey и Treemap. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
 
 ## Как запустить
 
@@ -245,10 +245,14 @@ Layout, Splitter и Card принимают содержимое через им
 
 ## Графики
 
-В обоих приложениях откройте `?charts`. На экране нагрузки на сервисы десять графиков используют общий набор данных из `examples/queue/charts.ts`. Ширина зависит от контейнера, высота области построения по умолчанию составляет 220 px. В разделе «Данные» доступны точные значения, по умолчанию по пять строк на странице.
+В обоих приложениях откройте `?charts`. На экране нагрузки на сервисы 14 графиков используют общий набор данных из `examples/queue/charts.ts`. Ширина зависит от контейнера, высота области построения по умолчанию составляет 220 px. В разделе «Данные» доступны точные значения, по умолчанию по пять строк на странице.
 
 Кнопки легенды скрывают серии или секторы. Событие `visibilityChange` передаёт оставшиеся идентификаторы. В LineChart с `rangeControls` границы включаются в выборку, а `rangeChange` передаёт пару значений X. При изменении выборки таблица возвращается на первую страницу. Histogram строит интервалы по исходным числам без легенды.
 
 В RadarChart кнопки API и CDN меняют состав серий и столбцов таблицы. В Heatmap пропуск отмечен пунктиром и прочерком. У BoxPlot повторные выбросы сгруппированы, их количество указано в таблице. CandlestickChart сохраняет порядок периодов из data. В WaterfallChart шаг total показывает накопленную сумму и сохраняет её для следующего изменения.
+
+FunnelChart сохраняет этапы с нулевым результатом. Если на предыдущем этапе было ноль участников, вместо доли показан прочерк. У Gauge нет таблицы. Граница между двумя диапазонами относится к следующему диапазону, а максимум входит в последний. В Sankey каждой связи соответствует строка с источником, назначением и величиной потока.
+
+В Treemap откройте «Медиа», затем «Видео». В пути можно вернуться к любой родительской группе. Таблица показывает доли внутри выбранной группы и во всём хранилище. Без rootId компонент хранит текущую группу сам. Для внешнего управления в Vue используйте `:rootId="folder" @rootChange="folder = $event"`, в Angular — `[rootId]="folder" (rootChange)="folder = $event"`. Значение folder должно совпадать с id группы.
 
 Это базовые браузерные реализации с нативными подсказками SVG. Составные части графиков React и управление активной точкой с клавиатуры пока не перенесены.
