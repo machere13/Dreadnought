@@ -58,6 +58,22 @@ export function checkCharts(root, changes) {
   assert.doesNotMatch(root.innerHTML, /NaN|Infinity|undefined/);
   const [positive, negative] = bar.querySelectorAll('rect');
   assert.ok(+positive.getAttribute('y') < +negative.getAttribute('y'));
+  assert.equal(positive.getAttribute('tabindex'), '0');
+  positive.focus();
+  const keyboard = (mark, key) =>
+    mark.dispatchEvent(
+      new root.ownerDocument.defaultView.KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  keyboard(positive, 'End');
+  assert.equal(root.ownerDocument.activeElement, negative);
+  assert.equal(negative.getAttribute('tabindex'), '0');
+  keyboard(negative, 'Home');
+  assert.equal(root.ownerDocument.activeElement, positive);
+  keyboard(positive, 'Escape');
   bar.querySelector('summary').click();
   bar.querySelector('details button:last-child').click();
   assert.match(bar.querySelector('tbody').textContent, /Июнь-10/);

@@ -45,3 +45,85 @@ export function caption(g, x, y, label, space, anchor) {
 export function formatter(format) {
   return (value) => (value == null || !format ? number(value) : format(value));
 }
+
+export function enableChartKeys(viewport, restoreIndex = -1) {
+  viewport.onscroll = null;
+  const marks = [...viewport.querySelectorAll('svg [aria-label]:not(text):not(svg)')].filter(
+    (mark) => !mark.closest('[aria-hidden=true]') && mark.querySelector(':scope > title'),
+  );
+  if (!marks.length) return;
+  const tip = viewport.ownerDocument.createElement('span');
+  tip.hidden = true;
+  tip.setAttribute('aria-hidden', 'true');
+  Object.assign(tip.style, {
+    position: 'fixed',
+    zIndex: '1000',
+    pointerEvents: 'none',
+    maxWidth: 'min(300px,90vw)',
+    padding: '6px 10px',
+    background: 'Canvas',
+    color: 'CanvasText',
+    border: '1px solid currentColor',
+    borderRadius: '6px',
+    whiteSpace: 'pre-line',
+    overflowWrap: 'anywhere',
+  });
+  viewport.append(tip);
+  viewport.onscroll = () => {
+    tip.hidden = true;
+  };
+  let current = Math.max(0, Math.min(restoreIndex, marks.length - 1));
+  for (const [index, mark] of marks.entries()) {
+    mark.ownerSVGElement.setAttribute('role', 'group');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('tabindex', index === current ? '0' : '-1');
+    mark.dataset.chartIndex = String(index);
+    mark.onfocus = () => {
+      marks[current].setAttribute('tabindex', '-1');
+      current = index;
+      mark.setAttribute('tabindex', '0');
+      tip.textContent = mark.getAttribute('aria-label');
+      tip.hidden = false;
+      const rect = mark.getBoundingClientRect();
+      const win = viewport.ownerDocument.defaultView;
+      const left = Math.max(
+        4,
+        Math.min(
+          win.innerWidth - tip.offsetWidth - 4,
+          rect.left + (rect.width - tip.offsetWidth) / 2,
+        ),
+      );
+      const top = rect.top - tip.offsetHeight - 6;
+      tip.style.left = left + 'px';
+      tip.style.top =
+        Math.max(
+          4,
+          top > 0 ? top : Math.min(rect.bottom + 6, win.innerHeight - tip.offsetHeight - 4),
+        ) + 'px';
+    };
+    mark.onblur = () => {
+      tip.hidden = true;
+    };
+
+    mark.onkeydown = (e) => {
+      if (e.key === 'Escape' && !tip.hidden) {
+        e.stopPropagation();
+        e.preventDefault();
+        tip.hidden = true;
+        return;
+      }
+      const next = {
+        Home: 0,
+        End: marks.length - 1,
+        ArrowRight: index + 1,
+        ArrowDown: index + 1,
+        ArrowLeft: index - 1,
+        ArrowUp: index - 1,
+      };
+      if (!Object.hasOwn(next, e.key)) return;
+      e.preventDefault();
+      marks[Math.min(marks.length - 1, Math.max(0, next[e.key]))].focus();
+    };
+  }
+  if (restoreIndex >= 0) marks[current].focus({ preventScroll: true });
+}

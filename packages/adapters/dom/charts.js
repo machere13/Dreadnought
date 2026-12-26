@@ -1,6 +1,6 @@
 import { getSelectionValue, paginateTableRows } from '@dreadnought/core';
 import { node, action } from './forms.js';
-import { formatter } from './chartSvg.js';
+import { formatter, enableChartKeys } from './chartSvg.js';
 import { plot, number } from './chartPlot.js';
 import { gauge, funnel, sankey, treemap } from './chartFlow.js';
 export function mountChart(root, kind, events) {
@@ -92,6 +92,10 @@ export function mountChart(root, kind, events) {
       sync();
     } else range = undefined;
     const viewport = node(figure, 'div', c.scroll);
+    const focusedIndex = () =>
+      viewport.contains(root.ownerDocument.activeElement)
+        ? Number(root.ownerDocument.activeElement.dataset.chartIndex ?? -1)
+        : -1;
     const available = () => opts.width ?? (viewport.clientWidth || root.clientWidth || 500);
     if (kind === 'Gauge') {
       draw = () => {
@@ -167,6 +171,7 @@ export function mountChart(root, kind, events) {
     }
     draw = () => {
       width = root.clientWidth;
+      const restoreIndex = focusedIndex();
       viewport.replaceChildren();
       let result;
       if (kind === 'Treemap')
@@ -179,6 +184,7 @@ export function mountChart(root, kind, events) {
         viewport.replaceChildren();
         node(viewport, 'p', null, labels.empty ?? 'Нет данных');
       }
+      enableChartKeys(viewport, restoreIndex);
       details.hidden = !result.rows.length;
       head.replaceChildren();
       for (const name of result.head) node(head, 'th', c.headerCell, name).scope = 'col';
