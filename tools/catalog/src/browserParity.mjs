@@ -175,6 +175,36 @@ async function inspect(page, fw, name, url, row) {
     }
   }
   await page.setViewportSize({ width: 320, height: 700 });
+  if (fw !== 'react' && name === 'Mark') {
+    const label = await page
+      .locator('mark')
+      .first()
+      .evaluate((mark) => mark.parentElement.textContent);
+    if (label !== 'Задачи проекта') row.errors.push('Mark changed the text');
+  }
+  if (fw !== 'react' && name === 'Form') {
+    const widths = await page
+      .locator('label')
+      .first()
+      .evaluate((label) => [
+        label.clientWidth,
+        label.querySelector('[data-ui=input]')?.clientWidth ?? 0,
+      ]);
+    if (Math.abs(widths[0] - widths[1]) > 2) row.errors.push('Form field does not fill the label');
+  }
+  if (fw !== 'react' && name === 'Menu') {
+    const branch = page.locator('[data-menu-key=files]');
+    await branch.press('ArrowRight', { timeout: 3000 });
+    await page.locator('[data-menu-key=edit]').waitFor({ timeout: 3000 });
+    await branch.press('ArrowRight');
+    if ((await page.locator(':focus').getAttribute('data-menu-key', { timeout: 2000 })) !== 'edit')
+      row.errors.push('Menu child focus failed');
+    await page.screenshot({ path: join(output, fw + 'MenuOpen320.png') });
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.locator('[data-menu-key=files][aria-expanded=false]').waitFor({ timeout: 2500 });
+    await page.locator('[data-menu-key=edit]').waitFor({ state: 'detached', timeout: 2500 });
+  }
   if (fw !== 'react' && name === 'Splitter') {
     await page.setViewportSize({ width: 768, height: 700 });
     const handle = page.getByRole('separator');
@@ -239,12 +269,16 @@ async function inspect(page, fw, name, url, row) {
     const jump = page.locator('input');
     await jump.fill('99', { timeout: 3000 });
     await jump.press('Enter');
-    const current = page.locator('[aria-current=page]');
-    if ((await current.textContent({ timeout: 2000 })).trim() !== '4')
-      row.errors.push('Page jump failed');
+    const expectPage = async (value) =>
+      page.waitForFunction(
+        (expected) =>
+          document.querySelector('[aria-current=page]')?.textContent?.trim() === expected,
+        value,
+        { timeout: 2500 },
+      );
+    await expectPage('4');
     await page.locator('select').selectOption({ label: '20 / стр.' }, { timeout: 2000 });
-    if ((await current.textContent({ timeout: 2000 })).trim() !== '1')
-      row.errors.push('Resize failed');
+    await expectPage('1');
     row.resized = true;
   }
   if (fw !== 'react' && (name === 'DatePicker' || name === 'TimePicker')) {
@@ -417,6 +451,7 @@ async function check(fw) {
       'with errors',
     );
   } finally {
+    for (const context of browser?.contexts() ?? []) await context.close();
     await browser?.close();
     if (server) await server.close();
     if (dirname(dir) === parent) rmSync(dir, { recursive: true, force: true });
