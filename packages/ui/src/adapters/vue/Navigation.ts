@@ -70,6 +70,7 @@ export const DnTree = defineComponent({
           classes: treePresentation,
           onValueChange: (v: string) => emit('valueChange', v),
           onExpandedChange: (v: string[]) => emit('expandedChange', v),
+          onSelectedKeysChange: (v: string[]) => emit('selectedKeysChange', v),
           onCheckedChange: (v: string[]) => emit('checkedChange', v),
         },
         slots,

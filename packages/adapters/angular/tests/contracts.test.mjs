@@ -46,6 +46,7 @@ import {
   DnMarkdownEditorAdapter,
   DnTransferAdapter,
   DnSplitterAdapter,
+  DnToolbarAdapter,
   DnTabsAdapter,
   DnAccordionAdapter,
   DnTreeAdapter,
@@ -729,3 +730,22 @@ test('holds palette input until the controlled query changes', async (t) => {
   update(paletteSettings);
   await verifyPalette(fixture.nativeElement, events, update);
 });
+
+import { scenarios, verifyNavigationStates } from '../../tests/navigationStates.mjs';
+for (const [name, component] of Object.entries({
+  Tabs: DnTabsAdapter,
+  Accordion: DnAccordionAdapter,
+  Toolbar: DnToolbarAdapter,
+  Tree: DnTreeAdapter,
+}))
+  test(name + ' respects navigation settings', async (t) => {
+    const fixture = mount(t, component);
+    const events = [];
+    fixture.componentInstance.selectedKeysChange?.subscribe((v) => events.push(v));
+    const update = (opts) => {
+      for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+      fixture.detectChanges();
+    };
+    update(scenarios[name]);
+    await verifyNavigationStates(name, fixture.nativeElement, update, events);
+  });

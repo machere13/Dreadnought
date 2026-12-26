@@ -55,11 +55,14 @@ export function navigateItems(
   items: readonly NavigationItem[],
   current: string,
   vertical?: boolean,
+  loop?: boolean,
 ): string | undefined;
 export function treeModel(
   items: readonly NavigationItem[],
   expanded: readonly string[],
   checked: readonly string[],
+  checkStrictly?: boolean,
+  selectable?: boolean,
 ): {
   rows: VisibleTreeRow<NavigationItem, string>[];
   enabled: VisibleTreeRow<NavigationItem, string>[];

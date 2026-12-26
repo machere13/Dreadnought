@@ -71,6 +71,9 @@ import { DnToolbarBinding, DnToolbarAdapter } from '@dreadnought/angular/unstyle
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnToolbarAdapter],
   template: `<dn-toolbar-adapter
+    [orientation]="orientation()"
+    [navigation]="navigation()"
+    [loop]="loop()"
     [classes]="styles"
     [label]="label()"
     [items]="items()"

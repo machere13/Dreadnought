@@ -15,6 +15,7 @@ import { navigateItems, treeModel } from '@dreadnought/dom';
 import type { NavigationItem } from './Structure.ts';
 type Classes = Readonly<Record<string, string>>;
 export const accordionProps = {
+  defaultExpanded: Array as PropType<readonly string[]>,
   items: { type: Array as PropType<readonly NavigationItem[]>, required: true },
   multiple: { type: Boolean, default: false },
   expanded: { type: Array as PropType<readonly string[]> },
@@ -25,7 +26,7 @@ export const AccordionAdapter = defineComponent({
   emits: accordionEmits,
   setup(props, { emit }) {
     const id = useId(),
-      local = ref<string[]>([]);
+      local = ref<string[]>([...(props.defaultExpanded ?? [])]);
     const expanded = computed(() => props.expanded ?? local.value);
     function toggle(value: string) {
       const next = props.multiple
@@ -82,6 +83,8 @@ export const AccordionAdapter = defineComponent({
   },
 });
 export const tabsProps = {
+  defaultValue: String,
+  orientation: String as PropType<'horizontal' | 'vertical'>,
   label: { type: String, required: true },
   items: { type: Array as PropType<readonly NavigationItem[]>, required: true },
   value: { type: String },
@@ -93,7 +96,7 @@ export const TabsAdapter = defineComponent({
   emits: tabsEmits,
   setup(props, { slots, emit }) {
     const id = useId(),
-      local = ref<string>(),
+      local = ref<string | undefined>(props.defaultValue),
       root = ref<HTMLElement>();
     const active = computed(
       () =>
@@ -116,55 +119,67 @@ export const TabsAdapter = defineComponent({
     return () => {
       const c = props.classes ?? {},
         items = props.items;
-      return h('div', { class: c.root, ref: root }, [
-        h(
-          'div',
-          { class: c.listContainer },
+      return h(
+        'div',
+        { class: c.root, ref: root, 'data-orientation': props.orientation ?? 'horizontal' },
+        [
           h(
             'div',
-            { class: c.list, role: 'tablist', 'aria-label': props.label, 'data-navigation': '' },
-            items.map((i, k) =>
-              h(
-                'button',
-                {
-                  type: 'button',
-                  role: 'tab',
-                  key: i.value,
-                  id: id + '-' + k,
-                  'data-nav-item': i.value,
-                  class: c.tab,
-                  disabled: i.disabled,
-                  tabindex: active.value === i ? 0 : -1,
-                  'aria-controls': id + '-panel',
-                  'aria-selected': active.value === i,
-                  onClick: () => select(i.value),
-                  onKeydown: (e: KeyboardEvent) => {
-                    const v = navigateItems(e, items, i.value);
-                    if (v !== undefined) select(v);
+            { class: c.listContainer, 'data-orientation': props.orientation ?? 'horizontal' },
+            h(
+              'div',
+              {
+                class: c.list,
+                role: 'tablist',
+                'aria-orientation': props.orientation ?? 'horizontal',
+                'aria-label': props.label,
+                'data-navigation': '',
+              },
+              items.map((i, k) =>
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    role: 'tab',
+                    key: i.value,
+                    id: id + '-' + k,
+                    'data-nav-item': i.value,
+                    class: c.tab,
+                    disabled: i.disabled,
+                    tabindex: active.value === i ? 0 : -1,
+                    'aria-controls': id + '-panel',
+                    'aria-selected': active.value === i,
+                    onClick: () => select(i.value),
+                    onKeydown: (e: KeyboardEvent) => {
+                      const v = navigateItems(e, items, i.value, props.orientation === 'vertical');
+                      if (v !== undefined) select(v);
+                    },
                   },
-                },
-                i.label,
+                  i.label,
+                ),
               ),
             ),
           ),
-        ),
-        active.value &&
-          h(
-            'div',
-            {
-              role: 'tabpanel',
-              class: c.panel,
-              tabindex: 0,
-              id: id + '-panel',
-              'aria-labelledby': id + '-' + items.indexOf(active.value),
-            },
-            [active.value.description, slots.default?.()],
-          ),
-      ]);
+          active.value &&
+            h(
+              'div',
+              {
+                role: 'tabpanel',
+                class: c.panel,
+                tabindex: 0,
+                id: id + '-panel',
+                'aria-labelledby': id + '-' + items.indexOf(active.value),
+              },
+              [active.value.description, slots.default?.()],
+            ),
+        ],
+      );
     };
   },
 });
 export const stepsProps = {
+  completeIndicator: String,
+  orientation: String as PropType<'horizontal' | 'vertical'>,
   label: { type: String, required: true },
   items: { type: Array as PropType<readonly NavigationItem[]>, required: true },
   current: { type: Number, default: 1 },
@@ -182,7 +197,7 @@ export const StepsAdapter = defineComponent({
         {
           class: props.classes?.root,
           'aria-label': props.label,
-          'data-orientation': props.vertical ? 'vertical' : 'horizontal',
+          'data-orientation': props.orientation ?? (props.vertical ? 'vertical' : 'horizontal'),
         },
         props.items.map((i, k) => {
           const s = state.value[k]!;
@@ -201,7 +216,10 @@ export const StepsAdapter = defineComponent({
               [
                 h('span', { 'data-slot': 'number' }, i.error ? '!' : s.number),
                 h('span', { 'data-slot': 'content' }, [
-                  h('span', { 'data-slot': 'title' }, i.label),
+                  h('span', { 'data-slot': 'title' }, [
+                    i.label,
+                    s.status === 'complete' ? props.completeIndicator : undefined,
+                  ]),
                   (i.description || i.error) &&
                     h(
                       'span',
@@ -217,6 +235,14 @@ export const StepsAdapter = defineComponent({
   },
 });
 export const treeProps = {
+  disabled: { type: Boolean, default: false },
+  selectable: { type: Boolean, default: true },
+  multiple: { type: Boolean, default: false },
+  checkStrictly: { type: Boolean, default: false },
+  defaultExpandedKeys: Array as PropType<readonly string[]>,
+  defaultCheckedKeys: Array as PropType<readonly string[]>,
+  defaultSelectedKeys: Array as PropType<readonly string[]>,
+  selectedKeys: Array as PropType<readonly string[]>,
   label: { type: String, required: true },
   items: { type: Array as PropType<readonly NavigationItem[]>, required: true },
   value: { type: String },
@@ -225,6 +251,7 @@ export const treeProps = {
   checked: { type: Array as PropType<readonly string[]> },
 } as const;
 export const treeEmits = {
+  selectedKeysChange: (_v: string[]) => true,
   valueChange: (_value: string) => true,
   expandedChange: (_value: string[]) => true,
   checkedChange: (_value: string[]) => true,
@@ -236,21 +263,33 @@ export const TreeAdapter = defineComponent({
     const id = useId(),
       root = ref<HTMLElement>(),
       focus = ref<string>(),
-      local = ref<string>(),
-      open = ref<string[]>([]),
-      ticks = ref<string[]>([]);
+      local = ref<string[]>([...(props.defaultSelectedKeys ?? [])]),
+      open = ref<string[]>([...(props.defaultExpandedKeys ?? [])]),
+      ticks = ref<string[]>([...(props.defaultCheckedKeys ?? [])]);
+    const selected = computed(
+      () => props.selectedKeys ?? (props.value === undefined ? local.value : [props.value]),
+    );
     const expanded = computed(() => props.expanded ?? open.value);
     const model = computed(() =>
-      treeModel(props.items, expanded.value, props.checked ?? ticks.value),
+      treeModel(
+        props.items,
+        expanded.value,
+        props.checked ?? ticks.value,
+        props.checkStrictly,
+        props.selectable,
+      ),
     );
     const active = computed(
       () => model.value.enabled.find((r) => r.key === focus.value) ?? model.value.enabled[0],
     );
     function act(type: string, key: string) {
+      if (props.disabled) return;
       focus.value = key;
-      if (type === 'select') {
-        local.value = key;
-        emit('valueChange', key);
+      if (type === 'select' && props.selectable) {
+        const next = props.multiple ? toggleAccordionValue(selected.value, key) : [key];
+        if (props.selectedKeys === undefined && props.value === undefined) local.value = next;
+        emit('selectedKeysChange', next);
+        if (!props.multiple) emit('valueChange', key);
       }
       if (type === 'expand') {
         open.value = toggleAccordionValue(expanded.value, key);
@@ -268,7 +307,7 @@ export const TreeAdapter = defineComponent({
       );
     }
     function keydown(e: KeyboardEvent) {
-      if (!active.value) return;
+      if (props.disabled || !active.value) return;
       const action = model.value.keyAction(active.value.key, e, props.checkable);
       if (action) {
         e.preventDefault();
@@ -284,7 +323,9 @@ export const TreeAdapter = defineComponent({
           ref: root,
           class: c.root,
           role: 'tree',
-          tabindex: 0,
+          'aria-multiselectable': props.multiple,
+          'aria-disabled': props.disabled,
+          tabindex: props.disabled ? -1 : 0,
           'aria-label': props.label,
           'aria-activedescendant': active.value ? id + '-' + rows.indexOf(active.value) : undefined,
           onKeydown: keydown,
@@ -299,8 +340,8 @@ export const TreeAdapter = defineComponent({
               class: c.item,
               key: r.key,
               'aria-level': r.depth + 1,
-              'aria-disabled': !!r.record.disabled,
-              'aria-selected': (props.value ?? local.value) === r.key,
+              'aria-disabled': props.disabled || !!r.record.disabled,
+              'aria-selected': props.selectable ? selected.value.includes(r.key) : undefined,
               'aria-expanded': r.expandable ? r.expanded : undefined,
               'aria-checked': props.checkable ? state : undefined,
               'data-active': r === active.value,
@@ -340,7 +381,7 @@ export const TreeAdapter = defineComponent({
                       tabindex: -1,
                       checked: state === 'true',
                       indeterminate: state === 'mixed',
-                      disabled: r.record.disabled,
+                      disabled: props.disabled || r.record.disabled,
                       style: { pointerEvents: 'none', accentColor: 'currentColor' },
                     }),
                   ),

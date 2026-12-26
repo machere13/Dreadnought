@@ -187,6 +187,9 @@ export const CardAdapter = defineComponent({
   },
 });
 export const toolbarProps = {
+  orientation: String as PropType<'horizontal' | 'vertical'>,
+  navigation: { type: String as PropType<'native' | 'roving'>, default: 'roving' },
+  loop: { type: Boolean, default: true },
   label: { type: String, required: true },
   items: { type: Array as PropType<readonly NavigationItem[]>, required: true },
   vertical: { type: Boolean, default: false },
@@ -199,15 +202,20 @@ export const ToolbarAdapter = defineComponent({
     const active = ref<string>();
     return () => {
       const c = props.classes ?? {},
-        orientation = props.vertical ? 'vertical' : 'horizontal';
-      const state = getToolbarState({ items: props.items, orientation, activeValue: active.value });
+        orientation = props.orientation ?? (props.vertical ? 'vertical' : 'horizontal');
+      const state = getToolbarState({
+        items: props.items,
+        orientation,
+        navigation: props.navigation,
+        activeValue: active.value,
+      });
       return h(
         'div',
         {
           class: [c.root, c[orientation]],
-          role: 'toolbar',
+          role: state.role,
           'aria-label': props.label,
-          'aria-orientation': orientation,
+          'aria-orientation': state.ariaOrientation,
           'data-navigation': '',
         },
         props.items.map((i) =>
@@ -219,11 +227,12 @@ export const ToolbarAdapter = defineComponent({
               key: i.value,
               disabled: i.disabled,
               'data-nav-item': i.value,
-              tabindex: state.tabStopValue === i.value ? 0 : -1,
+              tabindex: props.navigation === 'native' ? 0 : state.tabStopValue === i.value ? 0 : -1,
               onFocus: () => (active.value = i.value),
               onClick: () => emit('activate', i.value),
               onKeydown: (e: KeyboardEvent) =>
-                navigateItems(e, props.items, i.value, props.vertical),
+                props.navigation === 'roving' &&
+                navigateItems(e, props.items, i.value, orientation === 'vertical', props.loop),
             },
             i.label,
           ),

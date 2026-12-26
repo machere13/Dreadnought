@@ -38,6 +38,7 @@ import {
   MarkdownEditorAdapter,
   TransferAdapter,
   SplitterAdapter,
+  ToolbarAdapter,
   TabsAdapter,
   AccordionAdapter,
   TreeAdapter,
@@ -730,3 +731,31 @@ it('holds palette input until the controlled query changes', async () => {
     restore();
   }
 });
+
+import { scenarios, verifyNavigationStates } from '../../tests/navigationStates.mjs';
+for (const [name, component] of Object.entries({
+  Tabs: TabsAdapter,
+  Accordion: AccordionAdapter,
+  Toolbar: ToolbarAdapter,
+  Tree: TreeAdapter,
+}))
+  it(name + ' respects navigation settings', async () => {
+    const settings = ref({ ...scenarios[name as keyof typeof scenarios] });
+    const events: string[][] = [];
+    const root = mount(() =>
+      h(component as import('vue').Component, {
+        ...settings.value,
+        onSelectedKeysChange: (v: string[]) => events.push(v),
+      }),
+    );
+    await nextTick();
+    await verifyNavigationStates(
+      name,
+      root,
+      async (next: object) => {
+        Object.assign(settings.value, next);
+        await nextTick();
+      },
+      events,
+    );
+  });

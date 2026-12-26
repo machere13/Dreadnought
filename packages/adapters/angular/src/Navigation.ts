@@ -17,6 +17,7 @@ let instance = 0;
 type Classes = Readonly<Record<string, string>>;
 @Directive()
 export abstract class DnAccordionBinding {
+  readonly defaultExpanded = input<readonly string[]>();
   readonly items = input.required<readonly NavigationItem[]>();
   readonly multiple = input(false, { transform: booleanAttribute });
   readonly expanded = input<readonly string[]>();
@@ -66,8 +67,11 @@ export class DnAccordionAdapter extends DnAccordionBinding {
     return this.classes();
   }
   protected id = 'dn-accordion-' + ++instance;
-  private local = signal<string[]>([]);
-  protected opened = computed(() => this.expanded() ?? this.local());
+  private local = signal<string[] | undefined>(undefined);
+  ngOnInit() {
+    this.local.set([...(this.defaultExpanded() ?? [])]);
+  }
+  protected opened = computed(() => this.expanded() ?? this.local() ?? []);
   protected navigate = navigateItems;
   protected toggle(v: string) {
     const next = this.multiple()
@@ -81,6 +85,8 @@ export class DnAccordionAdapter extends DnAccordionBinding {
 }
 @Directive()
 export abstract class DnTabsBinding {
+  readonly defaultValue = input<string>();
+  readonly orientation = input<'horizontal' | 'vertical'>();
   readonly label = input.required<string>();
   readonly items = input.required<readonly NavigationItem[]>();
   readonly value = input<string>();
@@ -90,9 +96,15 @@ export abstract class DnTabsBinding {
   selector: 'dn-tabs-adapter',
   styles: [':host {display:contents} [data-optional]:empty{display:none}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div #root [class]="c.root">
-    <div [class]="c.listContainer">
-      <div role="tablist" [class]="c.list" [attr.aria-label]="label()" data-navigation>
+  template: `<div #root [attr.data-orientation]="orientation() ?? 'horizontal'" [class]="c.root">
+    <div [attr.data-orientation]="orientation() ?? 'horizontal'" [class]="c.listContainer">
+      <div
+        role="tablist"
+        [attr.aria-orientation]="orientation() ?? 'horizontal'"
+        [class]="c.list"
+        [attr.aria-label]="label()"
+        data-navigation
+      >
         @for (i of items(); track i.value) {
           <button
             role="tab"
@@ -138,6 +150,9 @@ export class DnTabsAdapter extends DnTabsBinding {
       this.items().find((i) => !i.disabled && i.value === (this.value() ?? this.local())) ??
       this.items().find((i) => !i.disabled),
   );
+  ngOnInit() {
+    this.local.set(this.defaultValue());
+  }
   private previous?: string;
   ngDoCheck() {
     const old = this.previous;
@@ -164,12 +179,14 @@ export class DnTabsAdapter extends DnTabsBinding {
     }
   }
   protected key(e: KeyboardEvent, v: string) {
-    const next = navigateItems(e, this.items(), v);
+    const next = navigateItems(e, this.items(), v, this.orientation() === 'vertical');
     if (next !== undefined) this.select(next);
   }
 }
 @Directive()
 export abstract class DnStepsBinding {
+  readonly completeIndicator = input<string>();
+  readonly orientation = input<'horizontal' | 'vertical'>();
   readonly label = input.required<string>();
   readonly items = input.required<readonly NavigationItem[]>();
   readonly current = input<number>(1);
@@ -183,7 +200,7 @@ export abstract class DnStepsBinding {
   template: `<ol
     [class]="c.root"
     [attr.aria-label]="label()"
-    [attr.data-orientation]="vertical() ? 'vertical' : 'horizontal'"
+    [attr.data-orientation]="orientation() ?? (vertical() ? 'vertical' : 'horizontal')"
   >
     @for (i of items(); track i.value) {
       @let s = state()[$index]!;
@@ -197,7 +214,9 @@ export abstract class DnStepsBinding {
         >
           <span data-slot="number">{{ i.error ? '!' : s.number }}</span
           ><span data-slot="content"
-            ><span data-slot="title">{{ i.label }}</span>
+            ><span data-slot="title"
+              >{{ i.label }}{{ s.status === 'complete' ? completeIndicator() : '' }}</span
+            >
             @if (i.description || i.error) {
               <span data-slot="description"
                 >{{ i.error ? 'Ошибка. ' : '' }}{{ i.description }}</span
@@ -218,6 +237,15 @@ export class DnStepsAdapter extends DnStepsBinding {
 }
 @Directive()
 export abstract class DnTreeBinding {
+  readonly selectedKeysChange = output<string[]>();
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly selectable = input(true, { transform: booleanAttribute });
+  readonly multiple = input(false, { transform: booleanAttribute });
+  readonly checkStrictly = input(false, { transform: booleanAttribute });
+  readonly defaultExpandedKeys = input<readonly string[]>();
+  readonly defaultCheckedKeys = input<readonly string[]>();
+  readonly defaultSelectedKeys = input<readonly string[]>();
+  readonly selectedKeys = input<readonly string[]>();
   readonly label = input.required<string>();
   readonly items = input.required<readonly NavigationItem[]>();
   readonly value = input<string>();
@@ -235,7 +263,9 @@ export abstract class DnTreeBinding {
   template: `<ul
     #root
     role="tree"
-    tabindex="0"
+    [attr.aria-multiselectable]="multiple()"
+    [attr.aria-disabled]="disabled()"
+    [tabIndex]="disabled() ? -1 : 0"
     [class]="c.root"
     [attr.aria-label]="label()"
     [attr.aria-activedescendant]="active() ? id + '-' + model().rows.indexOf(active()!) : null"
@@ -248,14 +278,18 @@ export abstract class DnTreeBinding {
         [id]="id + '-' + $index"
         [class]="c.item"
         [attr.aria-level]="r.depth + 1"
-        [attr.aria-disabled]="!!r.record.disabled"
-        [attr.aria-selected]="(value() ?? selected()) === r.key"
+        [attr.aria-disabled]="disabled() || !!r.record.disabled"
+        [attr.aria-selected]="selectable() ? selected().includes(r.key) : null"
         [attr.aria-expanded]="r.expandable ? r.expanded : null"
         [attr.aria-checked]="checkable() ? state : null"
         [attr.data-active]="r === active()"
         [style.margin-inline-start.em]="r.depth"
       >
-        <div data-slot="content" [class]="c.content" (click)="!r.record.disabled && click($event, r.key)">
+        <div
+          data-slot="content"
+          [class]="c.content"
+          (click)="!r.record.disabled && click($event, r.key)"
+        >
           @if (r.expandable) {
             <span [class]="c.indicator" data-branch aria-hidden="true"><span>⌄</span></span>
           }
@@ -265,7 +299,7 @@ export abstract class DnTreeBinding {
                 type="checkbox"
                 tabindex="-1"
                 style="pointer-events:none;accent-color:currentColor"
-                [disabled]="!!r.record.disabled"
+                [disabled]="disabled() || !!r.record.disabled"
                 [checked]="state === 'true'"
                 [indeterminate]="state === 'mixed'"
             /></span>
@@ -284,20 +318,39 @@ export class DnTreeAdapter extends DnTreeBinding {
   protected id = 'dn-tree-' + ++instance;
   private root = viewChild.required<ElementRef<HTMLElement>>('root');
   private focused = signal<string | undefined>(undefined);
-  protected selected = signal<string | undefined>(undefined);
+  private localSelection = signal<string[]>([]);
+  protected selected = computed(
+    () =>
+      this.selectedKeys() ?? (this.value() === undefined ? this.localSelection() : [this.value()!]),
+  );
+  ngOnInit() {
+    this.localSelection.set([...(this.defaultSelectedKeys() ?? [])]);
+    this.open.set([...(this.defaultExpandedKeys() ?? [])]);
+    this.ticks.set([...(this.defaultCheckedKeys() ?? [])]);
+  }
   private open = signal<string[]>([]);
   private ticks = signal<string[]>([]);
   protected model = computed(() =>
-    treeModel(this.items(), this.expanded() ?? this.open(), this.checked() ?? this.ticks()),
+    treeModel(
+      this.items(),
+      this.expanded() ?? this.open(),
+      this.checked() ?? this.ticks(),
+      this.checkStrictly(),
+      this.selectable(),
+    ),
   );
   protected active = computed(
     () => this.model().enabled.find((r) => r.key === this.focused()) ?? this.model().enabled[0],
   );
   protected act(type: string, key: string) {
+    if (this.disabled()) return;
     this.focused.set(key);
-    if (type === 'select') {
-      this.selected.set(key);
-      this.valueChange.emit(key);
+    if (type === 'select' && this.selectable()) {
+      const next = this.multiple() ? toggleAccordionValue(this.selected(), key) : [key];
+      if (this.selectedKeys() === undefined && this.value() === undefined)
+        this.localSelection.set(next);
+      this.selectedKeysChange.emit(next);
+      if (!this.multiple()) this.valueChange.emit(key);
     }
     if (type === 'expand') {
       this.open.set(toggleAccordionValue(this.expanded() ?? this.open(), key));
@@ -325,6 +378,7 @@ export class DnTreeAdapter extends DnTreeBinding {
     );
   }
   protected keydown(e: KeyboardEvent) {
+    if (this.disabled()) return;
     const current = this.active();
     if (!current) return;
     const action = this.model().keyAction(current.key, e, this.checkable());

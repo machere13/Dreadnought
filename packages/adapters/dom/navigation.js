@@ -1,6 +1,5 @@
 import {
-  getNextTabValue,
-  getNavigationDirection,
+  getCollectionNavigation,
   getVisibleTreeRows,
   getTreeCheckState,
   getTreeKeyAction,
@@ -60,12 +59,11 @@ export function splitKey(e, bounds, update) {
   update(options[e.key]);
 }
 
-export function navigateItems(e, items, current, vertical = false) {
-  const direction = getNavigationDirection(e.key, {
+export function navigateItems(e, items, current, vertical = false, loop = true) {
+  const value = getCollectionNavigation(items, current, e.key, {
     orientation: vertical ? 'vertical' : 'horizontal',
+    loop,
   });
-  if (!direction) return;
-  const value = getNextTabValue(items, current, direction);
   if (value === undefined) return;
   e.preventDefault();
   const container = e.currentTarget.closest('[data-navigation]');
@@ -80,9 +78,9 @@ const treeOptions = {
   getChildren: (i) => i.children,
   getDisabled: (i) => !!i.disabled,
 };
-export function treeModel(items, expanded, checked) {
+export function treeModel(items, expanded, checked, checkStrictly = false, selectable = true) {
   const rows = getVisibleTreeRows(items, { ...treeOptions, expandedKeys: expanded });
-  const options = { ...treeOptions, checkedKeys: checked };
+  const options = { ...treeOptions, checkStrictly, checkedKeys: checked };
   const selection = getTreeCheckState(items, options);
   const enabled = rows.filter((row) => !row.record.disabled);
   return {
@@ -100,6 +98,6 @@ export function treeModel(items, expanded, checked) {
         action: { key, checked: !selection.checkedKeys.includes(key) },
       }).checkedKeys,
     keyAction: (key, event, checkable) =>
-      getTreeKeyAction(enabled, key, event.key, { selectable: true, checkable }),
+      getTreeKeyAction(enabled, key, event.key, { selectable, checkable }),
   };
 }

@@ -12,6 +12,7 @@ import { DnAccordionBinding, DnAccordionAdapter } from '@dreadnought/angular/uns
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnAccordionAdapter],
   template: `<dn-accordion-adapter
+    [defaultExpanded]="defaultExpanded()"
     [classes]="styles"
     [items]="items()"
     [multiple]="multiple()"
@@ -29,6 +30,8 @@ import { DnTabsBinding, DnTabsAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnTabsAdapter],
   template: `<dn-tabs-adapter
+    [orientation]="orientation()"
+    [defaultValue]="defaultValue()"
     [classes]="styles"
     [label]="label()"
     [items]="items()"
@@ -47,6 +50,8 @@ import { DnStepsBinding, DnStepsAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnStepsAdapter],
   template: `<dn-steps-adapter
+    [orientation]="orientation()"
+    [completeIndicator]="completeIndicator()"
     [classes]="styles"
     [label]="label()"
     [items]="items()"
@@ -65,6 +70,15 @@ import { DnTreeBinding, DnTreeAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnTreeAdapter],
   template: `<dn-tree-adapter
+    (selectedKeysChange)="selectedKeysChange.emit($event)"
+    [disabled]="disabled()"
+    [selectable]="selectable()"
+    [multiple]="multiple()"
+    [checkStrictly]="checkStrictly()"
+    [defaultExpandedKeys]="defaultExpandedKeys()"
+    [defaultCheckedKeys]="defaultCheckedKeys()"
+    [defaultSelectedKeys]="defaultSelectedKeys()"
+    [selectedKeys]="selectedKeys()"
     [classes]="styles"
     [label]="label()"
     [items]="items()"

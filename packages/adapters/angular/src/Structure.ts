@@ -191,6 +191,9 @@ export class DnCardAdapter extends DnCardBinding {
 }
 @Directive()
 export abstract class DnToolbarBinding {
+  readonly orientation = input<'horizontal' | 'vertical'>();
+  readonly loop = input(true, { transform: booleanAttribute });
+  readonly navigation = input<'native' | 'roving'>('roving');
   readonly label = input.required<string>();
   readonly items = input.required<readonly NavigationItem[]>();
   readonly vertical = input(false, { transform: booleanAttribute });
@@ -201,11 +204,11 @@ export abstract class DnToolbarBinding {
   styles: [':host {display:contents} [data-optional]:empty{display:none}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
-    role="toolbar"
+    [attr.role]="state().role"
     data-navigation
-    [class]="[c.root, c[orientation()]]"
+    [class]="[c.root, c[axis()]]"
     [attr.aria-label]="label()"
-    [attr.aria-orientation]="orientation()"
+    [attr.aria-orientation]="state().ariaOrientation"
   >
     @for (i of items(); track i.value) {
       <button
@@ -213,10 +216,13 @@ export abstract class DnToolbarBinding {
         [class]="c.action"
         [disabled]="!!i.disabled"
         [attr.data-nav-item]="i.value"
-        [tabIndex]="state().tabStopValue === i.value ? 0 : -1"
+        [tabIndex]="navigation() === 'native' ? 0 : state().tabStopValue === i.value ? 0 : -1"
         (focus)="active.set(i.value)"
         (click)="activate.emit(i.value)"
-        (keydown)="navigate($event, items(), i.value, vertical())"
+        (keydown)="
+          navigation() === 'roving' &&
+            navigate($event, items(), i.value, axis() === 'vertical', loop())
+        "
       >
         {{ i.label }}
       </button>
@@ -230,13 +236,14 @@ export class DnToolbarAdapter extends DnToolbarBinding {
   }
   protected active = signal<string | undefined>(undefined);
   protected navigate = navigateItems;
-  protected orientation = computed(() =>
-    this.vertical() ? ('vertical' as const) : ('horizontal' as const),
+  protected axis = computed(
+    () => this.orientation() ?? (this.vertical() ? ('vertical' as const) : ('horizontal' as const)),
   );
   protected state = computed(() =>
     getToolbarState({
       items: this.items(),
-      orientation: this.orientation(),
+      orientation: this.axis(),
+      navigation: this.navigation(),
       activeValue: this.active(),
     }),
   );
