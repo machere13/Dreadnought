@@ -81,6 +81,13 @@ export const FormFieldAdapter = defineComponent({
   },
 });
 export const formViewProps = {
+  title: String,
+  testIds: Boolean,
+  resetOnChange: Object as PropType<Record<string, readonly string[]>>,
+  submitAction: Function as PropType<
+    (values: Record<string, string | boolean>, signal: AbortSignal) => unknown
+  >,
+  renderResult: Function as PropType<(result: unknown) => string | number>,
   submitLabel: String,
   validate: Function as PropType<FormValidator>,
   save: Function as PropType<FormSave>,

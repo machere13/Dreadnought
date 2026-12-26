@@ -987,3 +987,12 @@ for (const [component, check] of [
     update(initial);
     await check(fixture.nativeElement, log, update);
   });
+
+import { formScenario, checkResults } from '../../tests/formResults.mjs';
+test('discards stale form results and clears dependent fields', async (t) => {
+  const { props, calls } = formScenario();
+  const fixture = mount(t, DnFormViewAdapter);
+  for (const [k, v] of Object.entries(props)) fixture.componentRef.setInput(k, v);
+  fixture.detectChanges();
+  await checkResults(fixture.nativeElement, calls);
+});

@@ -115,6 +115,12 @@ export class DnFormFieldAdapter extends DnFormFieldBinding {
 }
 @Directive()
 export abstract class DnFormViewBinding {
+  readonly title = input<string>();
+  readonly testIds = input<boolean>();
+  readonly resetOnChange = input<Record<string, readonly string[]>>();
+  readonly submitAction =
+    input<(values: Record<string, string | boolean>, signal: AbortSignal) => unknown>();
+  readonly renderResult = input<(result: unknown) => string | number>();
   readonly submitLabel = input<string>();
   readonly validate = input<FormValidator>();
   readonly save = input<FormSave>();
@@ -140,6 +146,11 @@ export class DnFormViewAdapter extends DnFormViewBinding {
         submitLabel: this.submitLabel(),
         validate: this.validate(),
         save: this.save(),
+        title: this.title(),
+        testIds: this.testIds(),
+        resetOnChange: this.resetOnChange(),
+        submitAction: this.submitAction(),
+        renderResult: this.renderResult(),
         fields: this.fields(),
       }),
     );

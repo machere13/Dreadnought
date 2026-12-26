@@ -1111,3 +1111,10 @@ for (const [component, check] of [
       await nextTick();
     });
   });
+
+import { formScenario, checkResults } from '../../tests/formResults.mjs';
+it('discards stale form results and clears dependent fields', async () => {
+  const { props, calls } = formScenario();
+  const root = mount(() => h(FormViewAdapter, props));
+  await checkResults(root, calls);
+});

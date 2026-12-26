@@ -36,6 +36,11 @@ import { DnFormViewAdapter, DnFormViewBinding } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnFormViewAdapter],
   template: `<dn-form-view-adapter
+    [title]="title()"
+    [testIds]="testIds()"
+    [resetOnChange]="resetOnChange()"
+    [submitAction]="submitAction()"
+    [renderResult]="renderResult()"
     [classes]="styles"
     [submitLabel]="submitLabel()"
     [validate]="validate()"

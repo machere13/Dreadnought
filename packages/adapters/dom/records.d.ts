@@ -1,4 +1,5 @@
 export interface RecordField {
+  type?: 'text' | 'checkbox' | 'url' | 'email' | 'tel' | 'textarea' | 'select';
   key: string;
   label: string;
   required?: boolean;
@@ -47,7 +48,17 @@ export function mountProjectedForm(
 export function mountFormView(
   root: HTMLElement,
   emit: (v: FormValues) => void,
-): Controller<FormOptions & { fields: readonly RecordField[] }>;
+): Controller<
+  FormOptions & {
+    title?: string | undefined;
+    testIds?: boolean | undefined;
+    resetOnChange?: Record<string, readonly string[]> | undefined;
+    submitAction?:
+      ((values: Record<string, string | boolean>, signal: AbortSignal) => unknown) | undefined;
+    renderResult?: ((result: unknown) => string | number) | undefined;
+    fields: readonly RecordField[];
+  }
+>;
 export function mountFormField(root: HTMLElement): Controller<{ field: RecordField }>;
 export function mountFilterBar(
   root: HTMLElement,

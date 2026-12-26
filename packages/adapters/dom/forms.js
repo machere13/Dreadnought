@@ -16,7 +16,7 @@ export function action(parent, label, cls, click, type = 'button') {
 export function control(parent, f, c) {
   const wrap = node(parent, 'div', c.input);
   wrap.dataset.ui = 'input';
-  const field = node(wrap, f.options ? 'select' : 'input');
+  const field = node(wrap, f.options ? 'select' : f.type === 'textarea' ? 'textarea' : 'input');
   field.dataset.slot = 'control';
   if (f.options) {
     for (const value of ['', ...f.options]) {
@@ -24,6 +24,8 @@ export function control(parent, f, c) {
       option.value = value;
     }
   }
+  if (field.tagName === 'INPUT' && ['checkbox', 'url', 'email', 'tel'].includes(f.type))
+    field.type = f.type;
   field.name = f.key;
   field.required = !!f.required;
   field.setAttribute('aria-label', f.label);
@@ -42,7 +44,8 @@ export function mountFormField(root) {
       const input = control(label, field, c);
       if (field.options) {
         for (const option of input.options) option.defaultSelected = option.value === field.initial;
-      } else input.defaultValue = field.initial ?? '';
+      } else if (input.type === 'checkbox') input.defaultChecked = field.initial === 'true';
+      else input.defaultValue = field.initial ?? '';
       const error = node(label, 'span');
       error.dataset.slot = 'error';
       error.id = 'dn-field-error-' + ++uid;
@@ -58,6 +61,7 @@ export function mountFormField(root) {
 export function mountForm(root, emit, projected = false) {
   const form = projected ? root : node(root, 'form');
   form.noValidate = true;
+  const heading = projected ? null : node(form, 'h2');
   const body = projected ? null : node(form, 'div');
   const message = node(form, 'div');
   message.setAttribute('role', 'alert');
@@ -65,6 +69,8 @@ export function mountForm(root, emit, projected = false) {
   const actions = node(form, 'div');
   const send = action(actions, 'Сохранить', null, null, 'submit');
   const reset = action(actions, 'Сбросить', null, null, 'reset');
+  const result = projected ? null : node(form, 'output');
+  if (result) result.hidden = true;
   let opts = {},
     state,
     request;
@@ -90,17 +96,24 @@ export function mountForm(root, emit, projected = false) {
   function sync() {
     for (const [index, f] of opts.fields.entries()) {
       const box = body.children[index],
-        input = box.querySelector('input,select');
+        input = box.querySelector('input,select,textarea');
+      if (opts.testIds) input.dataset.testid = f.key;
+      else delete input.dataset.testid;
       const hidden = !!f.when && state.values[f.when.key] !== f.when.value;
       box.hidden = input.disabled = hidden;
       if (hidden) {
         state = setFormValue(state, f.key, '');
         clear(input);
       }
-      input.value = state.values[f.key];
+      if (input.type === 'checkbox') input.checked = state.values[f.key] === 'true';
+      else input.value = state.values[f.key];
     }
   }
   function cancel() {
+    if (result) {
+      result.hidden = true;
+      result.textContent = '';
+    }
     request?.abort();
     request = null;
     send.disabled = false;
@@ -112,7 +125,16 @@ export function mountForm(root, emit, projected = false) {
     cancel();
     clear(input);
     if (body) {
-      state = setFormValue(state, input.name, input.value);
+      state = setFormValue(
+        state,
+        input.name,
+        input.type === 'checkbox' ? String(input.checked) : input.value,
+      );
+      for (const key of opts.resetOnChange?.[input.name] ?? []) {
+        state = setFormValue(state, key, '');
+        const target = form.elements.namedItem(key);
+        if (target?.closest) clear(target);
+      }
       sync();
     }
   };
@@ -133,7 +155,13 @@ export function mountForm(root, emit, projected = false) {
     for (const el of fields) {
       const error =
         (Object.hasOwn(errors, el.name) && errors[el.name]) ||
-        (el.required && !el.value.trim() ? 'Заполните поле' : el.validationMessage);
+        (el.type === 'url' &&
+          el.value &&
+          !/^https?:\/\//i.test(el.value) &&
+          'Укажите адрес сайта') ||
+        (el.required && (el.type === 'checkbox' ? !el.checked : !el.value.trim())
+          ? 'Заполните поле'
+          : el.validationMessage);
       clear(el, error);
       if (error && !first) {
         first = el;
@@ -153,7 +181,20 @@ export function mountForm(root, emit, projected = false) {
     send.disabled = true;
     message.hidden = true;
     try {
-      if (opts.save) await opts.save(values, signal);
+      const response = opts.submitAction
+        ? await opts.submitAction(
+            Object.fromEntries(
+              fields.map((el) => [el.name, el.type === 'checkbox' ? el.checked : el.value]),
+            ),
+            signal,
+          )
+        : opts.save
+          ? await opts.save(values, signal)
+          : undefined;
+      if (!signal.aborted && result && opts.renderResult) {
+        result.textContent = String(opts.renderResult(response));
+        result.hidden = false;
+      }
       if (!signal.aborted) emit(values);
     } catch (err) {
       if (!signal.aborted) {
@@ -170,6 +211,10 @@ export function mountForm(root, emit, projected = false) {
       opts = options;
       const c = opts.classes;
       form.className = c.form ?? '';
+      if (heading) {
+        heading.hidden = !opts.title;
+        heading.textContent = opts.title ?? '';
+      }
       if (body) body.className = c.form ?? '';
       actions.className = c.actions ?? '';
       send.className = c.primary ?? '';
@@ -179,7 +224,7 @@ export function mountForm(root, emit, projected = false) {
       if (body && (!old.fields || JSON.stringify(old.fields) !== JSON.stringify(opts.fields))) {
         cancel();
         draw();
-      }
+      } else if (body && state && old.testIds !== opts.testIds) sync();
     },
     destroy() {
       cancel();
