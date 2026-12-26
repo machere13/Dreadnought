@@ -43,4 +43,28 @@ export async function verifySlider(root, update, events) {
   assert.equal(root.querySelectorAll('[role=slider]').length, 1);
   key(lo, 'ArrowDown');
   assert.equal(events.at(-1), 30);
+  const form = root.ownerDocument.createElement('form');
+  form.id = 'slider-form';
+  root.ownerDocument.body.append(form);
+  try {
+    await update({ form: form.id, range: true, values: undefined, defaultValues: [25, 75] });
+    const data = () => new win.FormData(form).getAll('cost');
+    assert.deepEqual(data(), ['25', '75']);
+    key(lo, 'ArrowUp');
+    assert.deepEqual(data(), ['30', '75']);
+    const emitted = events.length;
+    form.addEventListener('reset', (e) => e.preventDefault(), { once: true });
+    form.reset();
+    await Promise.resolve();
+    assert.deepEqual(data(), ['30', '75']);
+    form.reset();
+    await Promise.resolve();
+    assert.deepEqual(data(), ['25', '75']);
+    assert.equal(lo.getAttribute('aria-valuenow'), '25');
+    assert.equal(events.length, emitted);
+    await update({ disabled: true });
+    assert.deepEqual(data(), []);
+  } finally {
+    form.remove();
+  }
 }
