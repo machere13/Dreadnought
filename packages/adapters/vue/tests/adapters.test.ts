@@ -10,6 +10,11 @@ import {
   StatisticAdapter,
   TreeSelectAdapter,
   CascaderAdapter,
+  DatePickerAdapter,
+  TimePickerAdapter,
+  UploadAdapter,
+  MarkdownPreviewAdapter,
+  MarkdownEditorAdapter,
   TransferAdapter,
   SplitterAdapter,
   TabsAdapter,
@@ -437,4 +442,33 @@ it('keeps controlled field values when the parent rejects changes', async () => 
   );
   await nextTick();
   await verifyPickers(root, nextTick, changes);
+});
+
+import { demoSource, verifyCompose } from '../../tests/composeContract.mjs';
+it('handles composed field interactions', async () => {
+  const changes: string[] = [],
+    requests: unknown[] = [];
+  const model = { 'onUpdate:modelValue': (v: string) => changes.push(v) };
+  const root = mount(() =>
+    h('div', [
+      h(DatePickerAdapter, {
+        label: 'Дата',
+        range: true,
+        modelValue: '2028-02-29/2028-03-05',
+        disabledDate: (s: string) => s === '2028-03-01',
+        ...model,
+      }),
+      h(TimePickerAdapter, { label: 'Время', minuteStep: 15, disabledHours: [11], ...model }),
+      h(UploadAdapter, {
+        label: 'PDF',
+        accept: '.pdf',
+        request: (_file: File, signal: AbortSignal) =>
+          new Promise<void>((resolve, reject) => requests.push({ resolve, reject, signal })),
+      }),
+      h(MarkdownPreviewAdapter, { source: demoSource }),
+      h(MarkdownEditorAdapter, { label: 'Текст', modelValue: 'План', ...model }),
+    ]),
+  );
+  await nextTick();
+  await verifyCompose(root, nextTick, changes, requests);
 });

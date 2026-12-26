@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+export const demoSource =
+  '# План\n\n- **Файл**\n- [Сайт](https://example.org)\n\n[bad](javascript:alert(1))\n\n<script>alert(1)</script>\n\n`код`';
+export async function verifyCompose(root, flush, changes, requests) {
+  const win = root.ownerDocument.defaultView;
+  const by = (label) => root.querySelector('[aria-label="' + label + '"]');
+  const key = (el, key, ctrlKey = false) =>
+    el.dispatchEvent(
+      new win.KeyboardEvent('keydown', { key, ctrlKey, bubbles: true, cancelable: true }),
+    );
+  const fill = (el, text) => {
+    el.value = text;
+    el.dispatchEvent(new win.Event('change', { bubbles: true }));
+  };
+  by('Открыть календарь').click();
+  assert.ok(by('2028-02-29'));
+  assert.ok(by('2028-03-01').disabled);
+  by('2028-02-29').click();
+  key(by('2028-02-29'), 'ArrowRight');
+  assert.equal(root.ownerDocument.activeElement, by('2028-03-02'));
+  by('2028-03-02').click();
+  await flush();
+  assert.equal(changes.at(-1), '2028-02-29/2028-03-02');
+  fill(by('Дата'), '2027-02-29');
+  assert.equal(by('Дата').getAttribute('aria-invalid'), 'true');
+  for (const text of ['11:30', '09:07']) {
+    fill(by('Время'), text);
+    assert.equal(by('Время').getAttribute('aria-invalid'), 'true');
+  }
+  fill(by('Время'), '00:00');
+  assert.equal(changes.at(-1), '00:00:00');
+  await flush();
+  by('Выбрать время').click();
+  assert.equal(root.querySelectorAll('[role=listbox]')[1].children.length, 4);
+  key(root.querySelector('[role=option]'), 'Escape');
+  by('Время').closest('[data-slot=field]').querySelector('button').click();
+  assert.equal(changes.at(-1), '');
+  const input = root.querySelector('[type=file]');
+  Object.defineProperty(input, 'files', { value: [new win.File(['x'], 'bad.exe')] });
+  input.dispatchEvent(new win.Event('change'));
+  assert.match(root.textContent, /Недопустимый формат/);
+  const drop = new win.Event('drop', { cancelable: true });
+  Object.assign(drop, { dataTransfer: { files: [new win.File(['x'], 'ok.pdf')] } });
+  input.parentElement.dispatchEvent(drop);
+  const action = () => root.querySelector('[data-slot=item] button');
+  assert.equal(action().textContent, 'Отменить');
+  action().click();
+  assert.ok(requests[0].signal.aborted);
+  action().click();
+  requests[1].reject(new Error('Offline'));
+  await Promise.resolve();
+  assert.match(root.textContent, /Offline/);
+  action().click();
+  requests[2].resolve();
+  await Promise.resolve();
+  assert.match(root.textContent, /Загружен/);
+  assert.equal(root.querySelectorAll('li strong').length, 1);
+  assert.equal(root.querySelectorAll('a').length, 1);
+  assert.equal(root.querySelector('code').textContent, 'код');
+  assert.ok(root.querySelector('h1'));
+  assert.ok(!root.querySelector('script'));
+  const edit = root.querySelector('textarea');
+  edit.setSelectionRange(0, 4);
+  key(edit, 'b', true);
+  assert.equal(edit.value, '**План**');
+  key(edit, 'z', true);
+  assert.equal(edit.value, 'План');
+  key(edit, 'y', true);
+  root
+    .querySelector('[data-ui=markdown-editor-panels]')
+    .previousElementSibling.querySelector('button:last-child')
+    .click();
+  assert.equal(root.querySelector('[data-ui=markdown-editor-preview] strong').textContent, 'План');
+}

@@ -18,6 +18,11 @@ import {
   DnStatisticAdapter,
   DnTreeSelectAdapter,
   DnCascaderAdapter,
+  DnDatePickerAdapter,
+  DnTimePickerAdapter,
+  DnUploadAdapter,
+  DnMarkdownPreviewAdapter,
+  DnMarkdownEditorAdapter,
   DnTransferAdapter,
   DnSplitterAdapter,
   DnTabsAdapter,
@@ -435,5 +440,41 @@ test('keeps controlled field values when the parent rejects changes', async (t) 
     fixture.nativeElement,
     () => fixture.detectChanges(),
     fixture.componentInstance.changes,
+  );
+});
+
+import { demoSource, verifyCompose } from '../../tests/composeContract.mjs';
+test('handles composed field interactions', async (t) => {
+  class Host {
+    changes = [];
+    requests = [];
+    source = demoSource;
+    unavailable = (s) => s === '2028-03-01';
+    request = (_file, signal) =>
+      new Promise((resolve, reject) => this.requests.push({ resolve, reject, signal }));
+  }
+  Component({
+    imports: [
+      DnDatePickerAdapter,
+      DnTimePickerAdapter,
+      DnUploadAdapter,
+      DnMarkdownPreviewAdapter,
+      DnMarkdownEditorAdapter,
+    ],
+    template: `
+<dn-date-picker-adapter label="Дата" range value="2028-02-29/2028-03-05" [disabledDate]="unavailable" (valueChange)="changes.push($event)"/>
+<dn-time-picker-adapter label="Время" [minuteStep]="15" [disabledHours]="[11]" (valueChange)="changes.push($event)"/>
+<dn-upload-adapter label="PDF" accept=".pdf" [request]="request"/>
+<dn-markdown-preview-adapter [source]="source"/>
+<dn-markdown-editor-adapter label="Текст" value="План" (valueChange)="changes.push($event)"/>
+`,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifyCompose(
+    fixture.nativeElement,
+    () => fixture.detectChanges(),
+    fixture.componentInstance.changes,
+    fixture.componentInstance.requests,
   );
 });
