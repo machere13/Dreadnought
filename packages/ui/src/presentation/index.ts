@@ -60,3 +60,5 @@ export * from './display.ts';
 export * from './pickers.ts';
 
 export * from './transfer.ts';
+
+export * from './compose.ts';

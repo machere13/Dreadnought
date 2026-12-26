@@ -269,3 +269,7 @@ export * from './navigation.js';
 export * from './display.js';
 
 export * from './pickers.js';
+
+export * from './markdown.js';
+export * from './upload.js';
+export * from './schedule.js';

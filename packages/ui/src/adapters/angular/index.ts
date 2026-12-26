@@ -344,3 +344,5 @@ export * from './Collections';
 export * from './Pickers';
 
 export * from './Transfer';
+
+export * from './Compose';

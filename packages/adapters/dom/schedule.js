@@ -1,0 +1,323 @@
+import {
+  parseCalendarDate,
+  isCalendarDateAllowed,
+  getCalendarGrid,
+  searchCalendarDate,
+  getCalendarRange,
+  parseClockTime,
+  formatClockTime,
+  isClockTimeAllowed,
+  getTimeOptions,
+  getTimeSelection,
+} from '@dreadnought/core';
+import { bindTrigger } from './index.js';
+
+let sequence = 0;
+const keys = {
+  ArrowLeft: 'previousDay',
+  ArrowRight: 'nextDay',
+  ArrowUp: 'previousWeek',
+  ArrowDown: 'nextWeek',
+  Home: 'weekStart',
+  End: 'weekEnd',
+  PageUp: 'previousMonth',
+  PageDown: 'nextMonth',
+};
+const clock = (s) => (s?.length === 5 ? s + ':00' : s);
+const today = () =>
+  new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+export const mountDatePicker = (root, change) => mount(root, change, false);
+export const mountTimePicker = (root, change) => mount(root, change, true);
+function mount(root, change, time) {
+  const doc = root.ownerDocument;
+  let opts = {},
+    c = {},
+    value = '',
+    active,
+    rangeStart,
+    selection;
+  function el(parent, tag, slot, text) {
+    const node = parent.appendChild(doc.createElement(tag));
+    if (slot) {
+      node.dataset.slot = slot;
+      node.className = c[slot] ?? '';
+    }
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function button(parent, text, label, fn, slot = 'button') {
+    const b = el(parent, 'button', slot, text);
+    b.dataset.ui = 'button';
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.onclick = fn;
+    return b;
+  }
+  const fields = el(root, 'div', time ? 'field' : 'fields');
+  function input() {
+    const field = time ? fields : el(fields, 'div', 'field');
+    const wrap = el(field, 'div', 'input');
+    wrap.dataset.ui = 'input';
+    const node = el(wrap, 'input', 'control');
+    node.placeholder = time ? 'ЧЧ:ММ' : 'ГГГГ-ММ-ДД';
+    node.onchange = submit;
+    node.onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submit();
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        open.click();
+      }
+      if (e.key === 'Escape') {
+        reset();
+        invalid(false);
+      }
+    };
+    return node;
+  }
+  const first = input(),
+    last = time ? null : input();
+  const actions = el(fields, 'div', 'actions');
+  const clear = button(actions, '×', 'Очистить', () => {
+    commit('');
+    first.focus();
+  });
+  const open = button(actions, '⌄', time ? 'Выбрать время' : 'Открыть календарь');
+  const error = el(root, 'span', 'error');
+  error.setAttribute('role', 'alert');
+  const panel = el(root, 'div', 'popup');
+  panel.id = 'dn-schedule-' + ++sequence;
+  panel.tabIndex = -1;
+  panel.setAttribute('role', 'dialog');
+  open.setAttribute('aria-controls', panel.id);
+  open.setAttribute('aria-expanded', 'false');
+  open.setAttribute('aria-haspopup', 'dialog');
+  const trigger = bindTrigger(open, panel, {
+    tooltip: false,
+    delay: 0,
+    placement: 'bottom',
+    onOpen(show) {
+      rangeStart = null;
+      if (!show) {
+        panel.replaceChildren();
+        return;
+      }
+      if (time) {
+        selection = parseClockTime(clock(value)) ?? { hour: null, minute: null, second: null };
+        drawTime('hour');
+      } else {
+        active = value.split('/')[0];
+        if (!parseCalendarDate(active)) active = today();
+        if (opts.minDate && active < opts.minDate) active = opts.minDate;
+        if (opts.maxDate && active > opts.maxDate) active = opts.maxDate;
+        drawCalendar();
+      }
+    },
+  });
+  function invalid(flag) {
+    error.textContent = flag ? (time ? 'Недоступное время' : 'Недоступная дата') : '';
+    error.style.display = flag ? '' : 'none';
+    for (const node of [first, last]) node?.setAttribute('aria-invalid', String(flag));
+  }
+  function reset() {
+    first.value = time ? value.slice(0, 5) : value.split('/')[0];
+    if (last) last.value = value.split('/')[1] ?? '';
+    clear.style.display = value ? '' : 'none';
+  }
+  function commit(next) {
+    trigger.close();
+    invalid(false);
+    const changed = value !== next;
+    value = next;
+    reset();
+    if (changed) change(next);
+  }
+  function submit() {
+    const start = first.value.trim(),
+      end = opts.range ? last.value.trim() : '';
+    if (!start && !end) return commit('');
+    if (time) {
+      const t = clock(start),
+        p = parseClockTime(t);
+      if (
+        !p ||
+        p.second ||
+        p.minute % opts.minuteStep ||
+        p.hour % opts.hourStep ||
+        !isClockTimeAllowed(t, opts)
+      )
+        return invalid(true);
+      return commit(t);
+    }
+    if (!parseCalendarDate(start) || !isCalendarDateAllowed(start, opts)) return invalid(true);
+    if (opts.range) {
+      if (!end && doc.activeElement === first) {
+        last.focus();
+        return;
+      }
+      if (
+        !parseCalendarDate(end) ||
+        end < start ||
+        !isCalendarDateAllowed(end, opts, start) ||
+        !isCalendarDateAllowed(end, opts)
+      )
+        return invalid(true);
+    }
+    commit(end ? start + '/' + end : start);
+  }
+  function navigate(action) {
+    const search = searchCalendarDate(active, action, opts, 1, rangeStart ?? undefined);
+    for (let i = 0; i < 366; i++) {
+      const result = search.next();
+      if (result.done) {
+        active = result.value;
+        drawCalendar();
+        break;
+      }
+    }
+  }
+  function choose(date) {
+    if (!opts.range) return commit(date);
+    const { start, end } = getCalendarRange({ start: rangeStart, end: null }, date, opts);
+    if (end) return commit(start + '/' + end);
+    rangeStart = start;
+    active = date;
+    drawCalendar();
+  }
+  function drawCalendar() {
+    panel.replaceChildren();
+    const header = el(panel, 'div', 'header');
+    button(header, '‹', 'Предыдущий месяц', () => navigate('previousMonth'));
+    const title = el(
+      header,
+      'span',
+      null,
+      new Date(active + 'T12:00Z').toLocaleString('ru', { month: 'long', timeZone: 'UTC' }),
+    );
+    title.setAttribute('aria-live', 'polite');
+    el(header, 'span', null, active.slice(0, 4));
+    button(header, '›', 'Следующий месяц', () => navigate('nextMonth'));
+    const grid = el(panel, 'div', 'grid');
+    grid.setAttribute('role', 'grid');
+    let row = el(grid, 'div');
+    row.setAttribute('role', 'row');
+    for (const name of ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'])
+      el(row, 'span', null, name).setAttribute('role', 'columnheader');
+    const [from, to] = rangeStart ? [rangeStart] : value.split('/');
+    const current = today();
+    let focus;
+    getCalendarGrid(active, 1).forEach(({ date, inMonth }, i) => {
+      if (i % 7 === 0) {
+        row = el(grid, 'div');
+        row.setAttribute('role', 'row');
+      }
+      const cell = el(row, 'div');
+      cell.setAttribute('role', 'gridcell');
+      if (!date) return;
+      const selected = date === from || date === to;
+      cell.setAttribute('aria-selected', String(selected));
+      cell.toggleAttribute('data-selected', selected);
+      cell.toggleAttribute('data-range', date > from && date < to);
+      cell.toggleAttribute('data-outside', !inMonth);
+      cell.toggleAttribute('data-today', date === current);
+      const b = button(cell, String(Number(date.slice(-2))), date, () => choose(date), 'day');
+      b.disabled = !isCalendarDateAllowed(date, opts, rangeStart ?? undefined);
+      b.tabIndex = -1;
+      if (!b.disabled && (!focus || date === active)) focus = b;
+      b.onkeydown = (e) => {
+        if (keys[e.key]) {
+          e.preventDefault();
+          active = date;
+          navigate(keys[e.key]);
+        }
+      };
+    });
+    if (focus) {
+      focus.tabIndex = 0;
+      focus.focus({ preventScroll: true });
+    } else header.firstChild.focus();
+  }
+  function drawTime(focusPart) {
+    panel.replaceChildren();
+    const columns = el(panel, 'div', 'columns');
+    let target;
+    for (const part of ['hour', 'minute']) {
+      const col = el(columns, 'div', 'column');
+      col.setAttribute('role', 'listbox');
+      col.setAttribute('aria-label', part === 'hour' ? 'Часы' : 'Минуты');
+      let selected;
+      for (const option of getTimeOptions(part, selection, opts)) {
+        const b = button(
+          col,
+          option.label,
+          option.label,
+          () => {
+            selection = getTimeSelection(selection, part, option.value, opts);
+            if (part === 'minute') commit(formatClockTime(selection));
+            else drawTime('minute');
+          },
+          'option',
+        );
+        b.disabled = option.disabled;
+        b.setAttribute('role', 'option');
+        b.tabIndex = -1;
+        b.setAttribute('aria-selected', String(option.value === selection[part]));
+        if (!b.disabled && (!selected || option.value === selection[part])) selected = b;
+        b.onkeydown = (e) => {
+          if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+          e.preventDefault();
+          const list = Array.from(col.querySelectorAll('button:enabled'));
+          const next = list[list.indexOf(b) + (e.key === 'ArrowUp' ? -1 : 1)];
+          if (next) {
+            b.tabIndex = -1;
+            next.tabIndex = 0;
+            next.focus();
+          }
+        };
+      }
+      if (selected) {
+        selected.tabIndex = 0;
+        col.scrollTop = selected.offsetTop - col.offsetTop;
+        if (part === focusPart) target = selected;
+      }
+    }
+    (target ?? panel).focus({ preventScroll: true });
+  }
+  return {
+    update(options) {
+      const old = opts;
+      opts = time
+        ? {
+            ...options,
+            minTime: clock(options.minTime),
+            maxTime: clock(options.maxTime),
+            disabledTime: { hours: options.disabledHours },
+          }
+        : options;
+      c = opts.classes;
+      root.className = c.root ?? '';
+      root.toggleAttribute('data-disabled', opts.disabled);
+      for (const node of root.querySelectorAll('[data-slot]'))
+        node.className = c[node.dataset.slot] ?? '';
+      for (const node of [first, last, clear, open]) if (node) node.disabled = opts.disabled;
+      first.setAttribute('aria-label', opts.label);
+      panel.setAttribute('aria-label', opts.label);
+      if (last) {
+        last.parentElement.parentElement.style.display = opts.range ? '' : 'none';
+        last.setAttribute('aria-label', opts.label + ' — конец');
+      }
+      if (!old.classes || old.value !== opts.value || old.range !== opts.range) {
+        value = opts.value ?? '';
+        reset();
+        invalid(false);
+      }
+      if (!panel.hidden) trigger.close(false);
+    },
+    destroy() {
+      trigger.destroy();
+      root.replaceChildren();
+    },
+  };
+}

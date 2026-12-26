@@ -31,3 +31,5 @@ export * from './Collections.ts';
 export * from './Pickers.ts';
 
 export * from './Transfer.ts';
+
+export * from './Compose.ts';

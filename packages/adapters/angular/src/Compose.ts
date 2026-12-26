@@ -1,0 +1,203 @@
+import {
+  Component,
+  Directive,
+  ChangeDetectionStrategy,
+  afterRenderEffect,
+  viewChild,
+  ElementRef,
+  inject,
+  DestroyRef,
+  input,
+  output,
+  booleanAttribute,
+} from '@angular/core';
+import {
+  mountDatePicker,
+  mountTimePicker,
+  mountUpload,
+  mountMarkdownPreview,
+  mountMarkdownEditor,
+} from '@dreadnought/dom';
+type Classes = Readonly<Record<string, string>>;
+
+function bindField<T>(
+  host: () => ElementRef<HTMLElement>,
+  mount: (root: HTMLElement) => { update: (options: T) => void; destroy(): void },
+  options: () => T,
+) {
+  let controller: ReturnType<typeof mount> | undefined;
+  afterRenderEffect(() => {
+    controller ??= mount(host().nativeElement);
+    controller.update(options());
+  });
+  inject(DestroyRef).onDestroy(() => controller?.destroy());
+}
+@Directive()
+export abstract class DnDatePickerBinding {
+  readonly label = input.required<string>();
+  readonly value = input<string>();
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly range = input(false, { transform: booleanAttribute });
+  readonly minDate = input<string>();
+  readonly maxDate = input<string>();
+  readonly disabledDate = input<(date: string, context: { from?: string }) => boolean>();
+  readonly valueChange = output<string>();
+}
+@Component({
+  selector: 'dn-date-picker-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnDatePickerAdapter extends DnDatePickerBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountDatePicker(root, (v) => this.valueChange.emit(v)),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        value: this.value(),
+        disabled: this.disabled(),
+        range: this.range(),
+        minDate: this.minDate(),
+        maxDate: this.maxDate(),
+        disabledDate: this.disabledDate(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnTimePickerBinding {
+  readonly label = input.required<string>();
+  readonly value = input<string>();
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly hourStep = input(1);
+  readonly minuteStep = input(1);
+  readonly minTime = input<string>();
+  readonly maxTime = input<string>();
+  readonly disabledHours = input<readonly number[]>();
+  readonly valueChange = output<string>();
+}
+@Component({
+  selector: 'dn-time-picker-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnTimePickerAdapter extends DnTimePickerBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountTimePicker(root, (v) => this.valueChange.emit(v)),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        value: this.value(),
+        disabled: this.disabled(),
+        hourStep: this.hourStep(),
+        minuteStep: this.minuteStep(),
+        minTime: this.minTime(),
+        maxTime: this.maxTime(),
+        disabledHours: this.disabledHours(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnUploadBinding {
+  readonly label = input.required<string>();
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly accept = input<string>();
+  readonly multiple = input(false, { transform: booleanAttribute });
+  readonly maxSize = input<number>();
+  readonly maxCount = input<number>();
+  readonly request =
+    input<(file: File, signal: AbortSignal, progress: (value: number) => void) => Promise<void>>();
+  readonly filesChange = output<File[]>();
+}
+@Component({
+  selector: 'dn-upload-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnUploadAdapter extends DnUploadBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountUpload(root, (v) => this.filesChange.emit(v)),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        disabled: this.disabled(),
+        accept: this.accept(),
+        multiple: this.multiple(),
+        maxSize: this.maxSize(),
+        maxCount: this.maxCount(),
+        request: this.request(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnMarkdownPreviewBinding {
+  readonly source = input.required<string>();
+}
+@Component({
+  selector: 'dn-markdown-preview-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnMarkdownPreviewAdapter extends DnMarkdownPreviewBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountMarkdownPreview(root),
+      () => ({ classes: this.classes(), source: this.source() }),
+    );
+  }
+}
+@Directive()
+export abstract class DnMarkdownEditorBinding {
+  readonly label = input.required<string>();
+  readonly value = input<string>();
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly valueChange = output<string>();
+}
+@Component({
+  selector: 'dn-markdown-editor-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnMarkdownEditorAdapter extends DnMarkdownEditorBinding {
+  readonly classes = input<Classes>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountMarkdownEditor(root, (v) => this.valueChange.emit(v)),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        value: this.value(),
+        disabled: this.disabled(),
+      }),
+    );
+  }
+}
