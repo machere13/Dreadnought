@@ -15,7 +15,23 @@ const native = {
   Icon: ['aria-label'],
 };
 const both = (name) => [name, name];
+const model = {
+  value: ['modelValue', 'value'],
+  onValueChange: ['update:modelValue', 'valueChange'],
+};
 const names = {
+  Cascader: model,
+  TreeSelect: model,
+  Transfer: model,
+  FilterBar: model,
+  MarkdownEditor: model,
+  DatePicker: { value: model.value, onChange: model.onValueChange },
+  TimePicker: { value: model.value, onChange: model.onValueChange },
+  Dropdown: { onOpenChange: both('openChange') },
+  Popover: { onOpenChange: both('openChange') },
+  Tooltip: { onOpenChange: both('openChange') },
+  Toast: { onOpenChange: ['update:open', 'openChange'] },
+  Splitter: { onSizeChange: both('sizeChange') },
   Pagination: { onChange: ['change', 'pageChange'] },
   Tabs: { onValueChange: both('valueChange') },
   Steps: { onChange: both('currentChange') },
@@ -36,7 +52,7 @@ const names = {
   Modal: { onOpenChange: both('openChange') },
   Drawer: { onOpenChange: both('openChange') },
   FloatingPanel: { onOpenChange: both('openChange') },
-  Select: { onOpenChange: both('openChange') },
+  Select: { ...model, onOpenChange: both('openChange') },
   BarChart: { onVisibleSeriesChange: both('visibilityChange') },
   RadarChart: { onVisibleSeriesChange: both('visibilityChange') },
   LineChart: { onVisibleSeriesChange: both('visibilityChange') },
@@ -149,6 +165,31 @@ for (const { name, bindings } of entries) {
         ...missing,
         frameworks.map((_, i) => bindings.filter((b) => !b.targets[i].target).length).join(' / '),
       ].join(' | ') +
+      ' |',
+  );
+}
+lines.push(
+  '',
+  '## События основного UI',
+  '',
+  'В первом столбце событий указаны параметры React с префиксом on. Среди них могут быть функции настройки разметки. Для Vue и Angular перечислены события, объявленные в исходниках. Порядок имён не означает соответствия. Типы аргументов и порядок вызовов требуют проверки.',
+  '',
+  '| Компонент | React | Vue | Angular |',
+  '| --- | --- | --- | --- |',
+);
+for (const { name, bindings } of entries) {
+  const { source, targets } = bindings.find((b) => b.source.id === 'react-ui');
+  const handlers = Object.keys(source.fields).filter((k) => /^on[A-Z]/.test(k));
+  const events = targets.map(({ target }) =>
+    Object.entries(target?.fields ?? {})
+      .filter(([, props]) => props.some((p) => p.kind === 'event'))
+      .map(([key]) => key),
+  );
+  lines.push(
+    '| ' +
+      name +
+      ' | ' +
+      [handlers, ...events].map((keys) => keys.sort().join(', ') || '—').join(' | ') +
       ' |',
   );
 }
