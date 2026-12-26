@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline и Statistic. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline, Statistic, TreeSelect, Cascader и Transfer. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
 
 ## Как запустить
 
@@ -212,3 +212,11 @@ Layout, Splitter и Card принимают содержимое через им
 - **Descriptions**. Задайте columns от 1 до 4. У каждой пары есть id, label и value. Для строки на всю ширину укажите span: «full».
 - **Timeline**. Передайте события с id и title. В timestamp укажите dateTime и label, в marker — символ. reverse меняет порядок без изменения исходного массива.
 - **Statistic**. Укажите label, value и единицу измерения unit. Для сравнения передайте change с полями value и label. Формат задают locale и formatOptions.
+
+## Настройка доступа
+
+Откройте `/?access` в [Vue](../../examples/vue/Access.vue) или [Angular](../../examples/angular/access.ts). В обоих примерах значения — массивы строк. Для управляемого состояния используйте `v-model` во Vue и `[(value)]` в Angular. Для локального состояния можно передать `defaultValue`.
+
+- **TreeSelect**. Передайте items с уникальными ключами value. Включите multiple для выбора целой ветки. Поиск показывает путь к совпадению, а после очистки возвращает раскрытые ветки. Даже в одиночном режиме значение — массив ключей.
+- **Cascader**. Передайте options с вложенными children. Значение обновится после выбора конечного пункта и будет содержать весь путь. Escape отменяет незавершённый выбор.
+- **Transfer**. В items задайте уникальный id и label для каждой строки. Значение хранит id правой колонки. Поиск учитывает label и description. Переносятся только отмеченные видимые строки без disabled.
