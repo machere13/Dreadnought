@@ -107,5 +107,6 @@ class Controls {
 }
 
 const params = new URLSearchParams(location.search)
+if (params.has('compose')) document.title = 'Планирование встречи — Angular'
 if (params.has('compose') || params.has('access') || params.has('workspace') || params.has('report')) document.querySelector('main')?.setAttribute('data-workspace', '')
 bootstrapApplication(params.has('compose') ? Compose : params.has('access') ? Access : params.has('report') ? Report : params.has('workspace') ? Workspace : params.has('overlays') ? Overlays : params.has('feedback') ? Feedback : params.has('controls') ? Controls : Queue, { providers: [provideZonelessChangeDetection()] })
