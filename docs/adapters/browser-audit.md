@@ -4,17 +4,21 @@
 
 ## Как читать результаты
 
-В столбцах фреймворков указана клавиша для первого доступного элемента. Если исходного фокуса нет, проверка начинается с Tab. Затем отправляется Escape. Знак «—» означает, что дополнительной клавиши не было. Для Upload выбор файла пропускаем. У CodeBlock в Vue и Angular проверяем успешное копирование и отказ на имитации буфера обмена. Проверка клавиатуры идёт на ширине 320 px при reduced motion.
+В столбцах фреймворков указана клавиша для первого доступного элемента. Если исходного фокуса нет, проверка начинается с Tab. Затем отправляется Escape. Знак «—» означает, что дополнительной клавиши не было. Для Upload выбор файла пропускаем. У CodeBlock в Vue и Angular проверяем успешное копирование и отказ на имитации буфера обмена. Основной проход клавиатурой идёт при ширине 320 px с уменьшенной анимацией. Размер первой панели Splitter дополнительно меняется при ширине 768 px.
 
-Для Accordion проверяется раскрытие, для Checkbox и Switch смена состояния, для Tabs выбор другой вкладки, для TextArea ширина до и после ввода. Для Dropdown, Popover, Popconfirm, Cascader, TreeSelect, Modal, Drawer и CommandPalette проверяется отсутствие открытой панели после Escape. Начальные состояния отличаются. Например, в React модальное окно открывается кнопкой, в двух других примерах окно уже открыто и Enter нажимает кнопку закрытия. В Vue и Angular дополнительно проверяются выбор и очистка Select, смена страницы и размера Pagination, видимость серии и фокус BarChart, перемещение и границы Slider. В Table проверяются выбор и раскрытие строки, в DataGrid одиночный выбор, в DatePicker переход с 29 февраля на 1 марта, в TimePicker выбор секунд. Для остальных действий записываются роль, фокус и состояние DOM без автоматического вывода о корректности поведения.
+Для Accordion проверяется раскрытие, для Checkbox и Switch смена состояния, для Tabs выбор другой вкладки, для TextArea ширина до и после ввода. Для Dropdown, Popover, Popconfirm, Cascader, TreeSelect, Modal, Drawer и CommandPalette проверяется отсутствие открытой панели после Escape. Начальные состояния отличаются. Например, в React модальное окно открывается кнопкой, в двух других примерах окно уже открыто и Enter нажимает кнопку закрытия. В Vue и Angular дополнительно проверяются выбор и очистка Select, смена страницы и размера Pagination, видимость серии и фокус BarChart, перемещение и границы Slider. В Table проверяются выбор и раскрытие строки, в DataGrid одиночный выбор, в DatePicker переход с 29 февраля на 1 марта, в TimePicker выбор секунд. У Splitter проверяются шаг и отмена перетаскивания, у TreeSelect и Cascader возврат фокуса, у MarkdownEditor редактирование в режиме live и смена режима. Для остальных действий записываются роль, фокус и состояние DOM без автоматического вывода о корректности поведения.
 
 Последний столбец описывает основной интерфейс Vue и Angular по [карте API](api-inventory.md) и наблюдениям в браузере. Отсутствие параметра означает, что он не объявлен в основной UI-привязке. Аналог может быть доступен через нативную разметку, слот или адаптер. Разные данные в примерах не позволяют сравнивать скриншоты попиксельно.
 
 ## Итог
 
-В тестах адаптеров прошли 40 сценариев Vue и 39 Angular. Проверено 160 шаблонов каждого фреймворка. В браузере дополнительная клавиша после фокусировки отправлена в 54 примерах React, 53 Vue и 53 Angular.
+В тестах адаптеров прошли 50 сценариев Vue и 49 Angular. Проверено 160 шаблонов каждого фреймворка. В браузере дополнительная клавиша после фокусировки отправлена в 54 примерах React, 53 Vue и 53 Angular.
 
-В Chrome прошли 210 примеров и 1260 проверок ширины документа. Горизонтального переполнения страницы и ошибок выполнения не обнаружено. При автоподборе высоты пустое поле React TextArea занимало 19 px. После исправления оно занимает 182 px и сохраняет ширину после ввода. В примерах UI для Vue и Angular поле Form заменено на DnInput, а кнопки Radio объединены в подписанную группу с отступами.
+В последнем проходе Chrome проверены 140 примеров Vue и Angular в 840 сочетаниях ширины и темы. Ошибок выполнения и горизонтального переполнения страницы не обнаружено. После изменений в d561fa51 повторно проверены Dropdown, Menu, Popconfirm, Popover и Tooltip. Данные React в таблице относятся к предыдущему проходу по 70 примерам.
+
+При повторной съёмке с завершением CSS-переходов совпали PNG Vue и Angular для Splitter и TreeSelect на 320 и 1440 px, а также для раскрытого TreeSelect на 320 px. Это проверка пяти кадров. Остальные состояния требуют отдельного сравнения.
+
+При автоподборе высоты пустое поле React TextArea занимало 19 px. После исправления оно занимает 182 px и сохраняет ширину после ввода. В примерах UI для Vue и Angular поле Form заменено на DnInput, а кнопки Radio объединены в подписанную группу с отступами.
 
 Сопоставление имён оставило вопросы по 59 компонентам Vue и 62 Angular. Каждый случай требует ручной проверки. В частности, ещё отличаются настройки Table и DataGrid, шаблоны Select и настройка бегунков Slider.
 
@@ -30,7 +34,7 @@
 | Button | Enter | Enter | Enter | Иконка через слот Vue или вложенный dn-icon Angular. Проверен обработчик во время loading |
 | CandlestickChart | Enter | Enter | Enter | Есть pageSize и formatValue |
 | Card | Enter | — | — | Вместо size доступен compact. Нет настройки cover |
-| Cascader | Enter | Enter | Enter | Выбранная ветка передаётся через modelValue или value. Нет управления autoAdjustOverflow |
+| Cascader | Enter | Enter | Enter | Проверен возврат фокуса после Escape. Открытие регулируют open и openChange. Нет autoAdjustOverflow |
 | Checkbox | Space | Space | Space | Есть indeterminate. Проверен возврат к состоянию модели при отклонении изменения |
 | CodeBlock | — | — | — | События copied и copyError передают код и ошибку. В тестах адаптеров проверены copyResult, copyLabels и отмена устаревшего результата. Нет copyIcons |
 | CommandPalette | Enter | Enter | Enter | Поддерживаются query, defaultQuery, queryChange, filter, loading и пустая выдача |
@@ -39,7 +43,7 @@
 | DatePicker | Enter | Enter | Enter | Есть mode, open, locale и weekStartsOn. Интервал передаётся строкой через /, в React используется пара дат |
 | Descriptions | — | — | — | Есть columns, layout и bordered. Произвольные значения требуют отдельной проверки |
 | Drawer | Enter | Enter | Enter | Есть side, closeOnBackdrop и closeOnEscape. Размеры и политика монтирования требуют проверки |
-| Dropdown | Enter | Enter | Enter | Есть placement и selectItem, нет initialFocus |
+| Dropdown | Enter | Enter | Enter | Проверены управляемое открытие и выбор пункта через selectItem. Нет initialFocus |
 | Empty | — | — | — | Есть reason и announce. Объявление скринридером не проверено |
 | FilterBar | x | x | x | Фильтры задаются моделью данных. Нет renderAction |
 | FloatingPanel | Enter | Enter | Enter | Есть open и title. Нет настройки closeIcon |
@@ -56,14 +60,14 @@
 | List | — | — | — | Есть items, loading и emptyText. Нет группировки через getGroup |
 | Loader | — | — | — | В Angular доступны overlay и indicator. В Vue проверять через содержимое и слоты |
 | Mark | — | — | — | Есть text и query. Источник данных в примерах различается |
-| MarkdownEditor | Enter | Enter | Enter | Нет historyLimit и defaultPreview |
+| MarkdownEditor | Enter | Enter | Enter | Проверены ввод в live и возврат из preview. Есть historyLimit, defaultPreview и previewChange |
 | MarkdownPreview | — | — | — | Markdown передаётся через source вместо value |
-| Menu | Enter | Enter | Enter | Нет openKeys для управления вложенными меню |
+| Menu | Enter | Enter | Enter | Для выбранного пункта value задаёт aria-current. Вложенные openKeys не поддержаны |
 | Modal | Enter | Enter | Enter | Закрытие по фону и Escape настраивается раздельно. Проверен жест с началом внутри окна |
 | Pagination | Enter | Enter | Enter | В примере проверяется переход за последнюю страницу и смена размера. Есть simple и showTotal |
 | PieChart | Enter | Enter | Enter | Есть innerRadius, visibleItems, defaultVisibleItems и visibilityChange |
-| Popconfirm | Enter | Enter | Enter | Подписи действий задаются confirmText и cancelText |
-| Popover | Enter | Enter | Enter | Есть placement и openChange. Нет управляемого open |
+| Popconfirm | Enter | Enter | Enter | Есть описание, pendingLabel и errorMessage. После отказа confirmAction можно повторить действие |
+| Popover | Enter | Enter | Enter | Проверены open, openChange и блокировка при disabled |
 | Progress | — | — | — | Есть value и max. Нужно проверять фактические атрибуты доступности |
 | RadarChart | Enter | Enter | Enter | Поддерживаются visibleSeries и defaultVisibleSeries |
 | Radio | Space | Space | Space | Пример теперь объединяет два варианта с явной подписью группы и отступом |
@@ -72,7 +76,7 @@
 | Select | Enter | Enter | Enter | Есть virtual, maxTagCount, контролируемый open и сброс формы. Произвольные шаблоны тегов и пунктов пока недоступны |
 | Skeleton | — | — | — | Есть count и variant. Примеры используют разное число строк |
 | Slider | ArrowRight | ArrowRight | ArrowRight | Поддерживаются диапазон values, шаг, отметки и обе ориентации |
-| Splitter | ArrowRight | ArrowRight | ArrowRight | Минимальные размеры через minFirst и minSecond. Нет события onResizeEnd |
+| Splitter | ArrowRight | ArrowRight | ArrowRight | Проверены Home, шаг стрелкой и отмена перетаскивания по Escape. resizeEnd передаёт размер и причину завершения |
 | Statistic | — | — | — | Оформление переключается через outlined вместо variant |
 | Steps | ArrowRight | ArrowRight | ArrowRight | Поддерживаются orientation и текст completeIndicator |
 | Switch | Space | Space | Space | Пробел меняет состояние, выключенный переключатель исключается из FormData |
@@ -83,10 +87,10 @@
 | Timeline | — | — | — | Есть items и reverse. Примеры различаются числом событий |
 | Toast | Enter | Enter | Enter | Закрытие через update:open или openChange |
 | Toolbar | ArrowRight | ArrowRight | ArrowRight | Есть orientation, loop и navigation. Проверены режимы native и roving |
-| Tooltip | Enter | Enter | Enter | Есть общая delay. Нет независимой closeDelay |
+| Tooltip | Enter | Enter | Enter | Отдельные openDelay и closeDelay. При открытии кнопка получает aria-describedby |
 | Transfer | Enter | Enter | Enter | Подписи списков через sourceTitle и targetTitle. Нет controls |
 | Tree | ArrowRight | ArrowRight | ArrowRight | Есть checkStrictly и множественный выбор через selectedKeys |
-| TreeSelect | Enter | Enter | Enter | Есть multiple. Нет defaultExpandedKeys |
+| TreeSelect | Enter | Enter | Enter | Проверен возврат фокуса после Escape. Есть expandedKeys, defaultExpandedKeys и showSearch |
 | Treemap | Enter | Enter | Enter | Есть rootId, rootChange, formatPercent и formatValue |
 | Upload | — | — | — | Запрос через request. Нет настройки dropzone |
 | WaterfallChart | Enter | Enter | Enter | Есть domain, pageSize и formatValue |

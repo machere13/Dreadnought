@@ -167,10 +167,52 @@ async function inspect(page, fw, name, url, row) {
       row.sizes.push({ width, theme, overflow });
       if (overflow > 0) row.errors.push('Overflow ' + width + ' ' + theme);
       if ((width === 320 && theme === 'dark') || (width === 1440 && theme === 'light'))
-        await page.screenshot({ path: join(output, fw + name + width + '.png'), timeout: 6000 });
+        await page.screenshot({
+          path: join(output, fw + name + width + '.png'),
+          timeout: 6000,
+          animations: 'disabled',
+        });
     }
   }
   await page.setViewportSize({ width: 320, height: 700 });
+  if (fw !== 'react' && name === 'Splitter') {
+    await page.setViewportSize({ width: 768, height: 700 });
+    const handle = page.getByRole('separator');
+    const expectSize = async (value) =>
+      page.waitForFunction(
+        (px) =>
+          document.querySelector('[role=separator]')?.getAttribute('aria-valuenow') === String(px),
+        value,
+        { timeout: 2500 },
+      );
+    await handle.press('Home');
+    await expectSize(80);
+    await handle.press('ArrowRight');
+    await expectSize(90);
+    const rect = await handle.boundingBox();
+    await page.mouse.move(rect.x + 4, rect.y + 4);
+    await page.mouse.down();
+    await page.mouse.move(rect.x + 39, rect.y + 4);
+    await expectSize(125);
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    await expectSize(90);
+    await page.setViewportSize({ width: 320, height: 700 });
+  }
+  if (fw !== 'react' && ['TreeSelect', 'Cascader'].includes(name)) {
+    const trigger = page.locator('[data-slot=trigger]').first();
+    await trigger.press('ArrowDown');
+    const popup = page.getByRole('dialog');
+    await popup.waitFor({ state: 'visible', timeout: 2500 });
+    await page.screenshot({
+      path: join(output, fw + name + 'Open320.png'),
+      animations: 'disabled',
+    });
+    await page.keyboard.press('Escape');
+    await popup.waitFor({ state: 'hidden', timeout: 2500 });
+    if (!(await trigger.evaluate((n) => n.ownerDocument.activeElement === n)))
+      row.errors.push('Picker lost focus on Escape');
+  }
   if (fw !== 'react' && name === 'Select') {
     const field = page.getByRole('combobox');
     await field.fill('разр', { timeout: 3000 });
@@ -278,6 +320,21 @@ async function inspect(page, fw, name, url, row) {
     );
     await button.click({ timeout: 3000 });
     await page.getByText('Не удалось скопировать', { exact: true }).waitFor({ timeout: 3000 });
+  }
+  if (fw !== 'react' && name === 'MarkdownEditor') {
+    const command = async (key) =>
+      page.locator('[data-command=' + key + ']').click({ timeout: 2500 });
+    const area = page.locator('textarea'),
+      preview = page.locator('[data-ui=markdown-editor-preview]');
+    await command('live');
+    await area.fill('**Проверка**');
+    await preview.locator('strong').filter({ hasText: 'Проверка' }).waitFor({ timeout: 2500 });
+    await page.screenshot({ path: join(output, fw + name + 'Live320.png') });
+    await command('preview');
+    if (await area.isVisible()) row.errors.push('Editor remains visible in preview');
+    await command('edit');
+    if ((await preview.isVisible()) || (await area.inputValue()) !== '**Проверка**')
+      row.errors.push('Edit state was lost');
   }
   await keyboard(page, name, row);
   if (fw !== 'react' && name === 'Slider') {
