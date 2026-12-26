@@ -46,6 +46,15 @@ export function mountFilterBar(root, emit) {
       const old = opts;
       opts = options;
       if (opts.value) value = opts.value;
+      else if (old.filters !== opts.filters)
+        value = {
+          ...value,
+          filters: Object.fromEntries(
+            Object.entries(value.filters).filter(([key]) =>
+              opts.filters?.some((f) => f.key === key),
+            ),
+          ),
+        };
       const c = opts.classes;
       if (
         !search ||
@@ -235,8 +244,9 @@ export function mountRecords(root, events, mode) {
       for (const col of columns) node(tr, 'td', c.cell, row[col.key] ?? '—');
       if (crud) {
         const actions = node(node(tr, 'td', c.cell), 'div', c.actions);
-        action(actions, 'Изменить', c.button, () => edit(row));
-        action(actions, 'Удалить', c.danger, () => edit(row, true));
+        action(actions, 'Изменить', c.button, () => edit(row)).dataset.focus = 'edit-' + id(row);
+        action(actions, 'Удалить', c.danger, () => edit(row, true)).dataset.focus =
+          'remove-' + id(row);
       }
     }
     if (!items.length) node(node(body, 'tr'), 'td', c.cell, 'Нет записей').colSpan = widths.length;
@@ -254,23 +264,28 @@ export function mountRecords(root, events, mode) {
       next.disabled = page === last;
       next.dataset.focus = 'next';
     }
-    if (restore)
-      Array.from(root.querySelectorAll('[data-focus]'))
-        .find((el) => el.dataset.focus === restore)
-        ?.focus({ preventScroll: true });
+    if (restore) {
+      const target = Array.from(root.querySelectorAll('[data-focus]')).find(
+        (el) => el.dataset.focus === restore && !el.disabled,
+      );
+      const fallback =
+        restore === 'next' || restore === 'prev' ? pages.querySelector('button:enabled') : add;
+      (target ?? fallback)?.focus({ preventScroll: true });
+    }
   }
   function edit(row, remove = false) {
     const dialog = node(root, 'dialog', c.dialog);
     const title = remove ? 'Удалить запись?' : row ? 'Изменить запись' : 'Новая запись';
     dialog.setAttribute('aria-label', title);
     node(dialog, 'h2', null, title);
+    if (remove) node(dialog, 'p', null, String(row[opts.columns[0].key]));
     const editor = mountFormView(node(dialog, 'div'), (record) => {
       const next = remove
         ? rows.filter((r) => id(r) !== id(row))
         : row
           ? rows.map((r) => (id(r) === id(row) ? record : r))
           : [record, ...rows];
-      if (remove) selected.delete(id(row));
+      if (remove && selected.delete(id(row))) events.selectionChange?.([...selected]);
       if (!row) page = 1;
       close();
       rows = next;
@@ -300,6 +315,7 @@ export function mountRecords(root, events, mode) {
     reset.type = 'button';
     reset.textContent = 'Отмена';
     reset.onclick = () => close();
+    if (remove) reset.autofocus = true;
     const leave = enterDialog(dialog, () => close());
     close = () => {
       editor.destroy();
@@ -311,6 +327,8 @@ export function mountRecords(root, events, mode) {
   return {
     update(options) {
       const old = opts;
+      if (!Number.isSafeInteger(options.pageSize) || options.pageSize < 1)
+        throw new RangeError('pageSize must be a positive integer');
       opts = options;
       c = opts.classes;
       if (!opts.columns) {

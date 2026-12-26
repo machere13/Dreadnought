@@ -34,7 +34,7 @@ export function mountFormField(root) {
   let previous;
   return {
     update({ field, classes: c }) {
-      if (previous === field) return;
+      if (previous && JSON.stringify(previous) === JSON.stringify(field)) return;
       previous = field;
       root.replaceChildren();
       const label = node(root, 'label', c.field);
@@ -129,15 +129,23 @@ export function mountForm(root, emit, projected = false) {
       fields.map((el) => [el.name, el.type === 'checkbox' ? String(el.checked) : el.value]),
     );
     const errors = opts.validate?.(values) ?? {};
-    let first;
+    let first, firstError;
     for (const el of fields) {
       const error =
         (Object.hasOwn(errors, el.name) && errors[el.name]) ||
         (el.required && !el.value.trim() ? 'Заполните поле' : el.validationMessage);
       clear(el, error);
-      if (error) first ??= el;
+      if (error && !first) {
+        first = el;
+        firstError = error;
+      }
     }
+    message.hidden = true;
     if (first) {
+      if (!first.closest('label')?.querySelector('[data-slot=error]')) {
+        message.hidden = false;
+        message.textContent = firstError;
+      }
       first.focus();
       return;
     }
