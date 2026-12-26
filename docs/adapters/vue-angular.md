@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline, Statistic, TreeSelect, Cascader и Transfer. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline, Statistic, TreeSelect, Cascader, Transfer, DatePicker, TimePicker, Upload, MarkdownPreview и MarkdownEditor. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
 
 ## Как запустить
 
@@ -220,3 +220,14 @@ Layout, Splitter и Card принимают содержимое через им
 - **TreeSelect**. Передайте items с уникальными ключами value. Включите multiple для выбора целой ветки. Поиск показывает путь к совпадению, а после очистки возвращает раскрытые ветки. Даже в одиночном режиме значение — массив ключей.
 - **Cascader**. Передайте options с вложенными children. Значение обновится после выбора конечного пункта и будет содержать весь путь. Escape отменяет незавершённый выбор.
 - **Transfer**. В items задайте уникальный id и label для каждой строки. Значение хранит id правой колонки. Поиск учитывает label и description. Переносятся только отмеченные видимые строки без disabled.
+
+## Планирование встречи
+
+Откройте `?compose` в приложении примеров Vue или Angular. В Vue используйте `v-model`, в Angular — `[(value)]` для даты, времени и текста.
+
+- DatePicker принимает дату в формате YYYY-MM-DD. Для интервала включите range и разделите даты косой чертой. disabledDate получает дату и объект с началом интервала в from.
+- TimePicker показывает часы и минуты, возвращает HH:mm:00. Шаг и ограничения действуют и при вводе с клавиатуры. Пустая строка очищает оба поля.
+- Upload сообщает о выборе через filesChange. Обработчик request(file, signal, progress) возвращает Promise, учитывает AbortSignal и передаёт прогресс от 0 до 100. В примере файл остаётся на устройстве.
+- MarkdownEditor поддерживает выделение, отмену и повтор. Передайте его текст в source у MarkdownPreview для синхронного просмотра. Поддерживаются заголовки, списки, выделение, ссылки и блоки кода. HTML выводится текстом, изображения заменяются подписью.
+
+Поля монтируются в браузере после создания контейнера. Серверный рендеринг содержимого пока не поддерживается.
