@@ -477,4 +477,7 @@ test('handles composed field interactions', async (t) => {
     fixture.componentInstance.changes,
     fixture.componentInstance.requests,
   );
+  const requests = fixture.componentInstance.requests;
+  fixture.destroy();
+  assert.ok(requests[3].signal.aborted);
 });

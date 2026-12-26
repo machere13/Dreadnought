@@ -447,7 +447,7 @@ it('keeps controlled field values when the parent rejects changes', async () => 
 import { demoSource, verifyCompose } from '../../tests/composeContract.mjs';
 it('handles composed field interactions', async () => {
   const changes: string[] = [],
-    requests: unknown[] = [];
+    requests: { signal: AbortSignal }[] = [];
   const model = { 'onUpdate:modelValue': (v: string) => changes.push(v) };
   const root = mount(() =>
     h('div', [
@@ -463,7 +463,10 @@ it('handles composed field interactions', async () => {
         label: 'PDF',
         accept: '.pdf',
         request: (_file: File, signal: AbortSignal) =>
-          new Promise<void>((resolve, reject) => requests.push({ resolve, reject, signal })),
+          new Promise<void>((resolve, reject) => {
+            const request = { resolve, reject, signal };
+            requests.push(request);
+          }),
       }),
       h(MarkdownPreviewAdapter, { source: demoSource }),
       h(MarkdownEditorAdapter, { label: 'Текст', modelValue: 'План', ...model }),
@@ -471,4 +474,6 @@ it('handles composed field interactions', async () => {
   );
   await nextTick();
   await verifyCompose(root, nextTick, changes, requests);
+  unmounts.pop()!();
+  expect(requests[3].signal.aborted).toBe(true);
 });

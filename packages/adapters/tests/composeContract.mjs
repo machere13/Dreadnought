@@ -21,6 +21,7 @@ export async function verifyCompose(root, flush, changes, requests) {
   by('2028-03-02').click();
   await flush();
   assert.equal(changes.at(-1), '2028-02-29/2028-03-02');
+  assert.equal(by('Дата — конец').value, '2028-03-05');
   fill(by('Дата'), '2027-02-29');
   assert.equal(by('Дата').getAttribute('aria-invalid'), 'true');
   for (const text of ['11:30', '09:07']) {
@@ -54,6 +55,9 @@ export async function verifyCompose(root, flush, changes, requests) {
   requests[2].resolve();
   await Promise.resolve();
   assert.match(root.textContent, /Загружен/);
+  action().click();
+  input.parentElement.dispatchEvent(drop);
+  assert.equal(requests[3].signal.aborted, false);
   assert.equal(root.querySelectorAll('li strong').length, 1);
   assert.equal(root.querySelectorAll('a').length, 1);
   assert.equal(root.querySelector('code').textContent, 'код');

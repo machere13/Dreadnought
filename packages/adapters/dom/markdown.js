@@ -162,6 +162,7 @@ export function mountMarkdownEditor(root, change) {
     update({ value, label, disabled, classes: c }) {
       root.className = c.root ?? '';
       bar.className = c.toolbar ?? '';
+      group.style.gridColumn = '1 / -1';
       group.className = c.toolbarGroup ?? '';
       for (const b of group.children) b.className = c.button ?? '';
       preview.className = c.preview ?? '';

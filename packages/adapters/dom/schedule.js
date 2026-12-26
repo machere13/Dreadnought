@@ -79,12 +79,13 @@ function mount(root, change, time) {
   }
   const first = input(),
     last = time ? null : input();
+  const endField = last?.parentElement.parentElement;
   const actions = el(fields, 'div', 'actions');
   const clear = button(actions, '×', 'Очистить', () => {
     commit('');
     first.focus();
   });
-  const open = button(actions, '⌄', time ? 'Выбрать время' : 'Открыть календарь');
+  const open = button(actions, '▾', time ? 'Выбрать время' : 'Открыть календарь');
   const error = el(root, 'span', 'error');
   error.setAttribute('role', 'alert');
   const panel = el(root, 'div', 'popup');
@@ -130,7 +131,7 @@ function mount(root, change, time) {
     trigger.close();
     invalid(false);
     const changed = value !== next;
-    value = next;
+    value = opts.value ?? next;
     reset();
     if (changed) change(next);
   }
@@ -299,13 +300,16 @@ function mount(root, change, time) {
       c = opts.classes;
       root.className = c.root ?? '';
       root.toggleAttribute('data-disabled', opts.disabled);
+      if (endField) {
+        if (opts.range) fields.insertBefore(endField, actions);
+        else endField.remove();
+      }
       for (const node of root.querySelectorAll('[data-slot]'))
         node.className = c[node.dataset.slot] ?? '';
       for (const node of [first, last, clear, open]) if (node) node.disabled = opts.disabled;
       first.setAttribute('aria-label', opts.label);
       panel.setAttribute('aria-label', opts.label);
       if (last) {
-        last.parentElement.parentElement.style.display = opts.range ? '' : 'none';
         last.setAttribute('aria-label', opts.label + ' — конец');
       }
       if (!old.classes || old.value !== opts.value || old.range !== opts.range) {
