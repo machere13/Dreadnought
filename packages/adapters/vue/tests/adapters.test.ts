@@ -810,3 +810,33 @@ for (const component of [TableAdapter, DataGridAdapter])
       );
     },
   );
+
+import { scheduleSettings, verifySchedule } from '../../tests/scheduleStates.mjs';
+for (const time of [false, true])
+  it(
+    'respects controlled visibility and ' + (time ? 'second steps' : 'calendar locale'),
+    async () => {
+      const settings = ref(scheduleSettings(time)),
+        opens: boolean[] = [],
+        values: string[] = [];
+      const component = time ? TimePickerAdapter : DatePickerAdapter;
+      const root = mount(() =>
+        h(component, {
+          ...settings.value,
+          onOpenChange: (v: boolean) => opens.push(v),
+          'onUpdate:modelValue': (v: string) => values.push(v),
+        }),
+      );
+      await nextTick();
+      await verifySchedule(
+        root,
+        async (next: object) => {
+          Object.assign(settings.value, next);
+          await nextTick();
+        },
+        time,
+        opens,
+        values,
+      );
+    },
+  );

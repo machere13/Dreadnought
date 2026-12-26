@@ -7,6 +7,19 @@ import { datePickerFieldPresentation } from '@dreadnought/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnDatePickerAdapter],
   template: `<dn-date-picker-adapter
+    (openChange)="openChange.emit($event)"
+    [defaultValue]="defaultValue()"
+    [open]="open()"
+    [defaultOpen]="defaultOpen()"
+    [allowClear]="allowClear()"
+    [readOnly]="readOnly()"
+    [required]="required()"
+    [invalid]="invalid()"
+    [placement]="placement()"
+    [locale]="locale()"
+    [weekStartsOn]="weekStartsOn()"
+    [mode]="mode()"
+    [placeholder]="placeholder()"
     [classes]="styles"
     [label]="label()"
     [value]="value()"
@@ -29,6 +42,19 @@ import { timePickerFieldPresentation } from '@dreadnought/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnTimePickerAdapter],
   template: `<dn-time-picker-adapter
+    (openChange)="openChange.emit($event)"
+    [defaultValue]="defaultValue()"
+    [open]="open()"
+    [defaultOpen]="defaultOpen()"
+    [allowClear]="allowClear()"
+    [readOnly]="readOnly()"
+    [required]="required()"
+    [invalid]="invalid()"
+    [placement]="placement()"
+    [showSeconds]="showSeconds()"
+    [secondStep]="secondStep()"
+    [disabledTime]="disabledTime()"
+    [placeholder]="placeholder()"
     [classes]="styles"
     [label]="label()"
     [value]="value()"

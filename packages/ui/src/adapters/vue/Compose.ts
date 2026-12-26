@@ -8,6 +8,7 @@ export const DnDatePicker = defineComponent({
     return () =>
       h(DatePickerAdapter, {
         ...props,
+        onOpenChange: (v: boolean) => emit('openChange', v),
         classes: datePickerFieldPresentation,
         'onUpdate:modelValue': (v: string) => emit('update:modelValue', v),
       });
@@ -22,6 +23,7 @@ export const DnTimePicker = defineComponent({
     return () =>
       h(TimePickerAdapter, {
         ...props,
+        onOpenChange: (v: boolean) => emit('openChange', v),
         classes: timePickerFieldPresentation,
         'onUpdate:modelValue': (v: string) => emit('update:modelValue', v),
       });

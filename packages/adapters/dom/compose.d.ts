@@ -1,3 +1,4 @@
+import type { DisabledTime, TooltipPlacement } from '@dreadnought/core';
 interface Styles {
   classes: Readonly<Record<string, string>>;
 }
@@ -8,8 +9,21 @@ interface Field<T> {
 export function mountDatePicker(
   root: HTMLElement,
   change: (value: string) => void,
+  openChange?: (open: boolean) => void,
 ): Field<
   Styles & {
+    defaultValue?: string | undefined;
+    open?: boolean | undefined;
+    defaultOpen?: boolean | undefined;
+    allowClear?: boolean | undefined;
+    readOnly?: boolean | undefined;
+    required?: boolean | undefined;
+    invalid?: boolean | undefined;
+    placement?: TooltipPlacement | undefined;
+    locale?: string | undefined;
+    weekStartsOn?: number | undefined;
+    mode?: 'single' | 'range' | undefined;
+    placeholder?: string | readonly [string, string] | undefined;
     label: string;
     value?: string | undefined;
     disabled: boolean;
@@ -22,8 +36,21 @@ export function mountDatePicker(
 export function mountTimePicker(
   root: HTMLElement,
   change: (value: string) => void,
+  openChange?: (open: boolean) => void,
 ): Field<
   Styles & {
+    defaultValue?: string | undefined;
+    open?: boolean | undefined;
+    defaultOpen?: boolean | undefined;
+    allowClear?: boolean | undefined;
+    readOnly?: boolean | undefined;
+    required?: boolean | undefined;
+    invalid?: boolean | undefined;
+    placement?: TooltipPlacement | undefined;
+    showSeconds?: boolean | undefined;
+    secondStep?: number | undefined;
+    disabledTime?: DisabledTime | undefined;
+    placeholder?: string | undefined;
     label: string;
     value?: string | undefined;
     disabled: boolean;

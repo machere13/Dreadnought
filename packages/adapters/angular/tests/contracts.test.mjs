@@ -784,3 +784,22 @@ for (const component of [DnTableAdapter, DnDataGridAdapter])
       component === DnDataGridAdapter,
     );
   });
+
+import { scheduleSettings, verifySchedule } from '../../tests/scheduleStates.mjs';
+for (const time of [false, true])
+  test(
+    'respects controlled visibility and ' + (time ? 'second steps' : 'calendar locale'),
+    async (t) => {
+      const fixture = mount(t, time ? DnTimePickerAdapter : DnDatePickerAdapter),
+        opens = [],
+        values = [];
+      fixture.componentInstance.openChange.subscribe((v) => opens.push(v));
+      fixture.componentInstance.valueChange.subscribe((v) => values.push(v));
+      const update = (opts) => {
+        for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+        fixture.detectChanges();
+      };
+      update(scheduleSettings(time));
+      await verifySchedule(fixture.nativeElement, update, time, opens, values);
+    },
+  );

@@ -1,3 +1,4 @@
+import type { DisabledTime, TooltipPlacement } from '@dreadnought/core';
 import { bindField } from './fieldHost';
 import {
   Component,
@@ -20,6 +21,19 @@ type Classes = Readonly<Record<string, string>>;
 
 @Directive()
 export abstract class DnDatePickerBinding {
+  readonly openChange = output<boolean>();
+  readonly defaultValue = input<string>();
+  readonly open = input<boolean>();
+  readonly defaultOpen = input(false, { transform: booleanAttribute });
+  readonly allowClear = input(true, { transform: booleanAttribute });
+  readonly readOnly = input(false, { transform: booleanAttribute });
+  readonly required = input(false, { transform: booleanAttribute });
+  readonly invalid = input(false, { transform: booleanAttribute });
+  readonly placement = input<TooltipPlacement>();
+  readonly locale = input<string>();
+  readonly weekStartsOn = input(1);
+  readonly mode = input<'single' | 'range'>();
+  readonly placeholder = input<string | readonly [string, string]>();
   readonly label = input.required<string>();
   readonly value = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -42,8 +56,25 @@ export class DnDatePickerAdapter extends DnDatePickerBinding {
     super();
     bindField(
       this.host,
-      (root) => mountDatePicker(root, (v) => this.valueChange.emit(v)),
+      (root) =>
+        mountDatePicker(
+          root,
+          (v) => this.valueChange.emit(v),
+          (v) => this.openChange.emit(v),
+        ),
       () => ({
+        defaultValue: this.defaultValue(),
+        open: this.open(),
+        defaultOpen: this.defaultOpen(),
+        allowClear: this.allowClear(),
+        readOnly: this.readOnly(),
+        required: this.required(),
+        invalid: this.invalid(),
+        placement: this.placement(),
+        locale: this.locale(),
+        weekStartsOn: this.weekStartsOn(),
+        mode: this.mode(),
+        placeholder: this.placeholder(),
         classes: this.classes(),
         label: this.label(),
         value: this.value(),
@@ -58,6 +89,19 @@ export class DnDatePickerAdapter extends DnDatePickerBinding {
 }
 @Directive()
 export abstract class DnTimePickerBinding {
+  readonly openChange = output<boolean>();
+  readonly defaultValue = input<string>();
+  readonly open = input<boolean>();
+  readonly defaultOpen = input(false, { transform: booleanAttribute });
+  readonly allowClear = input(true, { transform: booleanAttribute });
+  readonly readOnly = input(false, { transform: booleanAttribute });
+  readonly required = input(false, { transform: booleanAttribute });
+  readonly invalid = input(false, { transform: booleanAttribute });
+  readonly placement = input<TooltipPlacement>();
+  readonly showSeconds = input(false, { transform: booleanAttribute });
+  readonly secondStep = input(1);
+  readonly disabledTime = input<DisabledTime>();
+  readonly placeholder = input<string>();
   readonly label = input.required<string>();
   readonly value = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -81,8 +125,25 @@ export class DnTimePickerAdapter extends DnTimePickerBinding {
     super();
     bindField(
       this.host,
-      (root) => mountTimePicker(root, (v) => this.valueChange.emit(v)),
+      (root) =>
+        mountTimePicker(
+          root,
+          (v) => this.valueChange.emit(v),
+          (v) => this.openChange.emit(v),
+        ),
       () => ({
+        defaultValue: this.defaultValue(),
+        open: this.open(),
+        defaultOpen: this.defaultOpen(),
+        allowClear: this.allowClear(),
+        readOnly: this.readOnly(),
+        required: this.required(),
+        invalid: this.invalid(),
+        placement: this.placement(),
+        showSeconds: this.showSeconds(),
+        secondStep: this.secondStep(),
+        disabledTime: this.disabledTime(),
+        placeholder: this.placeholder(),
         classes: this.classes(),
         label: this.label(),
         value: this.value(),

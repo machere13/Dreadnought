@@ -1,3 +1,4 @@
+import type { DisabledTime, TooltipPlacement } from '@dreadnought/core';
 import { useField } from './fieldHost.ts';
 import { defineComponent, type PropType } from 'vue';
 import {
@@ -10,6 +11,18 @@ import {
 type Classes = Readonly<Record<string, string>>;
 
 export const datePickerProps = {
+  defaultValue: String,
+  open: { type: Boolean, default: undefined },
+  defaultOpen: { type: Boolean, default: false },
+  allowClear: { type: Boolean, default: true },
+  readOnly: { type: Boolean, default: false },
+  required: { type: Boolean, default: false },
+  invalid: { type: Boolean, default: false },
+  placement: String as PropType<TooltipPlacement>,
+  locale: String,
+  weekStartsOn: { type: Number, default: 1 },
+  mode: String as PropType<'single' | 'range'>,
+  placeholder: [String, Array] as PropType<string | readonly [string, string]>,
   label: { type: String, required: true },
   modelValue: String,
   disabled: Boolean,
@@ -18,7 +31,10 @@ export const datePickerProps = {
   maxDate: String,
   disabledDate: Function as PropType<(date: string, context: { from?: string }) => boolean>,
 } as const;
-export const datePickerEmits = { 'update:modelValue': (_v: string) => true };
+export const datePickerEmits = {
+  openChange: (_v: boolean) => true,
+  'update:modelValue': (_v: string) => true,
+};
 export const DatePickerAdapter = defineComponent({
   props: {
     ...datePickerProps,
@@ -27,12 +43,29 @@ export const DatePickerAdapter = defineComponent({
   emits: datePickerEmits,
   setup(props, { emit }) {
     return useField(
-      (root) => mountDatePicker(root, (v) => emit('update:modelValue', v)),
+      (root) =>
+        mountDatePicker(
+          root,
+          (v) => emit('update:modelValue', v),
+          (v) => emit('openChange', v),
+        ),
       () => ({ ...props, classes: props.classes ?? {}, value: props.modelValue }),
     );
   },
 });
 export const timePickerProps = {
+  defaultValue: String,
+  open: { type: Boolean, default: undefined },
+  defaultOpen: { type: Boolean, default: false },
+  allowClear: { type: Boolean, default: true },
+  readOnly: { type: Boolean, default: false },
+  required: { type: Boolean, default: false },
+  invalid: { type: Boolean, default: false },
+  placement: String as PropType<TooltipPlacement>,
+  showSeconds: { type: Boolean, default: false },
+  secondStep: { type: Number, default: 1 },
+  disabledTime: Object as PropType<DisabledTime>,
+  placeholder: String,
   label: { type: String, required: true },
   modelValue: String,
   disabled: Boolean,
@@ -42,7 +75,10 @@ export const timePickerProps = {
   maxTime: String,
   disabledHours: Array as PropType<readonly number[]>,
 } as const;
-export const timePickerEmits = { 'update:modelValue': (_v: string) => true };
+export const timePickerEmits = {
+  openChange: (_v: boolean) => true,
+  'update:modelValue': (_v: string) => true,
+};
 export const TimePickerAdapter = defineComponent({
   props: {
     ...timePickerProps,
@@ -51,7 +87,12 @@ export const TimePickerAdapter = defineComponent({
   emits: timePickerEmits,
   setup(props, { emit }) {
     return useField(
-      (root) => mountTimePicker(root, (v) => emit('update:modelValue', v)),
+      (root) =>
+        mountTimePicker(
+          root,
+          (v) => emit('update:modelValue', v),
+          (v) => emit('openChange', v),
+        ),
       () => ({ ...props, classes: props.classes ?? {}, value: props.modelValue }),
     );
   },

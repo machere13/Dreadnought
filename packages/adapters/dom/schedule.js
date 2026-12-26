@@ -26,9 +26,11 @@ const keys = {
 const clock = (s) => (s?.length === 5 ? s + ':00' : s);
 const today = () =>
   new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-export const mountDatePicker = (root, change) => mount(root, change, false);
-export const mountTimePicker = (root, change) => mount(root, change, true);
-function mount(root, change, time) {
+export const mountDatePicker = (root, change, openChange) => mount(root, change, false, openChange);
+export const mountTimePicker = (root, change, openChange) => mount(root, change, true, openChange);
+function mount(root, change, time, openChange) {
+  let localOpen = false,
+    draftInvalid = false;
   const doc = root.ownerDocument;
   let opts = {},
     c = {},
@@ -98,7 +100,14 @@ function mount(root, change, time) {
   const trigger = bindTrigger(open, panel, {
     tooltip: false,
     delay: 0,
-    placement: 'bottom',
+    get placement() {
+      return opts.placement ?? 'bottom';
+    },
+    requestOpen(show) {
+      if (opts.open === undefined) localOpen = show;
+      openChange?.(show);
+      return opts.open === undefined;
+    },
     onOpen(show) {
       rangeStart = null;
       if (!show) {
@@ -107,6 +116,7 @@ function mount(root, change, time) {
       }
       if (time) {
         selection = parseClockTime(clock(value)) ?? { hour: null, minute: null, second: null };
+        if (!opts.showSeconds && selection.second) selection.second = 0;
         drawTime('hour');
       } else {
         active = value.split('/')[0];
@@ -118,16 +128,23 @@ function mount(root, change, time) {
     },
   });
   function invalid(flag) {
+    draftInvalid = flag;
     error.textContent = flag ? (time ? 'Недоступное время' : 'Недоступная дата') : '';
     error.style.display = flag ? '' : 'none';
-    for (const node of [first, last]) node?.setAttribute('aria-invalid', String(flag));
+    for (const node of [first, last])
+      node?.setAttribute('aria-invalid', String(flag || !!opts.invalid));
   }
   function reset() {
-    first.value = time ? value.slice(0, 5) : value.split('/')[0];
+    first.value = time
+      ? opts.showSeconds
+        ? clock(value)
+        : value.slice(0, 5)
+      : value.split('/')[0];
     if (last) last.value = value.split('/')[1] ?? '';
-    clear.style.display = value ? '' : 'none';
+    clear.style.display = value && opts.allowClear !== false && !opts.readOnly ? '' : 'none';
   }
   function commit(next) {
+    if (opts.disabled || opts.readOnly) return reset();
     trigger.close();
     invalid(false);
     const changed = value !== next;
@@ -136,6 +153,7 @@ function mount(root, change, time) {
     if (changed) change(next);
   }
   function submit() {
+    if (opts.readOnly || opts.disabled) return reset();
     const start = first.value.trim(),
       end = opts.range ? last.value.trim() : '';
     if (!start && !end) return commit('');
@@ -144,7 +162,7 @@ function mount(root, change, time) {
         p = parseClockTime(t);
       if (
         !p ||
-        p.second ||
+        (opts.showSeconds ? start.length !== 8 || p.second % (opts.secondStep ?? 1) : p.second) ||
         p.minute % opts.minuteStep ||
         p.hour % opts.hourStep ||
         !isClockTimeAllowed(t, opts)
@@ -169,7 +187,13 @@ function mount(root, change, time) {
     commit(end ? start + '/' + end : start);
   }
   function navigate(action) {
-    const search = searchCalendarDate(active, action, opts, 1, rangeStart ?? undefined);
+    const search = searchCalendarDate(
+      active,
+      action,
+      opts,
+      opts.weekStartsOn ?? 1,
+      rangeStart ?? undefined,
+    );
     for (let i = 0; i < 366; i++) {
       const result = search.next();
       if (result.done) {
@@ -195,7 +219,10 @@ function mount(root, change, time) {
       header,
       'span',
       null,
-      new Date(active + 'T12:00Z').toLocaleString('ru', { month: 'long', timeZone: 'UTC' }),
+      new Date(active + 'T12:00Z').toLocaleString(opts.locale ?? 'ru', {
+        month: 'long',
+        timeZone: 'UTC',
+      }),
     );
     title.setAttribute('aria-live', 'polite');
     el(header, 'span', null, active.slice(0, 4));
@@ -204,12 +231,18 @@ function mount(root, change, time) {
     grid.setAttribute('role', 'grid');
     let row = el(grid, 'div');
     row.setAttribute('role', 'row');
-    for (const name of ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'])
-      el(row, 'span', null, name).setAttribute('role', 'columnheader');
+    const weekday = new Intl.DateTimeFormat(opts.locale ?? 'ru', {
+      weekday: 'short',
+      timeZone: 'UTC',
+    });
+    for (let i = 0; i < 7; i++) {
+      const label = weekday.format(Date.UTC(2023, 0, 1 + (opts.weekStartsOn ?? 1) + i));
+      el(row, 'span', null, label).setAttribute('role', 'columnheader');
+    }
     const [from, to] = rangeStart ? [rangeStart] : value.split('/');
     const current = today();
     let focus;
-    getCalendarGrid(active, 1).forEach(({ date, inMonth }, i) => {
+    getCalendarGrid(active, opts.weekStartsOn ?? 1).forEach(({ date, inMonth }, i) => {
       if (i % 7 === 0) {
         row = el(grid, 'div');
         row.setAttribute('role', 'row');
@@ -244,10 +277,13 @@ function mount(root, change, time) {
     panel.replaceChildren();
     const columns = el(panel, 'div', 'columns');
     let target;
-    for (const part of ['hour', 'minute']) {
+    for (const part of opts.showSeconds ? ['hour', 'minute', 'second'] : ['hour', 'minute']) {
       const col = el(columns, 'div', 'column');
       col.setAttribute('role', 'listbox');
-      col.setAttribute('aria-label', part === 'hour' ? 'Часы' : 'Минуты');
+      col.setAttribute(
+        'aria-label',
+        part === 'hour' ? 'Часы' : part === 'minute' ? 'Минуты' : 'Секунды',
+      );
       let selected;
       for (const option of getTimeOptions(part, selection, opts)) {
         const b = button(
@@ -256,8 +292,9 @@ function mount(root, change, time) {
           option.label,
           () => {
             selection = getTimeSelection(selection, part, option.value, opts);
-            if (part === 'minute') commit(formatClockTime(selection));
-            else drawTime('minute');
+            if (part === (opts.showSeconds ? 'second' : 'minute'))
+              commit(formatClockTime(selection));
+            else drawTime(part === 'hour' ? 'minute' : 'second');
           },
           'option',
         );
@@ -294,9 +331,9 @@ function mount(root, change, time) {
             ...options,
             minTime: clock(options.minTime),
             maxTime: clock(options.maxTime),
-            disabledTime: { hours: options.disabledHours },
+            disabledTime: { hours: options.disabledHours, ...options.disabledTime },
           }
-        : options;
+        : { ...options, range: options.mode ? options.mode === 'range' : options.range };
       c = opts.classes;
       root.className = c.root ?? '';
       root.toggleAttribute('data-disabled', opts.disabled);
@@ -306,18 +343,45 @@ function mount(root, change, time) {
       }
       for (const node of root.querySelectorAll('[data-slot]'))
         node.className = c[node.dataset.slot] ?? '';
-      for (const node of [first, last, clear, open]) if (node) node.disabled = opts.disabled;
+      for (const node of [first, last])
+        if (node) {
+          node.disabled = opts.disabled;
+          node.readOnly = !!opts.readOnly;
+          node.required = !!opts.required;
+        }
+      clear.disabled = open.disabled = opts.disabled || !!opts.readOnly;
+      const placeholder =
+        opts.placeholder ?? (time ? (opts.showSeconds ? 'ЧЧ:ММ:СС' : 'ЧЧ:ММ') : 'ГГГГ-ММ-ДД');
+      first.placeholder = Array.isArray(placeholder) ? placeholder[0] : placeholder;
+      if (last) last.placeholder = Array.isArray(placeholder) ? placeholder[1] : placeholder;
       first.setAttribute('aria-label', opts.label);
       panel.setAttribute('aria-label', opts.label);
       if (last) {
         last.setAttribute('aria-label', opts.label + ' — конец');
       }
-      if (!old.classes || old.value !== opts.value || old.range !== opts.range) {
-        value = opts.value ?? '';
+      const initial = !old.classes;
+      if (initial) localOpen = !!opts.defaultOpen;
+      const changed =
+        initial ||
+        old.value !== opts.value ||
+        old.range !== opts.range ||
+        old.showSeconds !== opts.showSeconds;
+      if (changed) {
+        value = opts.value ?? (initial ? (opts.defaultValue ?? '') : value);
         reset();
         invalid(false);
+      } else {
+        invalid(draftInvalid);
+        clear.style.display = value && opts.allowClear !== false && !opts.readOnly ? '' : 'none';
       }
-      if (!panel.hidden) trigger.close(false);
+      if (open.disabled) localOpen = false;
+      const visible = !open.disabled && (opts.open ?? localOpen);
+      if (!panel.hidden && visible && (changed || old.placement !== opts.placement))
+        trigger.sync(false);
+      if (visible && !panel.hidden) {
+        if (time) drawTime('hour');
+        else drawCalendar();
+      } else trigger.sync(visible, panel.contains(doc.activeElement));
     },
     destroy() {
       trigger.destroy();

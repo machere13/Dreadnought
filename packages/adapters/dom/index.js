@@ -162,16 +162,16 @@ export function menuKeys(e) {
 }
 
 export function bindTrigger(button, panel, options) {
-  const { tooltip, delay, onOpen, placement } = options;
+  const { tooltip, delay, onOpen } = options;
   let timer,
     cleanup,
     hover = false,
     focus = false;
   const events = new button.ownerDocument.defaultView.AbortController();
   const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: events.signal });
-  function close(restore = true) {
+  function close(restore = true, sync = false) {
     clearTimeout(timer);
-    if (!cleanup) return;
+    if (!cleanup || (!sync && options.requestOpen?.(false) === false)) return;
     cleanup();
     cleanup = null;
     panel.hidden = true;
@@ -180,11 +180,11 @@ export function bindTrigger(button, panel, options) {
     if (restore && !tooltip && button.isConnected) button.focus({ preventScroll: true });
     onOpen(false);
   }
-  function show() {
+  function show(sync = false) {
     clearTimeout(timer);
-    if (cleanup || button.disabled) return;
+    if (cleanup || button.disabled || (!sync && options.requestOpen?.(true) === false)) return;
     panel.hidden = false;
-    cleanup = anchorPopup(button, panel, placement, close);
+    cleanup = anchorPopup(button, panel, options.placement, close);
     if (tooltip) button.setAttribute('aria-describedby', panel.id);
     else {
       button.setAttribute('aria-expanded', 'true');
@@ -233,9 +233,13 @@ export function bindTrigger(button, panel, options) {
   }
   return {
     close,
+    sync(showPanel, restore = false) {
+      if (showPanel) show(true);
+      else close(restore, true);
+    },
     destroy() {
       events.abort();
-      close(false);
+      close(false, true);
     },
   };
 }
