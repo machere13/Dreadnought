@@ -198,7 +198,7 @@ test('page controls respect a rejected request and emit only once per action', (
   fixture.detectChanges();
   fixture.nativeElement.querySelector('[aria-label="Следующая страница"]').click();
   fixture.detectChanges();
-  assert.equal(fixture.nativeElement.querySelector('[aria-current]').textContent.trim(), '2');
+  assert.equal(fixture.nativeElement.querySelector('[aria-current]').textContent, '2');
   assert.deepEqual(requests, [{ current: 3, pageSize: 10 }]);
 });
 
