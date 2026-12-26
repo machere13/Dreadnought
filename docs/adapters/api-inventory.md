@@ -20,7 +20,7 @@
 | Card | cover, size, slotClassNames, variant | actions, cover, extra, footer, size, slotClassNames, variant | 0 / 0 |
 | Cascader | allowClear, aria-label, aria-labelledby, autoAdjustOverflow, clearContent, clearLabel, defaultOpen, displayRender, emptyContent, form, id, indicator, invalid, name, nextIndicator, onOpenChange, open, optionRender, placement, popupClassName, renderSelectionMark | allowClear, aria-label, aria-labelledby, autoAdjustOverflow, clearContent, clearLabel, defaultOpen, displayRender, emptyContent, form, id, indicator, invalid, name, nextIndicator, onOpenChange, open, optionRender, placement, popupClassName, renderSelectionMark | 1 / 1 |
 | Checkbox | slotProps | slotProps | 0 / 0 |
-| CodeBlock | copyIcons, copyLabels, onCopy, onCopyError, slotClassNames | copyIcons, copyLabels, onCopy, onCopyError, slotClassNames | 0 / 0 |
+| CodeBlock | copyIcons, slotClassNames | copyIcons, slotClassNames | 0 / 0 |
 | CommandPalette | children, className, closeIcon, defaultOpen, onSelect, shortcut | children, className, closeIcon, defaultOpen, onSelect, shortcut | 0 / 0 |
 | CrudView | actions, controls, defaultRows, fields, getLabel, grid, headingLevel, load, onDelete, onSave, renderDialog, renderFields, renderGrid, title | actions, controls, defaultRows, fields, getLabel, grid, headingLevel, load, onDelete, onSave, renderDialog, renderFields, renderGrid, title | 1 / 1 |
 | DataGrid | actions, dataSource, filterBar, onChange, onHeaderRow, onRow, pagination, processing, renderFilters, renderTable, scroll, searchBy, slotProps, sticky | actions, dataSource, filterBar, onChange, onHeaderRow, onRow, pagination, processing, renderFilters, renderTable, scroll, searchBy, slotProps, sticky | 1 / 1 |
@@ -97,7 +97,7 @@
 | Card | — | — | — |
 | Cascader | onOpenChange, onValueChange | update:modelValue | valueChange |
 | Checkbox | — | update:modelValue | checkedChange |
-| CodeBlock | onCopy, onCopyError | copyResult | copyResult |
+| CodeBlock | onCopy, onCopyError | copied, copyError, copyResult | copied, copyError, copyResult |
 | CommandPalette | onOpenChange, onQueryChange, onSelect | openChange, queryChange, selectItem | openChange, queryChange, selectItem |
 | CrudView | onDelete, onSave | queryChange, rowsChange, selectionChange | queryChange, rowsChange, selectionChange |
 | DataGrid | onChange, onHeaderRow, onRow | queryChange, selectionChange | queryChange, selectionChange |

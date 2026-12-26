@@ -28,6 +28,14 @@ it('reads inherited Angular signals, host aliases and Vue prop spreads from publ
     const dialog = read('@dreadnought/ui/' + fw, 'DnModal');
     expect(dialog.defaults.closeOnEscape).toBe(true);
     const select = read('@dreadnought/ui/' + fw, 'DnSelect');
+    const block = read('@dreadnought/ui/' + fw, 'DnCodeBlock');
+    expect(block.properties).toContainEqual(
+      expect.objectContaining({ name: 'copyError', type: 'unknown', kind: 'event' }),
+    );
+    expect(block.properties.map((p) => p.name)).toContain('copyLabels');
+    expect(block.properties.filter((p) => p.kind === 'event').map((p) => p.name)).toEqual(
+      expect.arrayContaining(['copied', 'copyError', 'copyResult']),
+    );
     expect(select.defaults.values).toBeUndefined();
     expect(select.defaults.open).toBeUndefined();
     expect(select.properties.map((p) => p.name)).toEqual(

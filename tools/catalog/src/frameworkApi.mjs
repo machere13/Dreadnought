@@ -18,6 +18,12 @@ function literal(node) {
   throw Error('Unsupported static value: ' + node.getText());
 }
 
+function eventType(checker, type, annotation) {
+  if (annotation?.kind === ts.SyntaxKind.UnknownKeyword && type?.flags & ts.TypeFlags.Unknown)
+    return 'unknown';
+  return typeText(checker, type);
+}
+
 function typeText(checker, type) {
   if (!type || type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Never))
     throw Error('Unresolved public type');
@@ -68,7 +74,11 @@ function vueApi(checker, declaration) {
     if (!signature || signature.parameters.length > 1)
       throw Error('Unsupported Vue emit ' + event.name);
     const type = signature.parameters.length
-      ? typeText(checker, checker.getTypeOfSymbol(signature.parameters[0]))
+      ? eventType(
+          checker,
+          checker.getTypeOfSymbol(signature.parameters[0]),
+          signature.parameters[0].valueDeclaration?.type,
+        )
       : 'void';
     api.properties.push({ name: event.name, type, optional: true, kind: 'event' });
   }
@@ -111,7 +121,11 @@ function angularApi(checker, declaration) {
     const options = call.arguments[factory === 'input' ? 1 : 0];
     const name = literal(option(options, 'alias')) ?? member.name;
     const signal = checker.getTypeAtLocation(call);
-    const type = typeText(checker, checker.getTypeArguments(signal)[0]);
+    const payload = checker.getTypeArguments(signal)[0];
+    const type =
+      factory === 'output'
+        ? eventType(checker, payload, call.typeArguments?.[0])
+        : typeText(checker, payload);
     api.properties.push({
       name,
       type,

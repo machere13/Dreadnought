@@ -130,6 +130,7 @@ it.each(['vue', 'angular'])(
         ['DatePicker', 'weekStartsOn'],
         ['TimePicker', 'secondStep'],
         ['Select', 'virtual'],
+        ['CodeBlock', 'copyError'],
       ]) {
         const response = await call('get', { component, section: 'api' });
         expect(response.structuredContent).toMatchObject({

@@ -679,6 +679,7 @@ const componentDescriptions = {
     code: 'Исходный код',
     language: 'Подпись языка',
     copyable: 'Показать кнопку копирования',
+    copyLabels: 'Подписи кнопки до копирования, при успехе и при ошибке',
   },
   List: {
     items: 'Строки с id и label, необязательными description и group',

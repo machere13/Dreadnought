@@ -41,6 +41,7 @@ const names = {
   Toast: { onOpenChange: ['update:open', 'openChange'] },
   Splitter: { onSizeChange: both('sizeChange') },
   Pagination: { onChange: ['change', 'pageChange'] },
+  CodeBlock: { onCopy: both('copied'), onCopyError: both('copyError') },
   Tabs: { onValueChange: both('valueChange') },
   Steps: { onChange: both('currentChange') },
   Slider: { onValueChange: both('valueChange') },
