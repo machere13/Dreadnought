@@ -9,6 +9,8 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { createPagination } from '@dreadnought/angular/logic';
 import {
+  DnDropdownAdapter,
+  DnPopconfirmAdapter,
   DnIconAdapter,
   DnLoaderAdapter,
   DnCheckboxGroupAdapter,
@@ -296,4 +298,24 @@ test('supports shared groups, placeholders and notifications', async (t) => {
   const fixture = mount(t, Host);
   fixture.detectChanges();
   await verifyFeedback(fixture.nativeElement, () => fixture.detectChanges());
+});
+
+import { menuOptions, verifyOverlays } from '../../tests/overlayContract.mjs';
+test('navigates enabled menu actions and retries a failed confirmation', async (t) => {
+  class Host {
+    items = menuOptions;
+    calls = 0;
+    submit = async () => {
+      if (++this.calls === 1) throw Error('retry');
+    };
+  }
+  Component({
+    imports: [DnDropdownAdapter, DnPopconfirmAdapter],
+    template:
+      '<dn-dropdown-adapter label="Actions" [items]="items"/><dn-popconfirm-adapter label="Remove" title="Remove?" [confirmAction]="submit"/>',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifyOverlays(fixture.nativeElement, () => fixture.detectChanges());
+  assert.equal(fixture.componentInstance.calls, 2);
 });

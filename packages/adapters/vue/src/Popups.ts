@@ -4,13 +4,12 @@ import {
   ref,
   watchEffect,
   onMounted,
-  onBeforeUnmount,
   useId,
   type PropType,
   type VNode,
   type SlotsType,
 } from 'vue';
-import { bindTrigger, menuKeys, enterDialog, type MenuEntry as Entry } from '@dreadnought/dom';
+import { bindTrigger, menuKeys, type MenuEntry as Entry } from '@dreadnought/dom';
 import type { TooltipPlacement } from '@dreadnought/core';
 
 type Classes = Readonly<Record<string, string>>;

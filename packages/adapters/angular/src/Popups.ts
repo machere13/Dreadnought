@@ -11,7 +11,7 @@ import {
   computed,
   booleanAttribute,
 } from '@angular/core';
-import { bindTrigger, menuKeys, enterDialog, type MenuEntry } from '@dreadnought/dom';
+import { bindTrigger, menuKeys, type MenuEntry } from '@dreadnought/dom';
 import type { TooltipPlacement } from '@dreadnought/core';
 type Classes = Readonly<Record<string, string>>;
 let sequence = 0;
@@ -27,6 +27,9 @@ abstract class Popup {
   private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   protected handler?: ReturnType<typeof bindTrigger>;
+  protected onVisibility(v: boolean) {
+    this.openChange.emit(v);
+  }
   constructor() {
     afterRenderEffect((clean) => {
       if (!this.trigger() || this.disabled()) return;
@@ -34,7 +37,7 @@ abstract class Popup {
         tooltip: this.tooltip,
         placement: this.placement(),
         delay: this.delayMs(),
-        onOpen: (v) => this.openChange.emit(v),
+        onOpen: (v) => this.onVisibility(v),
       });
       clean(this.handler.destroy);
     });
@@ -49,6 +52,7 @@ export abstract class DnTooltipBinding extends Popup {
   protected override delayMs = () => this.delay();
 }
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-tooltip-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button #trigger type="button" [class]="classes()['trigger']" [disabled]="disabled()">
@@ -64,6 +68,7 @@ export class DnTooltipAdapter extends DnTooltipBinding {
 @Directive()
 export abstract class DnPopoverBinding extends Popup {}
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-popover-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button
@@ -98,6 +103,10 @@ export abstract class DnPopconfirmBinding extends Popup {
   readonly confirmAction = input<() => void | Promise<void>>();
   readonly confirm = output<void>();
   readonly cancel = output<void>();
+  protected override onVisibility(v: boolean) {
+    this.error.set('');
+    super.onVisibility(v);
+  }
   protected pending = signal(false);
   protected error = signal('');
   protected async submit() {
@@ -115,6 +124,7 @@ export abstract class DnPopconfirmBinding extends Popup {
   }
 }
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-popconfirm-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button
@@ -177,6 +187,7 @@ export abstract class DnMenuBinding {
   }
 }
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-menu-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
@@ -226,6 +237,7 @@ export abstract class DnDropdownBinding extends Popup {
   }
 }
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-dropdown-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button

@@ -12,6 +12,7 @@ const actions = {
 const menuClasses = { ...menuPresentation, menu: menuPresentation.root };
 import { DnTooltipBinding, DnTooltipAdapter } from '@dreadnought/angular/unstyled';
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-tooltip',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnTooltipAdapter],
@@ -30,6 +31,7 @@ export class DnTooltip extends DnTooltipBinding {
 }
 import { DnPopoverBinding, DnPopoverAdapter } from '@dreadnought/angular/unstyled';
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-popover',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnPopoverAdapter],
@@ -47,6 +49,7 @@ export class DnPopover extends DnPopoverBinding {
 }
 import { DnPopconfirmBinding, DnPopconfirmAdapter } from '@dreadnought/angular/unstyled';
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-popconfirm',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnPopconfirmAdapter],
@@ -69,6 +72,7 @@ export class DnPopconfirm extends DnPopconfirmBinding {
 }
 import { DnMenuBinding, DnMenuAdapter } from '@dreadnought/angular/unstyled';
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnMenuAdapter],
@@ -85,6 +89,7 @@ export class DnMenu extends DnMenuBinding {
 }
 import { DnDropdownBinding, DnDropdownAdapter } from '@dreadnought/angular/unstyled';
 @Component({
+  styles: [':host { display: contents; }'],
   selector: 'dn-dropdown',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnDropdownAdapter],
@@ -100,5 +105,5 @@ import { DnDropdownBinding, DnDropdownAdapter } from '@dreadnought/angular/unsty
   ></dn-dropdown-adapter>`,
 })
 export class DnDropdown extends DnDropdownBinding {
-  protected readonly styles = { ...actions, ...menuClasses, root: '' };
+  protected readonly styles = { ...actions, ...menuClasses, root: menuPresentation.popup };
 }

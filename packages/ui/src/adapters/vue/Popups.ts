@@ -87,7 +87,7 @@ export const DnDropdown = defineComponent({
         DropdownAdapter,
         {
           ...props,
-          classes: { ...actions, ...menuClasses, root: '' },
+          classes: { ...actions, ...menuClasses, root: menuPresentation.popup },
           onOpenChange: (v: boolean) => emit('openChange', v),
           onSelectItem: (v: string) => emit('selectItem', v),
         },

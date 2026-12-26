@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref, type VNode } from 'vue';
 import {
+  DropdownAdapter,
+  PopconfirmAdapter,
   IconAdapter,
   LoaderAdapter,
   CheckboxGroupAdapter,
@@ -328,4 +330,23 @@ it('resumes toast after hover and focus using the remaining duration', async () 
   } finally {
     vi.useRealTimers();
   }
+});
+
+import { menuOptions, verifyOverlays } from '../../tests/overlayContract.mjs';
+it('navigates enabled menu actions and retries a failed confirmation', async () => {
+  let calls = 0;
+  const root = mount(() =>
+    h('section', [
+      h(DropdownAdapter, { label: 'Actions', items: menuOptions }),
+      h(PopconfirmAdapter, {
+        label: 'Remove',
+        title: 'Remove?',
+        confirmAction: async () => {
+          if (++calls === 1) throw Error('retry');
+        },
+      }),
+    ]),
+  );
+  await verifyOverlays(root, nextTick);
+  expect(calls).toBe(2);
 });

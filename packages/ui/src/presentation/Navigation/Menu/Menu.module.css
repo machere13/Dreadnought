@@ -105,3 +105,12 @@
     cursor: not-allowed;
   }
 }
+
+@layer dreadnought {
+  .popup {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: 100vw;
+  }
+}
