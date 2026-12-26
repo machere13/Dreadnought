@@ -237,12 +237,13 @@ export const PopconfirmAdapter = defineComponent({
       ]);
   },
 });
+export interface MenuNode extends NestedMenuEntry {}
 export const menuProps = {
   mode: String as PropType<'actions' | 'navigation'>,
   openKeys: Array as PropType<readonly string[]>,
   defaultOpenKeys: Array as PropType<readonly string[]>,
   label: { type: String, required: true },
-  items: { type: Array as PropType<readonly NestedMenuEntry[]>, required: true },
+  items: { type: Array as PropType<readonly MenuNode[]>, required: true },
   value: { type: String, default: '' },
 } as const;
 export const menuEmits = {
