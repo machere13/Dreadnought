@@ -1,0 +1,227 @@
+import { build, preview } from 'vite';
+import { createRequire } from 'node:module';
+import { mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
+const output = join(root, 'tools/catalog/dist/parity');
+mkdirSync(output, { recursive: true });
+const entries = JSON.parse(
+  readFileSync(join(root, 'tools/catalog/dist/catalog.json'), 'utf8'),
+).entries.filter((e) => e.kind === 'component');
+const write = (path, data) => writeFileSync(path, data, 'utf8');
+
+function source(entry, fw) {
+  const code = entry.bindings.find((b) => b.id === fw + '-ui')?.examples[0]?.code;
+  if (!code) throw Error('Missing UI example ' + entry.name + ' ' + fw);
+  if (fw !== 'react') return code;
+  const fn = code.match(/export function (\w+)/)?.[1];
+  const element = code.match(/const (\w+) =\s*</)?.[1];
+  if (!fn && !element) throw Error('Missing React entry point for ' + entry.name);
+  return code + '\nexport default ' + (fn ?? '()=>' + element);
+}
+
+function prepare(dir, fw) {
+  const ext = { vue: 'vue', angular: 'ts', react: 'tsx' }[fw];
+  const lines = [];
+  if (fw === 'angular') lines.push("import '@angular/compiler'");
+  lines.push("import '@dreadnought/ui/style.css'");
+  if (fw !== 'vue') lines.push("import '@dreadnought/themes/default.css'");
+  const cases = [];
+  for (const entry of entries) {
+    const name = entry.name;
+    if (!/^[A-Za-z]+$/.test(name)) throw Error(name);
+    const file = name + '.' + ext;
+    write(join(dir, file), source(entry, fw));
+    const id = 'Case' + name;
+    const binding = fw === 'angular' ? '{ExampleComponent as ' + id + '}' : id;
+    lines.push('import ' + binding + ' from "./' + file + '"');
+    cases.push(name + ':' + id);
+  }
+  lines.push('const C=({' + cases.join(',') + '})[location.search.slice(1)]');
+  lines.push(
+    {
+      react:
+        "import {createRoot} from 'react-dom/client'; createRoot(document.querySelector('app-example')).render(<C/>)",
+      vue: "import {createApp} from 'vue';createApp(C).mount('app-example')",
+      angular:
+        "import {bootstrapApplication} from '@angular/platform-browser';import {provideZonelessChangeDetection} from '@angular/core';bootstrapApplication(C,{providers:[provideZonelessChangeDetection()]})",
+    }[fw],
+  );
+  const main = fw === 'react' ? 'main.tsx' : 'main.ts';
+  write(join(dir, main), lines.join('\n'));
+  write(
+    join(dir, 'index.html'),
+    '<!DOCTYPE html><html lang="ru"><link rel="icon" href="data:,"><body style="margin:0;background:var(--dreadnought-color-surface-canvas);color:var(--dreadnought-color-text-primary);font:16px/1.5 var(--dreadnought-font-family-ui)"><app-example style="display:block;padding:12px"></app-example><script type=module src="./' +
+      main +
+      '"></script></body></html>',
+  );
+}
+
+async function snapshot(page) {
+  return page.evaluate(() => {
+    const active = document.activeElement;
+    const visible = (selector) =>
+      Array.from(document.querySelectorAll(selector)).filter((n) => n.getClientRects().length);
+    return {
+      focus: active.tagName,
+      role: active.getAttribute('role') || active.type,
+      expanded: visible('[aria-expanded=true]').length,
+      dialogs: visible('[role=dialog],dialog[open]').length,
+      checked: document.querySelectorAll(':checked,[aria-checked=true]').length,
+      selected: visible('[aria-selected=true]')[0]?.textContent?.trim().slice(0, 40),
+      textWidth: document.querySelector('textarea')?.getBoundingClientRect().width,
+    };
+  });
+}
+
+async function keyboard(page, name, row) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    document.addEventListener('submit', (e) => e.preventDefault(), true);
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (e.target.closest('a')) e.preventDefault();
+      },
+      true,
+    );
+  });
+  if (await page.evaluate(() => document.activeElement === document.body))
+    await page.keyboard.press('Tab');
+  row.before = await snapshot(page);
+  if (
+    row.before.focus !== 'BODY' &&
+    row.before.role !== 'file' &&
+    !['Upload', 'CodeBlock'].includes(name)
+  ) {
+    const key = ['Checkbox', 'Radio', 'Switch'].includes(name)
+      ? 'Space'
+      : ['Tree', 'Slider', 'Tabs', 'Steps', 'Splitter', 'Toolbar'].includes(name)
+        ? 'ArrowRight'
+        : ['Input', 'TextArea', 'Form', 'FormView', 'FilterBar', 'DataGrid', 'CrudView'].includes(
+              name,
+            )
+          ? 'x'
+          : 'Enter';
+    await page.keyboard.press(key);
+    await page.waitForTimeout(150);
+    row.key = key;
+    row.after = await snapshot(page);
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  row.end = await snapshot(page);
+  if (
+    name === 'TextArea' &&
+    (!(row.before.textWidth >= 100) || row.before.textWidth !== row.after?.textWidth)
+  )
+    row.errors.push('Text area collapsed or resized horizontally');
+  if (['Checkbox', 'Switch', 'Tabs', 'Accordion'].includes(name) && !row.key)
+    row.errors.push('No keyboard target');
+  if (
+    [
+      'Dropdown',
+      'Popover',
+      'Popconfirm',
+      'Cascader',
+      'TreeSelect',
+      'Modal',
+      'Drawer',
+      'CommandPalette',
+    ].includes(name) &&
+    (row.end.expanded || row.end.dialogs)
+  )
+    row.errors.push('Popup still open after Escape');
+  if (['Checkbox', 'Switch'].includes(name) && row.before.checked === row.after?.checked)
+    row.errors.push('Space did not change selection');
+  if (name === 'Tabs' && row.before.selected === row.after?.selected)
+    row.errors.push('ArrowRight did not change tabs');
+  if (name === 'Accordion' && row.after?.expanded !== 1)
+    row.errors.push('Accordion did not expand');
+}
+
+async function inspect(page, fw, name, url, row) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(url + '?' + name);
+  await page.waitForFunction(
+    () =>
+      document.querySelector('app-example').childElementCount > 0 ||
+      document.querySelector('[role=dialog],[role=status],[role=alert]'),
+    null,
+    { timeout: 5000 },
+  );
+  await page.waitForTimeout(name === 'Loader' ? 300 : 80);
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const theme of ['dark', 'light']) {
+      const overflow = await page.evaluate(async (theme) => {
+        document.body.dataset.dreadnoughtSurface = theme;
+        await document.fonts.ready;
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return document.documentElement.scrollWidth - innerWidth;
+      }, theme);
+      row.sizes.push({ width, theme, overflow });
+      if (overflow > 0) row.errors.push('Overflow ' + width + ' ' + theme);
+      if ((width === 320 && theme === 'dark') || (width === 1440 && theme === 'light'))
+        await page.screenshot({ path: join(output, fw + name + width + '.png'), timeout: 6000 });
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 700 });
+  await keyboard(page, name, row);
+}
+
+async function check(fw) {
+  const parent = join(root, 'examples', fw);
+  const dir = mkdtempSync(join(parent, '.catalog-parity-'));
+  let server, browser;
+  try {
+    prepare(dir, fw);
+    const config = {
+      root: dir,
+      logLevel: 'error',
+      configFile: fw === 'vue' ? join(parent, 'vite.config.ts') : false,
+      build: { minify: false },
+    };
+    await build(config);
+    server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0, open: false } });
+    const url = 'http://127.0.0.1:' + server.httpServer.address().port + '/';
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+    const page = await browser.newPage();
+    const results = {};
+    let row;
+    page.on('pageerror', (e) => row.errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error') row.errors.push(m.text());
+    });
+    for (const { name } of entries) {
+      row = results[name] = { sizes: [], errors: [] };
+      try {
+        await inspect(page, fw, name, url, row);
+      } catch (error) {
+        row.errors.push(error.message);
+      }
+      if (row.errors.length) {
+        process.exitCode = 1;
+        console.error(fw, name, row.errors);
+      }
+      write(join(output, fw + '.json'), JSON.stringify(results, null, 2));
+    }
+    console.log(
+      fw,
+      Object.keys(results).length,
+      'examples',
+      Object.values(results).filter((r) => r.errors.length).length,
+      'with errors',
+    );
+  } finally {
+    await browser?.close();
+    if (server) await server.close();
+    if (dirname(dir) === parent) rmSync(dir, { recursive: true, force: true });
+  }
+}
+if (!entries.length) throw Error('Empty component catalog');
+for (const fw of ['react', 'vue', 'angular']) await check(fw);
