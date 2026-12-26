@@ -113,14 +113,21 @@ describe('public catalog', () => {
   });
   it('publishes checked TreeSelect UI, adapter and logic contracts', () => {
     const entry = catalog.entries.find(item => item.id === 'component:tree-select');
-    expect(entry?.bindings.map(binding => binding.exportName)).toEqual([
+    const react = entry!.bindings.filter(binding => binding.framework === 'react');
+    expect(react.map(binding => binding.exportName)).toEqual([
       'TreeSelectAdapter', 'useTreeSelect', 'TreeSelect',
     ]);
-    expect(entry?.bindings.map(binding => binding.importPath)).toEqual([
+    expect(react.map(binding => binding.importPath)).toEqual([
       '@dreadnought/react/unstyled', '@dreadnought/react/logic', '@dreadnought/ui/react',
     ]);
-    expect(entry?.bindings[2].defaults).toMatchObject({ multiple: false, checkStrictly: false, showSearch: false });
-    checkExamples(context, entry!.bindings.flatMap(binding => binding.examples));
+    expect(react[2].defaults).toMatchObject({ multiple: false, checkStrictly: false, showSearch: false });
+    checkExamples(context, react.flatMap(binding => binding.examples));
+    for (const framework of ['vue', 'angular']) {
+      expect(entry!.bindings.filter(binding => binding.framework === framework)).toMatchObject([
+        { layer: 2, exportName: framework === 'vue' ? 'TreeSelectAdapter' : 'DnTreeSelectAdapter' },
+        { layer: 3, exportName: 'DnTreeSelect' },
+      ]);
+    }
   });
   it('publishes independently checked hierarchical tree search', () => {
     const entry = catalog.entries.find(item => item.id === 'behavior:get-tree-search-rows');

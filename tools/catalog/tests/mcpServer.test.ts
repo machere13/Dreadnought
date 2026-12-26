@@ -281,7 +281,10 @@ describe('generated catalog over MCP', () => {
       const overview = await client.callTool({ name: 'dreadnought_get', arguments: { component: 'TreeSelect' } });
       expect(overview.isError).toBeUndefined();
       expect(replyPayload(overview).result.bindings.map((binding: any) => binding.exportName))
-        .toEqual(['TreeSelectAdapter', 'useTreeSelect', 'TreeSelect']);
+        .toEqual([
+          'TreeSelectAdapter', 'useTreeSelect', 'TreeSelect',
+          'TreeSelectAdapter', 'DnTreeSelect', 'DnTreeSelectAdapter', 'DnTreeSelect',
+        ]);
       const context = await client.callTool({ name: 'dreadnought_context', arguments: {
         components: ['TreeSelect', 'Form'], layer: 3, format: 'usage', maxBytes: 16384,
       } });
@@ -460,7 +463,7 @@ describe('generated catalog over MCP', () => {
         component: 'Button', binding: 'react-ui', section: 'examples'}})).result.examples.length).toBeGreaterThan(0);
       expect(replyPayload(await client.callTool({name: 'dreadnought_get', arguments: {
         component: 'Button', section: 'tokens'}})).result.tokens.length).toBeGreaterThan(0);
-      expect(replyPayload(await client.callTool({name: 'dreadnought_list', arguments: {framework: 'angular'}})).result.total).toBe(42);
+      expect(replyPayload(await client.callTool({name: 'dreadnought_list', arguments: {framework: 'angular'}})).result.total).toBe(45);
     });
   });
 });

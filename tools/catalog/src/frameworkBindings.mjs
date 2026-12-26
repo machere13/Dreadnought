@@ -104,7 +104,34 @@ function overlay(template, state, initial) {
 const menuItems = "ITEMS=\"[{value:'edit',label:'Изменить'},{value:'copy',label:'Копировать'}]\"";
 const navItems =
   "ITEMS=\"[{value:'intro',label:'Обзор',description:'Данные проекта'},{value:'files',label:'Файлы',description:'Материалы проекта'}]\"";
+function selection(label, field, items, extra = '') {
+  const sample = (binding, value) => ({
+    template: `<TAG label="${label}" ${binding}="${items}" ${value}="selection"${extra} />`,
+  });
+  return {
+    vue: sample(':' + field, 'v-model'),
+    angular: sample('[' + field + ']', '[(value)]'),
+    state: 'selection',
+    initial: '[] as string[]',
+  };
+}
 const controls = {
+  TreeSelect: selection(
+    'Разделы',
+    'items',
+    "[{value:'docs',label:'Документы',children:[{value:'api',label:'API'}]}]",
+    ' multiple',
+  ),
+  Cascader: selection(
+    'Город',
+    'options',
+    "[{value:'ru',label:'Россия',children:[{value:'perm',label:'Пермь'}]}]",
+  ),
+  Transfer: selection(
+    'Участники',
+    'items',
+    "[{id:'a',label:'Анна'},{id:'m',label:'Марк',disabled:true}]",
+  ),
   Avatar: overlay('<TAG name="Анна Орлова" />'),
   AvatarGroup: overlay(
     `<TAG ITEMS="[{id:'av',name:'Анна Волкова'},{id:'io',name:'Иван Орлов'}]" />`,
@@ -313,7 +340,31 @@ const controls = {
   },
 };
 
+const pathDescription = 'Массив ключей от первого уровня до конечного пункта';
+const treeDescription = 'Массив ключей узлов. В одиночном режиме содержит не более одного ключа';
+const transferDescription = 'Идентификаторы элементов в правой колонке';
 const componentDescriptions = {
+  TreeSelect: {
+    items: 'Дерево с уникальными value, label и необязательными children и disabled',
+    multiple: 'Выбирать несколько узлов с помощью флажков',
+    value: treeDescription,
+    modelValue: treeDescription,
+    defaultValue: 'Начальный выбор узлов',
+  },
+  Cascader: {
+    options: 'Уровни из пунктов с value, label, children и disabled. Ключи уникальны внутри уровня',
+    value: pathDescription,
+    modelValue: pathDescription,
+    defaultValue: 'Начальный путь',
+  },
+  Transfer: {
+    items: 'Строки с уникальным id, label и необязательными description и disabled',
+    value: transferDescription,
+    modelValue: transferDescription,
+    defaultValue: 'Начальный состав правой колонки',
+    sourceTitle: 'Заголовок левой колонки',
+    targetTitle: 'Заголовок правой колонки',
+  },
   Avatar: {
     name: 'Имя для инициалов и доступной подписи',
     src: 'Адрес фотографии',
