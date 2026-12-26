@@ -33,7 +33,7 @@ export interface NavigationItem {
   children?: readonly NavigationItem[];
 }
 export function watchWidth(element: HTMLElement, callback: (width: number) => void): () => void;
-export type SplitBounds = { min: number; max: number; size: number };
+export type SplitBounds = { stacked: boolean; min: number; max: number; size: number };
 export function splitBounds(
   size: number,
   width: number,

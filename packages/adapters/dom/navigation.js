@@ -25,7 +25,7 @@ export function splitBounds(size, width, minFirst, minSecond) {
     second = Math.max(0, minSecond);
   const min = Math.round(Math.min(first, (total * first) / (first + second || 1)));
   const max = Math.max(min, total - second);
-  return { min, max, size: Math.min(max, Math.max(min, size)) };
+  return { stacked: total < first + second, min, max, size: Math.min(max, Math.max(min, size)) };
 }
 
 export function splitDrag(event, update) {

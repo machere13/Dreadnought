@@ -108,11 +108,14 @@ export abstract class DnSplitterBinding {
     #root
     [class]="c.root"
     style="display:grid"
-    [style.grid-template-columns]="bounds().size + 'px 10px minmax(0,1fr)'"
+    [style.grid-template-columns]="
+      bounds().stacked ? 'minmax(0,1fr)' : bounds().size + 'px 10px minmax(0,1fr)'
+    "
   >
     <div [class]="c.panel" style="overflow:auto"><ng-content select="[dnFirst]" /></div>
     <div
       role="separator"
+      [hidden]="bounds().stacked"
       aria-orientation="vertical"
       [class]="c.separator"
       [attr.aria-label]="label()"

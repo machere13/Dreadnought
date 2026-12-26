@@ -1,6 +1,10 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref, type VNode } from 'vue';
 import {
+  SplitterAdapter,
+  TabsAdapter,
+  AccordionAdapter,
+  TreeAdapter,
   DropdownAdapter,
   PopconfirmAdapter,
   IconAdapter,
@@ -349,4 +353,34 @@ it('navigates enabled menu actions and retries a failed confirmation', async () 
   );
   await verifyOverlays(root, nextTick);
   expect(calls).toBe(2);
+});
+
+import {
+  sections,
+  branches,
+  verifySplit,
+  verifyNavigation,
+} from '../../tests/navigationContract.mjs';
+it('restores tab focus, isolates accordions and propagates branch selection', async () => {
+  const items = ref(sections);
+  const root = mount(() =>
+    h('section', [
+      h(TabsAdapter, { label: 'Sections', items: items.value }),
+      h(AccordionAdapter, { items: sections }),
+      h(AccordionAdapter, { items: sections }),
+      h(TreeAdapter, { label: 'Folders', items: branches, checkable: true }),
+    ]),
+  );
+  await verifyNavigation(root, nextTick, () => (items.value = sections.slice(0, 2)));
+});
+
+it('stacks panels below the minimum width and restores the resized split', async () => {
+  const root = mount(() =>
+    h(
+      SplitterAdapter,
+      { label: 'Size' },
+      { first: () => [h('span', 'Files')], default: () => [h('span', 'Preview')] },
+    ),
+  );
+  await verifySplit(root, nextTick);
 });

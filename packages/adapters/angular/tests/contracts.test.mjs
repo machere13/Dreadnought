@@ -9,6 +9,10 @@ import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { createPagination } from '@dreadnought/angular/logic';
 import {
+  DnSplitterAdapter,
+  DnTabsAdapter,
+  DnAccordionAdapter,
+  DnTreeAdapter,
   DnDropdownAdapter,
   DnPopconfirmAdapter,
   DnIconAdapter,
@@ -318,4 +322,46 @@ test('navigates enabled menu actions and retries a failed confirmation', async (
   fixture.detectChanges();
   await verifyOverlays(fixture.nativeElement, () => fixture.detectChanges());
   assert.equal(fixture.componentInstance.calls, 2);
+});
+
+import {
+  sections,
+  branches,
+  verifySplit,
+  verifyNavigation,
+} from '../../tests/navigationContract.mjs';
+test('restores tab focus, isolates accordions and propagates branch selection', async (t) => {
+  class Host {
+    items = signal(sections);
+    sections = sections;
+    branches = branches;
+  }
+  Component({
+    imports: [DnTabsAdapter, DnAccordionAdapter, DnTreeAdapter],
+    template: `
+ <dn-tabs-adapter label="Sections" [items]="items()"/>
+ <dn-accordion-adapter [items]="sections"/>
+ <dn-accordion-adapter [items]="sections"/>
+ <dn-tree-adapter label="Folders" [items]="branches" checkable/>
+ `,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifyNavigation(
+    fixture.nativeElement,
+    () => fixture.detectChanges(),
+    () => fixture.componentInstance.items.set(sections.slice(0, 2)),
+  );
+});
+
+test('stacks panels below the minimum width and restores the resized split', async (t) => {
+  class Host {}
+  Component({
+    imports: [DnSplitterAdapter],
+    template:
+      '<dn-splitter-adapter label="Size"><span dnFirst>Files</span>Preview</dn-splitter-adapter>',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await verifySplit(fixture.nativeElement, () => fixture.detectChanges());
 });

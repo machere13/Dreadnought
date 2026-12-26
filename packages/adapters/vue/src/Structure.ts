@@ -120,13 +120,17 @@ export const SplitterAdapter = defineComponent({
         {
           ref: root,
           class: c.root,
-          style: { display: 'grid', gridTemplateColumns: b.size + 'px 10px minmax(0,1fr)' },
+          style: {
+            display: 'grid',
+            gridTemplateColumns: b.stacked ? 'minmax(0,1fr)' : b.size + 'px 10px minmax(0,1fr)',
+          },
         },
         [
           h('div', { class: c.panel, style: { overflow: 'auto' } }, slots.first?.()),
           h('div', {
             class: c.separator,
             role: 'separator',
+            hidden: b.stacked,
             tabindex: b.min === b.max ? -1 : 0,
             'aria-label': props.label,
             'aria-orientation': 'vertical',
