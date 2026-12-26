@@ -24,6 +24,13 @@ import type {
   DataRow,
   RowMutation,
   GridLoader,
+  RecordPagination,
+  RowProps,
+  HeaderRowProps,
+  TableChange,
+  SaveRecord,
+  DeleteRecord,
+  LoadRecords,
   RowSelection,
   ExpandableRows,
   RecordKey,
@@ -38,6 +45,13 @@ export type {
   DataRow,
   RowMutation,
   GridLoader,
+  RecordPagination,
+  RowProps,
+  HeaderRowProps,
+  TableChange,
+  SaveRecord,
+  DeleteRecord,
+  LoadRecords,
   RowSelection,
   ExpandableRows,
   RecordKey,
@@ -133,6 +147,11 @@ export class DnFormViewAdapter extends DnFormViewBinding {
 }
 @Directive()
 export abstract class DnFilterBarBinding {
+  readonly disabled = input<boolean>();
+  readonly defaultValue = input<FilterValue>();
+  readonly placeholder = input<string>();
+  readonly searchLabel = input<string>();
+  readonly resetLabel = input<string>();
   readonly filters = input<readonly RecordField[]>();
   readonly value = input<FilterValue>();
   readonly valueChange = output<FilterValue>();
@@ -151,12 +170,29 @@ export class DnFilterBarAdapter extends DnFilterBarBinding {
     bindField(
       this.host,
       (root) => mountFilterBar(root, (v) => this.valueChange.emit(v)),
-      () => ({ classes: this.classes(), filters: this.filters(), value: this.value() }),
+      () => ({
+        classes: this.classes(),
+        disabled: this.disabled(),
+        defaultValue: this.defaultValue(),
+        placeholder: this.placeholder(),
+        searchLabel: this.searchLabel(),
+        resetLabel: this.resetLabel(),
+        filters: this.filters(),
+        value: this.value(),
+      }),
     );
   }
 }
 @Directive()
 export abstract class DnRecordOptions {
+  readonly dataSource = input<readonly DataRow[]>();
+  readonly scroll = input<{ x?: number | string; y?: number | string }>();
+  readonly sticky = input<boolean | { offsetHeader?: number }>();
+  readonly processing = input<'local' | 'manual'>();
+  readonly pagination = input<false | RecordPagination>();
+  readonly rowProps = input<RowProps>();
+  readonly headerRowProps = input<HeaderRowProps>();
+  readonly tableChange = input<TableChange>();
   readonly rowSelection = input<RowSelection>();
   readonly expandable = input<ExpandableRows>();
   readonly size = input<'default' | 'middle' | 'small'>();
@@ -221,6 +257,14 @@ export class DnTableAdapter extends DnTableBinding {
         rowHoverable: this.rowHoverable(),
         loading: this.loading(),
         locale: this.locale(),
+        dataSource: this.dataSource(),
+        scroll: this.scroll(),
+        sticky: this.sticky(),
+        processing: this.processing(),
+        pagination: this.pagination(),
+        rowProps: this.rowProps(),
+        headerRowProps: this.headerRowProps(),
+        tableChange: this.tableChange(),
         summary: this.summary(),
         rowKey: this.rowKey(),
       }),
@@ -277,6 +321,14 @@ export class DnDataGridAdapter extends DnDataGridBinding {
         rowHoverable: this.rowHoverable(),
         loading: this.loading(),
         locale: this.locale(),
+        dataSource: this.dataSource(),
+        scroll: this.scroll(),
+        sticky: this.sticky(),
+        processing: this.processing(),
+        pagination: this.pagination(),
+        rowProps: this.rowProps(),
+        headerRowProps: this.headerRowProps(),
+        tableChange: this.tableChange(),
         summary: this.summary(),
         rowKey: this.rowKey(),
         filters: this.filters(),
@@ -287,6 +339,11 @@ export class DnDataGridAdapter extends DnDataGridBinding {
 }
 @Directive()
 export abstract class DnCrudViewBinding extends DnRecordOptions {
+  readonly defaultRows = input<readonly DataRow[]>();
+  readonly getLabel = input<(row: DataRow) => string>();
+  readonly saveRecord = input<SaveRecord>();
+  readonly deleteRecord = input<DeleteRecord>();
+  readonly load = input<LoadRecords>();
   readonly rowKey = input<string>();
   readonly label = input.required<string>();
   readonly columns = input.required<readonly RecordField[]>();
@@ -337,9 +394,22 @@ export class DnCrudViewAdapter extends DnCrudViewBinding {
         rowHoverable: this.rowHoverable(),
         loading: this.loading(),
         locale: this.locale(),
+        dataSource: this.dataSource(),
+        scroll: this.scroll(),
+        sticky: this.sticky(),
+        processing: this.processing(),
+        pagination: this.pagination(),
+        rowProps: this.rowProps(),
+        headerRowProps: this.headerRowProps(),
+        tableChange: this.tableChange(),
         summary: this.summary(),
         rowKey: this.rowKey(),
         filters: this.filters(),
+        defaultRows: this.defaultRows(),
+        getLabel: this.getLabel(),
+        saveRecord: this.saveRecord(),
+        deleteRecord: this.deleteRecord(),
+        load: this.load(),
         save: this.save(),
       }),
     );

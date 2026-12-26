@@ -52,7 +52,15 @@ export function mountFormField(root: HTMLElement): Controller<{ field: RecordFie
 export function mountFilterBar(
   root: HTMLElement,
   emit: (v: FilterValue) => void,
-): Controller<{ filters?: readonly RecordField[] | undefined; value?: FilterValue | undefined }>;
+): Controller<{
+  disabled?: boolean | undefined;
+  defaultValue?: FilterValue | undefined;
+  placeholder?: string | undefined;
+  searchLabel?: string | undefined;
+  resetLabel?: string | undefined;
+  filters?: readonly RecordField[] | undefined;
+  value?: FilterValue | undefined;
+}>;
 export type RecordKey = string | number;
 export interface RowSelection {
   type?: 'checkbox' | 'radio';
@@ -70,7 +78,59 @@ export interface ExpandableRows {
   onExpandedRowsChange?: (keys: RecordKey[]) => void;
   columnTitle?: string;
 }
+export interface RecordPagination {
+  current?: number;
+  defaultCurrent?: number;
+  pageSize?: number;
+  defaultPageSize?: number;
+  total?: number;
+  onChange?: (page: number, size: number) => void;
+}
+interface RowAttributes {
+  className?: string;
+  title?: string;
+  tabIndex?: number;
+  style?: Partial<CSSStyleDeclaration>;
+  onClick?: (e: MouseEvent) => void;
+  onDoubleClick?: (e: MouseEvent) => void;
+  onKeyDown?: (e: KeyboardEvent) => void;
+  [key: `data-${string}`]: string | number;
+  [key: `aria-${string}`]: string | boolean;
+}
+export type RowProps = (row: DataRow, index: number) => RowAttributes;
+export type HeaderRowProps = (columns: readonly RecordField[], index: number) => RowAttributes;
+type Sorter = { columnKey?: string; order: GridQuery['order'] };
+export type TableChange = (
+  pagination: { current: number; pageSize: number },
+  filters: Record<string, string[]>,
+  sorter: Sorter,
+  extra: {
+    action: 'filter' | 'sort' | 'paginate';
+    currentDataSource: readonly DataRow[];
+    sorters: Sorter[];
+  },
+) => void;
+export type SaveRecord = (
+  draft: FormValues,
+  record: DataRow | undefined,
+  signal: AbortSignal,
+) => DataRow | Promise<DataRow>;
+export type DeleteRecord = (record: DataRow, signal: AbortSignal) => void | Promise<void>;
+export type LoadRecords = (signal: AbortSignal) => Promise<readonly DataRow[]>;
 export interface TableOptions {
+  dataSource?: readonly DataRow[] | undefined;
+  scroll?: { x?: number | string; y?: number | string } | undefined;
+  sticky?: (boolean | { offsetHeader?: number }) | undefined;
+  processing?: ('local' | 'manual') | undefined;
+  pagination?: (false | RecordPagination) | undefined;
+  rowProps?: RowProps | undefined;
+  headerRowProps?: HeaderRowProps | undefined;
+  tableChange?: TableChange | undefined;
+  defaultRows?: readonly DataRow[] | undefined;
+  getLabel?: ((row: DataRow) => string) | undefined;
+  saveRecord?: SaveRecord | undefined;
+  deleteRecord?: DeleteRecord | undefined;
+  load?: (GridLoader | LoadRecords) | undefined;
   rowSelection?: RowSelection | undefined;
   expandable?: ExpandableRows | undefined;
   size?: 'default' | 'middle' | 'small' | undefined;
@@ -97,7 +157,7 @@ export function mountRecords(
     selectable: boolean;
     rowKey?: string | ((row: DataRow) => RecordKey) | undefined;
     filters?: readonly RecordField[] | undefined;
-    load?: GridLoader | undefined;
+
     save?: RowMutation | undefined;
   }
 >;

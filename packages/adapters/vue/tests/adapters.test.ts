@@ -32,6 +32,8 @@ import {
   FormFieldAdapter,
   FormViewAdapter,
   DataGridAdapter,
+  FilterBarAdapter,
+  CrudViewAdapter,
   TableAdapter,
   DatePickerAdapter,
   TimePickerAdapter,
@@ -1071,4 +1073,41 @@ for (const controlled of [true, false])
       },
       controlled,
     );
+  });
+
+import {
+  recordActions,
+  checkRows,
+  checkFilter,
+  filtersCase,
+  crudCase,
+  checkCrud,
+} from '../../tests/recordActions.mjs';
+for (const [component, check] of [
+  [TableAdapter, checkRows],
+  [DataGridAdapter, checkRows],
+  [FilterBarAdapter, checkFilter],
+  [CrudViewAdapter, checkCrud],
+] as const)
+  it('record actions ' + component.name, async () => {
+    const { props, log } = recordActions();
+    const initial = check === checkCrud ? crudCase : check === checkFilter ? filtersCase : props;
+    const settings = ref(initial);
+    const record = (v: unknown) => {
+      log.push(v);
+    };
+    const root = mount(() =>
+      h(component as import('vue').Component, {
+        ...settings.value,
+        ...(check === checkCrud
+          ? { onRowsChange: record }
+          : check === checkFilter
+            ? { 'onUpdate:modelValue': record }
+            : {}),
+      }),
+    );
+    await check(root, log, async (next: object) => {
+      Object.assign(settings.value, next);
+      await nextTick();
+    });
   });

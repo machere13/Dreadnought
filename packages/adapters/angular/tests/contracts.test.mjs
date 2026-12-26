@@ -40,6 +40,8 @@ import {
   DnFormFieldAdapter,
   DnFormViewAdapter,
   DnDataGridAdapter,
+  DnFilterBarAdapter,
+  DnCrudViewAdapter,
   DnTableAdapter,
   DnDatePickerAdapter,
   DnTimePickerAdapter,
@@ -956,4 +958,32 @@ for (const controlled of [true, false])
     };
     update({ ...nested, ...(controlled ? { openKeys: [] } : {}) });
     await checkNested(fixture.nativeElement, events, update, controlled);
+  });
+
+import {
+  recordActions,
+  checkRows,
+  checkFilter,
+  filtersCase,
+  crudCase,
+  checkCrud,
+} from '../../tests/recordActions.mjs';
+for (const [component, check] of [
+  [DnTableAdapter, checkRows],
+  [DnDataGridAdapter, checkRows],
+  [DnFilterBarAdapter, checkFilter],
+  [DnCrudViewAdapter, checkCrud],
+])
+  test('record actions ' + component.name, async (t) => {
+    const { props, log } = recordActions();
+    const initial = check === checkCrud ? crudCase : check === checkFilter ? filtersCase : props;
+    const fixture = mount(t, component);
+    const update = (opts) => {
+      for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+      fixture.detectChanges();
+    };
+    fixture.componentInstance.rowsChange?.subscribe((v) => log.push(v));
+    fixture.componentInstance.valueChange?.subscribe((v) => log.push(v));
+    update(initial);
+    await check(fixture.nativeElement, log, update);
   });

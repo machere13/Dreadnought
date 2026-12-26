@@ -17,10 +17,15 @@ export function mountFilterBar(root, emit) {
     chips = node(root, 'div');
   function sync() {
     search.value = value.query;
+    search.disabled = !!opts.disabled;
+    search.placeholder = opts.placeholder ?? 'Поиск';
+    search.setAttribute('aria-label', opts.searchLabel ?? 'Поиск');
+    bar.lastChild.textContent = opts.resetLabel ?? 'Сбросить';
     chips.replaceChildren();
     for (const [key, field] of fields) {
       const selected = value.filters[key] ?? '';
       field.value = selected;
+      field.disabled = !!opts.disabled;
       if (selected)
         action(
           chips,
@@ -33,9 +38,11 @@ export function mountFilterBar(root, emit) {
         );
     }
     chips.hidden = !chips.childElementCount;
-    bar.lastChild.disabled = !value.query && chips.hidden;
+    for (const chip of chips.children) chip.disabled = !!opts.disabled;
+    bar.lastChild.disabled = !!opts.disabled || (!value.query && chips.hidden);
   }
   function change(event) {
+    if (opts.disabled) return sync();
     const next = getFilterBarValue(value, event);
     value = opts.value ?? next;
     sync();
@@ -45,6 +52,7 @@ export function mountFilterBar(root, emit) {
     update(options) {
       const old = opts;
       opts = options;
+      if (!search && opts.defaultValue) value = opts.defaultValue;
       if (opts.value) value = opts.value;
       else if (old.filters !== opts.filters)
         value = {
@@ -84,6 +92,21 @@ export function mountFilterBar(root, emit) {
   };
 }
 
+function bindRow(row, attrs) {
+  if (!attrs) return;
+  for (const [name, value] of Object.entries(attrs)) {
+    if (value == null) continue;
+    if (['title', 'tabIndex', 'className'].includes(name)) row[name] = value;
+    else if (name === 'style') Object.assign(row.style, value);
+    else if (/^(data|aria)-[\w-]+$/.test(name)) row.setAttribute(name, String(value));
+    else if (/^on[A-Z]/.test(name) && typeof value === 'function')
+      row.addEventListener(
+        name === 'onDoubleClick' ? 'dblclick' : name.slice(2).toLowerCase(),
+        value,
+      );
+  }
+}
+const cssSize = (value) => (typeof value === 'number' ? value + 'px' : (value ?? ''));
 export function mountRecords(root, events, mode) {
   const grid = mode !== 'Table',
     crud = mode === 'CrudView';
@@ -92,7 +115,7 @@ export function mountRecords(root, events, mode) {
       ? mountFilterBar(node(toolbar, 'div'), (value) => {
           filter = value;
           page = 1;
-          refresh();
+          refresh('filter');
         })
       : null;
   const add = crud ? action(toolbar, 'Добавить', null, () => edit()) : null;
@@ -128,12 +151,41 @@ export function mountRecords(root, events, mode) {
       : opts.rowKey
         ? row[opts.rowKey]
         : (row.id ?? row.key);
-  function refresh() {
+  let initialRequest;
+  function loadRecords() {
+    initialRequest?.abort();
+    const load = opts.load;
+    const { signal } = (initialRequest = new AbortController());
+    status.hidden = false;
+    status.textContent = 'Загрузка…';
+    scroll.setAttribute('aria-busy', 'true');
+    scroll.replaceChildren();
+    pages.replaceChildren();
+    add.disabled = true;
+    Promise.resolve()
+      .then(() => load(signal))
+      .then((result) => {
+        if (signal.aborted) return;
+        rows = result;
+        add.disabled = false;
+        initialRequest = undefined;
+        refresh();
+      })
+      .catch((error) => {
+        if (signal.aborted) return;
+        scroll.removeAttribute('aria-busy');
+        status.textContent = error?.message || 'Ошибка загрузки';
+        action(status, 'Повторить', c.button, loadRecords);
+      });
+  }
+  function refresh(reason) {
+    if (initialRequest) return;
     request?.abort();
     loaded = undefined;
     const state = { ...filter, page, pageSize: opts.pageSize, sortKey, order };
     events.queryChange?.(state);
-    if (!opts.load) return render();
+    if (!opts.load || crud) return render(undefined, undefined, reason);
+    const load = opts.load;
     const { signal } = (request = new AbortController());
     status.hidden = false;
     status.textContent = 'Загрузка…';
@@ -141,7 +193,7 @@ export function mountRecords(root, events, mode) {
     scroll.replaceChildren();
     pages.replaceChildren();
     Promise.resolve()
-      .then(() => opts.load(state, signal))
+      .then(() => load(state, signal))
       .then((result) => {
         if (signal.aborted) return;
         const last = Math.max(1, Math.ceil(result.total / opts.pageSize));
@@ -151,16 +203,16 @@ export function mountRecords(root, events, mode) {
           return;
         }
         loaded = result;
-        render(result.rows, result.total);
+        render(result.rows, result.total, reason);
       })
       .catch((error) => {
         if (signal.aborted) return;
         scroll.removeAttribute('aria-busy');
         status.textContent = error?.message || 'Ошибка загрузки';
-        action(status, 'Повторить', c.button, refresh);
+        action(status, 'Повторить', c.button, () => refresh(reason));
       });
   }
-  function render(remote, total) {
+  function render(remote, total, reason) {
     const focus = scroll.ownerDocument.activeElement;
     const restore = root.contains(focus) ? focus.dataset.focus : null;
     status.hidden = !opts.loading;
@@ -170,6 +222,11 @@ export function mountRecords(root, events, mode) {
     pages.replaceChildren();
     const columns = opts.columns;
     let items = remote;
+    let sourceRows = remote ?? rows;
+    if (!remote && opts.processing === 'manual') {
+      items = rows;
+      total = opts.pagination?.total ?? rows.length;
+    }
     if (!items) {
       const filtered = getFilterBarItems(rows, filter, {
         getSearchText: (r) => columns.map((f) => r[f.key]).join(' '),
@@ -185,7 +242,21 @@ export function mountRecords(root, events, mode) {
           String(a[sortKey] ?? '').localeCompare(String(b[sortKey] ?? ''), 'ru', { numeric: true }),
         order,
       );
-      items = paginateTableRows(sorted, page, opts.pageSize);
+      sourceRows = sorted;
+      items = opts.pagination === false ? sorted : paginateTableRows(sorted, page, opts.pageSize);
+    }
+    if (typeof reason === 'string') {
+      const sorter = sortKey ? { columnKey: sortKey, order } : { order: null };
+      opts.tableChange?.(
+        { current: page, pageSize: opts.pageSize },
+        Object.fromEntries(Object.entries(filter.filters).map(([k, v]) => [k, [v]])),
+        sorter,
+        { action: reason, currentDataSource: sourceRows, sorters: sortKey ? [sorter] : [] },
+      );
+      if (opts.pagination?.current != null && page !== opts.pagination.current) {
+        page = opts.pagination.current;
+        return render(remote, total);
+      }
     }
     const table = node(scroll, 'table', c.table);
     table.setAttribute('aria-label', opts.label);
@@ -222,6 +293,13 @@ export function mountRecords(root, events, mode) {
     const group = node(table, 'colgroup');
     for (const w of widths) node(group, 'col').style.width = w + 'px';
     const head = node(node(table, 'thead'), 'tr');
+    bindRow(head, opts.headerRowProps?.(columns, 0));
+    if (opts.sticky) {
+      head.parentNode.style.position = 'sticky';
+      head.parentNode.style.top = cssSize(opts.sticky.offsetHeader ?? 0);
+      head.parentNode.style.zIndex = '1';
+    }
+    if (opts.scroll?.x != null) table.style.width = cssSize(opts.scroll.x);
     function th(text) {
       const cell = node(head, 'th', c.headerCell, text);
       cell.scope = 'col';
@@ -293,7 +371,7 @@ export function mountRecords(root, events, mode) {
         order = current === 'ascend' ? 'descend' : current ? null : 'ascend';
         sortKey = order ? col.key : '';
         page = 1;
-        refresh();
+        refresh('sort');
       });
       b.dataset.slot = 'sort-trigger';
       b.dataset.focus = 'sort-' + col.key;
@@ -305,6 +383,7 @@ export function mountRecords(root, events, mode) {
     const body = node(table, 'tbody');
     for (const [index, row] of items.entries()) {
       const tr = node(body, 'tr');
+      bindRow(tr, opts.rowProps?.(row, index));
       const key = selectable || details ? id(row) : undefined;
       const title = row[columns[0]?.key] ?? key;
       if (selectable) {
@@ -359,10 +438,11 @@ export function mountRecords(root, events, mode) {
       node(node(node(table, 'tfoot'), 'tr'), 'td', c.cell, opts.summary([...items])).colSpan =
         widths.length;
     const last = Math.max(1, Math.ceil(total / opts.pageSize));
-    if (last > 1) {
+    if (last > 1 && opts.pagination !== false) {
       const go = (delta) => {
         page += delta;
-        refresh();
+        opts.pagination?.onChange?.(page, opts.pageSize);
+        refresh('paginate');
       };
       const prev = action(pages, 'Назад', c.button, () => go(-1));
       prev.disabled = page === 1;
@@ -386,7 +466,7 @@ export function mountRecords(root, events, mode) {
     const title = remove ? 'Удалить запись?' : row ? 'Изменить запись' : 'Новая запись';
     dialog.setAttribute('aria-label', title);
     node(dialog, 'h2', null, title);
-    if (remove) node(dialog, 'p', null, String(row[opts.columns[0].key]));
+    if (remove) node(dialog, 'p', null, opts.getLabel?.(row) ?? String(row[opts.columns[0].key]));
     const editor = mountFormView(node(dialog, 'div'), (record) => {
       const next = remove
         ? rows.filter((r) => id(r) !== id(row))
@@ -414,6 +494,22 @@ export function mountRecords(root, events, mode) {
             .map((f) => ({ ...f, initial: String(row?.[f.key] ?? f.initial ?? '') })),
       submitLabel: remove ? 'Удалить' : 'Сохранить',
       save: async (values, signal) => {
+        if (remove && opts.deleteRecord) {
+          await opts.deleteRecord(row, signal);
+          return;
+        }
+        if (!remove && opts.saveRecord) {
+          const result = await opts.saveRecord({ ...values }, row, signal);
+          if (
+            !result ||
+            !['string', 'number'].includes(typeof id(result)) ||
+            rows.some((other) => other !== row && id(other) === id(result))
+          )
+            throw new Error('Для каждой записи нужен уникальный ключ');
+          for (const field of Object.keys(values)) delete values[field];
+          Object.assign(values, result);
+          return;
+        }
         const record = { ...row, ...values, [key]: row ? id(row) : crypto.randomUUID() };
         const saved = await opts.save?.(
           remove ? 'delete' : row ? 'update' : 'create',
@@ -439,11 +535,19 @@ export function mountRecords(root, events, mode) {
   return {
     update(options) {
       const old = opts;
+      options = {
+        ...options,
+        rows: options.rows ?? options.dataSource,
+        pageSize:
+          options.pagination?.pageSize ?? options.pagination?.defaultPageSize ?? options.pageSize,
+      };
       if (!Number.isSafeInteger(options.pageSize) || options.pageSize < 1)
         throw new RangeError('pageSize must be a positive integer');
       opts = options;
       c = opts.classes;
       if (!opts.columns) {
+        initialRequest?.abort();
+        initialRequest = undefined;
         request?.abort();
         loaded = undefined;
         root.hidden = true;
@@ -452,16 +556,25 @@ export function mountRecords(root, events, mode) {
       root.hidden = false;
       root.className = c.records ?? '';
       scroll.className = c.scroll ?? '';
+      scroll.style.maxHeight = cssSize(opts.scroll?.y);
+      scroll.style.overflow = opts.scroll ? 'auto' : '';
       pages.className = c.pages ?? '';
       toolbar.className = c.toolbar ?? '';
-      if (add) add.className = c.primary ?? '';
+      if (add) {
+        add.className = c.primary ?? '';
+        if (!opts.load) {
+          initialRequest?.abort();
+          initialRequest = undefined;
+          add.disabled = false;
+        }
+      }
       filters?.update({ filters: opts.filters, classes: c });
       if (!old.columns) {
         selected = new Set(opts.rowSelection?.defaultSelectedRowKeys);
         expanded = new Set(opts.expandable?.defaultExpandedRowKeys);
       }
-      if (old.rows !== opts.rows) {
-        rows = opts.rows ?? [];
+      if (!old.columns || old.rows !== opts.rows) {
+        rows = opts.rows ?? opts.defaultRows ?? [];
         if (!opts.rowSelection && !opts.load) {
           const ids = new Set(rows.map(id));
           for (const key of selected) if (!ids.has(key)) selected.delete(key);
@@ -470,22 +583,25 @@ export function mountRecords(root, events, mode) {
       if (
         !old.columns ||
         old.load !== opts.load ||
+        old.pagination?.current !== opts.pagination?.current ||
         old.pageSize !== opts.pageSize ||
         JSON.stringify(old.filters) !== JSON.stringify(opts.filters)
       ) {
-        page = 1;
+        page = opts.pagination?.current ?? opts.pagination?.defaultCurrent ?? 1;
         filter = {
           ...filter,
           filters: Object.fromEntries(
             Object.entries(filter.filters).filter(([k]) => opts.filters?.some((f) => f.key === k)),
           ),
         };
-        refresh();
-      } else if (!opts.load) render();
+        if (crud && opts.load && (!old.columns || opts.load !== old.load)) loadRecords();
+        else refresh();
+      } else if ((!opts.load || crud) && !initialRequest) render();
       else if (loaded) render(loaded.rows, loaded.total);
     },
     destroy() {
       request?.abort();
+      initialRequest?.abort();
       close?.();
       filters?.destroy();
       root.replaceChildren();
