@@ -1,6 +1,6 @@
 # Vue и Angular в Dreadnought
 
-Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline, Statistic, TreeSelect, Cascader, Transfer, DatePicker, TimePicker, Upload, MarkdownPreview, MarkdownEditor, Form, FormView, FilterBar, Table, DataGrid и CrudView. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
+Пилот по [ADR-001](../../.architecture/decisions/adrs/ADR-001-vue-angular-adapters.md). В workspace, каталоге и MCP доступны Button, Switch, Pagination, Input, TextArea, Checkbox, Radio, Select, Icon, Loader, Empty, Skeleton, Progress, Alert, Toast, Tooltip, Popover, Menu, Dropdown, Popconfirm, Modal, Drawer, CommandPalette, FloatingPanel, Slider, Layout, Splitter, Toolbar, Card, Breadcrumb, Accordion, Tabs, Steps, Tree, Avatar, Badge, Mark, CodeBlock, List, Descriptions, Timeline, Statistic, TreeSelect, Cascader, Transfer, DatePicker, TimePicker, Upload, MarkdownPreview, MarkdownEditor, Form, FormView, FilterBar, Table, DataGrid, CrudView, BarChart, Histogram, LineChart, ScatterChart и PieChart. [План полного переноса](parity.md) охватывает все компоненты и отдельно фиксирует готовность Vue и Angular.
 
 ## Как запустить
 
@@ -242,3 +242,11 @@ Layout, Splitter и Card принимают содержимое через им
 - **Table** принимает rows и columns. У каждой строки должен быть уникальный id или другой ключ, заданный в rowKey. Включите selectable и слушайте selectionChange. Для ручной разметки без columns используйте DnTableHead, DnTableBody, DnTableRow, DnTableHeaderCell, DnTableCell. В Angular это директивы dnTableHead, dnTableBody, dnTableRow, dnTableHeaderCell, dnTableCell на thead, tbody, tr, th, td соответственно.
 - **DataGrid** обрабатывает локальный массив или вызывает load(query, signal). Запрос содержит query, filters, page (от 1), pageSize, sortKey и order (ascend, descend или null). Верните { rows, total }. Устаревший ответ игнорируется даже при отсутствии поддержки отмены на сервере.
 - **CrudView** создаёт форму по колонкам. В save(operation, row, signal) обработайте create, update и delete. При создании можно вернуть запись с серверным идентификатором. Список обновляется после успешной операции. В Vue используйте @rows-change, в Angular — (rowsChange).
+
+## Графики
+
+В обоих приложениях откройте `?charts`. На экране нагрузки на сервисы пять графиков используют общий набор данных из `examples/queue/charts.ts`. Ширина зависит от контейнера, высота области построения по умолчанию составляет 220 px. В разделе «Данные» доступны точные значения, по умолчанию по пять строк на странице.
+
+Кнопки легенды скрывают серии или секторы. Событие `visibilityChange` передаёт оставшиеся идентификаторы. В LineChart с `rangeControls` границы включаются в выборку, а `rangeChange` передаёт пару значений X. При изменении выборки таблица возвращается на первую страницу. Histogram строит интервалы по исходным числам без легенды.
+
+Это базовые браузерные реализации с нативными подсказками SVG. Составные части графиков React и управление активной точкой с клавиатуры пока не перенесены.
