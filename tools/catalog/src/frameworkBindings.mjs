@@ -1,6 +1,12 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  items: 'Пункты с уникальным value, подписью label и необязательными полями group и disabled',
+  confirmText: 'Подпись кнопки подтверждения',
+  cancelText: 'Подпись кнопки отмены',
+  confirmAction: 'Действие при подтверждении. При отклонении промиса можно повторить попытку',
+  side: 'Сторона открытия панели',
+  classes: 'CSS-классы частей компонента',
   title: 'Заголовок',
   description: 'Пояснение',
   announce: 'Объявить текст при обновлении',
@@ -14,10 +20,10 @@ const descriptions = {
   closable: 'Разрешить закрытие',
   closeLabel: 'Доступное имя кнопки закрытия',
   duration: 'Время в миллисекундах, 0 отключает таймер',
-  open: 'Видимость уведомления',
+  open: 'Видимость элемента',
   defaultOpen: 'Начальная видимость',
-  placement: 'Положение области уведомлений',
-  delay: 'Задержка появления индикатора в миллисекундах',
+  placement: 'Положение элемента',
+  delay: 'Задержка появления в миллисекундах',
   overlay: 'Показывает индикатор поверх содержимого',
   showLabel: 'Показывает подпись индикатора',
   indicator: 'Шаблон индикатора',
@@ -69,7 +75,37 @@ const descriptions = {
 };
 
 const parts = { Checkbox: 'Group', Radio: 'Group', Toast: 'Viewport' };
+function overlay(template, state, initial) {
+  const sample = (vue) => ({
+    template: template
+      .replaceAll('ITEMS', vue ? ':items' : '[items]')
+      .replaceAll(
+        'VISIBLE',
+        vue ? ':open="shown" @open-change="shown = $event"' : '[(open)]="shown"',
+      )
+      .replaceAll(
+        'RANGE',
+        vue ? ':value="volume" @value-change="volume = $event"' : '[(value)]="volume"',
+      ),
+  });
+  return { vue: sample(true), angular: sample(false), state, initial };
+}
+const menuItems = "ITEMS=\"[{value:'edit',label:'Изменить'},{value:'copy',label:'Копировать'}]\"";
 const controls = {
+  Tooltip: overlay('<TAG label="Срок" description="До конца недели" />'),
+  Popover: overlay('<TAG label="Детали">Срок сдачи в пятницу</TAG>'),
+  Popconfirm: overlay('<TAG label="Удалить" title="Удалить запись?" />'),
+  Menu: overlay('<TAG label="Команды" ' + menuItems + ' />'),
+  Dropdown: overlay('<TAG label="Действия" ' + menuItems + ' />'),
+  Modal: overlay('<TAG title="Проверка" VISIBLE>Проверьте данные заявки</TAG>', 'shown', 'true'),
+  Drawer: overlay('<TAG title="Заказ" VISIBLE>Заказ оплачен</TAG>', 'shown', 'true'),
+  FloatingPanel: overlay(
+    '<TAG title="Помощь" VISIBLE>Переместите панель за заголовок</TAG>',
+    'shown',
+    'true',
+  ),
+  CommandPalette: overlay('<TAG title="Команды" VISIBLE ' + menuItems + ' />', 'shown', 'true'),
+  Slider: overlay('<TAG label="Громкость" RANGE />', 'volume', '25'),
   Empty: {
     vue: { template: '<TAG reason="no-results" description="Измените запрос" announce />' },
     angular: { template: '<TAG reason="no-results" description="Измените запрос" announce />' },

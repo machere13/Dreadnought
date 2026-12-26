@@ -22,7 +22,7 @@ it.each(['vue', 'angular'])(
     const call = (name: string, args: Record<string, unknown>) =>
       client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
     try {
-      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 15 } });
+      expect((await call('list', {})).structuredContent).toMatchObject({ result: { total: 25 } });
       const components = [
         'Button',
         'Switch',
@@ -50,30 +50,45 @@ it.each(['vue', 'angular'])(
         });
       }
       for (const layer of [2, 3]) {
-        const names = [
-          'Checkbox.Group',
-          'Radio.Group',
-          'Empty',
-          'Skeleton',
-          'Progress',
-          'Alert',
-          'Toast',
-          'Toast.Viewport',
-        ];
-        const result = await call('context', { components: names, layer, maxBytes: 32768 });
-        expect(result.structuredContent).toMatchObject({
-          result: {
-            items: names.map((name) => ({
-              name,
-              binding: {
-                exportName:
-                  (layer === 3 || framework === 'angular' ? 'Dn' : '') +
-                  name.replace('.', '') +
-                  (layer === 2 ? 'Adapter' : ''),
-              },
-            })),
-          },
-        });
+        for (const names of [
+          [
+            'Checkbox.Group',
+            'Radio.Group',
+            'Empty',
+            'Skeleton',
+            'Progress',
+            'Alert',
+            'Toast',
+            'Toast.Viewport',
+          ],
+          [
+            'Tooltip',
+            'Popover',
+            'Popconfirm',
+            'Menu',
+            'Dropdown',
+            'Modal',
+            'Drawer',
+            'CommandPalette',
+            'FloatingPanel',
+            'Slider',
+          ],
+        ]) {
+          const result = await call('context', { components: names, layer, maxBytes: 32768 });
+          expect(result.structuredContent).toMatchObject({
+            result: {
+              items: names.map((name) => ({
+                name,
+                binding: {
+                  exportName:
+                    (layer === 3 || framework === 'angular' ? 'Dn' : '') +
+                    name.replace('.', '') +
+                    (layer === 2 ? 'Adapter' : ''),
+                },
+              })),
+            },
+          });
+        }
       }
       const api = await call('get', { component: 'Switch', section: 'api' });
       expect(api.structuredContent).toMatchObject({ result: { binding: { framework, layer: 3 } } });
