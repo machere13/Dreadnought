@@ -10,6 +10,11 @@ import {
   StatisticAdapter,
   TreeSelectAdapter,
   CascaderAdapter,
+  BarChartAdapter,
+  HistogramAdapter,
+  LineChartAdapter,
+  ScatterChartAdapter,
+  PieChartAdapter,
   FormAdapter,
   FormFieldAdapter,
   FormViewAdapter,
@@ -511,4 +516,26 @@ it('registers live fields and ignores stale grid responses', async () => {
     visible.value = false;
     return nextTick();
   });
+});
+
+import { fixtures as chartData, checkCharts } from '../../tests/chartsContract.mjs';
+it('keeps chart legends, range and tabular data in sync', async () => {
+  const changes: unknown[] = [];
+  const root = mount(() =>
+    h('div', [
+      h(BarChartAdapter, {
+        ...chartData[0],
+        onVisibilityChange: (ids: string[]) => changes.push(ids),
+      }),
+      h(HistogramAdapter, { ...chartData[1] }),
+      h(LineChartAdapter, {
+        ...chartData[2],
+        onRangeChange: (range: number[]) => changes.push(range),
+      }),
+      h(ScatterChartAdapter, { ...chartData[3] }),
+      h(PieChartAdapter, { ...chartData[4] }),
+    ]),
+  );
+  await nextTick();
+  checkCharts(root, changes);
 });

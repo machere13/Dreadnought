@@ -18,6 +18,11 @@ import {
   DnStatisticAdapter,
   DnTreeSelectAdapter,
   DnCascaderAdapter,
+  DnBarChartAdapter,
+  DnHistogramAdapter,
+  DnLineChartAdapter,
+  DnScatterChartAdapter,
+  DnPieChartAdapter,
   DnFormAdapter,
   DnFormFieldAdapter,
   DnFormViewAdapter,
@@ -508,4 +513,29 @@ test('registers live fields and ignores stale grid responses', async (t) => {
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
   });
+});
+
+import { fixtures as chartData, checkCharts } from '../../tests/chartsContract.mjs';
+test('keeps chart legends, range and tabular data in sync', (t) => {
+  class Host {
+    data = chartData;
+    changes = [];
+  }
+  Component({
+    imports: [
+      DnBarChartAdapter,
+      DnHistogramAdapter,
+      DnLineChartAdapter,
+      DnScatterChartAdapter,
+      DnPieChartAdapter,
+    ],
+    template: `<dn-bar-chart-adapter [label]="data[0].label" [categories]="data[0].categories" [series]="data[0].series" [domain]="data[0].domain" [pageSize]="data[0].pageSize" (visibilityChange)="changes.push($event)"/>
+<dn-histogram-adapter [label]="data[1].label" [data]="data[1].data" [bins]="data[1].bins"/>
+<dn-line-chart-adapter [label]="data[2].label" [series]="data[2].series" [xDomain]="data[2].xDomain" [yDomain]="data[2].yDomain" [rangeControls]="data[2].rangeControls" (rangeChange)="changes.push($event)"/>
+<dn-scatter-chart-adapter [label]="data[3].label" [series]="data[3].series" [xDomain]="data[3].xDomain" [yDomain]="data[3].yDomain"/>
+<dn-pie-chart-adapter [label]="data[4].label" [data]="data[4].data" [innerRadius]="data[4].innerRadius"/>`,
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  checkCharts(fixture.nativeElement, fixture.componentInstance.changes);
 });
