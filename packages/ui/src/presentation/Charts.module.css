@@ -1,0 +1,26 @@
+@layer dreadnought {
+  .pie {
+    display: block;
+    margin: auto;
+  }
+  .details {
+    min-width: 0;
+  }
+  .details summary {
+    cursor: pointer;
+  }
+  .details[open] summary {
+    margin-bottom: var(--dreadnought-bar-chart-gap);
+  }
+  .details [hidden] {
+    display: none;
+  }
+  .select {
+    font: inherit;
+    color: inherit;
+    background: var(--dreadnought-bar-chart-legend-bg);
+    border: 1px solid var(--dreadnought-bar-chart-border);
+    border-radius: var(--dreadnought-bar-chart-legend-radius);
+    padding: 4px 8px;
+  }
+}

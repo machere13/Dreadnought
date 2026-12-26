@@ -75,3 +75,5 @@ export * from './pickers.js';
 export * from './compose.js';
 
 export * from './records.js';
+
+export * from './charts.js';

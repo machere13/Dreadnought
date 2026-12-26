@@ -276,3 +276,5 @@ export * from './schedule.js';
 
 export { mountProjectedForm, mountFormView, mountFormField } from './forms.js';
 export { mountFilterBar, mountRecords } from './records.js';
+
+export * from './charts.js';

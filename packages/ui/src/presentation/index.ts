@@ -64,3 +64,5 @@ export * from './transfer.ts';
 export * from './compose.ts';
 
 export * from './records.ts';
+
+export { chartsPresentation } from './charts.ts';
