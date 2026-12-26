@@ -20,7 +20,6 @@ import {
   watchWidth,
   splitState,
   bindSplitter,
-  type SplitEnd,
   navigateItems,
   type NavigationItem as Entry,
 } from '@dreadnought/dom';
@@ -104,7 +103,7 @@ export abstract class DnSplitterBinding {
   readonly dir = input<'ltr' | 'rtl'>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly step = input<number>(10);
-  readonly resizeEnd = output<SplitEnd>();
+  readonly resizeEnd = output<{ size: number; reason: 'commit' | 'cancel' }>();
   readonly label = input.required<string>();
   readonly defaultSize = input<number>(240);
   readonly minFirst = input<number>(80);

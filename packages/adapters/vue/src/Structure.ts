@@ -16,7 +16,6 @@ import {
   watchWidth,
   splitState,
   bindSplitter,
-  type SplitEnd,
   navigateItems,
   type NavigationItem as Entry,
 } from '@dreadnought/dom';
@@ -102,7 +101,7 @@ export const splitterProps = {
   minSecond: { type: Number, default: 80 },
 } as const;
 export const splitterEmits = {
-  resizeEnd: (_event: SplitEnd) => true,
+  resizeEnd: (_event: { size: number; reason: 'commit' | 'cancel' }) => true,
   sizeChange: (_value: number) => true,
 };
 export const SplitterAdapter = defineComponent({
