@@ -39,6 +39,7 @@ import {
   DnFormFieldAdapter,
   DnFormViewAdapter,
   DnDataGridAdapter,
+  DnTableAdapter,
   DnDatePickerAdapter,
   DnTimePickerAdapter,
   DnUploadAdapter,
@@ -764,3 +765,22 @@ test('constrains controlled slider values, keyboard and marks', async (t) => {
   update(sliderSettings);
   await verifySlider(fixture.nativeElement, update, events);
 });
+
+import { gridSettings, verifyRecordOptions } from '../../tests/recordStates.mjs';
+for (const component of [DnTableAdapter, DnDataGridAdapter])
+  test('handles controlled rows and expansion in ' + component.name, async (t) => {
+    const fixture = mount(t, component),
+      events = [];
+    fixture.componentInstance.selectionChange.subscribe((keys) => events.push(keys));
+    const update = (opts) => {
+      for (const [k, v] of Object.entries(opts)) fixture.componentRef.setInput(k, v);
+      fixture.detectChanges();
+    };
+    update(gridSettings);
+    await verifyRecordOptions(
+      fixture.nativeElement,
+      update,
+      events,
+      component === DnDataGridAdapter,
+    );
+  });

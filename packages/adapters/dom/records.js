@@ -100,7 +100,19 @@ export function mountRecords(root, events, mode) {
   status.setAttribute('role', 'status');
   const scroll = node(root, 'div'),
     pages = node(root, 'div');
-  const selected = new Set();
+  let selected = new Set(),
+    expanded = new Set(),
+    loaded;
+  const selection = () => opts.rowSelection?.selectedRowKeys ?? selected;
+  const expansion = () => opts.expandable?.expandedRowKeys ?? expanded;
+  function changeSelection(keys, source) {
+    if (opts.rowSelection?.selectedRowKeys === undefined) selected = keys;
+    opts.rowSelection?.onChange?.(
+      [...keys],
+      source.filter((r) => keys.has(id(r))),
+    );
+    events.selectionChange?.([...keys]);
+  }
   let opts = {},
     rows = [],
     c = {},
@@ -110,15 +122,22 @@ export function mountRecords(root, events, mode) {
     order = null,
     request,
     close;
-  const id = (row) => row[opts.rowKey ?? 'id'];
+  const id = (row) =>
+    typeof opts.rowKey === 'function'
+      ? opts.rowKey(row)
+      : opts.rowKey
+        ? row[opts.rowKey]
+        : (row.id ?? row.key);
   function refresh() {
     request?.abort();
+    loaded = undefined;
     const state = { ...filter, page, pageSize: opts.pageSize, sortKey, order };
     events.queryChange?.(state);
     if (!opts.load) return render();
     const { signal } = (request = new AbortController());
     status.hidden = false;
     status.textContent = 'Загрузка…';
+    scroll.setAttribute('aria-busy', 'true');
     scroll.replaceChildren();
     pages.replaceChildren();
     Promise.resolve()
@@ -131,10 +150,12 @@ export function mountRecords(root, events, mode) {
           refresh();
           return;
         }
+        loaded = result;
         render(result.rows, result.total);
       })
       .catch((error) => {
         if (signal.aborted) return;
+        scroll.removeAttribute('aria-busy');
         status.textContent = error?.message || 'Ошибка загрузки';
         action(status, 'Повторить', c.button, refresh);
       });
@@ -142,7 +163,9 @@ export function mountRecords(root, events, mode) {
   function render(remote, total) {
     const focus = scroll.ownerDocument.activeElement;
     const restore = root.contains(focus) ? focus.dataset.focus : null;
-    status.hidden = true;
+    status.hidden = !opts.loading;
+    status.textContent = opts.loading ? 'Загрузка…' : '';
+    scroll.setAttribute('aria-busy', String(!!opts.loading));
     scroll.replaceChildren();
     pages.replaceChildren();
     const columns = opts.columns;
@@ -166,11 +189,32 @@ export function mountRecords(root, events, mode) {
     }
     const table = node(scroll, 'table', c.table);
     table.setAttribute('aria-label', opts.label);
-    table.dataset.rowHoverable = 'true';
+    table.dataset.rowHoverable = String(opts.rowHoverable !== false);
+    table.dataset.bordered = String(!!opts.bordered);
+    table.dataset.size = opts.size ?? 'default';
+    const choice = opts.rowSelection;
+    const selectable = !!choice || opts.selectable;
+    const radio = choice?.type === 'radio';
+    const details = opts.expandable;
+    const source = remote ?? rows;
+    if (choice || details) {
+      const keys = source.map(id);
+      if (
+        keys.some((key) => typeof key !== 'number' && typeof key !== 'string') ||
+        new Set(keys).size !== keys.length
+      )
+        throw new Error('Table selection and expansion require unique row keys');
+    }
+    const checkedKeys = new Set(selection());
+    const expandedKeys = new Set(expansion());
+    const disabled = new Set(
+      selectable ? items.filter((r) => choice?.getCheckboxProps?.(r)?.disabled).map(id) : [],
+    );
     table.style.tableLayout = 'fixed';
     table.style.width = '100%';
     const widths = [
-      ...(opts.selectable ? [48] : []),
+      ...(selectable ? [48] : []),
+      ...(details ? [48] : []),
       ...columns.map((f) => Math.max(80, f.width ?? 168)),
       ...(crud ? [212] : []),
     ];
@@ -185,26 +229,35 @@ export function mountRecords(root, events, mode) {
     }
     function toggle(parent, label, checked, fn) {
       const input = node(parent, 'input');
-      input.type = 'checkbox';
+      input.type = radio ? 'radio' : 'checkbox';
       input.checked = checked;
       input.setAttribute('aria-label', label);
       input.onchange = () => {
         fn(input.checked);
-        events.selectionChange?.([...selected]);
+        changeSelection(checkedKeys, source);
         render(remote, total);
       };
       return input;
     }
-    const set = (r, on) => (on ? selected.add(id(r)) : selected.delete(id(r)));
-    if (opts.selectable) {
-      const count = items.filter((r) => selected.has(id(r))).length;
-      const all = toggle(th(), 'Выбрать страницу', count > 0 && count === items.length, (on) =>
-        items.forEach((r) => set(r, on)),
-      );
-      all.indeterminate = count > 0 && count < items.length;
-      all.disabled = !items.length;
-      all.dataset.focus = 'all';
+    const set = (r, on) => {
+      if (radio) checkedKeys.clear();
+      if (on) checkedKeys.add(id(r));
+      else checkedKeys.delete(id(r));
+    };
+    if (selectable) {
+      const cell = th();
+      if (!radio) {
+        const eligible = items.filter((r) => !disabled.has(id(r)));
+        const count = eligible.filter((r) => checkedKeys.has(id(r))).length;
+        const all = toggle(cell, 'Выбрать страницу', count > 0 && count === eligible.length, (on) =>
+          eligible.forEach((r) => set(r, on)),
+        );
+        all.indeterminate = count > 0 && count < eligible.length;
+        all.disabled = !eligible.length;
+        all.dataset.focus = 'all';
+      }
     }
+    if (details) th(details.columnTitle);
     for (const col of columns) {
       const cell = th();
       if (col.sortable === false) {
@@ -230,16 +283,43 @@ export function mountRecords(root, events, mode) {
     }
     if (crud) th('Действия');
     const body = node(table, 'tbody');
-    for (const row of items) {
+    for (const [index, row] of items.entries()) {
       const tr = node(body, 'tr');
-      if (opts.selectable) {
-        tr.dataset.selected = String(selected.has(id(row)));
-        toggle(
+      const key = selectable || details ? id(row) : undefined;
+      const title = row[columns[0]?.key] ?? key;
+      if (selectable) {
+        tr.dataset.selected = String(checkedKeys.has(key));
+        const input = toggle(
           node(tr, 'td', c.cell),
-          'Выбрать ' + row[columns[0].key],
-          selected.has(id(row)),
+          'Выбрать ' + title,
+          checkedKeys.has(key),
           (on) => set(row, on),
-        ).dataset.focus = 'row-' + id(row);
+        );
+        input.disabled = disabled.has(key);
+        input.dataset.focus = 'row-' + key;
+      }
+      if (details) {
+        const cell = node(tr, 'td', c.cell);
+        if (details.rowExpandable?.(row) !== false) {
+          const open = expandedKeys.has(key);
+          const btn = action(cell, open ? '−' : '+', c.button, () => {
+            if (open) expandedKeys.delete(key);
+            else expandedKeys.add(key);
+            if (details.expandedRowKeys === undefined) expanded = expandedKeys;
+            details.onExpand?.(!open, row);
+            details.onExpandedRowsChange?.([...expandedKeys]);
+            render(remote, total);
+          });
+          btn.dataset.focus = 'expand-' + key;
+          btn.setAttribute('aria-expanded', String(open));
+          btn.setAttribute('aria-label', (open ? 'Свернуть ' : 'Развернуть ') + title);
+          if (open) {
+            const detail = node(body, 'tr');
+            detail.dataset.slot = 'expanded-row';
+            node(detail, 'td', c.cell, details.expandedRowRender(row, index)).colSpan =
+              widths.length;
+          }
+        }
       }
       for (const col of columns) node(tr, 'td', c.cell, row[col.key] ?? '—');
       if (crud) {
@@ -249,7 +329,12 @@ export function mountRecords(root, events, mode) {
           'remove-' + id(row);
       }
     }
-    if (!items.length) node(node(body, 'tr'), 'td', c.cell, 'Нет записей').colSpan = widths.length;
+    if (!items.length && !opts.loading)
+      node(node(body, 'tr'), 'td', c.cell, opts.locale?.emptyText ?? 'Нет записей').colSpan =
+        widths.length;
+    if (opts.summary)
+      node(node(node(table, 'tfoot'), 'tr'), 'td', c.cell, opts.summary([...items])).colSpan =
+        widths.length;
     const last = Math.max(1, Math.ceil(total / opts.pageSize));
     if (last > 1) {
       const go = (delta) => {
@@ -285,7 +370,11 @@ export function mountRecords(root, events, mode) {
         : row
           ? rows.map((r) => (id(r) === id(row) ? record : r))
           : [record, ...rows];
-      if (remove && selected.delete(id(row))) events.selectionChange?.([...selected]);
+      if (remove) {
+        const keys = new Set(selection());
+        if (keys.delete(id(row))) changeSelection(keys, next);
+        expanded.delete(id(row));
+      }
       if (!row) page = 1;
       close();
       rows = next;
@@ -332,6 +421,8 @@ export function mountRecords(root, events, mode) {
       opts = options;
       c = opts.classes;
       if (!opts.columns) {
+        request?.abort();
+        loaded = undefined;
         root.hidden = true;
         return;
       }
@@ -342,10 +433,16 @@ export function mountRecords(root, events, mode) {
       toolbar.className = c.toolbar ?? '';
       if (add) add.className = c.primary ?? '';
       filters?.update({ filters: opts.filters, classes: c });
+      if (!old.columns) {
+        selected = new Set(opts.rowSelection?.defaultSelectedRowKeys);
+        expanded = new Set(opts.expandable?.defaultExpandedRowKeys);
+      }
       if (old.rows !== opts.rows) {
         rows = opts.rows ?? [];
-        const ids = new Set(rows.map(id));
-        for (const key of selected) if (!ids.has(key)) selected.delete(key);
+        if (!opts.rowSelection && !opts.load) {
+          const ids = new Set(rows.map(id));
+          for (const key of selected) if (!ids.has(key)) selected.delete(key);
+        }
       }
       if (
         !old.columns ||
@@ -362,6 +459,7 @@ export function mountRecords(root, events, mode) {
         };
         refresh();
       } else if (!opts.load) render();
+      else if (loaded) render(loaded.rows, loaded.total);
     },
     destroy() {
       request?.abort();

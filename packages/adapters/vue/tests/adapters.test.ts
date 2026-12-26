@@ -31,6 +31,7 @@ import {
   FormFieldAdapter,
   FormViewAdapter,
   DataGridAdapter,
+  TableAdapter,
   DatePickerAdapter,
   TimePickerAdapter,
   UploadAdapter,
@@ -782,3 +783,30 @@ it('constrains controlled slider values, keyboard and marks', async () => {
     events,
   );
 });
+
+import { gridSettings, verifyRecordOptions } from '../../tests/recordStates.mjs';
+for (const component of [TableAdapter, DataGridAdapter])
+  it(
+    'handles controlled rows and expansion in ' +
+      (component === TableAdapter ? 'Table' : 'DataGrid'),
+    async () => {
+      const settings = ref({ ...gridSettings }),
+        events: (string | number)[][] = [];
+      const root = mount(() =>
+        h(component, {
+          ...settings.value,
+          onSelectionChange: (keys: (string | number)[]) => events.push(keys),
+        }),
+      );
+      await nextTick();
+      await verifyRecordOptions(
+        root,
+        async (next: object) => {
+          Object.assign(settings.value, next);
+          await nextTick();
+        },
+        events,
+        component === DataGridAdapter,
+      );
+    },
+  );

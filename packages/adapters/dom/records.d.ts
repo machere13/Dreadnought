@@ -53,6 +53,33 @@ export function mountFilterBar(
   root: HTMLElement,
   emit: (v: FilterValue) => void,
 ): Controller<{ filters?: readonly RecordField[] | undefined; value?: FilterValue | undefined }>;
+export type RecordKey = string | number;
+export interface RowSelection {
+  type?: 'checkbox' | 'radio';
+  selectedRowKeys?: readonly RecordKey[];
+  defaultSelectedRowKeys?: readonly RecordKey[];
+  getCheckboxProps?: (row: DataRow) => { disabled?: boolean };
+  onChange?: (keys: RecordKey[], rows: DataRow[]) => void;
+}
+export interface ExpandableRows {
+  expandedRowRender: (row: DataRow, index: number) => string | number;
+  expandedRowKeys?: readonly RecordKey[];
+  defaultExpandedRowKeys?: readonly RecordKey[];
+  rowExpandable?: (row: DataRow) => boolean;
+  onExpand?: (expanded: boolean, row: DataRow) => void;
+  onExpandedRowsChange?: (keys: RecordKey[]) => void;
+  columnTitle?: string;
+}
+export interface TableOptions {
+  rowSelection?: RowSelection | undefined;
+  expandable?: ExpandableRows | undefined;
+  size?: 'default' | 'middle' | 'small' | undefined;
+  bordered?: boolean | undefined;
+  rowHoverable?: boolean | undefined;
+  loading?: boolean | undefined;
+  locale?: { emptyText?: string } | undefined;
+  summary?: ((rows: readonly DataRow[]) => string | number) | undefined;
+}
 export function mountRecords(
   root: HTMLElement,
   events: {
@@ -61,14 +88,16 @@ export function mountRecords(
     rowsChange?: (rows: DataRow[]) => void;
   },
   mode: 'Table' | 'DataGrid' | 'CrudView',
-): Controller<{
-  label: string;
-  rows?: readonly DataRow[] | undefined;
-  columns?: readonly RecordField[] | undefined;
-  pageSize: number;
-  selectable: boolean;
-  rowKey?: string | undefined;
-  filters?: readonly RecordField[] | undefined;
-  load?: GridLoader | undefined;
-  save?: RowMutation | undefined;
-}>;
+): Controller<
+  TableOptions & {
+    label: string;
+    rows?: readonly DataRow[] | undefined;
+    columns?: readonly RecordField[] | undefined;
+    pageSize: number;
+    selectable: boolean;
+    rowKey?: string | ((row: DataRow) => RecordKey) | undefined;
+    filters?: readonly RecordField[] | undefined;
+    load?: GridLoader | undefined;
+    save?: RowMutation | undefined;
+  }
+>;

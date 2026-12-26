@@ -24,6 +24,9 @@ import type {
   DataRow,
   RowMutation,
   GridLoader,
+  RowSelection,
+  ExpandableRows,
+  RecordKey,
   FormValidator,
   FormSave,
 } from '@dreadnought/dom';
@@ -35,6 +38,9 @@ export type {
   DataRow,
   RowMutation,
   GridLoader,
+  RowSelection,
+  ExpandableRows,
+  RecordKey,
   FormValidator,
   FormSave,
 } from '@dreadnought/dom';
@@ -150,13 +156,25 @@ export class DnFilterBarAdapter extends DnFilterBarBinding {
   }
 }
 @Directive()
-export abstract class DnTableBinding {
+export abstract class DnRecordOptions {
+  readonly rowSelection = input<RowSelection>();
+  readonly expandable = input<ExpandableRows>();
+  readonly size = input<'default' | 'middle' | 'small'>();
+  readonly bordered = input(false, { transform: booleanAttribute });
+  readonly rowHoverable = input(true, { transform: booleanAttribute });
+  readonly loading = input(false, { transform: booleanAttribute });
+  readonly locale = input<{ emptyText?: string }>();
+  readonly summary = input<(rows: readonly DataRow[]) => string | number>();
+}
+@Directive()
+export abstract class DnTableBinding extends DnRecordOptions {
+  readonly rowKey = input<string | ((row: DataRow) => RecordKey)>();
   readonly label = input.required<string>();
   readonly columns = input<readonly RecordField[]>();
   readonly rows = input<readonly DataRow[]>();
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly pageSize = input(10);
-  readonly rowKey = input<string>();
+
   readonly queryChange = output<GridQuery>();
   readonly selectionChange = output<(string | number)[]>();
 }
@@ -196,19 +214,28 @@ export class DnTableAdapter extends DnTableBinding {
         rows: this.rows(),
         selectable: this.selectable(),
         pageSize: this.pageSize(),
+        rowSelection: this.rowSelection(),
+        expandable: this.expandable(),
+        size: this.size(),
+        bordered: this.bordered(),
+        rowHoverable: this.rowHoverable(),
+        loading: this.loading(),
+        locale: this.locale(),
+        summary: this.summary(),
         rowKey: this.rowKey(),
       }),
     );
   }
 }
 @Directive()
-export abstract class DnDataGridBinding {
+export abstract class DnDataGridBinding extends DnRecordOptions {
+  readonly rowKey = input<string | ((row: DataRow) => RecordKey)>();
   readonly label = input.required<string>();
   readonly columns = input.required<readonly RecordField[]>();
   readonly rows = input<readonly DataRow[]>();
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly pageSize = input(10);
-  readonly rowKey = input<string>();
+
   readonly filters = input<readonly RecordField[]>();
   readonly load = input<GridLoader>();
   readonly queryChange = output<GridQuery>();
@@ -243,6 +270,14 @@ export class DnDataGridAdapter extends DnDataGridBinding {
         rows: this.rows(),
         selectable: this.selectable(),
         pageSize: this.pageSize(),
+        rowSelection: this.rowSelection(),
+        expandable: this.expandable(),
+        size: this.size(),
+        bordered: this.bordered(),
+        rowHoverable: this.rowHoverable(),
+        loading: this.loading(),
+        locale: this.locale(),
+        summary: this.summary(),
         rowKey: this.rowKey(),
         filters: this.filters(),
         load: this.load(),
@@ -251,13 +286,14 @@ export class DnDataGridAdapter extends DnDataGridBinding {
   }
 }
 @Directive()
-export abstract class DnCrudViewBinding {
+export abstract class DnCrudViewBinding extends DnRecordOptions {
+  readonly rowKey = input<string>();
   readonly label = input.required<string>();
   readonly columns = input.required<readonly RecordField[]>();
   readonly rows = input<readonly DataRow[]>();
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly pageSize = input(10);
-  readonly rowKey = input<string>();
+
   readonly filters = input<readonly RecordField[]>();
   readonly save = input<RowMutation>();
   readonly queryChange = output<GridQuery>();
@@ -294,6 +330,14 @@ export class DnCrudViewAdapter extends DnCrudViewBinding {
         rows: this.rows(),
         selectable: this.selectable(),
         pageSize: this.pageSize(),
+        rowSelection: this.rowSelection(),
+        expandable: this.expandable(),
+        size: this.size(),
+        bordered: this.bordered(),
+        rowHoverable: this.rowHoverable(),
+        loading: this.loading(),
+        locale: this.locale(),
+        summary: this.summary(),
         rowKey: this.rowKey(),
         filters: this.filters(),
         save: this.save(),

@@ -15,6 +15,9 @@ import type {
   DataRow,
   RowMutation,
   GridLoader,
+  RowSelection,
+  ExpandableRows,
+  RecordKey,
   FormValidator,
   FormSave,
 } from '@dreadnought/dom';
@@ -26,6 +29,9 @@ export type {
   DataRow,
   RowMutation,
   GridLoader,
+  RowSelection,
+  ExpandableRows,
+  RecordKey,
   FormValidator,
   FormSave,
 } from '@dreadnought/dom';
@@ -92,13 +98,24 @@ export const FilterBarAdapter = defineComponent({
     );
   },
 });
+const viewProps = {
+  rowSelection: Object as PropType<RowSelection>,
+  expandable: Object as PropType<ExpandableRows>,
+  size: String as PropType<'default' | 'middle' | 'small'>,
+  bordered: Boolean,
+  rowHoverable: { type: Boolean, default: true },
+  loading: Boolean,
+  locale: Object as PropType<{ emptyText?: string }>,
+  summary: Function as PropType<(rows: readonly DataRow[]) => string | number>,
+  rowKey: [String, Function] as PropType<string | ((row: DataRow) => RecordKey)>,
+} as const;
 export const tableProps = {
   label: { type: String, required: true },
   columns: Array as PropType<readonly RecordField[]>,
   rows: Array as PropType<readonly DataRow[]>,
   selectable: Boolean,
   pageSize: { type: Number, default: 10 },
-  rowKey: String,
+  ...viewProps,
 } as const;
 export const tablePropsEmits = {
   queryChange: (_v: GridQuery) => true,
@@ -134,7 +151,7 @@ export const dataGridProps = {
   rows: Array as PropType<readonly DataRow[]>,
   selectable: Boolean,
   pageSize: { type: Number, default: 10 },
-  rowKey: String,
+  ...viewProps,
   filters: Array as PropType<readonly RecordField[]>,
   load: Function as PropType<GridLoader>,
 } as const;
@@ -166,6 +183,7 @@ export const crudViewProps = {
   rows: Array as PropType<readonly DataRow[]>,
   selectable: Boolean,
   pageSize: { type: Number, default: 10 },
+  ...viewProps,
   rowKey: String,
   filters: Array as PropType<readonly RecordField[]>,
   save: Function as PropType<RowMutation>,
