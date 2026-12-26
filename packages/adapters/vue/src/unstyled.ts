@@ -21,3 +21,4 @@ export * from './Notices.ts';
 
 export * from './Popups.ts';
 export * from './Windows.ts';
+export * from './Structure.ts';

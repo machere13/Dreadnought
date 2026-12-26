@@ -21,3 +21,49 @@ export function bindTrigger(
 ): { close: (restore?: boolean) => void; destroy: () => void };
 export function floatPanel(panel: HTMLElement, handle: HTMLElement, close: () => void): () => void;
 export function rangeFill(value: number, min: number, max: number): string;
+
+import type { VisibleTreeRow, TreeKeyAction } from '@dreadnought/core';
+export interface NavigationItem {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  description?: string;
+  href?: string;
+  error?: boolean;
+  children?: readonly NavigationItem[];
+}
+export function watchWidth(element: HTMLElement, callback: (width: number) => void): () => void;
+export type SplitBounds = { min: number; max: number; size: number };
+export function splitBounds(
+  size: number,
+  width: number,
+  minFirst: number,
+  minSecond: number,
+): SplitBounds;
+export function splitDrag(event: PointerEvent, update: (value: number) => void): void;
+export function splitKey(
+  event: KeyboardEvent,
+  bounds: SplitBounds,
+  update: (value: number) => void,
+): void;
+export function navigateItems(
+  event: KeyboardEvent,
+  items: readonly NavigationItem[],
+  current: string,
+  vertical?: boolean,
+): string | undefined;
+export function treeModel(
+  items: readonly NavigationItem[],
+  expanded: readonly string[],
+  checked: readonly string[],
+): {
+  rows: VisibleTreeRow<NavigationItem, string>[];
+  enabled: VisibleTreeRow<NavigationItem, string>[];
+  state: (key: string) => 'mixed' | 'true' | 'false';
+  toggle: (key: string) => string[];
+  keyAction: (
+    key: string,
+    event: KeyboardEvent,
+    checkable: boolean,
+  ) => TreeKeyAction<string> | undefined;
+};

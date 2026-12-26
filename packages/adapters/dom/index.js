@@ -263,3 +263,5 @@ export function floatPanel(panel, handle, close) {
 export function rangeFill(value, min, max) {
   return (max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) * 100 : 0) + '%';
 }
+
+export * from './navigation.js';

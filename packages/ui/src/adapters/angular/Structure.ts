@@ -1,0 +1,101 @@
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {
+  layoutPresentation,
+  splitterPresentation,
+  cardPresentation,
+  toolbarPresentation,
+  breadcrumbPresentation,
+  buttonPresentation,
+} from '@dreadnought/ui';
+import { DnLayoutBinding, DnLayoutAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-layout',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnLayoutAdapter],
+  template: `<dn-layout-adapter
+    [classes]="styles"
+    [sidebar]="sidebar()"
+    [defaultCollapsed]="defaultCollapsed()"
+    [breakpoint]="breakpoint()"
+    (collapsedChange)="collapsedChange.emit($event)"
+    ><ng-content select="[dnHeader]" /><ng-content select="[dnSidebar]" /><ng-content /><ng-content
+      select="[dnFooter]"
+  /></dn-layout-adapter>`,
+})
+export class DnLayout extends DnLayoutBinding {
+  protected readonly styles = layoutPresentation;
+}
+import { DnSplitterBinding, DnSplitterAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-splitter',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnSplitterAdapter],
+  template: `<dn-splitter-adapter
+    [classes]="styles"
+    [label]="label()"
+    [defaultSize]="defaultSize()"
+    [minFirst]="minFirst()"
+    [minSecond]="minSecond()"
+    (sizeChange)="sizeChange.emit($event)"
+    ><ng-content select="[dnFirst]" /><ng-content
+  /></dn-splitter-adapter>`,
+})
+export class DnSplitter extends DnSplitterBinding {
+  protected readonly styles = splitterPresentation;
+}
+import { DnCardBinding, DnCardAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-card',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnCardAdapter],
+  template: `<dn-card-adapter [classes]="styles" [title]="title()" [compact]="compact()"
+    ><ng-content select="[dnExtra]" /><ng-content /><ng-content select="[dnFooter]" /><ng-content
+      select="[dnActions]"
+  /></dn-card-adapter>`,
+})
+export class DnCard extends DnCardBinding {
+  protected readonly styles = cardPresentation;
+}
+import { DnToolbarBinding, DnToolbarAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-toolbar',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnToolbarAdapter],
+  template: `<dn-toolbar-adapter
+    [classes]="styles"
+    [label]="label()"
+    [items]="items()"
+    [vertical]="vertical()"
+    (activate)="activate.emit($event)"
+  ></dn-toolbar-adapter>`,
+})
+export class DnToolbar extends DnToolbarBinding {
+  protected readonly styles = {
+    root: toolbarPresentation.root,
+    ...toolbarPresentation.orientations,
+    action: [
+      buttonPresentation.root,
+      buttonPresentation.variants.ghosted,
+      buttonPresentation.sizes.compact,
+    ].join(' '),
+  };
+}
+import { DnBreadcrumbBinding, DnBreadcrumbAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-breadcrumb',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnBreadcrumbAdapter],
+  template: `<dn-breadcrumb-adapter
+    [classes]="styles"
+    [label]="label()"
+    [items]="items()"
+  ></dn-breadcrumb-adapter>`,
+})
+export class DnBreadcrumb extends DnBreadcrumbBinding {
+  protected readonly styles = breadcrumbPresentation;
+}

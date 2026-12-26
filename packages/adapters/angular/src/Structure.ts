@@ -1,0 +1,271 @@
+import {
+  Component,
+  Directive,
+  ChangeDetectionStrategy,
+  input,
+  output,
+  afterNextRender,
+  ElementRef,
+  viewChild,
+  computed,
+  inject,
+  DestroyRef,
+  signal,
+  booleanAttribute,
+} from '@angular/core';
+import { getToolbarState } from '@dreadnought/core';
+import {
+  watchWidth,
+  splitBounds,
+  splitDrag,
+  splitKey,
+  navigateItems,
+  type NavigationItem as Entry,
+} from '@dreadnought/dom';
+export interface NavigationItem extends Entry {}
+type Classes = Readonly<Record<string, string>>;
+@Directive()
+export abstract class DnLayoutBinding {
+  readonly sidebar = input(false, { transform: booleanAttribute });
+  readonly defaultCollapsed = input(false, { transform: booleanAttribute });
+  readonly breakpoint = input<number>(640);
+  readonly collapsedChange = output<boolean>();
+}
+@Component({
+  selector: 'dn-layout-adapter',
+  styles: [':host {display:contents} [data-optional]:empty{display:none}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div #root [class]="c.root">
+    <header [class]="c.header" data-optional><ng-content select="[dnHeader]" /></header>
+    <div [class]="c.root" data-direction="horizontal">
+      @if (sidebar()) {
+        <aside
+          [class]="c.sidebar"
+          [attr.data-mobile]="mobile()"
+          [attr.data-collapsed]="collapsed()"
+        >
+          <button
+            type="button"
+            [class]="c.trigger"
+            [attr.aria-expanded]="!collapsed()"
+            [attr.aria-label]="collapsed() ? 'Развернуть меню' : 'Свернуть меню'"
+            (click)="toggle()"
+          >
+            {{ collapsed() ? '›' : '‹' }}
+          </button>
+          <div [class]="c.body" [hidden]="collapsed()"><ng-content select="[dnSidebar]" /></div>
+        </aside>
+      }
+      <div [class]="c.content"><ng-content /></div>
+    </div>
+    <footer [class]="c.footer" data-optional><ng-content select="[dnFooter]" /></footer>
+  </div>`,
+})
+export class DnLayoutAdapter extends DnLayoutBinding {
+  readonly classes = input<Classes>({});
+  protected get c() {
+    return this.classes();
+  }
+  protected root = viewChild.required<ElementRef<HTMLElement>>('root');
+  protected mobile = signal(false);
+  protected collapsed = signal(false);
+  ngOnInit() {
+    this.collapsed.set(this.defaultCollapsed());
+  }
+  constructor() {
+    super();
+    afterNextRender(() => {
+      const stop = watchWidth(this.root().nativeElement, (w) => {
+        const next = w < this.breakpoint();
+        if (this.mobile() !== next) {
+          this.mobile.set(next);
+          this.collapsed.set(next || this.defaultCollapsed());
+          this.collapsedChange.emit(this.collapsed());
+        }
+      });
+      this.destroy.onDestroy(stop);
+    });
+  }
+  private destroy = inject(DestroyRef);
+  protected toggle() {
+    this.collapsed.update((v) => !v);
+    this.collapsedChange.emit(this.collapsed());
+  }
+}
+@Directive()
+export abstract class DnSplitterBinding {
+  readonly label = input.required<string>();
+  readonly defaultSize = input<number>(240);
+  readonly minFirst = input<number>(80);
+  readonly minSecond = input<number>(80);
+  readonly sizeChange = output<number>();
+}
+@Component({
+  selector: 'dn-splitter-adapter',
+  styles: [':host {display:contents} [data-optional]:empty{display:none}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div
+    #root
+    [class]="c.root"
+    style="display:grid"
+    [style.grid-template-columns]="bounds().size + 'px 10px minmax(0,1fr)'"
+  >
+    <div [class]="c.panel" style="overflow:auto"><ng-content select="[dnFirst]" /></div>
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      [class]="c.separator"
+      [attr.aria-label]="label()"
+      [attr.aria-valuenow]="bounds().size"
+      [attr.aria-valuemin]="bounds().min"
+      [attr.aria-valuemax]="bounds().max"
+      [attr.aria-disabled]="bounds().min === bounds().max"
+      [tabIndex]="bounds().min === bounds().max ? -1 : 0"
+      style="cursor:col-resize;touch-action:none"
+      (pointerdown)="drag($event, update)"
+      (keydown)="keyboard($event, bounds(), update)"
+    ></div>
+    <div [class]="c.panel" style="overflow:auto"><ng-content /></div>
+  </div>`,
+})
+export class DnSplitterAdapter extends DnSplitterBinding {
+  readonly classes = input<Classes>({});
+  protected get c() {
+    return this.classes();
+  }
+  private root = viewChild.required<ElementRef<HTMLElement>>('root');
+  private width = signal(0);
+  private size = signal<number | undefined>(undefined);
+  private destroy = inject(DestroyRef);
+  protected bounds = computed(() =>
+    splitBounds(this.size() ?? this.defaultSize(), this.width(), this.minFirst(), this.minSecond()),
+  );
+  protected drag = splitDrag;
+  protected keyboard = splitKey;
+  protected update = (v: number) => {
+    const b = this.bounds();
+    const next = Math.max(b.min, Math.min(v, b.max));
+    this.size.set(next);
+    this.sizeChange.emit(next);
+  };
+  constructor() {
+    super();
+    afterNextRender(() =>
+      this.destroy.onDestroy(watchWidth(this.root().nativeElement, (w) => this.width.set(w))),
+    );
+  }
+}
+@Directive()
+export abstract class DnCardBinding {
+  readonly title = input<string>();
+  readonly compact = input(false, { transform: booleanAttribute });
+}
+@Component({
+  selector: 'dn-card-adapter',
+  styles: [':host {display:contents} [data-optional]:empty{display:none}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<article
+    [class]="c.root"
+    [attr.data-size]="compact() ? 'compact' : 'default'"
+    data-has-sections="true"
+  >
+    <header [class]="c.header" data-optional>
+      @if (title()) {
+        <div [class]="c.title">{{ title() }}</div>
+      }
+      <ng-content select="[dnExtra]" />
+    </header>
+    <div [class]="c.body"><ng-content /></div>
+    <footer [class]="c.footer" data-optional><ng-content select="[dnFooter]" /></footer>
+    <div [class]="c.actions" data-optional><ng-content select="[dnActions]" /></div>
+  </article>`,
+})
+export class DnCardAdapter extends DnCardBinding {
+  readonly classes = input<Classes>({});
+  protected get c() {
+    return this.classes();
+  }
+}
+@Directive()
+export abstract class DnToolbarBinding {
+  readonly label = input.required<string>();
+  readonly items = input.required<readonly NavigationItem[]>();
+  readonly vertical = input(false, { transform: booleanAttribute });
+  readonly activate = output<string>();
+}
+@Component({
+  selector: 'dn-toolbar-adapter',
+  styles: [':host {display:contents} [data-optional]:empty{display:none}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<div
+    role="toolbar"
+    data-navigation
+    [class]="[c.root, c[orientation()]]"
+    [attr.aria-label]="label()"
+    [attr.aria-orientation]="orientation()"
+  >
+    @for (i of items(); track i.value) {
+      <button
+        type="button"
+        [class]="c.action"
+        [disabled]="!!i.disabled"
+        [attr.data-nav-item]="i.value"
+        [tabIndex]="state().tabStopValue === i.value ? 0 : -1"
+        (focus)="active.set(i.value)"
+        (click)="activate.emit(i.value)"
+        (keydown)="navigate($event, items(), i.value, vertical())"
+      >
+        {{ i.label }}
+      </button>
+    }
+  </div>`,
+})
+export class DnToolbarAdapter extends DnToolbarBinding {
+  readonly classes = input<Classes>({});
+  protected get c() {
+    return this.classes();
+  }
+  protected active = signal<string | undefined>(undefined);
+  protected navigate = navigateItems;
+  protected orientation = computed(() =>
+    this.vertical() ? ('vertical' as const) : ('horizontal' as const),
+  );
+  protected state = computed(() =>
+    getToolbarState({
+      items: this.items(),
+      orientation: this.orientation(),
+      activeValue: this.active(),
+    }),
+  );
+}
+@Directive()
+export abstract class DnBreadcrumbBinding {
+  readonly label = input.required<string>();
+  readonly items = input.required<readonly NavigationItem[]>();
+}
+@Component({
+  selector: 'dn-breadcrumb-adapter',
+  styles: [':host {display:contents} [data-optional]:empty{display:none}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<nav [class]="c.root" [attr.aria-label]="label()">
+    <ol [class]="c.list">
+      @for (i of items(); track i.value) {
+        <li [class]="c.item">
+          @if ($last) {
+            <span aria-current="page" [class]="c.current">{{ i.label }}</span>
+          } @else if (i.href && !i.disabled) {
+            <a [class]="c.link" [href]="i.href">{{ i.label }}</a>
+          } @else {
+            <span>{{ i.label }}</span>
+          }
+        </li>
+      }
+    </ol>
+  </nav>`,
+})
+export class DnBreadcrumbAdapter extends DnBreadcrumbBinding {
+  readonly classes = input<Classes>({});
+  protected get c() {
+    return this.classes();
+  }
+}

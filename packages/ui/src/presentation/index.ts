@@ -52,3 +52,5 @@ export * from './Visualization/Gauge/index.ts';
 export * from './Visualization/CandlestickChart/index.ts';
 
 export * from './Feedback/states.ts';
+export * from './Layout/Splitter/index.ts';
+export * from './Navigation/Steps/index.ts';

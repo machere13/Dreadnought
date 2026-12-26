@@ -334,3 +334,4 @@ export class DnToastViewport extends DnViewportBinding {
 
 export * from './Popups';
 export * from './Windows';
+export * from './Structure';
