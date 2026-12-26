@@ -838,3 +838,21 @@ test('reports copied text and clipboard failures and ignores stale writes', asyn
     events,
   );
 });
+
+import { verifySplitEvents } from '../../tests/navigationContract.mjs';
+test('resizes vertically, commits or cancels drags and respects controlled RTL sizes', async (t) => {
+  const fixture = mount(t, DnSplitterAdapter),
+    events = [];
+  fixture.componentRef.setInput('label', 'Resize');
+  for (const key of ['sizeChange', 'resizeEnd'])
+    fixture.componentInstance[key].subscribe((v) => events.push(v));
+  fixture.detectChanges();
+  await verifySplitEvents(
+    fixture.nativeElement,
+    (next) => {
+      for (const [k, v] of Object.entries(next)) fixture.componentRef.setInput(k, v);
+      fixture.detectChanges();
+    },
+    events,
+  );
+});

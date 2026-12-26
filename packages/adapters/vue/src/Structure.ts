@@ -3,6 +3,8 @@ import {
   h,
   ref,
   computed,
+  watch,
+  useId,
   onMounted,
   onBeforeUnmount,
   type SlotsType,
@@ -12,9 +14,9 @@ import {
 import { getToolbarState } from '@dreadnought/core';
 import {
   watchWidth,
-  splitBounds,
-  splitDrag,
-  splitKey,
+  splitState,
+  bindSplitter,
+  type SplitEnd,
   navigateItems,
   type NavigationItem as Entry,
 } from '@dreadnought/dom';
@@ -86,32 +88,62 @@ export const LayoutAdapter = defineComponent({
   },
 });
 export const splitterProps = {
+  size: { type: Number },
+  minSize: { type: Number },
+  minSecondarySize: { type: Number },
+  maxSize: { type: Number },
+  step: { type: Number, default: 10 },
+  disabled: { type: Boolean, default: false },
+  orientation: { type: String as PropType<'horizontal' | 'vertical'>, default: 'horizontal' },
+  dir: { type: String as PropType<'ltr' | 'rtl'> },
   label: { type: String, required: true },
   defaultSize: { type: Number, default: 240 },
   minFirst: { type: Number, default: 80 },
   minSecond: { type: Number, default: 80 },
 } as const;
-export const splitterEmits = { sizeChange: (_value: number) => true };
+export const splitterEmits = {
+  resizeEnd: (_event: SplitEnd) => true,
+  sizeChange: (_value: number) => true,
+};
 export const SplitterAdapter = defineComponent({
   props: { ...splitterProps, classes: Object as PropType<Classes> },
   slots: Object as SlotsType<{ first?: () => VNode[]; default?: () => VNode[] }>,
   emits: splitterEmits,
   setup(props, { slots, emit }) {
     const root = ref<HTMLElement>(),
-      width = ref(0),
-      size = ref(props.defaultSize);
-    let stop: (() => void) | undefined;
-    onMounted(() => {
-      stop = watchWidth(root.value!, (w) => (width.value = w));
-    });
-    onBeforeUnmount(() => stop?.());
+      dimensions = ref({ width: 0, height: 0 }),
+      local = ref(props.defaultSize);
+    const id = useId();
     const bounds = computed(() =>
-      splitBounds(size.value, width.value, props.minFirst, props.minSecond),
+      splitState(props.size ?? local.value, dimensions.value, {
+        ...props,
+        minSize: props.minSize ?? props.minFirst,
+        minSecondarySize: props.minSecondarySize ?? props.minSecond,
+      }),
     );
-    function update(v: number) {
-      size.value = Math.min(bounds.value.max, Math.max(bounds.value.min, v));
-      emit('sizeChange', size.value);
+    let host: ReturnType<typeof bindSplitter> | undefined;
+    function update(value: number) {
+      if (props.size === undefined) local.value = value;
+      emit('sizeChange', value);
     }
+    watch(
+      bounds,
+      (b) => {
+        host?.check();
+        if (!b.stacked && b.size !== (props.size ?? local.value)) update(b.size);
+      },
+      { immediate: true },
+    );
+    onMounted(() => {
+      host = bindSplitter(
+        root.value!,
+        (v) => (dimensions.value = v),
+        () => bounds.value,
+        update,
+        (event) => emit('resizeEnd', event),
+      );
+    });
+    onBeforeUnmount(() => host?.destroy());
     return () => {
       const c = props.classes ?? {},
         b = bounds.value;
@@ -122,25 +154,32 @@ export const SplitterAdapter = defineComponent({
           class: c.root,
           style: {
             display: 'grid',
-            gridTemplateColumns: b.stacked ? 'minmax(0,1fr)' : b.size + 'px 10px minmax(0,1fr)',
+            gridTemplateColumns: b.columns,
+            gridTemplateRows: b.rows,
           },
+          dir: props.dir,
+          'data-ui': 'splitter',
+          'data-orientation': props.orientation,
         },
         [
-          h('div', { class: c.panel, style: { overflow: 'auto' } }, slots.first?.()),
+          h('div', { id, class: c.panel, style: { overflow: 'auto' } }, slots.first?.()),
           h('div', {
             class: c.separator,
             role: 'separator',
             hidden: b.stacked,
-            tabindex: b.min === b.max ? -1 : 0,
+            tabindex: b.locked ? -1 : 0,
+            'aria-controls': id,
             'aria-label': props.label,
-            'aria-orientation': 'vertical',
-            'aria-disabled': b.min === b.max,
+            'aria-orientation': b.vertical ? 'horizontal' : 'vertical',
+            'aria-disabled': b.locked,
             'aria-valuemin': b.min,
             'aria-valuemax': b.max,
             'aria-valuenow': b.size,
-            style: { cursor: 'col-resize', touchAction: 'none' },
-            onPointerdown: (e: PointerEvent) => splitDrag(e, update),
-            onKeydown: (e: KeyboardEvent) => splitKey(e, b, update),
+            style: {
+              cursor: b.cursor,
+              touchAction: 'none',
+              display: b.stacked ? 'none' : undefined,
+            },
           }),
           h('div', { class: c.panel, style: { overflow: 'auto' } }, slots.default?.()),
         ],

@@ -42,6 +42,7 @@ export const DnSplitter = defineComponent({
         {
           ...props,
           classes: splitterPresentation,
+          onResizeEnd: (event) => emit('resizeEnd', event),
           onSizeChange: (v: number) => emit('sizeChange', v),
         },
         slots,

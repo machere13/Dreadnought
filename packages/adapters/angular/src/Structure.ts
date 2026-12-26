@@ -8,6 +8,8 @@ import {
   ElementRef,
   viewChild,
   computed,
+  effect,
+  untracked,
   inject,
   DestroyRef,
   signal,
@@ -16,9 +18,9 @@ import {
 import { getToolbarState } from '@dreadnought/core';
 import {
   watchWidth,
-  splitBounds,
-  splitDrag,
-  splitKey,
+  splitState,
+  bindSplitter,
+  type SplitEnd,
   navigateItems,
   type NavigationItem as Entry,
 } from '@dreadnought/dom';
@@ -94,6 +96,15 @@ export class DnLayoutAdapter extends DnLayoutBinding {
 }
 @Directive()
 export abstract class DnSplitterBinding {
+  readonly size = input<number>();
+  readonly minSize = input<number>();
+  readonly maxSize = input<number>();
+  readonly minSecondarySize = input<number>();
+  readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
+  readonly dir = input<'ltr' | 'rtl'>();
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly step = input<number>(10);
+  readonly resizeEnd = output<SplitEnd>();
   readonly label = input.required<string>();
   readonly defaultSize = input<number>(240);
   readonly minFirst = input<number>(80);
@@ -108,25 +119,27 @@ export abstract class DnSplitterBinding {
     #root
     [class]="c.root"
     style="display:grid"
-    [style.grid-template-columns]="
-      bounds().stacked ? 'minmax(0,1fr)' : bounds().size + 'px 10px minmax(0,1fr)'
-    "
+    data-ui="splitter"
+    [attr.data-orientation]="orientation()"
+    [attr.dir]="dir()"
+    [style.grid-template-columns]="bounds().columns"
+    [style.grid-template-rows]="bounds().rows"
   >
     <div [class]="c.panel" style="overflow:auto"><ng-content select="[dnFirst]" /></div>
     <div
       role="separator"
       [hidden]="bounds().stacked"
-      aria-orientation="vertical"
+      [attr.aria-orientation]="bounds().vertical ? 'horizontal' : 'vertical'"
+      [style.display]="bounds().stacked ? 'none' : null"
       [class]="c.separator"
       [attr.aria-label]="label()"
       [attr.aria-valuenow]="bounds().size"
       [attr.aria-valuemin]="bounds().min"
       [attr.aria-valuemax]="bounds().max"
-      [attr.aria-disabled]="bounds().min === bounds().max"
-      [tabIndex]="bounds().min === bounds().max ? -1 : 0"
-      style="cursor:col-resize;touch-action:none"
-      (pointerdown)="drag($event, update)"
-      (keydown)="keyboard($event, bounds(), update)"
+      [attr.aria-disabled]="bounds().locked"
+      [tabIndex]="bounds().locked ? -1 : 0"
+      [style.cursor]="bounds().cursor"
+      style="touch-action:none"
     ></div>
     <div [class]="c.panel" style="overflow:auto"><ng-content /></div>
   </div>`,
@@ -137,25 +150,45 @@ export class DnSplitterAdapter extends DnSplitterBinding {
     return this.classes();
   }
   private root = viewChild.required<ElementRef<HTMLElement>>('root');
-  private width = signal(0);
-  private size = signal<number | undefined>(undefined);
-  private destroy = inject(DestroyRef);
+  private dimensions = signal({ width: 0, height: 0 });
+  private local = signal<number | undefined>(undefined);
+  private requested = computed(() => this.size() ?? this.local() ?? this.defaultSize());
   protected bounds = computed(() =>
-    splitBounds(this.size() ?? this.defaultSize(), this.width(), this.minFirst(), this.minSecond()),
+    splitState(this.requested(), this.dimensions(), {
+      minSize: this.minSize() ?? this.minFirst(),
+      minSecondarySize: this.minSecondarySize() ?? this.minSecond(),
+      maxSize: this.maxSize(),
+      orientation: this.orientation(),
+      dir: this.dir(),
+      disabled: this.disabled(),
+      step: this.step(),
+    }),
   );
-  protected drag = splitDrag;
-  protected keyboard = splitKey;
-  protected update = (v: number) => {
-    const b = this.bounds();
-    const next = Math.max(b.min, Math.min(v, b.max));
-    this.size.set(next);
-    this.sizeChange.emit(next);
+  private update = (value: number) => {
+    if (this.size() === undefined) this.local.set(value);
+    this.sizeChange.emit(value);
   };
   constructor() {
     super();
-    afterNextRender(() =>
-      this.destroy.onDestroy(watchWidth(this.root().nativeElement, (w) => this.width.set(w))),
-    );
+    const destroy = inject(DestroyRef);
+    let host: ReturnType<typeof bindSplitter> | undefined;
+    effect(() => {
+      const b = this.bounds();
+      untracked(() => {
+        host?.check();
+        if (!b.stacked && this.requested() !== b.size) this.update(b.size);
+      });
+    });
+    afterNextRender(() => {
+      host = bindSplitter(
+        this.root().nativeElement,
+        (v) => this.dimensions.set(v),
+        this.bounds,
+        this.update,
+        (event) => this.resizeEnd.emit(event),
+      );
+      destroy.onDestroy(host.destroy);
+    });
   }
 }
 @Directive()

@@ -93,3 +93,5 @@ export * from './charts.js';
 export * from './select.js';
 
 export * from './slider.js';
+
+export * from './splitter.js';

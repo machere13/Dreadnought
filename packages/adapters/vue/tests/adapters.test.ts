@@ -892,3 +892,23 @@ it('reports copied text and clipboard failures and ignores stale writes', async 
     events,
   );
 });
+
+import { verifySplitEvents } from '../../tests/navigationContract.mjs';
+it('resizes vertically, commits or cancels drags and respects controlled RTL sizes', async () => {
+  const settings = ref({ label: 'Resize' }),
+    events: unknown[] = [];
+  const log = (value: unknown) => {
+    events.push(value);
+  };
+  const root = mount(() =>
+    h(SplitterAdapter, { ...settings.value, onSizeChange: log, onResizeEnd: log }),
+  );
+  await verifySplitEvents(
+    root,
+    async (next: object) => {
+      Object.assign(settings.value, next);
+      await nextTick();
+    },
+    events,
+  );
+});
