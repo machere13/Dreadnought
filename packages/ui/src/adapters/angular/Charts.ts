@@ -108,3 +108,99 @@ import { DnPieChartAdapter, DnPieChartBinding } from '@dreadnought/angular/unsty
 export class DnPieChart extends DnPieChartBinding {
   protected styles = chartsPresentation;
 }
+import { DnRadarChartAdapter, DnRadarChartBinding } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-radar-chart',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnRadarChartAdapter],
+  template: `<dn-radar-chart-adapter
+    [classes]="styles"
+    [label]="label()"
+    [metrics]="metrics()"
+    [series]="series()"
+    [height]="height()"
+    [pageSize]="pageSize()"
+    (visibilityChange)="visibilityChange.emit($event)"
+  />`,
+})
+export class DnRadarChart extends DnRadarChartBinding {
+  protected styles = chartsPresentation;
+}
+import { DnHeatmapAdapter, DnHeatmapBinding } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-heatmap',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnHeatmapAdapter],
+  template: `<dn-heatmap-adapter
+    [classes]="styles"
+    [label]="label()"
+    [columns]="columns()"
+    [rows]="rows()"
+    [data]="data()"
+    [domain]="domain()"
+    [height]="height()"
+    [pageSize]="pageSize()"
+  />`,
+})
+export class DnHeatmap extends DnHeatmapBinding {
+  protected styles = chartsPresentation;
+}
+import { DnBoxPlotAdapter, DnBoxPlotBinding } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-box-plot',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnBoxPlotAdapter],
+  template: `<dn-box-plot-adapter
+    [classes]="styles"
+    [label]="label()"
+    [data]="data()"
+    [domain]="domain()"
+    [height]="height()"
+    [pageSize]="pageSize()"
+  />`,
+})
+export class DnBoxPlot extends DnBoxPlotBinding {
+  protected styles = chartsPresentation;
+}
+import {
+  DnCandlestickChartAdapter,
+  DnCandlestickChartBinding,
+} from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-candlestick-chart',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnCandlestickChartAdapter],
+  template: `<dn-candlestick-chart-adapter
+    [classes]="styles"
+    [label]="label()"
+    [data]="data()"
+    [domain]="domain()"
+    [height]="height()"
+    [pageSize]="pageSize()"
+  />`,
+})
+export class DnCandlestickChart extends DnCandlestickChartBinding {
+  protected styles = chartsPresentation;
+}
+import { DnWaterfallChartAdapter, DnWaterfallChartBinding } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-waterfall-chart',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnWaterfallChartAdapter],
+  template: `<dn-waterfall-chart-adapter
+    [classes]="styles"
+    [label]="label()"
+    [data]="data()"
+    [domain]="domain()"
+    [height]="height()"
+    [pageSize]="pageSize()"
+  />`,
+})
+export class DnWaterfallChart extends DnWaterfallChartBinding {
+  protected styles = chartsPresentation;
+}

@@ -4,6 +4,13 @@ import type {
   LineSeries,
   ScatterSeries,
   PieDatum,
+  RadarMetric,
+  RadarSeries,
+  HeatmapCategory,
+  HeatmapDatum,
+  BoxPlotDatum,
+  CandlestickDatum,
+  WaterfallDatum,
 } from '@dreadnought/core';
 import { mountChart, type ChartClasses } from '@dreadnought/dom';
 import { defineComponent, type PropType } from 'vue';
@@ -115,6 +122,91 @@ export const PieChartAdapter = defineComponent({
     return useField(
       (root) =>
         mountChart(root, 'PieChart', { visibilityChange: (v) => emit('visibilityChange', v) }),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const radarChartProps = {
+  label: { type: String, required: true },
+  metrics: { type: Array as unknown as PropType<readonly RadarMetric[]>, required: true },
+  series: { type: Array as unknown as PropType<readonly RadarSeries[]>, required: true },
+  height: { type: Number, default: 220 },
+  pageSize: { type: Number, default: 5 },
+} as const;
+export const radarChartPropsEmits = { visibilityChange: (_v: string[]) => true };
+export const RadarChartAdapter = defineComponent({
+  props: { ...radarChartProps, classes: Object as PropType<ChartClasses> },
+  emits: radarChartPropsEmits,
+  setup(p, { emit }) {
+    return useField(
+      (root) =>
+        mountChart(root, 'RadarChart', { visibilityChange: (v) => emit('visibilityChange', v) }),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const heatmapProps = {
+  label: { type: String, required: true },
+  columns: { type: Array as unknown as PropType<readonly HeatmapCategory[]>, required: true },
+  rows: { type: Array as unknown as PropType<readonly HeatmapCategory[]>, required: true },
+  data: { type: Array as unknown as PropType<readonly HeatmapDatum[]>, required: true },
+  domain: Array as unknown as PropType<readonly [number, number]>,
+  height: { type: Number, default: 220 },
+  pageSize: { type: Number, default: 5 },
+} as const;
+export const HeatmapAdapter = defineComponent({
+  props: { ...heatmapProps, classes: Object as PropType<ChartClasses> },
+  setup(p) {
+    return useField(
+      (root) => mountChart(root, 'Heatmap', {}),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const boxPlotProps = {
+  label: { type: String, required: true },
+  data: { type: Array as unknown as PropType<readonly BoxPlotDatum[]>, required: true },
+  domain: Array as unknown as PropType<readonly [number, number]>,
+  height: { type: Number, default: 220 },
+  pageSize: { type: Number, default: 5 },
+} as const;
+export const BoxPlotAdapter = defineComponent({
+  props: { ...boxPlotProps, classes: Object as PropType<ChartClasses> },
+  setup(p) {
+    return useField(
+      (root) => mountChart(root, 'BoxPlot', {}),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const candlestickChartProps = {
+  label: { type: String, required: true },
+  data: { type: Array as unknown as PropType<readonly CandlestickDatum[]>, required: true },
+  domain: Array as unknown as PropType<readonly [number, number]>,
+  height: { type: Number, default: 220 },
+  pageSize: { type: Number, default: 5 },
+} as const;
+export const CandlestickChartAdapter = defineComponent({
+  props: { ...candlestickChartProps, classes: Object as PropType<ChartClasses> },
+  setup(p) {
+    return useField(
+      (root) => mountChart(root, 'CandlestickChart', {}),
+      () => ({ ...p, classes: p.classes ?? {} }),
+    );
+  },
+});
+export const waterfallChartProps = {
+  label: { type: String, required: true },
+  data: { type: Array as unknown as PropType<readonly WaterfallDatum[]>, required: true },
+  domain: Array as unknown as PropType<readonly [number, number]>,
+  height: { type: Number, default: 220 },
+  pageSize: { type: Number, default: 5 },
+} as const;
+export const WaterfallChartAdapter = defineComponent({
+  props: { ...waterfallChartProps, classes: Object as PropType<ChartClasses> },
+  setup(p) {
+    return useField(
+      (root) => mountChart(root, 'WaterfallChart', {}),
       () => ({ ...p, classes: p.classes ?? {} }),
     );
   },

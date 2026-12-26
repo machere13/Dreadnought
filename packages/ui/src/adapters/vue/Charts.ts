@@ -64,3 +64,48 @@ export const DnPieChart = defineComponent({
       });
   },
 });
+import {
+  RadarChartAdapter,
+  radarChartProps,
+  radarChartPropsEmits,
+} from '@dreadnought/vue/unstyled';
+export const DnRadarChart = defineComponent({
+  props: radarChartProps,
+  emits: radarChartPropsEmits,
+  setup(p, { emit }) {
+    return () =>
+      h(RadarChartAdapter, {
+        ...p,
+        classes: chartsPresentation,
+        onVisibilityChange: (v: string[]) => emit('visibilityChange', v),
+      });
+  },
+});
+import { HeatmapAdapter, heatmapProps } from '@dreadnought/vue/unstyled';
+export const DnHeatmap = defineComponent({
+  props: heatmapProps,
+  setup(p) {
+    return () => h(HeatmapAdapter, { ...p, classes: chartsPresentation });
+  },
+});
+import { BoxPlotAdapter, boxPlotProps } from '@dreadnought/vue/unstyled';
+export const DnBoxPlot = defineComponent({
+  props: boxPlotProps,
+  setup(p) {
+    return () => h(BoxPlotAdapter, { ...p, classes: chartsPresentation });
+  },
+});
+import { CandlestickChartAdapter, candlestickChartProps } from '@dreadnought/vue/unstyled';
+export const DnCandlestickChart = defineComponent({
+  props: candlestickChartProps,
+  setup(p) {
+    return () => h(CandlestickChartAdapter, { ...p, classes: chartsPresentation });
+  },
+});
+import { WaterfallChartAdapter, waterfallChartProps } from '@dreadnought/vue/unstyled';
+export const DnWaterfallChart = defineComponent({
+  props: waterfallChartProps,
+  setup(p) {
+    return () => h(WaterfallChartAdapter, { ...p, classes: chartsPresentation });
+  },
+});

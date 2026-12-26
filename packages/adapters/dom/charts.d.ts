@@ -4,6 +4,13 @@ import type {
   LineSeries,
   ScatterSeries,
   PieDatum,
+  RadarMetric,
+  RadarSeries,
+  HeatmapCategory,
+  HeatmapDatum,
+  BoxPlotDatum,
+  CandlestickDatum,
+  WaterfallDatum,
 } from '@dreadnought/core';
 export type ChartClasses = Readonly<Record<string, string>>;
 interface ChartProps {
@@ -45,16 +52,58 @@ interface PieChartProps extends ChartProps {
   data: readonly PieDatum[];
   innerRadius?: number | undefined;
 }
+interface RadarChartProps extends ChartProps {
+  metrics: readonly RadarMetric[];
+  series: readonly RadarSeries[];
+}
+interface HeatmapProps extends ChartProps {
+  columns: readonly HeatmapCategory[];
+  rows: readonly HeatmapCategory[];
+  data: readonly HeatmapDatum[];
+  domain?: readonly [number, number] | undefined;
+}
+interface BoxPlotProps extends ChartProps {
+  data: readonly BoxPlotDatum[];
+  domain?: readonly [number, number] | undefined;
+}
+interface CandlestickChartProps extends ChartProps {
+  data: readonly CandlestickDatum[];
+  domain?: readonly [number, number] | undefined;
+}
+interface WaterfallChartProps extends ChartProps {
+  data: readonly WaterfallDatum[];
+  domain?: readonly [number, number] | undefined;
+}
 export function mountChart(
   root: HTMLElement,
-  kind: 'BarChart' | 'Histogram' | 'LineChart' | 'ScatterChart' | 'PieChart',
+  kind:
+    | 'BarChart'
+    | 'Histogram'
+    | 'LineChart'
+    | 'ScatterChart'
+    | 'PieChart'
+    | 'RadarChart'
+    | 'Heatmap'
+    | 'BoxPlot'
+    | 'CandlestickChart'
+    | 'WaterfallChart',
   events: {
     visibilityChange?: (ids: string[]) => void;
     rangeChange?: (range: [number, number]) => void;
   },
 ): {
   update(
-    options: BarChartProps | HistogramProps | LineChartProps | ScatterChartProps | PieChartProps,
+    options:
+      | BarChartProps
+      | HistogramProps
+      | LineChartProps
+      | ScatterChartProps
+      | PieChartProps
+      | RadarChartProps
+      | HeatmapProps
+      | BoxPlotProps
+      | CandlestickChartProps
+      | WaterfallChartProps,
   ): void;
   destroy(): void;
 };

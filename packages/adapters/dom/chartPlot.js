@@ -6,20 +6,9 @@ import {
   buildHistogram,
 } from '@dreadnought/core';
 
-const fmt = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 6 });
-export const number = (value) => (value == null ? '—' : fmt.format(value));
-function svg(parent, name, attrs, text) {
-  const element = parent.ownerDocument.createElementNS('http://www.w3.org/2000/svg', name);
-  for (const [key, value] of Object.entries(attrs))
-    if (value != null) element.setAttribute(key, String(value));
-  if (text != null) element.textContent = text;
-  parent.append(element);
-  return element;
-}
-function hint(mark, label) {
-  svg(mark, 'title', {}, label);
-  mark.setAttribute('aria-label', label);
-}
+import { number, hint, svg, paint } from './chartSvg.js';
+import { radar, heatmap, distributionPlot } from './chartAnalysis.js';
+export { number } from './chartSvg.js';
 function histogram(opts) {
   const { bins, total } = buildHistogram(opts);
   const categories = bins.map((b, i) => ({
@@ -104,13 +93,12 @@ export function plot(parent, kind, opts, hidden, range, available) {
   const colors = new Map(items.map((s, i) => [s.id, i]));
   const style = (id) => {
     const index = (colors.get(id) ?? 0) % 6;
-    return {
-      class: c['series' + index],
-      fill: c['series' + index]
-        ? 'var(--bar-series-color)'
-        : ['#5186cc', '#ba7438', '#3a917e', '#af67ad', '#7777cc', '#9a963b'][index],
-    };
+    return paint(c, index);
   };
+  if (kind === 'RadarChart') return radar(parent, opts, series, style, available);
+  if (kind === 'Heatmap') return heatmap(parent, opts, available);
+  if (['BoxPlot', 'CandlestickChart', 'WaterfallChart'].includes(kind))
+    return distributionPlot(parent, kind, opts, available);
   if (kind === 'PieChart')
     return pie(parent, series, Math.min(opts.height, available), opts, style);
   const bar = kind === 'BarChart' || kind === 'Histogram';

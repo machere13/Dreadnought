@@ -4,6 +4,13 @@ import type {
   LineSeries,
   ScatterSeries,
   PieDatum,
+  RadarMetric,
+  RadarSeries,
+  HeatmapCategory,
+  HeatmapDatum,
+  BoxPlotDatum,
+  CandlestickDatum,
+  WaterfallDatum,
 } from '@dreadnought/core';
 import { mountChart, type ChartClasses } from '@dreadnought/dom';
 import {
@@ -216,6 +223,177 @@ export class DnPieChartAdapter extends DnPieChartBinding {
         label: this.label(),
         data: this.data(),
         innerRadius: this.innerRadius(),
+        height: this.height(),
+        pageSize: this.pageSize(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnRadarChartBinding {
+  readonly label = input.required<string>();
+  readonly metrics = input.required<readonly RadarMetric[]>();
+  readonly series = input.required<readonly RadarSeries[]>();
+  readonly height = input(220);
+  readonly pageSize = input(5);
+  readonly visibilityChange = output<string[]>();
+}
+@Component({
+  selector: 'dn-radar-chart-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnRadarChartAdapter extends DnRadarChartBinding {
+  readonly classes = input<ChartClasses>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) =>
+        mountChart(root, 'RadarChart', { visibilityChange: (v) => this.visibilityChange.emit(v) }),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        metrics: this.metrics(),
+        series: this.series(),
+        height: this.height(),
+        pageSize: this.pageSize(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnHeatmapBinding {
+  readonly label = input.required<string>();
+  readonly columns = input.required<readonly HeatmapCategory[]>();
+  readonly rows = input.required<readonly HeatmapCategory[]>();
+  readonly data = input.required<readonly HeatmapDatum[]>();
+  readonly domain = input<readonly [number, number]>();
+  readonly height = input(220);
+  readonly pageSize = input(5);
+}
+@Component({
+  selector: 'dn-heatmap-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnHeatmapAdapter extends DnHeatmapBinding {
+  readonly classes = input<ChartClasses>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountChart(root, 'Heatmap', {}),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        columns: this.columns(),
+        rows: this.rows(),
+        data: this.data(),
+        domain: this.domain(),
+        height: this.height(),
+        pageSize: this.pageSize(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnBoxPlotBinding {
+  readonly label = input.required<string>();
+  readonly data = input.required<readonly BoxPlotDatum[]>();
+  readonly domain = input<readonly [number, number]>();
+  readonly height = input(220);
+  readonly pageSize = input(5);
+}
+@Component({
+  selector: 'dn-box-plot-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnBoxPlotAdapter extends DnBoxPlotBinding {
+  readonly classes = input<ChartClasses>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountChart(root, 'BoxPlot', {}),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        data: this.data(),
+        domain: this.domain(),
+        height: this.height(),
+        pageSize: this.pageSize(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnCandlestickChartBinding {
+  readonly label = input.required<string>();
+  readonly data = input.required<readonly CandlestickDatum[]>();
+  readonly domain = input<readonly [number, number]>();
+  readonly height = input(220);
+  readonly pageSize = input(5);
+}
+@Component({
+  selector: 'dn-candlestick-chart-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnCandlestickChartAdapter extends DnCandlestickChartBinding {
+  readonly classes = input<ChartClasses>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountChart(root, 'CandlestickChart', {}),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        data: this.data(),
+        domain: this.domain(),
+        height: this.height(),
+        pageSize: this.pageSize(),
+      }),
+    );
+  }
+}
+@Directive()
+export abstract class DnWaterfallChartBinding {
+  readonly label = input.required<string>();
+  readonly data = input.required<readonly WaterfallDatum[]>();
+  readonly domain = input<readonly [number, number]>();
+  readonly height = input(220);
+  readonly pageSize = input(5);
+}
+@Component({
+  selector: 'dn-waterfall-chart-adapter',
+  styles: [':host{display:contents}'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '<div #host></div>',
+})
+export class DnWaterfallChartAdapter extends DnWaterfallChartBinding {
+  readonly classes = input<ChartClasses>({});
+  private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
+  constructor() {
+    super();
+    bindField(
+      this.host,
+      (root) => mountChart(root, 'WaterfallChart', {}),
+      () => ({
+        classes: this.classes(),
+        label: this.label(),
+        data: this.data(),
+        domain: this.domain(),
         height: this.height(),
         pageSize: this.pageSize(),
       }),
