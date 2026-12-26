@@ -1,0 +1,121 @@
+import { defineComponent, h, type VNode, type SlotsType } from 'vue';
+import {
+  modalPresentation,
+  buttonPresentation,
+  drawerPresentation,
+  floatingPanelPresentation,
+  sliderPresentation,
+  inputPresentation,
+  menuPresentation,
+} from '@dreadnought/ui';
+const closeButton = [
+  buttonPresentation.root,
+  buttonPresentation.variants.ghosted,
+  buttonPresentation.sizes.compact,
+].join(' ');
+const windowStyles = { ...modalPresentation, close: closeButton };
+import { ModalAdapter, modalProps, modalEmits } from '@dreadnought/vue/unstyled';
+export const DnModal = defineComponent({
+  props: modalProps,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  emits: modalEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        ModalAdapter,
+        {
+          ...props,
+          classes: windowStyles,
+          onOpenChange: (v: boolean) => emit('openChange', v),
+        },
+        slots,
+      );
+  },
+});
+import { DrawerAdapter, drawerProps, drawerEmits } from '@dreadnought/vue/unstyled';
+export const DnDrawer = defineComponent({
+  props: drawerProps,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  emits: drawerEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        DrawerAdapter,
+        {
+          ...props,
+          classes: { ...windowStyles, ...drawerPresentation },
+          onOpenChange: (v: boolean) => emit('openChange', v),
+        },
+        slots,
+      );
+  },
+});
+import {
+  CommandPaletteAdapter,
+  commandPaletteProps,
+  commandPaletteEmits,
+} from '@dreadnought/vue/unstyled';
+export const DnCommandPalette = defineComponent({
+  props: commandPaletteProps,
+  emits: commandPaletteEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        CommandPaletteAdapter,
+        {
+          ...props,
+          classes: {
+            ...windowStyles,
+            item: menuPresentation.item,
+            field: inputPresentation.root,
+          },
+          onOpenChange: (v: boolean) => emit('openChange', v),
+          onSelectItem: (v: string) => emit('selectItem', v),
+        },
+        slots,
+      );
+  },
+});
+import {
+  FloatingPanelAdapter,
+  floatingPanelProps,
+  floatingPanelEmits,
+} from '@dreadnought/vue/unstyled';
+export const DnFloatingPanel = defineComponent({
+  props: floatingPanelProps,
+  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  emits: floatingPanelEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        FloatingPanelAdapter,
+        {
+          ...props,
+          classes: {
+            ...floatingPanelPresentation,
+            close: closeButton,
+            root: floatingPanelPresentation.panel,
+          },
+          onOpenChange: (v: boolean) => emit('openChange', v),
+        },
+        slots,
+      );
+  },
+});
+import { SliderAdapter, sliderProps, sliderEmits } from '@dreadnought/vue/unstyled';
+export const DnSlider = defineComponent({
+  props: sliderProps,
+  emits: sliderEmits,
+  setup(props, { emit, slots }) {
+    return () =>
+      h(
+        SliderAdapter,
+        {
+          ...props,
+          classes: { root: sliderPresentation.native },
+          onValueChange: (v: number) => emit('valueChange', v),
+        },
+        slots,
+      );
+  },
+});

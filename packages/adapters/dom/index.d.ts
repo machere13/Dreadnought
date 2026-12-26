@@ -20,3 +20,4 @@ export function bindTrigger(
   },
 ): { close: (restore?: boolean) => void; destroy: () => void };
 export function floatPanel(panel: HTMLElement, handle: HTMLElement, close: () => void): () => void;
+export function rangeFill(value: number, min: number, max: number): string;

@@ -41,7 +41,9 @@ export function anchorPopup(anchor, node, placement, close) {
       gap: 8,
     });
     node.dataset.placement = pos.placement;
-    node.style.left = Math.max(0, Math.min(pos.left, viewport.width - popup.width)) + 'px';
+    const gutter = Math.min(8, Math.max(0, (viewport.width - popup.width) / 2));
+    node.style.left =
+      Math.max(gutter, Math.min(pos.left, viewport.width - popup.width - gutter)) + 'px';
     node.style.top = Math.max(0, Math.min(pos.top, viewport.height - popup.height)) + 'px';
   };
   node.setAttribute('popover', 'manual');
@@ -150,7 +152,9 @@ export function bindTrigger(button, panel, options) {
     else {
       button.setAttribute('aria-expanded', 'true');
       const target =
-        panel.querySelector('button:not(:disabled),input:not(:disabled),a[href]') ?? panel;
+        panel.querySelector('[role=menuitem][tabindex="0"]') ??
+        panel.querySelector('button:not(:disabled),input:not(:disabled),a[href]') ??
+        panel;
       target.focus({ preventScroll: true });
     }
     onOpen(true);
@@ -201,6 +205,7 @@ export function bindTrigger(button, panel, options) {
 
 export function floatPanel(panel, handle, close) {
   const win = panel.ownerDocument.defaultView;
+  const previous = panel.ownerDocument.activeElement;
   const events = new win.AbortController();
   const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: events.signal });
   const remove = register(panel, close);
@@ -249,5 +254,12 @@ export function floatPanel(panel, handle, close) {
     events.abort();
     observer?.disconnect();
     remove();
+    const active = panel.ownerDocument.activeElement;
+    if (previous?.isConnected && (panel.contains(active) || active === panel.ownerDocument.body))
+      previous.focus({ preventScroll: true });
   };
+}
+
+export function rangeFill(value, min, max) {
+  return (max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) * 100 : 0) + '%';
 }

@@ -1,0 +1,115 @@
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {
+  modalPresentation,
+  buttonPresentation,
+  drawerPresentation,
+  floatingPanelPresentation,
+  sliderPresentation,
+  inputPresentation,
+  menuPresentation,
+} from '@dreadnought/ui';
+const closeButton = [
+  buttonPresentation.root,
+  buttonPresentation.variants.ghosted,
+  buttonPresentation.sizes.compact,
+].join(' ');
+const windowStyles = { ...modalPresentation, close: closeButton };
+import { DnModalBinding, DnModalAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  styles: [':host { display: contents; }'],
+  selector: 'dn-modal',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnModalAdapter],
+  template: `<dn-modal-adapter
+    [classes]="styles"
+    [open]="open()"
+    [title]="title()"
+    (openChange)="openChange.emit($event)"
+    ><ng-content
+  /></dn-modal-adapter>`,
+})
+export class DnModal extends DnModalBinding {
+  protected readonly styles = windowStyles;
+}
+import { DnDrawerBinding, DnDrawerAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  styles: [':host { display: contents; }'],
+  selector: 'dn-drawer',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnDrawerAdapter],
+  template: `<dn-drawer-adapter
+    [classes]="styles"
+    [open]="open()"
+    [title]="title()"
+    [side]="side()"
+    (openChange)="openChange.emit($event)"
+    ><ng-content
+  /></dn-drawer-adapter>`,
+})
+export class DnDrawer extends DnDrawerBinding {
+  protected readonly styles = { ...windowStyles, ...drawerPresentation };
+}
+import { DnCommandPaletteBinding, DnCommandPaletteAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  styles: [':host { display: contents; }'],
+  selector: 'dn-command-palette',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnCommandPaletteAdapter],
+  template: `<dn-command-palette-adapter
+    [classes]="styles"
+    [open]="open()"
+    [title]="title()"
+    [items]="items()"
+    [placeholder]="placeholder()"
+    (openChange)="openChange.emit($event)"
+    (selectItem)="selectItem.emit($event)"
+  ></dn-command-palette-adapter>`,
+})
+export class DnCommandPalette extends DnCommandPaletteBinding {
+  protected readonly styles = {
+    ...windowStyles,
+    item: menuPresentation.item,
+    field: inputPresentation.root,
+  };
+}
+import { DnFloatingPanelBinding, DnFloatingPanelAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  styles: [':host { display: contents; }'],
+  selector: 'dn-floating-panel',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnFloatingPanelAdapter],
+  template: `<dn-floating-panel-adapter
+    [classes]="styles"
+    [open]="open()"
+    [title]="title()"
+    (openChange)="openChange.emit($event)"
+    ><ng-content
+  /></dn-floating-panel-adapter>`,
+})
+export class DnFloatingPanel extends DnFloatingPanelBinding {
+  protected readonly styles = {
+    ...floatingPanelPresentation,
+    close: closeButton,
+    root: floatingPanelPresentation.panel,
+  };
+}
+import { DnSliderBinding, DnSliderAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  styles: [':host { display: contents; }'],
+  selector: 'dn-slider',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnSliderAdapter],
+  template: `<dn-slider-adapter
+    [classes]="styles"
+    [label]="label()"
+    [value]="value()"
+    [min]="min()"
+    [max]="max()"
+    [step]="step()"
+    [disabled]="disabled()"
+    (valueChange)="valueChange.emit($event)"
+  ></dn-slider-adapter>`,
+})
+export class DnSlider extends DnSliderBinding {
+  protected readonly styles = { root: sliderPresentation.native };
+}
