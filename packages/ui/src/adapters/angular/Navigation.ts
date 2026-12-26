@@ -1,0 +1,82 @@
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {
+  accordionPresentation,
+  tabsPresentation,
+  stepsPresentation,
+  treePresentation,
+} from '@dreadnought/ui';
+import { DnAccordionBinding, DnAccordionAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-accordion',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnAccordionAdapter],
+  template: `<dn-accordion-adapter
+    [classes]="styles"
+    [items]="items()"
+    [multiple]="multiple()"
+    [expanded]="expanded()"
+    (expandedChange)="expandedChange.emit($event)"
+  ></dn-accordion-adapter>`,
+})
+export class DnAccordion extends DnAccordionBinding {
+  protected readonly styles = accordionPresentation;
+}
+import { DnTabsBinding, DnTabsAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-tabs',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnTabsAdapter],
+  template: `<dn-tabs-adapter
+    [classes]="styles"
+    [label]="label()"
+    [items]="items()"
+    [value]="value()"
+    (valueChange)="valueChange.emit($event)"
+    ><ng-content
+  /></dn-tabs-adapter>`,
+})
+export class DnTabs extends DnTabsBinding {
+  protected readonly styles = tabsPresentation;
+}
+import { DnStepsBinding, DnStepsAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-steps',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnStepsAdapter],
+  template: `<dn-steps-adapter
+    [classes]="styles"
+    [label]="label()"
+    [items]="items()"
+    [current]="current()"
+    [vertical]="vertical()"
+    (currentChange)="currentChange.emit($event)"
+  ></dn-steps-adapter>`,
+})
+export class DnSteps extends DnStepsBinding {
+  protected readonly styles = stepsPresentation;
+}
+import { DnTreeBinding, DnTreeAdapter } from '@dreadnought/angular/unstyled';
+@Component({
+  selector: 'dn-tree',
+  styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DnTreeAdapter],
+  template: `<dn-tree-adapter
+    [classes]="styles"
+    [label]="label()"
+    [items]="items()"
+    [value]="value()"
+    [checkable]="checkable()"
+    [expanded]="expanded()"
+    [checked]="checked()"
+    (valueChange)="valueChange.emit($event)"
+    (expandedChange)="expandedChange.emit($event)"
+    (checkedChange)="checkedChange.emit($event)"
+  ></dn-tree-adapter>`,
+})
+export class DnTree extends DnTreeBinding {
+  protected readonly styles = treePresentation;
+}

@@ -433,3 +433,4 @@ export const DnToastViewport = defineComponent({
 export * from './Popups.ts';
 export * from './Windows.ts';
 export * from './Structure.ts';
+export * from './Navigation.ts';

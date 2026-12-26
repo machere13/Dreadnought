@@ -121,3 +121,10 @@
     font-weight: var(--dreadnought-font-weight-label-1);
   }
 }
+
+@layer dreadnought {
+  .root:focus-visible > .item[data-active='true'] > .content {
+    outline: var(--dreadnought-tree-focus-width) solid var(--dreadnought-tree-focus-ring);
+    outline-offset: calc(-1 * var(--dreadnought-tree-focus-width));
+  }
+}

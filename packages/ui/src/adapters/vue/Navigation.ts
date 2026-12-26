@@ -1,0 +1,78 @@
+import { defineComponent, h, type VNode, type SlotsType } from 'vue';
+import {
+  accordionPresentation,
+  tabsPresentation,
+  stepsPresentation,
+  treePresentation,
+} from '@dreadnought/ui';
+import { AccordionAdapter, accordionProps, accordionEmits } from '@dreadnought/vue/unstyled';
+export const DnAccordion = defineComponent({
+  props: accordionProps,
+  emits: accordionEmits,
+  setup(props, { slots, emit }) {
+    return () =>
+      h(
+        AccordionAdapter,
+        {
+          ...props,
+          classes: accordionPresentation,
+          onExpandedChange: (v: string[]) => emit('expandedChange', v),
+        },
+        slots,
+      );
+  },
+});
+import { TabsAdapter, tabsProps, tabsEmits } from '@dreadnought/vue/unstyled';
+export const DnTabs = defineComponent({
+  props: tabsProps,
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  emits: tabsEmits,
+  setup(props, { slots, emit }) {
+    return () =>
+      h(
+        TabsAdapter,
+        {
+          ...props,
+          classes: tabsPresentation,
+          onValueChange: (v: string) => emit('valueChange', v),
+        },
+        slots,
+      );
+  },
+});
+import { StepsAdapter, stepsProps, stepsEmits } from '@dreadnought/vue/unstyled';
+export const DnSteps = defineComponent({
+  props: stepsProps,
+  emits: stepsEmits,
+  setup(props, { slots, emit }) {
+    return () =>
+      h(
+        StepsAdapter,
+        {
+          ...props,
+          classes: stepsPresentation,
+          onCurrentChange: (v: number) => emit('currentChange', v),
+        },
+        slots,
+      );
+  },
+});
+import { TreeAdapter, treeProps, treeEmits } from '@dreadnought/vue/unstyled';
+export const DnTree = defineComponent({
+  props: treeProps,
+  emits: treeEmits,
+  setup(props, { slots, emit }) {
+    return () =>
+      h(
+        TreeAdapter,
+        {
+          ...props,
+          classes: treePresentation,
+          onValueChange: (v: string) => emit('valueChange', v),
+          onExpandedChange: (v: string[]) => emit('expandedChange', v),
+          onCheckedChange: (v: string[]) => emit('checkedChange', v),
+        },
+        slots,
+      );
+  },
+});
