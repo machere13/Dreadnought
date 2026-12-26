@@ -111,7 +111,7 @@ export function heatmap(parent, opts, available) {
   const band = Math.max(
     54,
     (available - left) / Math.max(1, columns.length),
-    ...cells.map((c) => number(c.value).length * 8 + 14),
+    cells.reduce((size, c) => Math.max(size, number(c.value).length * 8 + 14), 0),
   );
   const step = Math.max(36, opts.height / Math.max(1, rows.length));
   const width = Math.max(
@@ -245,7 +245,7 @@ export function distributionPlot(parent, kind, opts, available) {
     : (candles ? buildCandlestickLayout : buildWaterfallLayout)({ ...opts, width: 1 });
   const items = layout.groups ?? layout.candles ?? layout.steps;
   const left = Math.max(26, ...layout.ticks.map((t) => number(t.value).length * 8 + 12));
-  const band = Math.max(50, (available - left - 6) / Math.max(1, items.length));
+  const band = Math.max(40, (available - left - 6) / Math.max(1, items.length));
   const width = band * items.length;
   const root = canvas(parent, opts, width + left + 6, height + 48);
   const g = svg(root, 'g', { transform: 'translate(' + left + ' 14)' });
@@ -275,7 +275,12 @@ export function distributionPlot(parent, kind, opts, available) {
   const rows = items.map((item, i) => {
     const x = (i + 0.5) * band,
       w = Math.min(70, band * 0.56);
-    caption(g, x, height + 23, item.label, band - 5);
+    const space = band - 5;
+    if (item.label.length * 8 > space && item.label.length * 6.5 <= space) {
+      const label = text(g, x, height + 23, item.label);
+      label.setAttribute('textLength', String(space));
+      label.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    } else caption(g, x, height + 23, item.label, space);
     const group = svg(g, 'g', {});
     const row = box
       ? boxRow(item)
