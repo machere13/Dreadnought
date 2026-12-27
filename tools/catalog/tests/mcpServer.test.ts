@@ -392,7 +392,7 @@ describe('generated catalog over MCP', () => {
         'buildBoxPlotLayout', 'buildCandlestickLayout', 'buildFunnelLayout', 'buildGaugeLayout',
         'buildHeatmapLayout', 'buildHistogram', 'buildPieLayout', 'buildSankeyLayout',
         'buildScatterLayout', 'buildTreemapLayout', 'buildWaterfallLayout',
-        'getClosestLinePoint', 'getLinePointAtX', 'isContinuousMarkdownInput', 'sampleLineLayout',
+        'getClosestLinePoint', 'getLinePointAtX', 'isContinuousMarkdownInput', 'safeMarkdownUrl', 'sampleLineLayout',
         'parseCalendarDate', 'assertCalendarDate', 'addCalendarDays', 'addCalendarMonths',
         'getCalendarGrid', 'isCalendarDateAllowed', 'getNextCalendarDate', 'getCalendarRange',
         'searchCalendarDate', 'parseClockTime', 'assertClockTime', 'formatClockTime',
