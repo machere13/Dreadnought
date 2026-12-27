@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { mergeSlotClasses } from '@dreadnought/ui';
+import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
 import {
   avatarPresentation,
   badgePresentation,
@@ -89,7 +90,7 @@ import { DnCodeBlockBinding, DnCodeBlockAdapter } from '@dreadnought/angular/uns
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnCodeBlockAdapter],
   template: `<dn-code-block-adapter
-    [classes]="styles"
+    [classes]="styles()"
     [code]="code()"
     [language]="language()"
     [copyable]="copyable()"
@@ -101,5 +102,8 @@ import { DnCodeBlockBinding, DnCodeBlockAdapter } from '@dreadnought/angular/uns
   ></dn-code-block-adapter>`,
 })
 export class DnCodeBlock extends DnCodeBlockBinding {
-  protected readonly styles = codeBlockPresentation;
+  readonly slotClassNames = input<Partial<Record<keyof typeof codeBlockPresentation, string>>>();
+  protected readonly styles = computed(() =>
+    mergeSlotClasses(codeBlockPresentation, this.slotClassNames()),
+  );
 }

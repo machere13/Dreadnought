@@ -1,4 +1,5 @@
-import { defineComponent, h, type VNode, type SlotsType } from 'vue';
+import { mergeSlotClasses } from '@dreadnought/ui';
+import { type PropType, defineComponent, h, type VNode, type SlotsType } from 'vue';
 import {
   accordionPresentation,
   tabsPresentation,
@@ -59,15 +60,20 @@ export const DnSteps = defineComponent({
 });
 import { TreeAdapter, treeProps, treeEmits } from '@dreadnought/vue/unstyled';
 export const DnTree = defineComponent({
-  props: treeProps,
+  props: {
+    ...treeProps,
+    slotClassNames: Object as PropType<Partial<Record<keyof typeof treePresentation, string>>>,
+  },
   emits: treeEmits,
   setup(props, { slots, emit }) {
-    return () =>
-      h(
+    return () => {
+      const { slotClassNames, ...adapterProps } = props;
+      const classes = mergeSlotClasses(treePresentation, slotClassNames);
+      return h(
         TreeAdapter,
         {
-          ...props,
-          classes: treePresentation,
+          ...adapterProps,
+          classes,
           onValueChange: (v: string) => emit('valueChange', v),
           onExpandedChange: (v: string[]) => emit('expandedChange', v),
           onSelectedKeysChange: (v: string[]) => emit('selectedKeysChange', v),
@@ -75,5 +81,6 @@ export const DnTree = defineComponent({
         },
         slots,
       );
+    };
   },
 });

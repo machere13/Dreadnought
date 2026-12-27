@@ -1,4 +1,5 @@
-import { defineComponent, h, type SlotsType, type VNode } from 'vue';
+import { mergeSlotClasses } from '@dreadnought/ui';
+import { type PropType, defineComponent, h, type SlotsType, type VNode } from 'vue';
 import {
   avatarPresentation,
   badgePresentation,
@@ -36,24 +37,30 @@ export const DnMark = defineComponent({
 });
 import { CodeBlockAdapter, codeBlockProps } from '@dreadnought/vue/unstyled';
 export const DnCodeBlock = defineComponent({
-  props: codeBlockProps,
+  props: {
+    ...codeBlockProps,
+    slotClassNames: Object as PropType<Partial<Record<keyof typeof codeBlockPresentation, string>>>,
+  },
   emits: {
     copied: (_code: string) => true,
     copyError: (_error: unknown) => true,
     copyResult: (_ok: boolean) => true,
   },
   setup(props, { slots, emit }) {
-    return () =>
-      h(
+    return () => {
+      const { slotClassNames, ...adapterProps } = props;
+      const classes = mergeSlotClasses(codeBlockPresentation, slotClassNames);
+      return h(
         CodeBlockAdapter,
         {
-          ...props,
-          classes: codeBlockPresentation,
+          ...adapterProps,
+          classes,
           onCopied: (code: string) => emit('copied', code),
           onCopyError: (error: unknown) => emit('copyError', error),
           onCopyResult: (ok: boolean) => emit('copyResult', ok),
         },
         slots,
       );
+    };
   },
 });

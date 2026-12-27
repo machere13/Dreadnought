@@ -1,46 +1,71 @@
-import { defineComponent, h } from 'vue';
+import { mergeSlotClasses } from '@dreadnought/ui';
+import { type PropType, defineComponent, h } from 'vue';
 import { datePickerProps, DatePickerAdapter, datePickerEmits } from '@dreadnought/vue/unstyled';
 import { datePickerFieldPresentation } from '@dreadnought/ui';
 export const DnDatePicker = defineComponent({
-  props: datePickerProps,
+  props: {
+    ...datePickerProps,
+    slotClassNames: Object as PropType<
+      Partial<Record<keyof typeof datePickerFieldPresentation, string>>
+    >,
+  },
   emits: datePickerEmits,
   setup(props, { emit }) {
-    return () =>
-      h(DatePickerAdapter, {
-        ...props,
+    return () => {
+      const { slotClassNames, ...adapterProps } = props;
+      const classes = mergeSlotClasses(datePickerFieldPresentation, slotClassNames);
+      return h(DatePickerAdapter, {
+        ...adapterProps,
         onOpenChange: (v: boolean) => emit('openChange', v),
-        classes: datePickerFieldPresentation,
+        classes,
         'onUpdate:modelValue': (v: string) => emit('update:modelValue', v),
       });
+    };
   },
 });
 import { timePickerProps, TimePickerAdapter, timePickerEmits } from '@dreadnought/vue/unstyled';
 import { timePickerFieldPresentation } from '@dreadnought/ui';
 export const DnTimePicker = defineComponent({
-  props: timePickerProps,
+  props: {
+    ...timePickerProps,
+    slotClassNames: Object as PropType<
+      Partial<Record<keyof typeof timePickerFieldPresentation, string>>
+    >,
+  },
   emits: timePickerEmits,
   setup(props, { emit }) {
-    return () =>
-      h(TimePickerAdapter, {
-        ...props,
+    return () => {
+      const { slotClassNames, ...adapterProps } = props;
+      const classes = mergeSlotClasses(timePickerFieldPresentation, slotClassNames);
+      return h(TimePickerAdapter, {
+        ...adapterProps,
         onOpenChange: (v: boolean) => emit('openChange', v),
-        classes: timePickerFieldPresentation,
+        classes,
         'onUpdate:modelValue': (v: string) => emit('update:modelValue', v),
       });
+    };
   },
 });
 import { uploadProps, UploadAdapter, uploadEmits } from '@dreadnought/vue/unstyled';
 import { uploadFieldPresentation } from '@dreadnought/ui';
 export const DnUpload = defineComponent({
-  props: uploadProps,
+  props: {
+    ...uploadProps,
+    slotClassNames: Object as PropType<
+      Partial<Record<keyof typeof uploadFieldPresentation, string>>
+    >,
+  },
   emits: uploadEmits,
   setup(props, { emit }) {
-    return () =>
-      h(UploadAdapter, {
-        ...props,
-        classes: uploadFieldPresentation,
+    return () => {
+      const { slotClassNames, ...adapterProps } = props;
+      const classes = mergeSlotClasses(uploadFieldPresentation, slotClassNames);
+      return h(UploadAdapter, {
+        ...adapterProps,
+        classes,
         onFilesChange: (v: File[]) => emit('filesChange', v),
       });
+    };
   },
 });
 import { markdownPreviewProps, MarkdownPreviewAdapter } from '@dreadnought/vue/unstyled';

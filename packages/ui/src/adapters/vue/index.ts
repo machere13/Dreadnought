@@ -1,3 +1,4 @@
+import { mergeSlotClasses } from '@dreadnought/ui';
 import { defineComponent, h, type PropType, type VNode, type SlotsType } from 'vue';
 import {
   emptyPresentation,
@@ -130,23 +131,31 @@ export const DnSwitch = defineComponent({
 
 export const DnPagination = defineComponent({
   name: 'DnPagination',
-  props: paginationProps,
+  props: {
+    ...paginationProps,
+    slotClassNames: Object as PropType<
+      Partial<Record<keyof typeof paginationPresentation, string>>
+    >,
+  },
   emits: paginationEmits,
   slots: Object as SlotsType<{ summary: PaginationSummary }>,
   setup(props, { slots, emit }) {
-    return () =>
-      h(
+    return () => {
+      const { slotClassNames, ...adapterProps } = props;
+      const classes = mergeSlotClasses(paginationPresentation, slotClassNames);
+      return h(
         PaginationAdapter,
         {
-          ...props,
-          class: paginationPresentation.root,
-          slotClassNames: paginationPresentation,
+          ...adapterProps,
+          class: classes.root,
+          slotClassNames: classes,
           'onUpdate:current': (value: number) => emit('update:current', value),
           'onUpdate:pageSize': (value: number) => emit('update:pageSize', value),
           onChange: (value: PaginationChange) => emit('change', value),
         },
         slots,
       );
+    };
   },
 });
 

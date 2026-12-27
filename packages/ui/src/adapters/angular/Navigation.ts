@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { mergeSlotClasses } from '@dreadnought/ui';
+import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
 import {
   accordionPresentation,
   tabsPresentation,
@@ -79,12 +80,16 @@ import { DnTreeBinding, DnTreeAdapter } from '@dreadnought/angular/unstyled';
     [defaultCheckedKeys]="defaultCheckedKeys()"
     [defaultSelectedKeys]="defaultSelectedKeys()"
     [selectedKeys]="selectedKeys()"
-    [classes]="styles"
+    [classes]="styles()"
     [label]="label()"
     [items]="items()"
     [records]="records()"
     [getKey]="getKey()"
     [getLabel]="getLabel()"
+    [renderSelectionMark]="renderSelectionMark()"
+    [renderIndicator]="renderIndicator()"
+    [renderCheckbox]="renderCheckbox()"
+    [renderLabel]="renderLabel()"
     [getChildren]="getChildren()"
     [getDisabled]="getDisabled()"
     [getSelectable]="getSelectable()"
@@ -99,5 +104,8 @@ import { DnTreeBinding, DnTreeAdapter } from '@dreadnought/angular/unstyled';
   ></dn-tree-adapter>`,
 })
 export class DnTree extends DnTreeBinding {
-  protected readonly styles = treePresentation;
+  readonly slotClassNames = input<Partial<Record<keyof typeof treePresentation, string>>>();
+  protected readonly styles = computed(() =>
+    mergeSlotClasses(treePresentation, this.slotClassNames()),
+  );
 }

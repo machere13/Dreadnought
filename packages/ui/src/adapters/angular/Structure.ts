@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { mergeSlotClasses } from '@dreadnought/ui';
+import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
 import {
   layoutPresentation,
   splitterPresentation,
@@ -67,7 +68,7 @@ import { DnCardBinding, DnCardAdapter } from '@dreadnought/angular/unstyled';
   template: `<dn-card-adapter
     [size]="size()"
     [variant]="variant()"
-    [classes]="styles"
+    [classes]="styles()"
     [title]="title()"
     [compact]="compact()"
     ><ng-container ngProjectAs="[dnCover]"><ng-content select="[dnCover]" /></ng-container
@@ -78,7 +79,10 @@ import { DnCardBinding, DnCardAdapter } from '@dreadnought/angular/unstyled';
   ></dn-card-adapter>`,
 })
 export class DnCard extends DnCardBinding {
-  protected readonly styles = cardPresentation;
+  readonly slotClassNames = input<Partial<Record<keyof typeof cardPresentation, string>>>();
+  protected readonly styles = computed(() =>
+    mergeSlotClasses(cardPresentation, this.slotClassNames()),
+  );
 }
 import { DnToolbarBinding, DnToolbarAdapter } from '@dreadnought/angular/unstyled';
 @Component({
@@ -115,11 +119,14 @@ import { DnBreadcrumbBinding, DnBreadcrumbAdapter } from '@dreadnought/angular/u
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnBreadcrumbAdapter],
   template: `<dn-breadcrumb-adapter
-    [classes]="styles"
+    [classes]="styles()"
     [label]="label()"
     [items]="items()"
   ></dn-breadcrumb-adapter>`,
 })
 export class DnBreadcrumb extends DnBreadcrumbBinding {
-  protected readonly styles = breadcrumbPresentation;
+  readonly slotClassNames = input<Partial<Record<keyof typeof breadcrumbPresentation, string>>>();
+  protected readonly styles = computed(() =>
+    mergeSlotClasses(breadcrumbPresentation, this.slotClassNames()),
+  );
 }

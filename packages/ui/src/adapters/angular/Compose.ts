@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { mergeSlotClasses } from '@dreadnought/ui';
+import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
 import { DnDatePickerAdapter, DnDatePickerBinding } from '@dreadnought/angular/unstyled';
 import { datePickerFieldPresentation } from '@dreadnought/ui';
 @Component({
@@ -20,7 +21,7 @@ import { datePickerFieldPresentation } from '@dreadnought/ui';
     [weekStartsOn]="weekStartsOn()"
     [mode]="mode()"
     [placeholder]="placeholder()"
-    [classes]="styles"
+    [classes]="styles()"
     [label]="label()"
     [value]="value()"
     [disabled]="disabled()"
@@ -32,7 +33,11 @@ import { datePickerFieldPresentation } from '@dreadnought/ui';
   />`,
 })
 export class DnDatePicker extends DnDatePickerBinding {
-  protected styles = datePickerFieldPresentation;
+  readonly slotClassNames =
+    input<Partial<Record<keyof typeof datePickerFieldPresentation, string>>>();
+  protected readonly styles = computed(() =>
+    mergeSlotClasses(datePickerFieldPresentation, this.slotClassNames()),
+  );
 }
 import { DnTimePickerAdapter, DnTimePickerBinding } from '@dreadnought/angular/unstyled';
 import { timePickerFieldPresentation } from '@dreadnought/ui';
@@ -55,7 +60,7 @@ import { timePickerFieldPresentation } from '@dreadnought/ui';
     [secondStep]="secondStep()"
     [disabledTime]="disabledTime()"
     [placeholder]="placeholder()"
-    [classes]="styles"
+    [classes]="styles()"
     [label]="label()"
     [value]="value()"
     [disabled]="disabled()"
@@ -68,7 +73,11 @@ import { timePickerFieldPresentation } from '@dreadnought/ui';
   />`,
 })
 export class DnTimePicker extends DnTimePickerBinding {
-  protected styles = timePickerFieldPresentation;
+  readonly slotClassNames =
+    input<Partial<Record<keyof typeof timePickerFieldPresentation, string>>>();
+  protected readonly styles = computed(() =>
+    mergeSlotClasses(timePickerFieldPresentation, this.slotClassNames()),
+  );
 }
 import { DnUploadAdapter, DnUploadBinding } from '@dreadnought/angular/unstyled';
 import { uploadFieldPresentation } from '@dreadnought/ui';
@@ -78,10 +87,11 @@ import { uploadFieldPresentation } from '@dreadnought/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnUploadAdapter],
   template: `<dn-upload-adapter
-    [classes]="styles"
+    [classes]="styles()"
     [label]="label()"
     [disabled]="disabled()"
     [accept]="accept()"
+    [dropzone]="dropzone()"
     [multiple]="multiple()"
     [maxSize]="maxSize()"
     [maxCount]="maxCount()"
@@ -90,7 +100,10 @@ import { uploadFieldPresentation } from '@dreadnought/ui';
   />`,
 })
 export class DnUpload extends DnUploadBinding {
-  protected styles = uploadFieldPresentation;
+  readonly slotClassNames = input<Partial<Record<keyof typeof uploadFieldPresentation, string>>>();
+  protected readonly styles = computed(() =>
+    mergeSlotClasses(uploadFieldPresentation, this.slotClassNames()),
+  );
 }
 import { DnMarkdownPreviewAdapter, DnMarkdownPreviewBinding } from '@dreadnought/angular/unstyled';
 import { markdownPreviewFieldPresentation } from '@dreadnought/ui';

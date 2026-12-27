@@ -1,4 +1,5 @@
-import { defineComponent, h, type VNode, type SlotsType } from 'vue';
+import { mergeSlotClasses } from '@dreadnought/ui';
+import { type PropType, defineComponent, h, type VNode, type SlotsType } from 'vue';
 import {
   layoutPresentation,
   splitterPresentation,
@@ -51,7 +52,10 @@ export const DnSplitter = defineComponent({
 });
 import { CardAdapter, cardProps, cardEmits } from '@dreadnought/vue/unstyled';
 export const DnCard = defineComponent({
-  props: cardProps,
+  props: {
+    ...cardProps,
+    slotClassNames: Object as PropType<Partial<Record<keyof typeof cardPresentation, string>>>,
+  },
   slots: Object as SlotsType<{
     extra?: () => VNode[];
     cover?: () => VNode[];
@@ -61,7 +65,11 @@ export const DnCard = defineComponent({
   }>,
   emits: cardEmits,
   setup(props, { slots }) {
-    return () => h(CardAdapter, { ...props, classes: cardPresentation }, slots);
+    return () => {
+      const { slotClassNames, ...adapterProps } = props;
+      const classes = mergeSlotClasses(cardPresentation, slotClassNames);
+      return h(CardAdapter, { ...adapterProps, classes }, slots);
+    };
   },
 });
 import { ToolbarAdapter, toolbarProps, toolbarEmits } from '@dreadnought/vue/unstyled';
@@ -91,9 +99,18 @@ export const DnToolbar = defineComponent({
 });
 import { BreadcrumbAdapter, breadcrumbProps, breadcrumbEmits } from '@dreadnought/vue/unstyled';
 export const DnBreadcrumb = defineComponent({
-  props: breadcrumbProps,
+  props: {
+    ...breadcrumbProps,
+    slotClassNames: Object as PropType<
+      Partial<Record<keyof typeof breadcrumbPresentation, string>>
+    >,
+  },
   emits: breadcrumbEmits,
   setup(props, { slots }) {
-    return () => h(BreadcrumbAdapter, { ...props, classes: breadcrumbPresentation }, slots);
+    return () => {
+      const { slotClassNames, ...adapterProps } = props;
+      const classes = mergeSlotClasses(breadcrumbPresentation, slotClassNames);
+      return h(BreadcrumbAdapter, { ...adapterProps, classes }, slots);
+    };
   },
 });

@@ -1,3 +1,4 @@
+import { mergeSlotClasses } from '@dreadnought/ui';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -116,10 +117,13 @@ export class DnSwitch extends DnSwitchBinding {
   styles: [':host, dn-pagination-view { display: block; }'],
   imports: [DnPaginationView],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<dn-pagination-view [model]="this" [classes]="appearance" />',
+  template: '<dn-pagination-view [model]="this" [classes]="appearance()" />',
 })
 export class DnPagination extends DnPaginationBinding {
-  protected readonly appearance = paginationPresentation;
+  readonly slotClassNames = input<Partial<Record<keyof typeof paginationPresentation, string>>>();
+  protected readonly appearance = computed(() =>
+    mergeSlotClasses(paginationPresentation, this.slotClassNames()),
+  );
 }
 
 @Component({

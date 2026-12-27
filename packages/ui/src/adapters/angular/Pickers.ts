@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { mergeSlotClasses } from '@dreadnought/ui';
+import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
 import { treeFieldPresentation } from '@dreadnought/ui';
 import { DnTreeSelectAdapter, DnTreeSelectBinding } from '@dreadnought/angular/unstyled';
 @Component({
@@ -7,7 +8,7 @@ import { DnTreeSelectAdapter, DnTreeSelectBinding } from '@dreadnought/angular/u
   imports: [DnTreeSelectAdapter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<dn-tree-select-adapter
-    [classes]="styles"
+    [classes]="styles()"
     [label]="label()"
     [value]="value()"
     [defaultValue]="defaultValue()"
@@ -29,6 +30,8 @@ import { DnTreeSelectAdapter, DnTreeSelectBinding } from '@dreadnought/angular/u
     [records]="records()"
     [getKey]="getKey()"
     [getLabel]="getLabel()"
+    [tagRender]="tagRender()"
+    [renderLabel]="renderLabel()"
     [getChildren]="getChildren()"
     [getDisabled]="getDisabled()"
     [getSelectable]="getSelectable()"
@@ -45,7 +48,10 @@ import { DnTreeSelectAdapter, DnTreeSelectBinding } from '@dreadnought/angular/u
   />`,
 })
 export class DnTreeSelect extends DnTreeSelectBinding {
-  protected styles = treeFieldPresentation;
+  readonly slotClassNames = input<Partial<Record<keyof typeof treeFieldPresentation, string>>>();
+  protected readonly styles = computed(() =>
+    mergeSlotClasses(treeFieldPresentation, this.slotClassNames()),
+  );
 }
 import { cascadeFieldPresentation } from '@dreadnought/ui';
 import { DnCascaderAdapter, DnCascaderBinding } from '@dreadnought/angular/unstyled';
@@ -76,6 +82,11 @@ import { DnCascaderAdapter, DnCascaderBinding } from '@dreadnought/angular/unsty
     [options]="options()"
     [emptyContent]="emptyContent()"
     [nextIndicator]="nextIndicator()"
+    [renderSelectionMark]="renderSelectionMark()"
+    [optionRender]="optionRender()"
+    [displayRender]="displayRender()"
+    [labelledBy]="labelledBy()"
+    [indicator]="indicator()"
     [placeholder]="placeholder()"
     (valueChange)="valueChange.emit($event)"
   />`,

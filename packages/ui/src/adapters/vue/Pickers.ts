@@ -1,19 +1,26 @@
+import { mergeSlotClasses } from '@dreadnought/ui';
 import { pickerEmits, treePickerEmits } from '@dreadnought/vue/unstyled';
-import { defineComponent, h } from 'vue';
+import { type PropType, defineComponent, h } from 'vue';
 import { treeFieldPresentation } from '@dreadnought/ui';
 import { treeSelectProps, TreeSelectAdapter } from '@dreadnought/vue/unstyled';
 export const DnTreeSelect = defineComponent({
-  props: treeSelectProps,
+  props: {
+    ...treeSelectProps,
+    slotClassNames: Object as PropType<Partial<Record<keyof typeof treeFieldPresentation, string>>>,
+  },
   emits: treePickerEmits,
   setup(props, { emit }) {
-    return () =>
-      h(TreeSelectAdapter, {
-        ...props,
-        classes: treeFieldPresentation,
+    return () => {
+      const { slotClassNames, ...adapterProps } = props;
+      const classes = mergeSlotClasses(treeFieldPresentation, slotClassNames);
+      return h(TreeSelectAdapter, {
+        ...adapterProps,
+        classes,
         onExpandedKeysChange: (v: string[]) => emit('expandedKeysChange', v),
         onOpenChange: (v: boolean) => emit('openChange', v),
         'onUpdate:modelValue': (v: string[]) => emit('update:modelValue', v),
       });
+    };
   },
 });
 import { cascadeFieldPresentation } from '@dreadnought/ui';
