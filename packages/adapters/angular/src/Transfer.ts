@@ -1,3 +1,4 @@
+import { transferCaption, type TransferLabels } from '@dreadnought/dom';
 import {
   Component,
   Directive,
@@ -11,6 +12,7 @@ import {
 import { getTransferState, type TransferItem, type TransferSide } from '@dreadnought/core';
 @Directive()
 export abstract class DnTransferBinding {
+  readonly labels = input<TransferLabels>();
   readonly label = input.required<string>();
   readonly items = input.required<readonly TransferItem[]>();
   readonly value = input<readonly string[]>();
@@ -33,19 +35,18 @@ export abstract class DnTransferBinding {
     <div data-slot="panels">
       @for (side of sides; track side) {
         @let list = state()[side];@let add = side === 'source';
-        @let title = add ? sourceTitle() : targetTitle();
+        @let title =
+          add ? (labels()?.sourceTitle ?? sourceTitle()) : (labels()?.targetTitle ?? targetTitle());
         @let inactive = disabled() || !list.selectedKeys.length;
         <section data-slot="panel" [attr.aria-label]="title">
           <strong data-slot="title">{{ title }}</strong>
-          <span data-slot="count" aria-live="polite"
-            >{{ list.selectedKeys.length }} из {{ list.total }}</span
-          >
+          <span data-slot="count" aria-live="polite">{{ caption(list, labels()) }}</span>
           <div data-ui="input" [class]="classes().input">
             <input
               #search
               data-slot="control"
-              placeholder="Поиск"
-              [attr.aria-label]="'Поиск: ' + title"
+              [placeholder]="labels()?.search ?? 'Поиск'"
+              [attr.aria-label]="(labels()?.search ?? 'Поиск') + ': ' + title"
               [disabled]="disabled()"
               [value]="query()[side]"
               (input)="filter(side, search.value)"
@@ -91,7 +92,13 @@ export abstract class DnTransferBinding {
                 }
               </ul>
             } @else {
-              <div data-slot="empty">{{ list.total ? 'Ничего не найдено' : 'Нет записей' }}</div>
+              <div data-slot="empty">
+                {{
+                  list.total
+                    ? (labels()?.noResults ?? 'Ничего не найдено')
+                    : (labels()?.empty ?? 'Нет записей')
+                }}
+              </div>
             }
           </div>
           <div data-slot="footer">
@@ -102,7 +109,11 @@ export abstract class DnTransferBinding {
               [attr.data-direction]="add ? 'add' : 'remove'"
               (click)="move(side, search)"
             >
-              {{ add ? 'Добавить выбранные' : 'Убрать выбранные' }}
+              {{
+                add
+                  ? (labels()?.add ?? 'Добавить выбранные')
+                  : (labels()?.remove ?? 'Убрать выбранные')
+              }}
             </button>
           </div>
         </section>
@@ -111,6 +122,7 @@ export abstract class DnTransferBinding {
   </div>`,
 })
 export class DnTransferAdapter extends DnTransferBinding {
+  protected caption = transferCaption;
   readonly classes = input<Readonly<Record<string, string>>>({});
   protected sides = ['source', 'target'] as const;
   private local = signal<readonly string[] | undefined>(undefined);

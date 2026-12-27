@@ -23,3 +23,18 @@ export function cascadePicker(
 };
 export function pickerKeys(e: KeyboardEvent): void;
 export function focusColumn(panel: HTMLElement, depth: number): void;
+
+export interface TransferLabels {
+  sourceTitle?: string;
+  targetTitle?: string;
+  search?: string;
+  empty?: string;
+  noResults?: string;
+  add?: string;
+  remove?: string;
+  formatCount?: (count: { selected: number; visible: number; total: number }) => string;
+}
+export function transferCaption(
+  list: { selectedKeys: readonly string[]; items: readonly unknown[]; total: number },
+  labels?: TransferLabels,
+): string;

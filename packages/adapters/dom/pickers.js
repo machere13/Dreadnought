@@ -105,3 +105,11 @@ export function focusColumn(panel, depth) {
     column?.querySelector('[aria-selected=true]') ?? column?.querySelector('button:enabled');
   option?.focus();
 }
+
+export function transferCaption(list, labels) {
+  const selected = list.selectedKeys.length;
+  return (
+    labels?.formatCount?.({ selected, visible: list.items.length, total: list.total }) ??
+    selected + ' из ' + list.total
+  );
+}

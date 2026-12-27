@@ -15,6 +15,7 @@ import { type AvatarMember, markParts, badgeText, copyCode } from '@dreadnought/
 type Classes = Readonly<Record<string, string>>;
 @Directive()
 export abstract class DnAvatarBinding {
+  readonly fallback = input<string>();
   readonly name = input.required<string>();
   readonly src = input<string>();
   readonly decorative = input<boolean, unknown>(false, { transform: booleanAttribute });
@@ -40,7 +41,7 @@ export abstract class DnAvatarBinding {
     @if (src() && failed() !== src()) {
       <img [src]="src()" alt="" (error)="failed.set(src())" />
     } @else {
-      {{ state().initials }}
+      {{ fallback() ?? state().initials }}
     }
   </span>`,
 })
@@ -93,6 +94,9 @@ export class DnAvatarGroupAdapter extends DnAvatarGroupBinding {
 }
 @Directive()
 export abstract class DnBadgeBinding {
+  readonly icon = input<string>();
+  readonly target = input<string>();
+  readonly iconPosition = input<'start' | 'end'>('start');
   readonly label = input<string>('');
   readonly count = input<number>();
   readonly max = input<number>(99);
@@ -106,23 +110,40 @@ export abstract class DnBadgeBinding {
   styles: [':host{display:contents}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
-  template: `@if (overlay() || text()) {
-    <span
-      data-ui="badge"
-      [attr.data-phase]="status()"
-      [attr.data-mode]="overlay() ? 'overlay' : 'standalone'"
-      [class]="(classes()?.root ?? '') + ' ' + (classes()?.appearances?.[appearance()] ?? '')"
-    >
-      @if (overlay()) {
-        <span data-slot="target"><ng-content /></span>
-        @if (text()) {
-          <span data-slot="badge">{{ text() }}</span>
+  template: `@let over = overlay() || target() !== undefined;
+    @if (over || text() || icon()) {
+      <span
+        data-ui="badge"
+        [attr.data-phase]="status()"
+        [attr.data-mode]="over ? 'overlay' : 'standalone'"
+        [class]="(classes()?.root ?? '') + ' ' + (classes()?.appearances?.[appearance()] ?? '')"
+      >
+        @if (over) {
+          <span data-slot="target"
+            ><ng-content>{{ target() }}</ng-content></span
+          >
+          @if (text() || icon()) {
+            <span data-slot="badge">
+              @if (icon() && iconPosition() === 'start') {
+                <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
+              }
+              {{ text() }}
+              @if (icon() && iconPosition() === 'end') {
+                <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
+              }
+            </span>
+          }
+        } @else {
+          @if (icon() && iconPosition() === 'start') {
+            <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
+          }
+          {{ text() }}
+          @if (icon() && iconPosition() === 'end') {
+            <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
+          }
         }
-      } @else {
-        {{ text() }}
-      }
-    </span>
-  }`,
+      </span>
+    }`,
 })
 export class DnBadgeAdapter extends DnBadgeBinding {
   readonly classes = input<{ root: string; appearances: Record<string, string> }>();
@@ -166,6 +187,7 @@ export class DnMarkAdapter extends DnMarkBinding {
 }
 @Directive()
 export abstract class DnCodeBlockBinding {
+  readonly copyIcons = input<Partial<Record<'copy' | 'copied' | 'error', string>>>();
   readonly code = input.required<string>();
   readonly language = input<string>();
   readonly copyable = input<boolean, unknown>(true, { transform: booleanAttribute });
@@ -194,6 +216,11 @@ export abstract class DnCodeBlockBinding {
             "
             (click)="copy()"
           >
+            @if (copyIcons(); as icons) {
+              <span aria-hidden="true" data-slot="copy-icon">{{
+                icons[result() === null ? 'copy' : result() ? 'copied' : 'error']
+              }}</span>
+            }
             {{
               result() === null
                 ? (copyLabels()?.copy ?? 'Копировать')

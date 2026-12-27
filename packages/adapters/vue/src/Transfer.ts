@@ -1,7 +1,9 @@
+import { transferCaption, type TransferLabels } from '@dreadnought/dom';
 import { defineComponent, h, computed, ref, type PropType } from 'vue';
 import { getTransferState, type TransferItem, type TransferSide } from '@dreadnought/core';
 import { CheckboxAdapter } from './Fields/Choices.ts';
 export const transferProps = {
+  labels: Object as PropType<TransferLabels>,
   items: { type: Array as PropType<readonly TransferItem[]>, required: true },
   modelValue: Array as PropType<readonly string[]>,
   defaultValue: Array as PropType<readonly string[]>,
@@ -38,20 +40,18 @@ export const TransferAdapter = defineComponent({
       const c = p.classes ?? {},
         list = state.value[side],
         add = side === 'source',
-        title = add ? p.sourceTitle : p.targetTitle,
+        title = add
+          ? (p.labels?.sourceTitle ?? p.sourceTitle)
+          : (p.labels?.targetTitle ?? p.targetTitle),
         disabled = p.disabled || !list.selectedKeys.length;
       return h('section', { 'data-slot': 'panel', 'aria-label': title }, [
         h('strong', { 'data-slot': 'title' }, title),
-        h(
-          'span',
-          { 'data-slot': 'count', 'aria-live': 'polite' },
-          list.selectedKeys.length + ' из ' + list.total,
-        ),
+        h('span', { 'data-slot': 'count', 'aria-live': 'polite' }, transferCaption(list, p.labels)),
         h('div', { 'data-ui': 'input', class: c.input }, [
           h('input', {
             'data-slot': 'control',
-            placeholder: 'Поиск',
-            'aria-label': 'Поиск: ' + title,
+            placeholder: p.labels?.search ?? 'Поиск',
+            'aria-label': (p.labels?.search ?? 'Поиск') + ': ' + title,
             value: query.value[side],
             disabled: p.disabled,
             onInput: (e: Event) => (query.value[side] = (e.target as HTMLInputElement).value),
@@ -91,7 +91,13 @@ export const TransferAdapter = defineComponent({
                   ]),
                 ),
               )
-            : h('div', { 'data-slot': 'empty' }, list.total ? 'Ничего не найдено' : 'Нет записей'),
+            : h(
+                'div',
+                { 'data-slot': 'empty' },
+                list.total
+                  ? (p.labels?.noResults ?? 'Ничего не найдено')
+                  : (p.labels?.empty ?? 'Нет записей'),
+              ),
         ]),
         h('div', { 'data-slot': 'footer' }, [
           h(
@@ -103,7 +109,9 @@ export const TransferAdapter = defineComponent({
               'data-direction': add ? 'add' : 'remove',
               onClick: (e: MouseEvent) => move(side, e),
             },
-            add ? 'Добавить выбранные' : 'Убрать выбранные',
+            add
+              ? (p.labels?.add ?? 'Добавить выбранные')
+              : (p.labels?.remove ?? 'Убрать выбранные'),
           ),
         ]),
       ]);

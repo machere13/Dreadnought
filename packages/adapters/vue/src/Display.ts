@@ -13,6 +13,7 @@ import { type AvatarMember as Member, markParts, badgeText, copyCode } from '@dr
 export interface AvatarMember extends Member {}
 type Classes = Readonly<Record<string, string>>;
 export const avatarProps = {
+  fallback: String,
   name: { type: String, required: true as const },
   src: { type: String },
   decorative: { type: Boolean, default: false },
@@ -42,7 +43,7 @@ export const AvatarAdapter = defineComponent({
         },
         p.src && !failed.value
           ? [h('img', { src: p.src, alt: '', onError: () => (failed.value = true) })]
-          : state.initials,
+          : (p.fallback ?? state.initials),
       );
     };
   },
@@ -88,6 +89,9 @@ export const AvatarGroupAdapter = defineComponent({
   },
 });
 export const badgeProps = {
+  icon: String,
+  target: String,
+  iconPosition: { type: String as PropType<'start' | 'end'>, default: 'start' },
   label: { type: String, default: '' },
   count: { type: Number },
   max: { type: Number, default: 99 },
@@ -105,21 +109,25 @@ export const BadgeAdapter = defineComponent({
   setup(p, { slots }) {
     return () => {
       const text = badgeText(p.label, p.count, p.max, p.showZero);
-      if (!p.overlay && !text) return null;
+      const overlay = p.overlay || p.target !== undefined;
+      if (!overlay && !text && !p.icon && !slots.default) return null;
+      const icon = p.icon ? h('span', { 'aria-hidden': true, 'data-slot': 'icon' }, p.icon) : null;
+      const body = text || (!overlay ? slots.default?.() : undefined);
+      const badge = p.iconPosition === 'end' ? [body, icon] : [icon, body];
       return h(
         'span',
         {
           'data-ui': 'badge',
           'data-phase': p.status,
-          'data-mode': p.overlay ? 'overlay' : 'standalone',
+          'data-mode': overlay ? 'overlay' : 'standalone',
           class: [p.classes?.root, p.classes?.appearances[p.appearance]],
         },
-        p.overlay
+        overlay
           ? [
-              h('span', { 'data-slot': 'target' }, slots.default?.()),
-              text ? h('span', { 'data-slot': 'badge' }, text) : null,
+              h('span', { 'data-slot': 'target' }, slots.default?.() ?? p.target),
+              text || icon ? h('span', { 'data-slot': 'badge' }, badge) : null,
             ]
-          : text,
+          : badge,
       );
     };
   },
@@ -147,6 +155,7 @@ export const MarkAdapter = defineComponent({
   },
 });
 export const codeBlockProps = {
+  copyIcons: Object as PropType<Partial<Record<'copy' | 'copied' | 'error', string>>>,
   code: { type: String, required: true as const },
   language: { type: String },
   copyLabels: Object as PropType<{ copy: string; copied: string; error: string }>,
@@ -201,11 +210,21 @@ export const CodeBlockAdapter = defineComponent({
                       'aria-live': 'polite',
                       onClick: copy,
                     },
-                    result.value === null
-                      ? (p.copyLabels?.copy ?? 'Копировать')
-                      : result.value
-                        ? (p.copyLabels?.copied ?? 'Скопировано')
-                        : (p.copyLabels?.error ?? 'Не удалось скопировать'),
+                    [
+                      p.copyIcons &&
+                        h(
+                          'span',
+                          { 'aria-hidden': true, 'data-slot': 'copy-icon' },
+                          p.copyIcons[
+                            result.value === null ? 'copy' : result.value ? 'copied' : 'error'
+                          ],
+                        ),
+                      result.value === null
+                        ? (p.copyLabels?.copy ?? 'Копировать')
+                        : result.value
+                          ? (p.copyLabels?.copied ?? 'Скопировано')
+                          : (p.copyLabels?.error ?? 'Не удалось скопировать'),
+                    ],
                   )
                 : null,
             ])

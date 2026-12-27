@@ -14,6 +14,7 @@ import { DnAvatarBinding, DnAvatarAdapter } from '@dreadnought/angular/unstyled'
   template: `<dn-avatar-adapter
     [classes]="styles"
     [name]="name()"
+    [fallback]="fallback()"
     [src]="src()"
     [decorative]="decorative()"
     [shape]="shape()"
@@ -54,6 +55,9 @@ import { DnBadgeBinding, DnBadgeAdapter } from '@dreadnought/angular/unstyled';
     [max]="max()"
     [showZero]="showZero()"
     [overlay]="overlay()"
+    [icon]="icon()"
+    [target]="target()"
+    [iconPosition]="iconPosition()"
     [appearance]="appearance()"
     [status]="status()"
     ><ng-content
@@ -90,6 +94,7 @@ import { DnCodeBlockBinding, DnCodeBlockAdapter } from '@dreadnought/angular/uns
     [language]="language()"
     [copyable]="copyable()"
     [copyLabels]="copyLabels()"
+    [copyIcons]="copyIcons()"
     (copied)="copied.emit($event)"
     (copyError)="copyError.emit($event)"
     (copyResult)="copyResult.emit($event)"

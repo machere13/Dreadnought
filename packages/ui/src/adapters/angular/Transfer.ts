@@ -14,6 +14,7 @@ import { DnTransferAdapter, DnTransferBinding } from '@dreadnought/angular/unsty
     [disabled]="disabled()"
     [items]="items()"
     [sourceTitle]="sourceTitle()"
+    [labels]="labels()"
     [targetTitle]="targetTitle()"
     (valueChange)="valueChange.emit($event)"
   />`,
