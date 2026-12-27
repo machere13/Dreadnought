@@ -17,6 +17,7 @@ import { DnTooltipBinding, DnTooltipAdapter } from '@dreadnought/angular/unstyle
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnTooltipAdapter],
   template: `<dn-tooltip-adapter
+    [describedBy]="describedBy()"
     [open]="open()"
     [defaultOpen]="defaultOpen()"
     [openDelay]="openDelay()"
@@ -110,6 +111,7 @@ import { DnDropdownBinding, DnDropdownAdapter } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnDropdownAdapter],
   template: `<dn-dropdown-adapter
+    [initialFocus]="initialFocus()"
     [open]="open()"
     [defaultOpen]="defaultOpen()"
     [classes]="styles"

@@ -25,9 +25,12 @@ function menu(
   value: string,
   c: Classes,
   choose: (key: string) => void,
+  initialFocus: 'first' | 'selected',
 ) {
   const first =
-    items.find((i) => !i.disabled && i.value === value) ?? items.find((i) => !i.disabled);
+    (initialFocus === 'selected'
+      ? items.find((i) => !i.disabled && i.value === value)
+      : undefined) ?? items.find((i) => !i.disabled);
   return h(
     'div',
     { role: 'menu', 'aria-label': label, class: c.menu, onKeydown: menuKeys },
@@ -63,6 +66,7 @@ function usePopup(
     delay?: number;
     openDelay?: number;
     closeDelay?: number;
+    describedBy?: string;
     open?: boolean;
     defaultOpen?: boolean;
     classes?: Classes;
@@ -88,6 +92,7 @@ function usePopup(
         defaultOpen: props.defaultOpen,
         delay: props.openDelay ?? props.delay ?? 0,
         closeDelay: props.closeDelay,
+        describedBy: props.describedBy,
       });
     },
     { flush: 'post' },
@@ -128,6 +133,7 @@ const visibilityProps = {
   defaultOpen: Boolean,
 } as const;
 export const tooltipProps = {
+  describedBy: String,
   ...visibilityProps,
   openDelay: Number,
   closeDelay: Number,
@@ -341,6 +347,7 @@ export const MenuAdapter = defineComponent({
   },
 });
 export const dropdownProps = {
+  initialFocus: { type: String as PropType<'first' | 'selected'>, default: 'selected' },
   ...visibilityProps,
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
@@ -360,10 +367,17 @@ export const DropdownAdapter = defineComponent({
     const popup = usePopup(props, false, (v) => emit('openChange', v));
     return () =>
       popup.render(() => [
-        menu(props.items, props.label, props.value, props.classes ?? {}, (v) => {
-          popup.close();
-          emit('selectItem', v);
-        }),
+        menu(
+          props.items,
+          props.label,
+          props.value,
+          props.classes ?? {},
+          (v) => {
+            popup.close();
+            emit('selectItem', v);
+          },
+          props.initialFocus,
+        ),
       ]);
   },
 });

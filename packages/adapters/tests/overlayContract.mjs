@@ -85,6 +85,11 @@ export async function verifyTooltip(root, update, events) {
     panel = button.nextElementSibling;
   assert.equal(panel.hidden, false);
   assert.equal(button.getAttribute('aria-describedby'), panel.id);
+  await update({ describedBy: 'hint' });
+  assert.equal(button.getAttribute('aria-describedby'), 'hint ' + panel.id);
+  await update({ open: false });
+  assert.equal(button.getAttribute('aria-describedby'), 'hint');
+  await update({ describedBy: undefined });
   await update({ open: false });
   assert.equal(button.hasAttribute('aria-describedby'), false);
   button.focus();

@@ -81,6 +81,7 @@ abstract class ControlledPopup extends Popup {
 }
 @Directive()
 export abstract class DnTooltipBinding extends ControlledPopup {
+  readonly describedBy = input<string>();
   readonly description = input.required<string>();
   readonly delay = input<number>(300);
 
@@ -89,7 +90,7 @@ export abstract class DnTooltipBinding extends ControlledPopup {
   readonly closeDelay = input<number>();
   protected override delayMs = () => this.openDelay() ?? this.delay();
   protected override settings() {
-    return { ...super.settings(), closeDelay: this.closeDelay() };
+    return { ...super.settings(), closeDelay: this.closeDelay(), describedBy: this.describedBy() };
   }
 }
 @Component({
@@ -315,14 +316,16 @@ export class DnMenuAdapter extends DnMenuBinding {
 }
 @Directive()
 export abstract class DnDropdownBinding extends ControlledPopup {
+  readonly initialFocus = input<'first' | 'selected'>('selected');
   readonly items = input.required<readonly MenuEntry[]>();
   readonly value = input<string>('');
   readonly selectItem = output<string>();
   protected keys = menuKeys;
   protected first = computed(
     () =>
-      this.items().find((i) => !i.disabled && i.value === this.value()) ??
-      this.items().find((i) => !i.disabled),
+      (this.initialFocus() === 'selected'
+        ? this.items().find((i) => !i.disabled && i.value === this.value())
+        : undefined) ?? this.items().find((i) => !i.disabled),
   );
   protected choose(v: string) {
     this.handler?.close();

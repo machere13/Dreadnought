@@ -401,7 +401,12 @@ it('navigates enabled menu actions and retries a failed confirmation', async () 
   let calls = 0;
   const root = mount(() =>
     h('section', [
-      h(DropdownAdapter, { label: 'Actions', items: menuOptions }),
+      h(DropdownAdapter, {
+        label: 'Actions',
+        items: menuOptions,
+        value: 'copy',
+        initialFocus: 'first',
+      }),
       h(PopconfirmAdapter, {
         label: 'Remove',
         title: 'Remove?',

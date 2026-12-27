@@ -140,6 +140,7 @@ export function createPopupController(
   visible: (next: boolean) => void,
 ): {
   update: (options: {
+    describedBy?: string | undefined;
     tooltip: boolean;
     placement: TooltipPlacement;
     autoAdjustOverflow?: boolean;

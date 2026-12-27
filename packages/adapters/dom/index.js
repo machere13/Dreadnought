@@ -225,6 +225,12 @@ export function menuKeys(e) {
 }
 
 export function bindTrigger(button, panel, options) {
+  function describe(visible) {
+    const ids = new Set((options.describedBy ?? '').split(/\s+/).filter(Boolean));
+    if (visible) ids.add(panel.id);
+    if (ids.size) button.setAttribute('aria-describedby', [...ids].join(' '));
+    else button.removeAttribute('aria-describedby');
+  }
   const { tooltip, delay, onOpen } = options;
   let timer,
     cleanup,
@@ -238,7 +244,7 @@ export function bindTrigger(button, panel, options) {
     cleanup();
     cleanup = null;
     panel.hidden = true;
-    if (tooltip) button.removeAttribute('aria-describedby');
+    if (tooltip) describe(false);
     else button.setAttribute('aria-expanded', 'false');
     if (restore && !tooltip && button.isConnected) button.focus({ preventScroll: true });
     onOpen(false);
@@ -248,7 +254,7 @@ export function bindTrigger(button, panel, options) {
     if (cleanup || button.disabled || (!sync && options.requestOpen?.(true) === false)) return;
     panel.hidden = false;
     cleanup = anchorPopup(button, panel, options.placement, close, options.autoAdjustOverflow);
-    if (tooltip) button.setAttribute('aria-describedby', panel.id);
+    if (tooltip) describe(true);
     else {
       button.setAttribute('aria-expanded', 'true');
       const target =
@@ -296,7 +302,11 @@ export function bindTrigger(button, panel, options) {
   }
   return {
     close,
-    position(placement, autoAdjustOverflow) {
+    position(placement, autoAdjustOverflow, describedBy) {
+      if (tooltip) {
+        options.describedBy = describedBy;
+        describe(!panel.hidden);
+      }
       if (options.placement === placement && options.autoAdjustOverflow === autoAdjustOverflow)
         return;
       options = { ...options, placement, autoAdjustOverflow };
@@ -424,7 +434,7 @@ export function createPopupController(button, panel, request, visible) {
       });
       previous = next;
     }
-    binding.position(next.placement, next.autoAdjustOverflow ?? true);
+    binding.position(next.placement, next.autoAdjustOverflow ?? true, next.describedBy);
     const show = !next.disabled && (next.open ?? (initial ? next.defaultOpen : wasOpen));
     binding.sync(!!show, panel.contains(panel.ownerDocument.activeElement));
   }
