@@ -4,9 +4,14 @@
 
 ## Как читать результаты
 
+
+В последнем прогоне все 210 страниц прошли проверку на трёх ширинах в двух темах. Это 1 260 сочетаний. Клавиша совпала у 52 компонентов. Совпадение клавиши само по себе не доказывает одинаковый результат.
+
+Отдельно проверяются 13 общих сценариев. Checkbox и Switch должны переключиться и вернуться в исходное состояние после второго Space. Input и TextArea принимают символ. В Tabs меняется вкладка, в Accordion раскрывается раздел. Drawer, Modal, Dropdown, Popover, Popconfirm, Cascader и CommandPalette открываются по Enter, закрываются по Escape и возвращают фокус к исходному элементу.
+
 В столбцах фреймворков указана клавиша для первого доступного элемента. Если исходного фокуса нет, проверка начинается с Tab. Затем отправляется Escape. Знак «—» означает, что дополнительной клавиши не было. Для Upload выбор файла пропускаем. У CodeBlock в Vue и Angular проверяем успешное копирование и отказ на имитации буфера обмена. Основной проход клавиатурой идёт при ширине 320 px с уменьшенной анимацией. Размер первой панели Splitter дополнительно меняется при ширине 768 px.
 
-Для Accordion проверяется раскрытие, для Checkbox и Switch смена состояния, для Tabs выбор другой вкладки, для TextArea ширина до и после ввода. Для Dropdown, Popover, Popconfirm, Cascader, TreeSelect, Modal, Drawer и CommandPalette проверяется отсутствие открытой панели после Escape. Начальные состояния отличаются. Например, в React модальное окно открывается кнопкой, в двух других примерах окно уже открыто и Enter нажимает кнопку закрытия. В Vue и Angular дополнительно проверяются выбор и очистка Select, смена страницы и размера Pagination, видимость серии и фокус BarChart, перемещение и границы Slider. В Table проверяются выбор и раскрытие строки, в DataGrid одиночный выбор, в DatePicker переход с 29 февраля на 1 марта, в TimePicker выбор секунд. У Splitter проверяются шаг и отмена перетаскивания, у TreeSelect и Cascader возврат фокуса, у MarkdownEditor редактирование в режиме live и смена режима. В Menu проверяются раскрытие, фокус первого доступного дочернего элемента, возврат к родителю и сворачивание. Для остальных действий записываются роль, фокус и состояние DOM без автоматического вывода о корректности поведения.
+Для Accordion проверяется раскрытие, для Checkbox и Switch смена состояния, для Tabs выбор другой вкладки, для TextArea ширина до и после ввода. Для Dropdown, Popover, Popconfirm, Cascader, TreeSelect, Modal, Drawer и CommandPalette проверяется отсутствие открытой панели после Escape. Для Modal, Drawer и CommandPalette во всех примерах Enter открывает диалог с кнопки. После Escape проверяется возврат фокуса к той же кнопке. В Vue и Angular дополнительно проверяются выбор и очистка Select, смена страницы и размера Pagination, видимость серии и фокус BarChart, перемещение и границы Slider. В Table проверяются выбор и раскрытие строки, в DataGrid одиночный выбор, в DatePicker переход с 29 февраля на 1 марта, в TimePicker выбор секунд. У Splitter проверяются шаг и отмена перетаскивания, у TreeSelect и Cascader возврат фокуса, у MarkdownEditor редактирование в режиме live и смена режима. В Menu проверяются раскрытие, фокус первого доступного дочернего элемента, возврат к родителю и сворачивание. Для остальных действий записываются роль, фокус и состояние DOM без автоматического вывода о корректности поведения.
 
 Последний столбец описывает основной интерфейс Vue и Angular по [карте API](api-inventory.md) и наблюдениям в браузере. Отсутствие параметра означает, что он не объявлен в основной UI-привязке. Аналог может быть доступен через нативную разметку, слот или адаптер. Разные данные в примерах не позволяют сравнивать скриншоты попиксельно.
 
@@ -35,8 +40,8 @@
 | Breadcrumb | Enter | Enter | Enter | Путь задаётся через items, у React дополнительно есть slotClassNames |
 | Button | Enter | Enter | Enter | Иконка через слот Vue или вложенный dn-icon Angular. Проверен обработчик во время loading |
 | CandlestickChart | Enter | Enter | Enter | Есть pageSize и formatValue |
-| Card | Enter | — | — | Вместо size доступен compact. Нет настройки cover |
-| Cascader | Enter | Enter | Enter | Проверен возврат фокуса после Escape. Открытие регулируют open и openChange. Нет autoAdjustOverflow |
+| Card | Enter | — | — | Плотность задаёт size. Обложка передаётся через слот cover или атрибут dnCover |
+| Cascader | Enter | Enter | Enter | Проверен возврат фокуса после Escape. Открытие регулируют open и openChange. Положение панели можно менять через placement и autoAdjustOverflow |
 | Checkbox | Space | Space | Space | Есть indeterminate. Проверен возврат к состоянию модели при отклонении изменения |
 | CodeBlock | — | — | — | События copied и copyError передают код и ошибку. В тестах адаптеров проверены copyResult, copyLabels и отмена устаревшего результата. Нет copyIcons |
 | CommandPalette | Enter | Enter | Enter | Проверены управляемый поиск, загрузка, пустая выдача, shortcut и выбор команды с полным объектом |
@@ -53,13 +58,13 @@
 | FormView | x | x | x | Проверены resetOnChange, отмена отправки и вывод последнего результата |
 | FunnelChart | Enter | Enter | Enter | Есть formatPercent и formatValue |
 | Gauge | Enter | — | — | Добавлен formatValue для значения и границ |
-| Heatmap | Enter | Enter | Enter | Нет внешней colorScale |
+| Heatmap | Enter | Enter | Enter | Палитру ячеек можно задать через colorScale |
 | Histogram | Enter | Enter | Enter | Есть форматирование границ formatBoundary |
 | Icon | — | — | — | Доступное имя задаётся через label |
 | Input | x | x | x | Есть passwordToggle, нет настройки значков видимости |
-| Layout | Enter | Enter | Enter | Есть breakpoint и defaultCollapsed. Нет direction |
+| Layout | Enter | Enter | Enter | Есть breakpoint и defaultCollapsed. Направление задаёт direction |
 | LineChart | Enter | Enter | Enter | Диапазон управляется через rangeControls. Есть visibleSeries, defaultVisibleSeries и visibilityChange |
-| List | — | — | — | Есть items, loading и emptyText. Нет группировки через getGroup |
+| List | — | — | — | Есть items, loading и emptyText. getGroup группирует строки, getKey сохраняет их при обновлении |
 | Loader | — | — | — | В Angular доступны overlay и indicator. В Vue проверять через содержимое и слоты |
 | Mark | — | — | — | Проверено, что выделение части слова не добавляет пробелов в текст |
 | MarkdownEditor | Enter | Enter | Enter | Проверены ввод в live и возврат из preview. Есть historyLimit, defaultPreview и previewChange |
@@ -79,12 +84,12 @@
 | Skeleton | — | — | — | Есть count и variant. Примеры используют разное число строк |
 | Slider | ArrowRight | ArrowRight | ArrowRight | Поддерживаются диапазон values, шаг, отметки и обе ориентации |
 | Splitter | ArrowRight | ArrowRight | ArrowRight | Проверены Home, шаг стрелкой и отмена перетаскивания по Escape. resizeEnd передаёт размер и причину завершения |
-| Statistic | — | — | — | Оформление переключается через outlined вместо variant |
+| Statistic | — | — | — | variant переключает outlined и plain |
 | Steps | ArrowRight | ArrowRight | ArrowRight | Поддерживаются orientation и текст completeIndicator |
 | Switch | Space | Space | Space | Пробел меняет состояние, выключенный переключатель исключается из FormData |
 | Table | — | Enter | Enter | Проверены выбор и раскрытие с клавиатуры. Детали и итоги принимают текст или число, без произвольной разметки |
 | Tabs | ArrowRight | ArrowRight | ArrowRight | Вертикальные вкладки используют стрелки вверх и вниз, горизонтальные — влево и вправо |
-| TextArea | x | x | x | Исправлена ширина пустого поля с autoSize. Нет clearContent |
+| TextArea | x | x | x | Исправлена ширина пустого поля с autoSize. Подпись кнопки очистки меняется через clearContent |
 | TimePicker | Enter | Enter | Enter | Проверены showSeconds, secondStep, disabledTime и управление открытием. Пустое значение передаётся пустой строкой |
 | Timeline | — | — | — | Есть items и reverse. Примеры различаются числом событий |
 | Toast | Enter | Enter | Enter | Закрытие через update:open или openChange |
@@ -105,8 +110,9 @@
 node tools/catalog/src/compareFrameworks.mjs
 node tools/catalog/src/checkFrameworkExamples.mjs
 node tools/catalog/src/browserParity.mjs
+node tools/catalog/src/compareBrowserParity.mjs
 ```
 
-В каталоге tools/catalog/dist/parity сохраняются JSON по каждому фреймворку и снимки страниц на 320 и 1440 px. Браузерный сценарий выполняется в локальном доверенном проекте и запускает код примеров из каталога.
+В каталоге tools/catalog/dist/parity сохраняются JSON по каждому фреймворку и снимки страниц на 320 и 1440 px. Чтобы сохранить только JSON, задайте PARITY_SCREENSHOTS=0. Сравнение завершается ошибкой, если отсутствует компонент, пропущена комбинация темы и ширины или нарушен общий сценарий. Браузерный сценарий выполняется в локальном доверенном проекте и запускает код примеров из каталога.
 
 Статусы [плана](parity.md) остаются «База». Проверка не покрывает все варианты данных, события и состояния, SSR, гидратацию, экранные дикторы и шесть прикладных экранов в каждом фреймворке.

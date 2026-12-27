@@ -8,6 +8,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
 const output = join(root, 'tools/catalog/dist/parity');
 mkdirSync(output, { recursive: true });
+
+async function capture(page, options) {
+  if (process.env.PARITY_SCREENSHOTS !== '0') await page.screenshot(options);
+}
 const entries = JSON.parse(
   readFileSync(join(root, 'tools/catalog/dist/catalog.json'), 'utf8'),
 ).entries.filter((e) => e.kind === 'component');
@@ -92,6 +96,10 @@ async function keyboard(page, name, row) {
   if (await page.evaluate(() => document.activeElement === document.body))
     await page.keyboard.press('Tab');
   row.before = await snapshot(page);
+
+  const target = await page.evaluateHandle(() => document.activeElement);
+  const editable = ['Input', 'TextArea'].includes(name);
+  const original = editable ? await target.evaluate((el) => el.value) : null;
   if (
     row.before.focus !== 'BODY' &&
     row.before.role !== 'file' &&
@@ -114,6 +122,19 @@ async function keyboard(page, name, row) {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(250);
   row.end = await snapshot(page);
+
+  row.returnedFocus = await target.evaluate((el) => el === document.activeElement);
+  if (editable)
+    row.edited = await target.evaluate(
+      (el, initial) => el.value?.length === initial.length + 1 && el.value.includes('x'),
+      original,
+    );
+  await target.dispose();
+  if (['Checkbox', 'Switch'].includes(name)) {
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(100);
+    row.restored = (await snapshot(page)).checked === row.before.checked;
+  }
   if (
     name === 'TextArea' &&
     (!(row.before.textWidth >= 100) || row.before.textWidth !== row.after?.textWidth)
@@ -167,7 +188,7 @@ async function inspect(page, fw, name, url, row) {
       row.sizes.push({ width, theme, overflow });
       if (overflow > 0) row.errors.push('Overflow ' + width + ' ' + theme);
       if ((width === 320 && theme === 'dark') || (width === 1440 && theme === 'light'))
-        await page.screenshot({
+        await capture(page, {
           path: join(output, fw + name + width + '.png'),
           timeout: 6000,
           animations: 'disabled',
@@ -199,7 +220,7 @@ async function inspect(page, fw, name, url, row) {
     await branch.press('ArrowRight');
     if ((await page.locator(':focus').getAttribute('data-menu-key', { timeout: 2000 })) !== 'edit')
       row.errors.push('Menu child focus failed');
-    await page.screenshot({ path: join(output, fw + 'MenuOpen320.png') });
+    await capture(page, { path: join(output, fw + 'MenuOpen320.png') });
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowLeft');
     await page.locator('[data-menu-key=files][aria-expanded=false]').waitFor({ timeout: 2500 });
@@ -234,7 +255,7 @@ async function inspect(page, fw, name, url, row) {
     await trigger.press('ArrowDown');
     const popup = page.getByRole('dialog');
     await popup.waitFor({ state: 'visible', timeout: 2500 });
-    await page.screenshot({
+    await capture(page, {
       path: join(output, fw + name + 'Open320.png'),
       animations: 'disabled',
     });
@@ -254,7 +275,7 @@ async function inspect(page, fw, name, url, row) {
     await field.click();
     if ((await page.locator('[role=option][aria-selected=true]').count()) !== 2)
       row.errors.push('Select ignored keyboard choice');
-    await page.screenshot({ path: join(output, fw + 'SelectOpen320.png') });
+    await capture(page, { path: join(output, fw + 'SelectOpen320.png') });
     if (
       (await page.locator('[data-slot=remove] svg').count()) !== 2 ||
       (await page.locator('[data-slot=option-check] svg').count()) !== 2
@@ -319,7 +340,7 @@ async function inspect(page, fw, name, url, row) {
     const detail = page.locator('[data-slot=expanded-row]');
     if ((await detail.textContent()) !== 'Статус проекта — План')
       row.errors.push('Incorrect detail row');
-    await page.screenshot({ path: join(output, fw + 'TableDetails320.png') });
+    await capture(page, { path: join(output, fw + 'TableDetails320.png') });
     await toggle.press('Space');
     if (await detail.count()) row.errors.push('Detail row did not close');
     await checkbox.focus();
@@ -363,7 +384,7 @@ async function inspect(page, fw, name, url, row) {
     await command('live');
     await area.fill('**Проверка**');
     await preview.locator('strong').filter({ hasText: 'Проверка' }).waitFor({ timeout: 2500 });
-    await page.screenshot({ path: join(output, fw + name + 'Live320.png') });
+    await capture(page, { path: join(output, fw + name + 'Live320.png') });
     await command('preview');
     if (await area.isVisible()) row.errors.push('Editor remains visible in preview');
     await command('edit');
@@ -402,7 +423,7 @@ async function inspect(page, fw, name, url, row) {
     await page.keyboard.press('Home');
     if (!(await marks.first().evaluate((el) => el === document.activeElement)))
       row.errors.push('Chart home key failed');
-    await page.screenshot({ path: join(output, fw + 'BarChartFocus320.png') });
+    await capture(page, { path: join(output, fw + 'BarChartFocus320.png') });
     await page.keyboard.press('Escape');
   }
 }
