@@ -1,4 +1,19 @@
 [
+
+  {
+    "id": "domain:safe-markdown-url",
+    "kind": "domain",
+    "name": "safeMarkdownUrl",
+    "family": "Markdown",
+    "docsUrl": "/custom-components/#core-markdown",
+    "description": "Проверяет адрес ссылки или изображения перед выводом Markdown.",
+    "constraints": ["Допускает относительные адреса, HTTP и HTTPS. Для href также допускает mailto. При наличии управляющих символов или запрещённой схемы возвращает undefined."],
+    "bindings": [{
+      "id": "core", "layer": 1, "framework": null,
+      "importPath": "@dreadnought/core", "exportName": "safeMarkdownUrl",
+      "examples": [{"id": "link", "code": "import { safeMarkdownUrl } from '@dreadnought/core';\nconst href = safeMarkdownUrl('/docs', 'href');"}]
+    }]
+  },
   {
     "id": "domain:continuous-markdown-input",
     "kind": "domain",

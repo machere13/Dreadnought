@@ -2,25 +2,72 @@ import { expect, it } from 'vitest';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
+
+async function connect(framework: string) {
+  const client = new Client({ name: 'adapter-test', version: '1' });
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: [
+        'tools/catalog/src/mcp.mjs',
+        '--catalog',
+        path.resolve('tools/catalog/dist/catalog.json'),
+        '--project',
+        path.resolve('examples', framework),
+      ],
+    }),
+  );
+  const call = (name: string, args: Record<string, unknown>) =>
+    client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
+
+  return { client, call };
+}
+it.each(['react', 'vue', 'angular'])(
+  'returns current %s API and examples for every component',
+  async (framework) => {
+    const { client, call } = await connect(framework);
+    try {
+      const catalog = JSON.parse(readFileSync('tools/catalog/dist/catalog.json', 'utf8'));
+      for (const entry of catalog.entries.filter(
+        (item: { kind: string }) => item.kind === 'component',
+      )) {
+        for (const section of ['examples', 'api']) {
+          const response = await call('get', { component: entry.name, section });
+          expect(response.isError, entry.name + ' ' + section).not.toBe(true);
+          expect(response.structuredContent).toMatchObject({
+            result: { binding: { framework, layer: 3 } },
+          });
+          const binding = entry.bindings.find(
+            (binding: { id: string }) => binding.id === framework + '-ui',
+          );
+          if (section === 'examples') {
+            expect(response.structuredContent).toMatchObject({
+              result: { examples: binding.examples },
+            });
+          } else {
+            const contracts = binding.contracts.map(
+              (contract: { variants: { properties: { origin: string }[] }[] }) => ({
+                variants: contract.variants.map((variant) => ({
+                  properties: variant.properties.filter((prop) => prop.origin === 'library'),
+                })),
+              }),
+            );
+            expect(response.structuredContent).toMatchObject({ result: { contracts } });
+          }
+        }
+      }
+    } finally {
+      await client.close();
+    }
+  },
+  30000,
+);
 
 it.each(['vue', 'angular'])(
   'serves %s through MCP without React fallback',
   async (framework) => {
-    const client = new Client({ name: 'adapter-test', version: '1' });
-    await client.connect(
-      new StdioClientTransport({
-        command: process.execPath,
-        args: [
-          'tools/catalog/src/mcp.mjs',
-          '--catalog',
-          path.resolve('tools/catalog/dist/catalog.json'),
-          '--project',
-          path.resolve('examples', framework),
-        ],
-      }),
-    );
-    const call = (name: string, args: Record<string, unknown>) =>
-      client.callTool({ name: 'dreadnought_' + name, arguments: { framework, ...args } });
+    const { client, call } = await connect(framework);
     try {
       const { tools } = await client.listTools();
       const list = tools.find((t) => t.name === 'dreadnought_list');
@@ -136,6 +183,21 @@ it.each(['vue', 'angular'])(
         ['ScatterChart', 'formatSize'],
         ['LineChart', 'zoom'],
         ['Table', 'headerRowProps'],
+
+        ['List', 'getGroup'],
+        ['List', 'getKey'],
+        ['Layout', 'direction'],
+        ['Card', 'variant'],
+        ['Statistic', 'variant'],
+        ['TreeSelect', 'checkStrictly'],
+        ['TreeSelect', 'triggerId'],
+        ['Cascader', 'nextIndicator'],
+        ['Cascader', 'form'],
+        ['MarkdownEditor', 'uploadImage'],
+        ...['Tooltip', 'Dropdown', 'Popover', 'Popconfirm'].map((name) => [
+          name,
+          'autoAdjustOverflow',
+        ]),
         ['CrudView', 'saveRecord'],
         ['CrudView', 'deleteRecord'],
         ['FilterBar', 'searchLabel'],
@@ -165,6 +227,7 @@ it.each(['vue', 'angular'])(
         expect(JSON.stringify(response.structuredContent)).toContain(key);
       }
       const api = await call('get', { component: 'Switch', section: 'api' });
+
       expect(api.structuredContent).toMatchObject({ result: { binding: { framework, layer: 3 } } });
       expect(JSON.stringify(api.structuredContent)).toContain(
         framework === 'vue' ? 'update:modelValue' : 'checkedChange',

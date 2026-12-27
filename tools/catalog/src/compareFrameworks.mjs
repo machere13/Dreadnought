@@ -37,6 +37,14 @@ const names = {
     onExpandedKeysChange: both('expandedKeysChange'),
   },
   Transfer: model,
+  List: {
+    renderDescription: ['description', 'descriptionTemplate'],
+    renderItem: ['item', 'itemTemplate'],
+    renderActions: ['actions', 'actionsTemplate'],
+    loadingContent: ['loading', 'loadingTemplate'],
+    emptyContent: ['empty', 'emptyTemplate'],
+  },
+  MarkdownPreview: { value: both('source') },
   FilterBar: model,
   MarkdownEditor: { ...model, onPreviewChange: both('previewChange') },
   DatePicker: {

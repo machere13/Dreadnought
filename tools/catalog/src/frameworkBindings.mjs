@@ -108,6 +108,10 @@ const descriptions = {
   open: 'Видимость элемента',
   defaultOpen: 'Начальная видимость',
   placement: 'Положение элемента',
+  autoAdjustOverflow: 'Менять положение панели, если для неё не хватает места',
+  triggerId: 'Идентификатор кнопки, которая открывает список',
+  form: 'Идентификатор связанной формы',
+  popupClassName: 'CSS-класс раскрытой панели',
   delay: 'Задержка появления в миллисекундах',
   overlay: 'Показывает индикатор поверх содержимого',
   showLabel: 'Показывает подпись индикатора',
@@ -181,6 +185,17 @@ function overlay(template, state, initial) {
       ),
   });
   return { vue: sample(true), angular: sample(false), state, initial };
+}
+function dialog(label, template) {
+  const example = overlay(template, 'shown', 'false');
+  example.vue.template =
+    '<button type="button" @click="shown = true">' + label + '</button>' + example.vue.template;
+  example.angular.template =
+    '<button type="button" (click)="shown = true">' +
+    label +
+    '</button>' +
+    example.angular.template;
+  return example;
 }
 const menuItems = "ITEMS=\"[{value:'edit',label:'Изменить'},{value:'copy',label:'Копировать'}]\"";
 const navItems =
@@ -336,22 +351,22 @@ const controls = {
   Mark: overlay('<TAG text="Задачи проекта" query="проект" />'),
   CodeBlock: overlay('<TAG language="ts" code="const count = 42" />'),
   List: overlay(
-    `<TAG label="Задачи" ITEMS="[{id:'test',label:'Проверить сборку',description:'До пятницы'}]" />`,
+    `<TAG size="compact" label="Задачи" ITEMS="[{id:'test',label:'Проверить сборку',description:'До пятницы'}]" />`,
   ),
   Descriptions: overlay(`<TAG ITEMS="[{id:'owner',label:'Владелец',value:'Олег Петров'}]" />`),
   Timeline: overlay(`<TAG ITEMS="[{id:'build',title:'Сборка готова'}]" />`),
   Statistic: {
-    vue: { template: '<TAG label="Задачи" :value="42" />' },
-    angular: { template: '<TAG label="Задачи" [value]="42" />' },
+    vue: { template: '<TAG variant="plain" label="Задачи" :value="42" />' },
+    angular: { template: '<TAG variant="plain" label="Задачи" [value]="42" />' },
   },
   Layout: {
     vue: {
       template:
-        '<TAG sidebar><template #header>Проект</template><template #sidebar>Разделы</template>Материалы<template #footer>Помощь</template></TAG>',
+        '<TAG direction="vertical" sidebar><template #header>Проект</template><template #sidebar>Разделы</template>Материалы<template #footer>Помощь</template></TAG>',
     },
     angular: {
       template:
-        '<TAG sidebar><div dnHeader>Проект</div><div dnSidebar>Разделы</div>Материалы<div dnFooter>Помощь</div></TAG>',
+        '<TAG direction="vertical" sidebar><div dnHeader>Проект</div><div dnSidebar>Разделы</div>Материалы<div dnFooter>Помощь</div></TAG>',
     },
   },
   Splitter: {
@@ -365,8 +380,13 @@ const controls = {
     },
   },
   Card: {
-    vue: { template: '<TAG title="Проект">Описание<template #footer>В работе</template></TAG>' },
-    angular: { template: '<TAG title="Проект">Описание<div dnFooter>В работе</div></TAG>' },
+    vue: {
+      template:
+        '<TAG title="Проект" size="compact">Описание<template #footer>В работе</template></TAG>',
+    },
+    angular: {
+      template: '<TAG title="Проект" size="compact">Описание<div dnFooter>В работе</div></TAG>',
+    },
   },
   Toolbar: overlay('<TAG label="Инструменты" ' + menuItems + ' />'),
   Breadcrumb: overlay(
@@ -398,14 +418,14 @@ const controls = {
     `<TAG label="Команды" ITEMS="[{value:'files',label:'Файлы',children:[{value:'edit',label:'Изменить'},{value:'copy',label:'Копировать'}]},{value:'archive',label:'Архив'}]" />`,
   ),
   Dropdown: overlay('<TAG label="Действия" ' + menuItems + ' />'),
-  Modal: overlay('<TAG title="Проверка" VISIBLE>Проверьте данные заявки</TAG>', 'shown', 'true'),
-  Drawer: overlay('<TAG title="Заказ" VISIBLE>Заказ оплачен</TAG>', 'shown', 'true'),
+  Modal: dialog('Проверить заявку', '<TAG title="Проверка" VISIBLE>Проверьте данные заявки</TAG>'),
+  Drawer: dialog('Открыть заказ', '<TAG title="Заказ" VISIBLE>Заказ оплачен</TAG>'),
   FloatingPanel: overlay(
     '<TAG title="Помощь" VISIBLE>Переместите панель за заголовок</TAG>',
     'shown',
     'true',
   ),
-  CommandPalette: overlay('<TAG title="Команды" VISIBLE ' + menuItems + ' />', 'shown', 'true'),
+  CommandPalette: dialog('Открыть команды', '<TAG title="Команды" VISIBLE ' + menuItems + ' />'),
   Slider: overlay('<TAG label="Громкость" RANGE />', 'volume', '25'),
   Empty: {
     vue: { template: '<TAG reason="no-results" description="Измените запрос" announce />' },
@@ -575,6 +595,11 @@ const recordDescriptions = {
   rowKey: 'Имя поля или функция для вычисления ключа строки. По умолчанию id, затем key',
 };
 const componentDescriptions = {
+  Layout: { direction: 'Направление раскладки, vertical или horizontal' },
+  Card: {
+    variant: 'С рамкой (outlined) или без неё (borderless)',
+    size: 'Плотность отступов, default или compact',
+  },
   CommandPalette: {
     shortcut: 'Открывать палитру по Ctrl+K или Cmd+K, если нет открытого диалога',
     commandSelected: 'Выбранная команда вместе с подписью и ключевыми словами',
@@ -727,6 +752,7 @@ const componentDescriptions = {
   },
   MarkdownPreview: { source: 'Исходный текст Markdown' },
   TreeSelect: {
+    checkStrictly: 'Выбирать родителя и дочерние узлы независимо друг от друга',
     expandedKeys: 'Раскрытые ветки под управлением приложения',
     defaultExpandedKeys: 'Ветки, раскрытые при первом показе',
     expandedKeysChange: 'Новый набор раскрытых веток',
@@ -740,6 +766,8 @@ const componentDescriptions = {
     defaultValue: 'Начальный выбор узлов',
   },
   Cascader: {
+    nextIndicator: 'Метка пункта с дочерними вариантами',
+    emptyContent: 'Текст пустого списка',
     clearLabel: 'Доступное имя кнопки очистки',
     openChange: 'Запрос на открытие или закрытие списка',
     options: 'Уровни из пунктов с value, label, children и disabled. Ключи уникальны внутри уровня',
@@ -782,6 +810,12 @@ const componentDescriptions = {
     copyLabels: 'Подписи кнопки до копирования, при успехе и при ошибке',
   },
   List: {
+    getKey: 'Стабильный ключ строки при обновлении данных',
+    getGroup: 'Название группы для строки',
+    size: 'Плотность списка, default или compact',
+    descriptionTemplate: 'Шаблон описания строки',
+    loadingTemplate: 'Шаблон при загрузке пустого списка',
+    emptyTemplate: 'Шаблон пустого списка',
     items: 'Строки с id и label, необязательными description и group',
     itemTemplate: 'Шаблон подписи строки',
     actionsTemplate: 'Шаблон действий строки',
@@ -797,6 +831,7 @@ const componentDescriptions = {
     reverse: 'Показать события в обратном порядке',
   },
   Statistic: {
+    variant: 'Оформление с рамкой (outlined) или без рамки (plain)',
     value: 'Число или null при отсутствии данных',
     unit: 'Единица измерения',
     locale: 'Локаль форматирования',

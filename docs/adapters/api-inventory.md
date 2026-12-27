@@ -17,8 +17,8 @@
 | Breadcrumb | slotClassNames | slotClassNames | 0 / 0 |
 | Button | ref | icon, name, ref, value, target | 1 / 1 |
 | CandlestickChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
-| Card | cover, size, slotClassNames, variant | actions, cover, extra, footer, size, slotClassNames, variant | 0 / 0 |
-| Cascader | aria-label, aria-labelledby, autoAdjustOverflow, clearContent, displayRender, emptyContent, form, id, indicator, name, nextIndicator, optionRender, placement, popupClassName, renderSelectionMark | aria-label, aria-labelledby, autoAdjustOverflow, clearContent, displayRender, emptyContent, form, id, indicator, name, nextIndicator, optionRender, placement, popupClassName, renderSelectionMark | 1 / 1 |
+| Card | slotClassNames | actions, cover, extra, footer, slotClassNames | 0 / 0 |
+| Cascader | aria-label, aria-labelledby, displayRender, id, indicator, optionRender, renderSelectionMark | aria-label, aria-labelledby, displayRender, id, indicator, optionRender, renderSelectionMark | 1 / 1 |
 | Checkbox | slotProps | slotProps | 0 / 0 |
 | CodeBlock | copyIcons, slotClassNames | copyIcons, slotClassNames | 0 / 0 |
 | CommandPalette | children, className, closeIcon | children, className, closeIcon | 0 / 0 |
@@ -27,7 +27,7 @@
 | DatePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
 | Descriptions | — | — | 0 / 0 |
 | Drawer | children, content, placement, size | children, content, placement, size | 1 / 1 |
-| Dropdown | arrow, autoAdjustOverflow, children, initialFocus, menuProps | arrow, autoAdjustOverflow, children, initialFocus, menuProps | 0 / 0 |
+| Dropdown | arrow, children, initialFocus, menuProps | arrow, children, initialFocus, menuProps | 0 / 0 |
 | Empty | — | action, icon | 0 / 0 |
 | FilterBar | renderAction, renderFilter, renderSearch | renderAction, renderFilter, renderSearch | 1 / 1 |
 | FloatingPanel | children, closeIcon, content, footer, placement, rootClassName, rootStyle | children, closeIcon, content, footer, placement, rootClassName, rootStyle | 1 / 1 |
@@ -39,19 +39,19 @@
 | Histogram | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
 | Icon | — | — | 0 / 0 |
 | Input | passwordVisibilityContent, renderStepButton | passwordVisibilityContent, renderStepButton | 1 / 1 |
-| Layout | direction | direction | 8 / 8 |
+| Layout | — | — | 8 / 8 |
 | LineChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 14 / 14 |
-| List | emptyContent, getGroup, getKey, loadingContent, renderActions, renderDescription, renderItem, size | emptyContent, getGroup, getKey, loadingContent, renderActions, renderDescription, renderItem, size | 0 / 0 |
+| List | — | — | 0 / 0 |
 | Loader | — | — | 0 / 0 |
 | Mark | — | — | 0 / 0 |
-| MarkdownEditor | allowClear, autoSize, clearLabel, labels, maxRows, minRows, renderPreview, renderToolbar, showCount, toolbar, uploadImage | allowClear, autoSize, clearLabel, labels, maxRows, minRows, renderPreview, renderToolbar, showCount, toolbar, uploadImage | 1 / 1 |
-| MarkdownPreview | value | value | 0 / 0 |
+| MarkdownEditor | renderPreview, renderToolbar | renderPreview, renderToolbar | 1 / 1 |
+| MarkdownPreview | — | — | 0 / 0 |
 | Menu | renderIndicator, slotProps | renderIndicator, slotProps | 1 / 1 |
 | Modal | children, closeIcon, content, footer | children, closeIcon, content, footer | 1 / 1 |
 | Pagination | slotClassNames, slotProps | slotClassNames, slotProps | 0 / 0 |
 | PieChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
-| Popconfirm | arrow, autoAdjustOverflow, children | arrow, autoAdjustOverflow, children | 0 / 0 |
-| Popover | arrow, autoAdjustOverflow, children, content | arrow, autoAdjustOverflow, children, content | 3 / 3 |
+| Popconfirm | arrow, children | arrow, children | 0 / 0 |
+| Popover | arrow, children, content | arrow, children, content | 3 / 3 |
 | Progress | aria-valuemax, aria-valuemin, aria-valuenow | aria-valuemax, aria-valuemin, aria-valuenow | 0 / 0 |
 | RadarChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 8 / 8 |
 | Radio | slotProps | slotProps | 0 / 0 |
@@ -61,7 +61,7 @@
 | Skeleton | — | — | 0 / 0 |
 | Slider | ref, renderThumb, slotProps, tooltip | ref, renderThumb, slotProps, tooltip | 1 / 1 |
 | Splitter | primary, secondary, slotProps | primary, secondary, slotProps | 1 / 1 |
-| Statistic | variant | variant | 0 / 0 |
+| Statistic | — | — | 0 / 0 |
 | Steps | — | — | 0 / 0 |
 | Switch | slotProps | slotProps | 0 / 0 |
 | Table | slotProps | slotProps | 0 / 0 |
@@ -71,10 +71,10 @@
 | Timeline | — | — | 0 / 0 |
 | Toast | — | action, closeIcon, icon | 2 / 2 |
 | Toolbar | — | — | 1 / 1 |
-| Tooltip | arrow, autoAdjustOverflow, children, content, describedBy | arrow, autoAdjustOverflow, children, content, describedBy | 1 / 1 |
+| Tooltip | arrow, children, content, describedBy | arrow, children, content, describedBy | 1 / 1 |
 | Transfer | controls, labels | controls, labels | 0 / 0 |
 | Tree | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | 1 / 1 |
-| TreeSelect | autoAdjustOverflow, checkStrictly, getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, placement, records, ref, renderLabel, slotClassNames, tagRender | autoAdjustOverflow, checkStrictly, getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, placement, records, ref, renderLabel, slotClassNames, tagRender | 1 / 1 |
+| TreeSelect | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, ref, renderLabel, slotClassNames, tagRender | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, ref, renderLabel, slotClassNames, tagRender | 1 / 1 |
 | Treemap | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 14 / 14 |
 | Upload | dropzone, slotClassNames, upload | dropzone, slotClassNames, upload | 1 / 1 |
 | WaterfallChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |

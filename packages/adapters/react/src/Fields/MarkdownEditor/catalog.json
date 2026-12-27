@@ -11,7 +11,8 @@
     "behavior:get-history-state",
     "component:markdown-preview",
     "action:pick-files",
-    "domain:continuous-markdown-input"
+    "domain:continuous-markdown-input",
+    "domain:safe-markdown-url"
   ],
   "constraints": [
     "Второй слой не подключает стили или панель; renderPreview задаёт отображение. Третий слой добавляет тему, 12 действий, историю и режимы, безопасный MarkdownPreview. renderToolbar заменяет панель; toolbar=false скрывает её. Задайте доступное имя поля через label или aria-label.",
