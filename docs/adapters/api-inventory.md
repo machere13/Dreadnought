@@ -4,63 +4,63 @@
 
 В таблице перечислены имена из основного React UI, для которых в соответствующем UI не найдено одноимённого свойства, слота или известного аналога. Последняя колонка считает привязки React без прямой пары по идентификатору, включая хуки и составные части. Числа приведены в порядке Vue / Angular.
 
-Это список для ручной проверки. Нативные атрибуты HTML, проекция содержимого и события могут передаваться напрямую. Из унаследованных свойств отдельно проверяются основные атрибуты Button, Switch и Icon. Совпадение имени не подтверждает поведение.
+Это список для ручной проверки. Свойства с единственным типом undefined или never исключены. Нативные атрибуты HTML, проекция содержимого и события могут передаваться напрямую. Из унаследованных свойств отдельно проверяются основные атрибуты Button, Switch и Icon. Совпадение имени не подтверждает поведение.
 
 | Компонент | Vue | Angular | Привязки без пары |
 | --- | --- | --- | --- |
 | Accordion | children | children | 7 / 7 |
-| Alert | — | action, icon | 0 / 0 |
-| Avatar | fallback | fallback | 0 / 0 |
-| Badge | children, icon, iconPosition, target | children, icon, iconPosition, target | 0 / 0 |
-| BarChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 12 / 12 |
-| BoxPlot | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 12 / 12 |
+| Alert | — | — | 0 / 0 |
+| Avatar | — | — | 0 / 0 |
+| Badge | — | — | 0 / 0 |
+| BarChart | children | children | 12 / 12 |
+| BoxPlot | children | children | 12 / 12 |
 | Breadcrumb | slotClassNames | slotClassNames | 0 / 0 |
 | Button | ref | icon, name, ref, value, target | 1 / 1 |
-| CandlestickChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
-| Card | slotClassNames | actions, cover, extra, footer, slotClassNames | 0 / 0 |
-| Cascader | aria-label, aria-labelledby, displayRender, id, indicator, optionRender, renderSelectionMark | aria-label, aria-labelledby, displayRender, id, indicator, optionRender, renderSelectionMark | 1 / 1 |
+| CandlestickChart | children | children | 10 / 10 |
+| Card | slotClassNames | slotClassNames | 0 / 0 |
+| Cascader | aria-labelledby, displayRender, indicator, optionRender, renderSelectionMark | aria-labelledby, displayRender, indicator, optionRender, renderSelectionMark | 1 / 1 |
 | Checkbox | slotProps | slotProps | 0 / 0 |
-| CodeBlock | copyIcons, slotClassNames | copyIcons, slotClassNames | 0 / 0 |
-| CommandPalette | children, className, closeIcon | children, className, closeIcon | 0 / 0 |
+| CodeBlock | slotClassNames | slotClassNames | 0 / 0 |
+| CommandPalette | children | children | 0 / 0 |
 | CrudView | actions, controls, fields, grid, headingLevel, renderDialog, renderFields, renderGrid, title | actions, controls, fields, grid, headingLevel, renderDialog, renderFields, renderGrid, title | 1 / 1 |
 | DataGrid | actions, filterBar, renderFilters, renderTable, searchBy, slotProps | actions, filterBar, renderFilters, renderTable, searchBy, slotProps | 1 / 1 |
 | DatePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
 | Descriptions | — | — | 0 / 0 |
-| Drawer | children, content, placement, size | children, content, placement, size | 1 / 1 |
+| Drawer | children | children | 1 / 1 |
 | Dropdown | arrow, children, initialFocus, menuProps | arrow, children, initialFocus, menuProps | 0 / 0 |
-| Empty | — | action, icon | 0 / 0 |
+| Empty | — | — | 0 / 0 |
 | FilterBar | renderAction, renderFilter, renderSearch | renderAction, renderFilter, renderSearch | 1 / 1 |
-| FloatingPanel | children, closeIcon, content, footer, placement, rootClassName, rootStyle | children, closeIcon, content, footer, placement, rootClassName, rootStyle | 1 / 1 |
+| FloatingPanel | children | children | 1 / 1 |
 | Form | form | form | 1 / 1 |
 | FormView | — | — | 0 / 0 |
-| FunnelChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
-| Gauge | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 6 / 6 |
-| Heatmap | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 12 / 12 |
-| Histogram | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
+| FunnelChart | children | children | 10 / 10 |
+| Gauge | children | children | 6 / 6 |
+| Heatmap | children | children | 12 / 12 |
+| Histogram | children | children | 10 / 10 |
 | Icon | — | — | 0 / 0 |
 | Input | passwordVisibilityContent, renderStepButton | passwordVisibilityContent, renderStepButton | 1 / 1 |
 | Layout | — | — | 8 / 8 |
-| LineChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 14 / 14 |
+| LineChart | children | children | 14 / 14 |
 | List | — | — | 0 / 0 |
 | Loader | — | — | 0 / 0 |
 | Mark | — | — | 0 / 0 |
 | MarkdownEditor | renderPreview, renderToolbar | renderPreview, renderToolbar | 1 / 1 |
 | MarkdownPreview | — | — | 0 / 0 |
 | Menu | renderIndicator, slotProps | renderIndicator, slotProps | 1 / 1 |
-| Modal | children, closeIcon, content, footer | children, closeIcon, content, footer | 1 / 1 |
+| Modal | children | children | 1 / 1 |
 | Pagination | slotClassNames, slotProps | slotClassNames, slotProps | 0 / 0 |
-| PieChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
+| PieChart | children | children | 10 / 10 |
 | Popconfirm | arrow, children | arrow, children | 0 / 0 |
-| Popover | arrow, children, content | arrow, children, content | 3 / 3 |
-| Progress | aria-valuemax, aria-valuemin, aria-valuenow | aria-valuemax, aria-valuemin, aria-valuenow | 0 / 0 |
-| RadarChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 8 / 8 |
+| Popover | arrow, children | arrow, children | 3 / 3 |
+| Progress | — | — | 0 / 0 |
+| RadarChart | children | children | 8 / 8 |
 | Radio | slotProps | slotProps | 0 / 0 |
-| Sankey | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
-| ScatterChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 12 / 12 |
+| Sankey | children | children | 10 / 10 |
+| ScatterChart | children | children | 12 / 12 |
 | Select | optionRender, slotProps, tagRender | optionRender, slotProps, tagRender | 1 / 1 |
 | Skeleton | — | — | 0 / 0 |
 | Slider | ref, renderThumb, slotProps, tooltip | ref, renderThumb, slotProps, tooltip | 1 / 1 |
-| Splitter | primary, secondary, slotProps | primary, secondary, slotProps | 1 / 1 |
+| Splitter | slotProps | slotProps | 1 / 1 |
 | Statistic | — | — | 0 / 0 |
 | Steps | — | — | 0 / 0 |
 | Switch | slotProps | slotProps | 0 / 0 |
@@ -69,15 +69,15 @@
 | TextArea | — | — | 1 / 1 |
 | TimePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
 | Timeline | — | — | 0 / 0 |
-| Toast | — | action, closeIcon, icon | 2 / 2 |
+| Toast | — | — | 2 / 2 |
 | Toolbar | — | — | 1 / 1 |
-| Tooltip | arrow, children, content, describedBy | arrow, children, content, describedBy | 1 / 1 |
-| Transfer | controls, labels | controls, labels | 0 / 0 |
+| Tooltip | arrow, children, describedBy | arrow, children, describedBy | 1 / 1 |
+| Transfer | controls | controls | 0 / 0 |
 | Tree | renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | 1 / 1 |
 | TreeSelect | ref, renderLabel, slotClassNames, tagRender | ref, renderLabel, slotClassNames, tagRender | 1 / 1 |
-| Treemap | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 14 / 14 |
+| Treemap | children | children | 14 / 14 |
 | Upload | dropzone, slotClassNames, upload | dropzone, slotClassNames, upload | 1 / 1 |
-| WaterfallChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
+| WaterfallChart | children | children | 10 / 10 |
 
 ## События основного UI
 

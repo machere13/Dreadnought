@@ -25,12 +25,26 @@ const tableEvents = {
   onHeaderRow: both('headerRowProps'),
 };
 const names = {
+  Alert: { action: ['action', 'default'], icon: ['icon', '[dnNoticeIcon]'] },
+  Empty: { action: ['action', 'default'], icon: ['icon', '[dnEmptyIcon]'] },
+  Badge: { children: both('default') },
+  Card: {
+    actions: ['actions', '[dnActions]'],
+    footer: ['footer', '[dnFooter]'],
+    cover: ['cover', '[dnCover]'],
+    extra: ['extra', '[dnExtra]'],
+  },
   Table: tableEvents,
   DataGrid: tableEvents,
   CrudView: { onSave: both('saveRecord'), onDelete: both('deleteRecord') },
   Form: { onFinish: both('save') },
   FormView: { onSubmit: both('submitAction') },
-  Cascader: { ...model, onOpenChange: both('openChange') },
+  Cascader: {
+    id: both('triggerId'),
+    'aria-label': both('label'),
+    ...model,
+    onOpenChange: both('openChange'),
+  },
   TreeSelect: {
     ...model,
     onOpenChange: both('openChange'),
@@ -72,10 +86,20 @@ const names = {
     confirmLabel: both('confirmText'),
     cancelLabel: both('cancelText'),
   },
-  Popover: { onOpenChange: both('openChange') },
-  Tooltip: { onOpenChange: both('openChange') },
-  Toast: { onOpenChange: ['update:open', 'openChange'] },
-  Splitter: { onResizeEnd: both('resizeEnd'), onSizeChange: both('sizeChange') },
+  Popover: { content: both('default'), onOpenChange: both('openChange') },
+  Tooltip: { content: both('description'), onOpenChange: both('openChange') },
+  Toast: {
+    action: ['action', 'default'],
+    icon: ['icon', '[dnNoticeIcon]'],
+    closeIcon: ['closeIcon', '[dnNoticeClose]'],
+    onOpenChange: ['update:open', 'openChange'],
+  },
+  Splitter: {
+    primary: ['first', '[dnFirst]'],
+    secondary: both('default'),
+    onResizeEnd: both('resizeEnd'),
+    onSizeChange: both('sizeChange'),
+  },
   Pagination: { onChange: ['change', 'pageChange'] },
   CodeBlock: { onCopy: both('copied'), onCopyError: both('copyError') },
   Tabs: { onValueChange: both('valueChange') },
@@ -122,6 +146,7 @@ function describe(binding, component) {
   for (const [i, contract] of binding.contracts.entries()) {
     for (const [j, variant] of (contract.variants ?? []).entries()) {
       for (const p of variant.properties) {
+        if (p.type === 'undefined' || p.type === 'never') continue;
         if (p.origin === 'dependency' && !native[component]?.includes(p.name)) continue;
         (fields[p.name] ??= []).push({
           contract: i,
@@ -192,7 +217,7 @@ const lines = [
   '',
   'В таблице перечислены имена из основного React UI, для которых в соответствующем UI не найдено одноимённого свойства, слота или известного аналога. Последняя колонка считает привязки React без прямой пары по идентификатору, включая хуки и составные части. Числа приведены в порядке Vue / Angular.',
   '',
-  'Это список для ручной проверки. Нативные атрибуты HTML, проекция содержимого и события могут передаваться напрямую. Из унаследованных свойств отдельно проверяются основные атрибуты Button, Switch и Icon. Совпадение имени не подтверждает поведение.',
+  'Это список для ручной проверки. Свойства с единственным типом undefined или never исключены. Нативные атрибуты HTML, проекция содержимого и события могут передаваться напрямую. Из унаследованных свойств отдельно проверяются основные атрибуты Button, Switch и Icon. Совпадение имени не подтверждает поведение.',
   '',
   '| Компонент | Vue | Angular | Привязки без пары |',
   '| --- | --- | --- | --- |',
