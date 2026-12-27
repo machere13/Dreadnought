@@ -236,6 +236,21 @@ export class DnStepsAdapter extends DnStepsBinding {
   }
   protected state = computed(() => getStepsState({ items: this.items(), current: this.current() }));
 }
+export function mappedTree(source: { [K in keyof TreeSource]-?: () => TreeSource[K] }) {
+  return computed(() =>
+    treeItems({
+      items: source.items(),
+      records: source.records(),
+      getKey: source.getKey(),
+      getLabel: source.getLabel(),
+      getChildren: source.getChildren(),
+      getDisabled: source.getDisabled(),
+      getSelectable: source.getSelectable(),
+      getCheckDisabled: source.getCheckDisabled(),
+    }),
+  );
+}
+
 @Directive()
 export abstract class DnTreeBinding {
   readonly selectedKeysChange = output<string[]>();
@@ -340,18 +355,10 @@ export class DnTreeAdapter extends DnTreeBinding {
   }
   private open = signal<string[]>([]);
   private ticks = signal<string[]>([]);
+  private nodes = mappedTree(this);
   protected model = computed(() =>
     treeModel(
-      treeItems({
-        items: this.items(),
-        records: this.records(),
-        getKey: this.getKey(),
-        getLabel: this.getLabel(),
-        getChildren: this.getChildren(),
-        getDisabled: this.getDisabled(),
-        getSelectable: this.getSelectable(),
-        getCheckDisabled: this.getCheckDisabled(),
-      }),
+      this.nodes(),
       this.expanded() ?? this.open(),
       this.checked() ?? this.ticks(),
       this.checkStrictly(),

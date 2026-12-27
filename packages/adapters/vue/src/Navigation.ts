@@ -282,9 +282,10 @@ export const TreeAdapter = defineComponent({
       () => props.selectedKeys ?? (props.value === undefined ? local.value : [props.value]),
     );
     const expanded = computed(() => props.expanded ?? open.value);
+    const nodes = computed(() => treeItems(props));
     const model = computed(() =>
       treeModel(
-        treeItems(props),
+        nodes.value,
         expanded.value,
         props.checked ?? ticks.value,
         props.checkStrictly,

@@ -1,4 +1,4 @@
-import { treeItems, type TreeSource } from '@dreadnought/dom';
+import { type TreeSource } from '@dreadnought/dom';
 import {
   Component,
   Directive,
@@ -26,7 +26,7 @@ import {
   focusColumn,
   type NavigationItem,
 } from '@dreadnought/dom';
-import { DnTreeAdapter } from './Navigation';
+import { mappedTree, DnTreeAdapter } from './Navigation';
 type Classes = Readonly<Record<string, string>>;
 let sequence = 0;
 @Directive()
@@ -254,23 +254,9 @@ export class DnTreeSelectAdapter extends PopupPicker {
     if (this.expandedKeys() === undefined) this.localExpanded.set(keys);
     this.expandedKeysChange.emit(keys);
   }
+  private nodes = mappedTree(this);
   protected model = computed(() =>
-    treePicker(
-      treeItems({
-        items: this.items(),
-        records: this.records(),
-        getKey: this.getKey(),
-        getLabel: this.getLabel(),
-        getChildren: this.getChildren(),
-        getDisabled: this.getDisabled(),
-        getSelectable: this.getSelectable(),
-        getCheckDisabled: this.getCheckDisabled(),
-      }),
-      this.current(),
-      this.query(),
-      this.multiple(),
-      this.checkStrictly(),
-    ),
+    treePicker(this.nodes(), this.current(), this.query(), this.multiple(), this.checkStrictly()),
   );
   protected reset() {
     this.query.set('');

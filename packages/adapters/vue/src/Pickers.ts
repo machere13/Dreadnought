@@ -220,8 +220,9 @@ export const TreeSelectAdapter = defineComponent({
     const query = ref(''),
       expanded = ref<readonly string[]>(p.defaultExpandedKeys ?? []);
     const picker = usePicker(p, emit, () => (query.value = ''));
+    const nodes = computed(() => treeItems(p));
     const model = computed(() =>
-      treePicker(treeItems(p), picker.value.value, query.value, p.multiple, p.checkStrictly),
+      treePicker(nodes.value, picker.value.value, query.value, p.multiple, p.checkStrictly),
     );
     return () =>
       picker.render('tree-select', model.value.title, () => [
