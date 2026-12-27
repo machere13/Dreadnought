@@ -1,5 +1,5 @@
 import { briefApi } from '../brief.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { packages, adapterPackages, isCapabilityBinding } from '../config.mjs';
 import { CatalogQueryError } from './errors.mjs';
 
@@ -166,11 +166,9 @@ export function validateCatalog(value) {
   return value;
 }
 
-function readCatalogBytes(filename) {
-  let contents;
-  try { contents = readFileSync(filename); }
+function readCatalogFile(filename, read) {
+  try { return read(filename); }
   catch (error) { throw new CatalogQueryError('CATALOG_READ_FAILED', 'Cannot read catalog', {path: filename, cause: error.code}); }
-  return contents;
 }
 
 function parseCatalog(filename, contents) {
@@ -181,17 +179,18 @@ function parseCatalog(filename, contents) {
 }
 
 export function loadCatalog(filename) {
-  return parseCatalog(filename, readCatalogBytes(filename));
+  return parseCatalog(filename, readCatalogFile(filename, readFileSync));
 }
 
 export function createCatalogReader() {
   let previous;
   let catalog;
   return (filename) => {
-    const bytes = readCatalogBytes(filename);
-    if (!previous?.equals(bytes)) {
-      catalog = parseCatalog(filename, bytes);
-      previous = bytes;
+    const info = readCatalogFile(filename, path => statSync(path, {bigint: true}));
+    const version = [filename, info.dev, info.ino, info.size, info.mtimeNs, info.ctimeNs].join('|');
+    if (previous !== version) {
+      catalog = loadCatalog(filename);
+      previous = version;
     }
     return catalog;
   };
