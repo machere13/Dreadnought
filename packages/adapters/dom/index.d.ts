@@ -40,7 +40,17 @@ export function bindTrigger(
   close: (restore?: boolean) => void;
   destroy: () => void;
 };
-export function floatPanel(panel: HTMLElement, handle: HTMLElement, close: () => void): () => void;
+export function drawerSize(
+  side: string,
+  size?: string | number,
+): { width?: string; height?: string };
+export type PanelPlacement = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left';
+export function floatPanel(
+  panel: HTMLElement,
+  handle: HTMLElement,
+  close: () => void,
+  placement?: PanelPlacement,
+): () => void;
 export function rangeFill(value: number, min: number, max: number): string;
 
 import type { VisibleTreeRow, TreeKeyAction } from '@dreadnought/core';

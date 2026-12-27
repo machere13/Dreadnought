@@ -313,7 +313,12 @@ export function bindTrigger(button, panel, options) {
   };
 }
 
-export function floatPanel(panel, handle, close) {
+export function drawerSize(side, size) {
+  if (size === undefined) return {};
+  const value = typeof size === 'number' ? Math.max(0, size) + 'px' : size;
+  return side === 'left' || side === 'right' ? { width: value } : { height: value };
+}
+export function floatPanel(panel, handle, close, placement) {
   const win = panel.ownerDocument.defaultView;
   const previous = panel.ownerDocument.activeElement;
   const events = new win.AbortController();
@@ -358,7 +363,12 @@ export function floatPanel(panel, handle, close) {
   listen(win, 'resize', fit);
   const observer = win.ResizeObserver && new win.ResizeObserver(fit);
   observer?.observe(panel);
-  fit();
+  if (placement)
+    move(
+      placement.endsWith('right') ? win.innerWidth - panel.offsetWidth - 16 : 16,
+      placement.startsWith('bottom') ? win.innerHeight - panel.offsetHeight - 16 : 16,
+    );
+  else fit();
   handle.focus({ preventScroll: true });
   return () => {
     events.abort();

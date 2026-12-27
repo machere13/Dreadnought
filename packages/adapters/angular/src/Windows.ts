@@ -12,7 +12,14 @@ import {
   computed,
   booleanAttribute,
 } from '@angular/core';
-import { bindPaletteShortcut, mountSlider, floatPanel, enterDialog } from '@dreadnought/dom';
+import {
+  bindPaletteShortcut,
+  mountSlider,
+  floatPanel,
+  enterDialog,
+  drawerSize,
+  type PanelPlacement,
+} from '@dreadnought/dom';
 import {
   getCommandPaletteState,
   type CommandPaletteFilter,
@@ -37,6 +44,7 @@ abstract class WindowBinding {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly closable = input(true, { transform: booleanAttribute });
   readonly closeLabel = input('Закрыть');
+  readonly closeIcon = input<string>();
   readonly openChange = output<boolean>();
   protected close() {
     this.request(false);
@@ -60,6 +68,8 @@ abstract class DialogBinding extends WindowBinding {
 }
 @Directive()
 export abstract class DnModalBinding extends DialogBinding {
+  readonly content = input<string>();
+  readonly footer = input<string>();
   readonly mountPolicy = input<'eager' | 'lazy' | 'unmount'>();
 }
 @Component({
@@ -84,11 +94,16 @@ export abstract class DnModalBinding extends DialogBinding {
             [class]="classes()['close']"
             (click)="close()"
           >
-            ×
+            {{ closeIcon() ?? '×' }}
           </button>
         }
       </header>
-      <div [class]="classes()['body']" data-slot="drawer-body"><ng-content /></div>
+      <div [class]="classes()['body']" data-slot="drawer-body">
+        <ng-content>{{ content() }}</ng-content>
+      </div>
+      <footer data-slot="footer" [class]="classes()['footer']">
+        <ng-content select="[dnFooter]">{{ footer() }}</ng-content>
+      </footer>
     </dialog>
   }`,
 })
@@ -110,8 +125,12 @@ export class DnModalAdapter extends DnModalBinding {
 }
 @Directive()
 export abstract class DnDrawerBinding extends DialogBinding {
+  readonly content = input<string>();
+  readonly size = input<string | number>();
+  readonly placement = input<'left' | 'right' | 'top' | 'bottom'>();
   readonly mountPolicy = input<'eager' | 'lazy' | 'unmount'>();
   readonly side = input<'left' | 'right' | 'top' | 'bottom'>('right');
+  protected dimensions = computed(() => drawerSize(this.placement() ?? this.side(), this.size()));
 }
 @Component({
   styles: [':host { display: contents; }'],
@@ -124,7 +143,8 @@ export abstract class DnDrawerBinding extends DialogBinding {
     <dialog
       #panel
       [attr.aria-label]="title()"
-      [class]="classes()['root'] + ' ' + classes()[side()]"
+      [class]="classes()['root'] + ' ' + classes()[placement() ?? side()]"
+      [style]="dimensions()"
     >
       <header
         [class]="classes()['header']"
@@ -139,11 +159,13 @@ export abstract class DnDrawerBinding extends DialogBinding {
             [class]="classes()['close']"
             (click)="close()"
           >
-            ×
+            {{ closeIcon() ?? '×' }}
           </button>
         }
       </header>
-      <div [class]="classes()['body']" data-slot="drawer-body"><ng-content /></div>
+      <div [class]="classes()['body']" data-slot="drawer-body">
+        <ng-content>{{ content() }}</ng-content>
+      </div>
     </dialog>
   }`,
 })
@@ -165,6 +187,7 @@ export class DnDrawerAdapter extends DnDrawerBinding {
 }
 @Directive()
 export abstract class DnCommandPaletteBinding extends DialogBinding {
+  readonly className = input<string>();
   readonly shortcut = input(false, { transform: booleanAttribute });
   readonly items = input.required<readonly CommandPaletteItem[]>();
   readonly placeholder = input<string>('Поиск команд');
@@ -225,7 +248,11 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
   selector: 'dn-command-palette-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@if (windowOpen()) {
-    <dialog #panel [attr.aria-label]="title()" [class]="classes()['root']">
+    <dialog
+      #panel
+      [attr.aria-label]="title()"
+      [class]="(classes()['root'] ?? '') + ' ' + (className() ?? '')"
+    >
       <header
         [class]="classes()['header']"
         data-slot="drawer-header"
@@ -239,7 +266,7 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
             [class]="classes()['close']"
             (click)="close()"
           >
-            ×
+            {{ closeIcon() ?? '×' }}
           </button>
         }
       </header>
@@ -293,7 +320,13 @@ export class DnCommandPaletteAdapter extends DnCommandPaletteBinding {
   }
 }
 @Directive()
-export abstract class DnFloatingPanelBinding extends WindowBinding {}
+export abstract class DnFloatingPanelBinding extends WindowBinding {
+  readonly content = input<string>();
+  readonly footer = input<string>();
+  readonly placement = input<PanelPlacement>();
+  readonly rootStyle = input<Record<string, string | number>>();
+  readonly rootClassName = input<string>();
+}
 @Component({
   styles: [':host { display: contents; }'],
   selector: 'dn-floating-panel-adapter',
@@ -302,7 +335,8 @@ export abstract class DnFloatingPanelBinding extends WindowBinding {}
     <section
       #panel
       [attr.aria-label]="title()"
-      [class]="classes()['root']"
+      [class]="(classes()['root'] ?? '') + ' ' + (rootClassName() ?? '')"
+      [style]="rootStyle()"
       style="position:fixed;top:20vh;left:10vw;width:min(360px,100vw);max-width:100vw;max-height:100dvh;overflow:auto;resize:both;z-index:999"
     >
       <header
@@ -325,11 +359,16 @@ export abstract class DnFloatingPanelBinding extends WindowBinding {}
             [class]="classes()['close']"
             (click)="close()"
           >
-            ×
+            {{ closeIcon() ?? '×' }}
           </button>
         }
       </header>
-      <div [class]="classes()['body']" data-slot="drawer-body"><ng-content /></div>
+      <div [class]="classes()['body']" data-slot="drawer-body">
+        <ng-content>{{ content() }}</ng-content>
+      </div>
+      <footer data-slot="footer" [class]="classes()['footer']">
+        <ng-content select="[dnFooter]">{{ footer() }}</ng-content>
+      </footer>
     </section>
   }`,
 })
@@ -341,7 +380,8 @@ export class DnFloatingPanelAdapter extends DnFloatingPanelBinding {
     super();
     afterRenderEffect((clean) => {
       const node = this.panel()?.nativeElement;
-      if (node) clean(floatPanel(node, this.handle()!.nativeElement, () => this.close()));
+      if (node)
+        clean(floatPanel(node, this.handle()!.nativeElement, () => this.close(), this.placement()));
     });
   }
 }

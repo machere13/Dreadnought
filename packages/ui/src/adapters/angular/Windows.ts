@@ -21,18 +21,21 @@ import { DnModalBinding, DnModalAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnModalAdapter],
   template: `<dn-modal-adapter
+    [content]="content()"
+    [footer]="footer()"
     [mountPolicy]="mountPolicy()"
     [classes]="styles"
     [open]="open()"
     [defaultOpen]="defaultOpen()"
     [closeLabel]="closeLabel()"
+    [closeIcon]="closeIcon()"
     [closable]="closable()"
     [disabled]="disabled()"
     [closeOnBackdrop]="closeOnBackdrop()"
     [closeOnEscape]="closeOnEscape()"
     [title]="title()"
     (openChange)="openChange.emit($event)"
-    ><ng-content
+    ><ng-content select="[dnFooter]" /><ng-content
   /></dn-modal-adapter>`,
 })
 export class DnModal extends DnModalBinding {
@@ -45,11 +48,15 @@ import { DnDrawerBinding, DnDrawerAdapter } from '@dreadnought/angular/unstyled'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnDrawerAdapter],
   template: `<dn-drawer-adapter
+    [content]="content()"
+    [size]="size()"
+    [placement]="placement()"
     [mountPolicy]="mountPolicy()"
     [classes]="styles"
     [open]="open()"
     [defaultOpen]="defaultOpen()"
     [closeLabel]="closeLabel()"
+    [closeIcon]="closeIcon()"
     [closable]="closable()"
     [disabled]="disabled()"
     [closeOnBackdrop]="closeOnBackdrop()"
@@ -70,11 +77,13 @@ import { DnCommandPaletteBinding, DnCommandPaletteAdapter } from '@dreadnought/a
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnCommandPaletteAdapter],
   template: `<dn-command-palette-adapter
+    [className]="className()"
     [shortcut]="shortcut()"
     [classes]="styles"
     [open]="open()"
     [defaultOpen]="defaultOpen()"
     [closeLabel]="closeLabel()"
+    [closeIcon]="closeIcon()"
     [closable]="closable()"
     [disabled]="disabled()"
     [closeOnBackdrop]="closeOnBackdrop()"
@@ -110,15 +119,21 @@ import { DnFloatingPanelBinding, DnFloatingPanelAdapter } from '@dreadnought/ang
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnFloatingPanelAdapter],
   template: `<dn-floating-panel-adapter
+    [content]="content()"
+    [footer]="footer()"
+    [placement]="placement()"
+    [rootStyle]="rootStyle()"
+    [rootClassName]="rootClassName()"
     [classes]="styles"
     [open]="open()"
     [defaultOpen]="defaultOpen()"
     [closeLabel]="closeLabel()"
+    [closeIcon]="closeIcon()"
     [closable]="closable()"
     [disabled]="disabled()"
     [title]="title()"
     (openChange)="openChange.emit($event)"
-    ><ng-content
+    ><ng-content select="[dnFooter]" /><ng-content
   /></dn-floating-panel-adapter>`,
 })
 export class DnFloatingPanel extends DnFloatingPanelBinding {

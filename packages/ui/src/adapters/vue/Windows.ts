@@ -17,7 +17,7 @@ const windowStyles = { ...modalPresentation, close: closeButton };
 import { ModalAdapter, modalProps, modalEmits } from '@dreadnought/vue/unstyled';
 export const DnModal = defineComponent({
   props: modalProps,
-  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  slots: Object as SlotsType<{ default: () => VNode[]; footer?: () => VNode[] }>,
   emits: modalEmits,
   setup(props, { emit, slots }) {
     return () =>
@@ -85,7 +85,7 @@ import {
 } from '@dreadnought/vue/unstyled';
 export const DnFloatingPanel = defineComponent({
   props: floatingPanelProps,
-  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  slots: Object as SlotsType<{ default: () => VNode[]; footer?: () => VNode[] }>,
   emits: floatingPanelEmits,
   setup(props, { emit, slots }) {
     return () =>

@@ -107,6 +107,8 @@ export async function verifyWindowState(root, events, update, palette) {
     );
   const initial = panel();
   assert.ok(initial.open);
+  await update({ closeIcon: 'Close' });
+  assert.equal(initial.querySelector('button').textContent.trim(), 'Close');
   initial.querySelector('button').click();
   await update({});
   assert.deepEqual(events, [false]);

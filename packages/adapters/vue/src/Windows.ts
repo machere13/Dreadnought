@@ -8,7 +8,14 @@ import {
   type VNode,
   type SlotsType,
 } from 'vue';
-import { bindPaletteShortcut, mountSlider, floatPanel, enterDialog } from '@dreadnought/dom';
+import {
+  bindPaletteShortcut,
+  mountSlider,
+  floatPanel,
+  enterDialog,
+  drawerSize,
+  type PanelPlacement,
+} from '@dreadnought/dom';
 import {
   getCommandPaletteState,
   type CommandPaletteFilter,
@@ -27,6 +34,14 @@ type WindowProps = {
   disabled?: boolean;
   closable?: boolean;
   closeLabel?: string;
+  closeIcon?: string;
+  content?: string;
+  footer?: string;
+  placement?: string;
+  size?: string | number;
+  rootClassName?: string;
+  rootStyle?: Record<string, string | number>;
+  className?: string;
   closeOnEscape?: boolean;
   closeOnBackdrop?: boolean;
 };
@@ -35,6 +50,7 @@ function windowView(
   change: (value: boolean) => void,
   content: (close: () => void) => VNode[] | undefined,
   floating = false,
+  footerSlot?: (() => VNode[]) | undefined,
 ) {
   const internal = ref(props.defaultOpen);
   const active = computed(() => !props.disabled && (props.open ?? internal.value));
@@ -55,7 +71,7 @@ function windowView(
     if (!active.value || !panel.value) return;
     clean(
       floating
-        ? floatPanel(panel.value, handle.value!, close)
+        ? floatPanel(panel.value, handle.value!, close, props.placement as PanelPlacement)
         : enterDialog(panel.value, close, props),
     );
   });
@@ -67,12 +83,14 @@ function windowView(
     )
       return null;
     const c = props.classes ?? {};
+    const side = props.side && (props.placement ?? props.side);
+    const footer = footerSlot?.() ?? props.footer;
     return h(
       floating ? 'section' : 'dialog',
       {
         ref: panel,
         'aria-label': props.title,
-        class: [c.root, props.side && c[props.side]],
+        class: [c.root, side && c[side], props.rootClassName, props.className],
         style: floating
           ? {
               position: 'fixed',
@@ -84,8 +102,11 @@ function windowView(
               overflow: 'auto',
               resize: 'both',
               zIndex: 999,
+              ...props.rootStyle,
             }
-          : undefined,
+          : side
+            ? drawerSize(side, props.size)
+            : undefined,
       },
       [
         h(
@@ -116,20 +137,24 @@ function windowView(
                     'aria-label': props.closeLabel,
                     onClick: close,
                   },
-                  '×',
+                  props.closeIcon ?? '×',
                 ),
           ],
         ),
-        h('div', { class: c.body, 'data-slot': 'drawer-body' }, content(close)),
+        h('div', { class: c.body, 'data-slot': 'drawer-body' }, content(close) ?? props.content),
+        footer !== undefined && h('footer', { 'data-slot': 'footer', class: c.footer }, footer),
       ],
     );
   };
 }
 export const modalProps = {
+  content: String,
+  footer: String,
   mountPolicy: String as PropType<'lazy' | 'eager' | 'unmount'>,
   open: { type: Boolean, default: undefined },
   defaultOpen: Boolean,
   closeLabel: { type: String, default: 'Закрыть' },
+  closeIcon: String,
   closable: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
   closeOnBackdrop: { type: Boolean, default: true },
@@ -139,7 +164,7 @@ export const modalProps = {
 export const modalEmits = { openChange: (_value: boolean) => true };
 export const ModalAdapter = defineComponent({
   props: { ...modalProps, classes: Object as PropType<Classes> },
-  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  slots: Object as SlotsType<{ default: () => VNode[]; footer?: () => VNode[] }>,
   emits: modalEmits,
   setup(props, { slots, emit }) {
     return windowView(
@@ -147,14 +172,19 @@ export const ModalAdapter = defineComponent({
       (value) => emit('openChange', value),
       () => slots.default?.(),
       false,
+      slots.footer,
     );
   },
 });
 export const drawerProps = {
+  placement: String as PropType<'left' | 'right' | 'top' | 'bottom'>,
+  size: [String, Number] as PropType<string | number>,
+  content: String,
   mountPolicy: String as PropType<'lazy' | 'eager' | 'unmount'>,
   open: { type: Boolean, default: undefined },
   defaultOpen: Boolean,
   closeLabel: { type: String, default: 'Закрыть' },
+  closeIcon: String,
   closable: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
   closeOnBackdrop: { type: Boolean, default: true },
@@ -177,6 +207,7 @@ export const DrawerAdapter = defineComponent({
   },
 });
 export const commandPaletteProps = {
+  className: String,
   shortcut: Boolean,
   query: String,
   defaultQuery: { type: String, default: '' },
@@ -189,6 +220,7 @@ export const commandPaletteProps = {
   open: { type: Boolean, default: undefined },
   defaultOpen: Boolean,
   closeLabel: { type: String, default: 'Закрыть' },
+  closeIcon: String,
   closable: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
   closeOnBackdrop: { type: Boolean, default: true },
@@ -281,9 +313,15 @@ export const CommandPaletteAdapter = defineComponent({
   },
 });
 export const floatingPanelProps = {
+  content: String,
+  footer: String,
+  placement: String as PropType<PanelPlacement>,
+  rootClassName: String,
+  rootStyle: Object as PropType<Record<string, string | number>>,
   open: { type: Boolean, default: undefined },
   defaultOpen: Boolean,
   closeLabel: { type: String, default: 'Закрыть' },
+  closeIcon: String,
   closable: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
   title: { type: String, required: true },
@@ -291,7 +329,7 @@ export const floatingPanelProps = {
 export const floatingPanelEmits = { openChange: (_value: boolean) => true };
 export const FloatingPanelAdapter = defineComponent({
   props: { ...floatingPanelProps, classes: Object as PropType<Classes> },
-  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  slots: Object as SlotsType<{ default: () => VNode[]; footer?: () => VNode[] }>,
   emits: floatingPanelEmits,
   setup(props, { slots, emit }) {
     return windowView(
@@ -299,6 +337,7 @@ export const FloatingPanelAdapter = defineComponent({
       (value) => emit('openChange', value),
       () => slots.default?.(),
       true,
+      slots.footer,
     );
   },
 });
