@@ -19,7 +19,21 @@ import type {
   TreemapGroup,
 } from '@dreadnought/core';
 export type ChartClasses = Readonly<Record<string, string>>;
+export type ChartPart = 'plot' | 'legend' | 'controls' | 'table';
+export type ChartSlotProps = Partial<
+  Record<
+    ChartPart | 'root' | 'caption' | 'description' | 'legendButton' | 'pagination' | 'empty',
+    {
+      className?: string;
+      title?: string;
+      'aria-label'?: string;
+      [key: `data-${string}`]: string | number | boolean;
+    }
+  >
+>;
 interface ChartProps {
+  parts?: readonly ChartPart[];
+  slotProps?: ChartSlotProps;
   description?: string | undefined;
   labels?: { empty?: string; legend?: string; dataTable?: string } | undefined;
   label: string;

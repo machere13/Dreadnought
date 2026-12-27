@@ -553,7 +553,7 @@ test('keeps chart legends, range and tabular data in sync', (t) => {
       DnScatterChartAdapter,
       DnPieChartAdapter,
     ],
-    template: `<dn-bar-chart-adapter [label]="data[0].label" [categories]="data[0].categories" [series]="data[0].series" [domain]="data[0].domain" [pageSize]="data[0].pageSize" (visibilityChange)="changes.push($event)"/>
+    template: `<dn-bar-chart-adapter [label]="data[0].label" [parts]="data[0].parts" [slotProps]="data[0].slotProps" [categories]="data[0].categories" [series]="data[0].series" [domain]="data[0].domain" [pageSize]="data[0].pageSize" (visibilityChange)="changes.push($event)"/>
 <dn-histogram-adapter [label]="data[1].label" [data]="data[1].data" [bins]="data[1].bins"/>
 <dn-line-chart-adapter [label]="data[2].label" [series]="data[2].series" [xDomain]="data[2].xDomain" [yDomain]="data[2].yDomain" [rangeControls]="data[2].rangeControls" (rangeChange)="changes.push($event)"/>
 <dn-scatter-chart-adapter [sizeLabel]="data[3].sizeLabel" [formatSize]="data[3].formatSize" [label]="data[3].label" [series]="data[3].series" [xDomain]="data[3].xDomain" [yDomain]="data[3].yDomain"/>

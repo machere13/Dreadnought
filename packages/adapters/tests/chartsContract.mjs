@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 export const fixtures = [
   {
     label: 'Баланс',
+    parts: ['table', 'plot', 'legend'],
+    slotProps: {
+      legendButton: { className: 'custom', title: 'Toggle' },
+      plot: { 'data-test': 'plot' },
+    },
     categories: [
       { id: 'a', label: 'Май' },
       { id: 'b', label: 'Июнь' },
@@ -56,6 +61,8 @@ export const fixtures = [
 ];
 export function checkCharts(root, changes) {
   const [bar, hist, line, scatter, pie] = root.querySelectorAll('figure');
+  assert.equal(bar.querySelector('details').nextElementSibling.dataset.test, 'plot');
+  assert.equal(bar.querySelector('[role=group] button.custom').title, 'Toggle');
   assert.equal(root.querySelectorAll('svg').length, 5);
   assert.doesNotMatch(root.innerHTML, /NaN|Infinity|undefined/);
   const [positive, negative] = bar.querySelectorAll('rect');
@@ -79,9 +86,9 @@ export function checkCharts(root, changes) {
   bar.querySelector('summary').click();
   bar.querySelector('details button:last-child').click();
   assert.match(bar.querySelector('tbody').textContent, /Июнь-10/);
-  bar.querySelector('button').click();
+  bar.querySelector('[aria-pressed]').click();
   assert.equal(bar.querySelector('svg'), null);
-  bar.querySelector('button').click();
+  bar.querySelector('[aria-pressed]').click();
   assert.deepEqual(changes, [[], ['net']]);
   assert.match(hist.querySelector('tbody').textContent, /3$/);
   for (const tick of hist.querySelectorAll('svg text[text-anchor="end"]')) {

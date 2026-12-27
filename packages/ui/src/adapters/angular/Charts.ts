@@ -9,6 +9,8 @@ import { DnBarChartAdapter, DnBarChartBinding } from '@dreadnought/angular/unsty
   template: `<dn-bar-chart-adapter
     [orientation]="orientation()"
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -40,6 +42,8 @@ import { DnHistogramAdapter, DnHistogramBinding } from '@dreadnought/angular/uns
   imports: [DnHistogramAdapter],
   template: `<dn-histogram-adapter
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -67,6 +71,8 @@ import { DnLineChartAdapter, DnLineChartBinding } from '@dreadnought/angular/uns
   template: `<dn-line-chart-adapter
     [zoom]="zoom()"
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -100,6 +106,8 @@ import { DnScatterChartAdapter, DnScatterChartBinding } from '@dreadnought/angul
     [formatSize]="formatSize()"
     [sizeLabel]="sizeLabel()"
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -131,6 +139,8 @@ import { DnPieChartAdapter, DnPieChartBinding } from '@dreadnought/angular/unsty
   imports: [DnPieChartAdapter],
   template: `<dn-pie-chart-adapter
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -155,6 +165,8 @@ import { DnRadarChartAdapter, DnRadarChartBinding } from '@dreadnought/angular/u
   imports: [DnRadarChartAdapter],
   template: `<dn-radar-chart-adapter
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -180,6 +192,8 @@ import { DnHeatmapAdapter, DnHeatmapBinding } from '@dreadnought/angular/unstyle
   template: `<dn-heatmap-adapter
     [colorScale]="colorScale()"
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -205,6 +219,8 @@ import { DnBoxPlotAdapter, DnBoxPlotBinding } from '@dreadnought/angular/unstyle
   template: `<dn-box-plot-adapter
     [valueLabel]="valueLabel()"
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -229,6 +245,8 @@ import {
   imports: [DnCandlestickChartAdapter],
   template: `<dn-candlestick-chart-adapter
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -250,6 +268,8 @@ import { DnWaterfallChartAdapter, DnWaterfallChartBinding } from '@dreadnought/a
   imports: [DnWaterfallChartAdapter],
   template: `<dn-waterfall-chart-adapter
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -271,6 +291,8 @@ import { DnFunnelChartAdapter, DnFunnelChartBinding } from '@dreadnought/angular
   imports: [DnFunnelChartAdapter],
   template: `<dn-funnel-chart-adapter
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -292,6 +314,8 @@ import { DnGaugeAdapter, DnGaugeBinding } from '@dreadnought/angular/unstyled';
   imports: [DnGaugeAdapter],
   template: `<dn-gauge-adapter
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -315,6 +339,8 @@ import { DnSankeyAdapter, DnSankeyBinding } from '@dreadnought/angular/unstyled'
   imports: [DnSankeyAdapter],
   template: `<dn-sankey-adapter
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"
@@ -337,6 +363,8 @@ import { DnTreemapAdapter, DnTreemapBinding } from '@dreadnought/angular/unstyle
   imports: [DnTreemapAdapter],
   template: `<dn-treemap-adapter
     [classes]="styles"
+    [parts]="parts()"
+    [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
     [labels]="labels()"

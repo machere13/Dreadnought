@@ -18,7 +18,12 @@ import type {
   SankeyLink,
   TreemapGroup,
 } from '@dreadnought/core';
-import { mountChart, type ChartClasses } from '@dreadnought/dom';
+import {
+  mountChart,
+  type ChartClasses,
+  type ChartPart,
+  type ChartSlotProps,
+} from '@dreadnought/dom';
 import {
   Directive,
   Component,
@@ -31,7 +36,12 @@ import {
 } from '@angular/core';
 import { bindField } from './fieldHost';
 @Directive()
-export abstract class DnBarChartBinding {
+abstract class ChartBinding {
+  readonly parts = input<readonly ChartPart[]>();
+  readonly slotProps = input<ChartSlotProps>();
+}
+@Directive()
+export abstract class DnBarChartBinding extends ChartBinding {
   readonly orientation = input<'vertical' | 'horizontal'>();
   readonly label = input.required<string>();
   readonly description = input<string>();
@@ -70,6 +80,8 @@ export class DnBarChartAdapter extends DnBarChartBinding {
       () => ({
         orientation: this.orientation(),
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -92,7 +104,7 @@ export class DnBarChartAdapter extends DnBarChartBinding {
   }
 }
 @Directive()
-export abstract class DnHistogramBinding {
+export abstract class DnHistogramBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -123,6 +135,8 @@ export class DnHistogramAdapter extends DnHistogramBinding {
       (root) => mountChart(root, 'Histogram', {}),
       () => ({
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -141,7 +155,7 @@ export class DnHistogramAdapter extends DnHistogramBinding {
   }
 }
 @Directive()
-export abstract class DnLineChartBinding {
+export abstract class DnLineChartBinding extends ChartBinding {
   readonly zoom = input<boolean>();
   readonly label = input.required<string>();
   readonly description = input<string>();
@@ -183,6 +197,8 @@ export class DnLineChartAdapter extends DnLineChartBinding {
       () => ({
         zoom: this.zoom(),
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -204,7 +220,7 @@ export class DnLineChartAdapter extends DnLineChartBinding {
   }
 }
 @Directive()
-export abstract class DnScatterChartBinding {
+export abstract class DnScatterChartBinding extends ChartBinding {
   readonly formatSize = input<(value: number) => string>();
   readonly sizeLabel = input<string>();
   readonly label = input.required<string>();
@@ -247,6 +263,8 @@ export class DnScatterChartAdapter extends DnScatterChartBinding {
         formatSize: this.formatSize(),
         sizeLabel: this.sizeLabel(),
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -269,7 +287,7 @@ export class DnScatterChartAdapter extends DnScatterChartBinding {
   }
 }
 @Directive()
-export abstract class DnPieChartBinding {
+export abstract class DnPieChartBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -299,6 +317,8 @@ export class DnPieChartAdapter extends DnPieChartBinding {
         mountChart(root, 'PieChart', { visibilityChange: (v) => this.visibilityChange.emit(v) }),
       () => ({
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -314,7 +334,7 @@ export class DnPieChartAdapter extends DnPieChartBinding {
   }
 }
 @Directive()
-export abstract class DnRadarChartBinding {
+export abstract class DnRadarChartBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -344,6 +364,8 @@ export class DnRadarChartAdapter extends DnRadarChartBinding {
         mountChart(root, 'RadarChart', { visibilityChange: (v) => this.visibilityChange.emit(v) }),
       () => ({
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -359,7 +381,7 @@ export class DnRadarChartAdapter extends DnRadarChartBinding {
   }
 }
 @Directive()
-export abstract class DnHeatmapBinding {
+export abstract class DnHeatmapBinding extends ChartBinding {
   readonly colorScale = input<'sequential' | 'diverging'>();
   readonly label = input.required<string>();
   readonly description = input<string>();
@@ -390,6 +412,8 @@ export class DnHeatmapAdapter extends DnHeatmapBinding {
       () => ({
         colorScale: this.colorScale(),
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -406,7 +430,7 @@ export class DnHeatmapAdapter extends DnHeatmapBinding {
   }
 }
 @Directive()
-export abstract class DnBoxPlotBinding {
+export abstract class DnBoxPlotBinding extends ChartBinding {
   readonly valueLabel = input<string>();
   readonly label = input.required<string>();
   readonly description = input<string>();
@@ -434,6 +458,8 @@ export class DnBoxPlotAdapter extends DnBoxPlotBinding {
       () => ({
         valueLabel: this.valueLabel(),
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -447,7 +473,7 @@ export class DnBoxPlotAdapter extends DnBoxPlotBinding {
   }
 }
 @Directive()
-export abstract class DnCandlestickChartBinding {
+export abstract class DnCandlestickChartBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -473,6 +499,8 @@ export class DnCandlestickChartAdapter extends DnCandlestickChartBinding {
       (root) => mountChart(root, 'CandlestickChart', {}),
       () => ({
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -486,7 +514,7 @@ export class DnCandlestickChartAdapter extends DnCandlestickChartBinding {
   }
 }
 @Directive()
-export abstract class DnWaterfallChartBinding {
+export abstract class DnWaterfallChartBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -512,6 +540,8 @@ export class DnWaterfallChartAdapter extends DnWaterfallChartBinding {
       (root) => mountChart(root, 'WaterfallChart', {}),
       () => ({
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -525,7 +555,7 @@ export class DnWaterfallChartAdapter extends DnWaterfallChartBinding {
   }
 }
 @Directive()
-export abstract class DnFunnelChartBinding {
+export abstract class DnFunnelChartBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -551,6 +581,8 @@ export class DnFunnelChartAdapter extends DnFunnelChartBinding {
       (root) => mountChart(root, 'FunnelChart', {}),
       () => ({
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -564,7 +596,7 @@ export class DnFunnelChartAdapter extends DnFunnelChartBinding {
   }
 }
 @Directive()
-export abstract class DnGaugeBinding {
+export abstract class DnGaugeBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -592,6 +624,8 @@ export class DnGaugeAdapter extends DnGaugeBinding {
       (root) => mountChart(root, 'Gauge', {}),
       () => ({
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -607,7 +641,7 @@ export class DnGaugeAdapter extends DnGaugeBinding {
   }
 }
 @Directive()
-export abstract class DnSankeyBinding {
+export abstract class DnSankeyBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -634,6 +668,8 @@ export class DnSankeyAdapter extends DnSankeyBinding {
       (root) => mountChart(root, 'Sankey', {}),
       () => ({
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),
@@ -648,7 +684,7 @@ export class DnSankeyAdapter extends DnSankeyBinding {
   }
 }
 @Directive()
-export abstract class DnTreemapBinding {
+export abstract class DnTreemapBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
   readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
@@ -676,6 +712,8 @@ export class DnTreemapAdapter extends DnTreemapBinding {
       (root) => mountChart(root, 'Treemap', { rootChange: (v) => this.rootChange.emit(v) }),
       () => ({
         classes: this.classes(),
+        parts: this.parts(),
+        slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
         labels: this.labels(),

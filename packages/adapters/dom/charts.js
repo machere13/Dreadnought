@@ -20,6 +20,32 @@ export function mountChart(root, kind, events) {
   observer?.observe(root);
   function update(opts) {
     const c = opts.classes;
+    const sections = new Map();
+    function slot(name, element) {
+      const props = opts.slotProps?.[name];
+      if (props) {
+        for (const [key, value] of Object.entries(props)) {
+          if (value == null) continue;
+          if (key === 'className')
+            element.className = [element.className, value].filter(Boolean).join(' ');
+          else if (key === 'title' || key === 'aria-label' || /^data-[a-z][a-z0-9_-]*$/.test(key))
+            element.setAttribute(key, String(value));
+        }
+      }
+      return element;
+    }
+    function section(name, element) {
+      sections.set(name, slot(name, element));
+      if (opts.parts && !opts.parts.includes(name)) element.remove();
+      return element;
+    }
+    function arrange() {
+      if (opts.parts)
+        for (const key of new Set(opts.parts)) {
+          const part = sections.get(key);
+          if (part) figure.append(part);
+        }
+    }
     const items = opts.series ?? (kind === 'PieChart' ? opts.data : []);
     const ids = items.map((s) => s.id);
     const controlled = opts.visibleSeries ?? opts.visibleItems;
@@ -28,12 +54,12 @@ export function mountChart(root, kind, events) {
     const hidden = new Set(ids.filter((id) => !visible().includes(id)));
     const labels = opts.labels ?? {};
     root.replaceChildren();
-    const figure = node(root, 'figure', c.root);
-    node(figure, 'figcaption', null, opts.label);
+    const figure = slot('root', node(root, 'figure', c.root));
+    slot('caption', node(figure, 'figcaption', null, opts.label));
     if (kind === 'BoxPlot' && opts.valueLabel) node(figure, 'span', null, opts.valueLabel);
-    if (opts.description) node(figure, 'p', null, opts.description);
+    if (opts.description) slot('description', node(figure, 'p', null, opts.description));
     if (items.length) {
-      const legend = node(figure, 'div', c.legend);
+      const legend = section('legend', node(figure, 'div', c.legend));
       legend.setAttribute('role', 'group');
       legend.setAttribute('aria-label', labels.legend ?? 'Легенда');
       items.forEach(({ label, id, value }, i) => {
@@ -55,6 +81,7 @@ export function mountChart(root, kind, events) {
           },
         );
         b.setAttribute('aria-pressed', String(!hidden.has(id)));
+        slot('legendButton', b);
       });
     }
     if (kind === 'LineChart' && (opts.zoom ?? opts.rangeControls)) {
@@ -67,7 +94,7 @@ export function mountChart(root, kind, events) {
         ]),
       ).sort((a, b) => a - b);
       if (range && !range.every((x) => xs.includes(x))) range = undefined;
-      const controls = node(figure, 'div', c.legend);
+      const controls = section('controls', node(figure, 'div', c.legend));
       const selects = ['От', 'До'].map((name, i) => {
         const select = node(node(controls, 'label', null, name + ' '), 'select', c.select);
         for (const x of xs)
@@ -92,13 +119,14 @@ export function mountChart(root, kind, events) {
       }
       sync();
     } else range = undefined;
-    const viewport = node(figure, 'div', c.scroll);
+    const viewport = section('plot', node(figure, 'div', c.scroll));
     const focusedIndex = () =>
       viewport.contains(root.ownerDocument.activeElement)
         ? Number(root.ownerDocument.activeElement.dataset.chartIndex ?? -1)
         : -1;
     const available = () => opts.width ?? (viewport.clientWidth || root.clientWidth || 500);
     if (kind === 'Gauge') {
+      arrange();
       draw = () => {
         width = root.clientWidth;
         viewport.replaceChildren();
@@ -128,7 +156,8 @@ export function mountChart(root, kind, events) {
       }
       events.rootChange?.(id);
     }
-    const details = node(figure, 'details', c.details);
+    const details = section('table', node(figure, 'details', c.details));
+    arrange();
     node(details, 'summary', null, labels.dataTable ?? 'Данные');
     details.open = expanded;
     details.ontoggle = () => {
@@ -138,7 +167,7 @@ export function mountChart(root, kind, events) {
     table.setAttribute('aria-label', opts.label);
     const head = node(node(table, 'thead'), 'tr');
     const body = node(table, 'tbody');
-    const pages = node(details, 'div', c.pages);
+    const pages = slot('pagination', node(details, 'div', c.pages));
     const prev = action(pages, 'Назад', c.button, () => {
       page--;
       renderPage();
@@ -183,7 +212,7 @@ export function mountChart(root, kind, events) {
       groups = result.groups;
       if (result.empty) {
         viewport.replaceChildren();
-        node(viewport, 'p', null, labels.empty ?? 'Нет данных');
+        slot('empty', node(viewport, 'p', null, labels.empty ?? 'Нет данных'));
       }
       enableChartKeys(viewport, restoreIndex);
       details.hidden = !result.rows.length;

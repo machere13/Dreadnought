@@ -18,10 +18,20 @@ import type {
   SankeyLink,
   TreemapGroup,
 } from '@dreadnought/core';
-import { mountChart, type ChartClasses } from '@dreadnought/dom';
+import {
+  mountChart,
+  type ChartClasses,
+  type ChartPart,
+  type ChartSlotProps,
+} from '@dreadnought/dom';
 import { defineComponent, type PropType } from 'vue';
 import { useField } from './fieldHost.ts';
+const chartOptions = {
+  parts: Array as PropType<readonly ChartPart[]>,
+  slotProps: Object as PropType<ChartSlotProps>,
+} as const;
 export const barChartProps = {
+  ...chartOptions,
   orientation: String as PropType<'vertical' | 'horizontal'>,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
@@ -54,6 +64,7 @@ export const BarChartAdapter = defineComponent({
   },
 });
 export const histogramProps = {
+  ...chartOptions,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   formatBoundary: Function as PropType<(value: number) => string>,
@@ -78,6 +89,7 @@ export const HistogramAdapter = defineComponent({
   },
 });
 export const lineChartProps = {
+  ...chartOptions,
   zoom: { type: Boolean, default: undefined },
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
@@ -115,6 +127,7 @@ export const LineChartAdapter = defineComponent({
   },
 });
 export const scatterChartProps = {
+  ...chartOptions,
   formatSize: Function as PropType<(value: number) => string>,
   sizeLabel: String,
   description: String,
@@ -148,6 +161,7 @@ export const ScatterChartAdapter = defineComponent({
   },
 });
 export const pieChartProps = {
+  ...chartOptions,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   visibleItems: Array as unknown as PropType<readonly string[]>,
@@ -172,6 +186,7 @@ export const PieChartAdapter = defineComponent({
   },
 });
 export const radarChartProps = {
+  ...chartOptions,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   visibleSeries: Array as unknown as PropType<readonly string[]>,
@@ -196,6 +211,7 @@ export const RadarChartAdapter = defineComponent({
   },
 });
 export const heatmapProps = {
+  ...chartOptions,
   colorScale: String as PropType<'sequential' | 'diverging'>,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
@@ -219,6 +235,7 @@ export const HeatmapAdapter = defineComponent({
   },
 });
 export const boxPlotProps = {
+  ...chartOptions,
   valueLabel: String,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
@@ -239,6 +256,7 @@ export const BoxPlotAdapter = defineComponent({
   },
 });
 export const candlestickChartProps = {
+  ...chartOptions,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   formatValue: Function as PropType<(value: number) => string>,
@@ -258,6 +276,7 @@ export const CandlestickChartAdapter = defineComponent({
   },
 });
 export const waterfallChartProps = {
+  ...chartOptions,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   formatValue: Function as PropType<(value: number) => string>,
@@ -277,6 +296,7 @@ export const WaterfallChartAdapter = defineComponent({
   },
 });
 export const funnelChartProps = {
+  ...chartOptions,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   formatValue: Function as PropType<(value: number) => string>,
@@ -296,6 +316,7 @@ export const FunnelChartAdapter = defineComponent({
   },
 });
 export const gaugeProps = {
+  ...chartOptions,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   formatValue: Function as PropType<(value: number) => string>,
@@ -317,6 +338,7 @@ export const GaugeAdapter = defineComponent({
   },
 });
 export const sankeyProps = {
+  ...chartOptions,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   formatValue: Function as PropType<(value: number) => string>,
@@ -337,6 +359,7 @@ export const SankeyAdapter = defineComponent({
   },
 });
 export const treemapProps = {
+  ...chartOptions,
   description: String,
   labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
   formatValue: Function as PropType<(value: number) => string>,
