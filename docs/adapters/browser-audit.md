@@ -17,9 +17,9 @@
 
 ## Итог
 
-В тестах адаптеров прошли 62 сценария Vue и 61 Angular. Проверено 160 шаблонов каждого фреймворка. В браузере дополнительная клавиша после фокусировки отправлена в 54 примерах React, 53 Vue и 53 Angular.
+В тестах адаптеров прошли 63 сценария Vue и 62 Angular. Ещё 13 тестов в `packages/ui/tests/vueSlots.test.ts` проверяют рендер Vue и объединение классов. Проверка серверной разметки не охватывает гидратацию. Проверено 160 шаблонов каждого фреймворка. В браузере дополнительная клавиша после фокусировки отправлена в 54 примерах React, 53 Vue и 53 Angular.
 
-В текущем прогоне Chrome проверены все три фреймворка. Ошибок выполнения и горизонтального переполнения страницы не обнаружено. Снимки не сохранялись.
+В Chrome проверены все три фреймворка. Для Vue и Angular использована сборка с изменениями до daa16dcc включительно. Ошибок выполнения и горизонтального переполнения страницы не обнаружено. Снимки не сохранялись.
 
 В предыдущем сравнении снимков побайтно совпали 136 из 140 пар PNG для Vue и Angular. Сравнивались первые примеры на 320 px в тёмной теме и на 1440 px в светлой. После декодирования у Select и TextArea на 320 px отличались по два пикселя на один уровень яркости, у RadarChart на 1440 px — 20 пикселей с максимальной разницей 11 из 255. У Pagination на 320 px отличались 1737 пикселей, кнопки смещались на 4 px. После исправления разметки номера страницы повторная проверка Angular Pagination прошла на трёх ширинах в обеих темах. Оба новых снимка совпали с Vue, так что с учётом повторной проверки совпадают 137 из 140 пар. Сравнение этих кадров не охватывает все состояния или соответствие React.
 
@@ -27,15 +27,23 @@
 
 Для каждого обработчика с префиксом on в проверяемой части React UI найден кандидат в Vue и Angular. Сравнение не проверяет совпадение сигнатур и порядок событий.
 
-Сопоставление имён оставило вопросы по 58 компонентам Vue и 61 Angular. Каждый случай требует ручной проверки. В частности, ещё отличаются настройки Table и DataGrid, шаблоны Select и настройка бегунков Slider.
+В основной UI-привязке остаются несопоставленные имена у 41 компонента в каждом фреймворке. Сравнение учитывает свойства, события и известные слоты. Например, у графиков параметр parts позволяет выбрать и упорядочить части, но не заменяет произвольное содержимое children. У CrudView остаются расхождения в настройке формы и сетки, у DataGrid — в замене фильтров и таблицы.
+
+| Каталог | Метод сопоставления | Vue | Angular |
+| --- | --- | ---: | ---: |
+| 2f8c6c59 | Исходный | 154 | 169 |
+| 2f8c6c59 | С учётом проекции и недоступных свойств | 130 | 134 |
+| После изменений | Тот же обновлённый метод | 60 | 64 |
+
+Это число несопоставленных имён, а не количество дефектов. Изменение методики объясняет разницу в первых двух строках. Для последней строки заново извлечены API из исходников. Совпадение имени не гарантирует равнозначность типов, событий или доступных настроек.
 
 | Компонент | React | Vue | Angular | Наблюдение |
 | --- | --- | --- | --- | --- |
 | Accordion | Enter | Enter | Enter | Вместо составных частей передаётся массив items. Для нескольких открытых панелей есть multiple и expanded |
 | Alert | Enter | Enter | Enter | Событие закрытия называется close в Vue и closed в Angular |
-| Avatar | — | — | — | Есть имя и изображение, нет отдельного fallback для произвольного содержимого |
-| Badge | — | — | — | Есть счётчик и статус, нет пары icon и iconPosition |
-| BarChart | Enter | Enter | Enter | Добавлены visibleSeries, defaultVisibleSeries и форматирование. Ориентация пока только вертикальная |
+| Avatar | — | — | — | fallback задаёт текст вместо инициалов |
+| Badge | — | — | — | Есть icon, iconPosition и target. Вложенное содержимое передаётся через слот |
+| BarChart | Enter | Enter | Enter | Добавлены visibleSeries, defaultVisibleSeries и форматирование. Есть orientation, parts и slotProps |
 | BoxPlot | Enter | Enter | Enter | Значения в таблице и подсказках используют formatValue |
 | Breadcrumb | Enter | Enter | Enter | Путь задаётся через items, у React дополнительно есть slotClassNames |
 | Button | Enter | Enter | Enter | Иконка через слот Vue или вложенный dn-icon Angular. Проверен обработчик во время loading |
@@ -43,17 +51,17 @@
 | Card | Enter | — | — | Плотность задаёт size. Обложка передаётся через слот cover или атрибут dnCover |
 | Cascader | Enter | Enter | Enter | Проверен возврат фокуса после Escape. Открытие регулируют open и openChange. Положение панели можно менять через placement и autoAdjustOverflow |
 | Checkbox | Space | Space | Space | Есть indeterminate. Проверен возврат к состоянию модели при отклонении изменения |
-| CodeBlock | — | — | — | События copied и copyError передают код и ошибку. В тестах адаптеров проверены copyResult, copyLabels и отмена устаревшего результата. Нет copyIcons |
+| CodeBlock | — | — | — | События copied и copyError передают код и ошибку. В тестах адаптеров проверены copyResult, copyLabels и отмена устаревшего результата. Символы кнопки задаёт copyIcons |
 | CommandPalette | Enter | Enter | Enter | Проверены управляемый поиск, загрузка, пустая выдача, shortcut и выбор команды с полным объектом |
 | CrudView | x | x | x | Проверены load, saveRecord, deleteRecord и rowsChange. Нет отдельной настройки grid и слота controls из React |
 | DataGrid | x | x | x | Проверен одиночный выбор. Смена выделения не повторяет загрузку. Нет renderFilters и renderTable |
 | DatePicker | Enter | Enter | Enter | Есть mode, open, locale и weekStartsOn. Интервал передаётся строкой через /, в React используется пара дат |
 | Descriptions | — | — | — | Есть columns, layout и bordered. Произвольные значения требуют отдельной проверки |
-| Drawer | Enter | Enter | Enter | Есть side, closeOnBackdrop и closeOnEscape. Проверены режимы монтирования, остаётся настройка размера |
-| Dropdown | Enter | Enter | Enter | Проверены управляемое открытие и выбор пункта через selectItem. Нет initialFocus |
+| Drawer | Enter | Enter | Enter | Есть side, closeOnBackdrop и closeOnEscape. Проверены режимы монтирования, размер задаёт size, сторону открытия — placement |
+| Dropdown | Enter | Enter | Enter | Проверены управляемое открытие и выбор пункта через selectItem. initialFocus выбирает первый доступный или текущий пункт |
 | Empty | — | — | — | Есть reason и announce. Объявление скринридером не проверено |
 | FilterBar | x | x | x | Проверены начальные значения, подписи, блокировка и сброс. Нет renderAction |
-| FloatingPanel | Enter | Enter | Enter | Есть open и title. Нет настройки closeIcon |
+| FloatingPanel | Enter | Enter | Enter | Есть closeIcon, footer, placement, rootStyle и rootClassName |
 | Form | x | x | x | Сохранение через save и submitted. Проверено, что DnInput в примере занимает всю ширину подписи на 320 px |
 | FormView | x | x | x | Проверены resetOnChange, отмена отправки и вывод последнего результата |
 | FunnelChart | Enter | Enter | Enter | Есть formatPercent и formatValue |
@@ -61,7 +69,7 @@
 | Heatmap | Enter | Enter | Enter | Палитру ячеек можно задать через colorScale |
 | Histogram | Enter | Enter | Enter | Есть форматирование границ formatBoundary |
 | Icon | — | — | — | Доступное имя задаётся через label |
-| Input | x | x | x | Есть passwordToggle, нет настройки значков видимости |
+| Input | x | x | x | Текст и доступное имя кнопки видимости настраиваются отдельно. Есть renderStepButton |
 | Layout | Enter | Enter | Enter | Есть breakpoint и defaultCollapsed. Направление задаёт direction |
 | LineChart | Enter | Enter | Enter | Диапазон управляется через rangeControls. Есть visibleSeries, defaultVisibleSeries и visibilityChange |
 | List | — | — | — | Есть items, loading и emptyText. getGroup группирует строки, getKey сохраняет их при обновлении |
@@ -80,9 +88,9 @@
 | Radio | Space | Space | Space | Пример теперь объединяет два варианта с явной подписью группы и отступом |
 | Sankey | Enter | Enter | Enter | Есть formatValue и nodeGap |
 | ScatterChart | Enter | Enter | Enter | Есть formatX, formatY, pointRadius и maxBubbleRadius. Оформление размера пузырьков требует проверки |
-| Select | Enter | Enter | Enter | Есть virtual, maxTagCount, контролируемый open и сброс формы. Произвольные шаблоны тегов и пунктов пока недоступны |
+| Select | Enter | Enter | Enter | Есть virtual, maxTagCount, контролируемый open и сброс формы. tagRender и optionRender меняют текст, произвольная разметка не поддерживается |
 | Skeleton | — | — | — | Есть count и variant. Примеры используют разное число строк |
-| Slider | ArrowRight | ArrowRight | ArrowRight | Поддерживаются диапазон values, шаг, отметки и обе ориентации |
+| Slider | ArrowRight | ArrowRight | ArrowRight | Поддерживаются values, шаг, отметки, обе ориентации и форматирование нативной подсказки |
 | Splitter | ArrowRight | ArrowRight | ArrowRight | Проверены Home, шаг стрелкой и отмена перетаскивания по Escape. resizeEnd передаёт размер и причину завершения |
 | Statistic | — | — | — | variant переключает outlined и plain |
 | Steps | ArrowRight | ArrowRight | ArrowRight | Поддерживаются orientation и текст completeIndicator |
@@ -94,12 +102,12 @@
 | Timeline | — | — | — | Есть items и reverse. Примеры различаются числом событий |
 | Toast | Enter | Enter | Enter | Закрытие через update:open или openChange |
 | Toolbar | ArrowRight | ArrowRight | ArrowRight | Есть orientation, loop и navigation. Проверены режимы native и roving |
-| Tooltip | Enter | Enter | Enter | Отдельные openDelay и closeDelay. При открытии кнопка получает aria-describedby |
-| Transfer | Enter | Enter | Enter | Подписи списков через sourceTitle и targetTitle. Нет controls |
+| Tooltip | Enter | Enter | Enter | Отдельные openDelay и closeDelay. Идентификаторы describedBy сохраняются при закрытии |
+| Transfer | Enter | Enter | Enter | У labels есть formatCount для счётчиков. Нет controls |
 | Tree | ArrowRight | ArrowRight | ArrowRight | Проверены records, запрет выбора строки и независимая блокировка флажка |
 | TreeSelect | Enter | Enter | Enter | Проверен возврат фокуса после Escape. Для records проверена каскадная отметка с исключением заблокированного потомка |
 | Treemap | Enter | Enter | Enter | Есть rootId, rootChange, formatPercent и formatValue |
-| Upload | — | — | — | Запрос через request. Нет настройки dropzone |
+| Upload | — | — | — | Запрос через request. dropzone отключает приём файлов перетаскиванием |
 | WaterfallChart | Enter | Enter | Enter | Есть domain, pageSize и formatValue |
 
 ## Повторный запуск
@@ -115,4 +123,4 @@ node tools/catalog/src/compareBrowserParity.mjs
 
 В каталоге tools/catalog/dist/parity сохраняются JSON по каждому фреймворку и снимки страниц на 320 и 1440 px. Чтобы сохранить только JSON, задайте PARITY_SCREENSHOTS=0. Сравнение завершается ошибкой, если отсутствует компонент, пропущена комбинация темы и ширины или нарушен общий сценарий. Браузерный сценарий выполняется в локальном доверенном проекте и запускает код примеров из каталога.
 
-Статусы [плана](parity.md) остаются «База». Проверка не покрывает все варианты данных, события и состояния, SSR, гидратацию, экранные дикторы и шесть прикладных экранов в каждом фреймворке.
+Статусы [плана](parity.md) остаются «База». Проверка не покрывает все варианты данных, события и состояния, полный серверный рендер, гидратацию, экранные дикторы и шесть прикладных экранов в каждом фреймворке.
