@@ -56,12 +56,14 @@ export function treePicker(items, value, query, multiple, checkStrictly = false)
   }
   return { options, checked, title, choose, check };
 }
-export function cascadePicker(options, value, path) {
+export function cascadePicker(options, value, path, displayRender) {
   const current = getCascaderState(options, value);
   const draft = getCascaderState(options, path ?? value);
   return {
     ...draft,
-    title: current.complete ? current.path.map((i) => i.label).join(' / ') : '',
+    title: current.complete
+      ? (displayRender?.(current.path) ?? current.path.map((i) => i.label).join(' / '))
+      : '',
     choose(depth, item) {
       const next = [...draft.path.slice(0, depth).map((i) => i.value), item.value];
       return { next, complete: getCascaderState(options, next).complete };

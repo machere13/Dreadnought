@@ -42,6 +42,7 @@ const names = {
   Cascader: {
     id: both('triggerId'),
     'aria-label': both('label'),
+    'aria-labelledby': both('labelledBy'),
     ...model,
     onOpenChange: both('openChange'),
   },

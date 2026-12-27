@@ -17,6 +17,7 @@ export function cascadePicker(
   options: readonly CascaderOption[],
   value: readonly string[],
   path?: readonly string[],
+  displayRender?: (path: readonly CascaderOption[]) => string,
 ): CascaderState & {
   title: string;
   choose: (depth: number, item: CascaderOption) => { next: string[]; complete: boolean };

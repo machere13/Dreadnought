@@ -74,6 +74,11 @@ export abstract class DnCascaderBinding extends Picker {
   readonly options = input.required<readonly CascaderOption[]>();
   readonly emptyContent = input('Нет данных');
   readonly nextIndicator = input<string>();
+  readonly indicator = input<string>();
+  readonly labelledBy = input<string>();
+  readonly displayRender = input<(path: readonly CascaderOption[]) => string>();
+  readonly optionRender = input<(item: CascaderOption, depth: number) => string>();
+  readonly renderSelectionMark = input<(item: CascaderOption) => string>();
 }
 @Directive()
 abstract class PopupPicker extends Picker {
@@ -274,6 +279,7 @@ export class DnTreeSelectAdapter extends PopupPicker {
       <button
         #trigger
         [attr.id]="triggerId()"
+        [attr.aria-labelledby]="labelledBy()"
         [attr.aria-controls]="id"
         type="button"
         data-slot="trigger"
@@ -287,7 +293,7 @@ export class DnTreeSelectAdapter extends PopupPicker {
         <span data-slot="value" [attr.data-empty]="!model().title || null">{{
           model().title || placeholder()
         }}</span
-        ><span aria-hidden="true" data-slot="indicator">⌄</span>
+        ><span aria-hidden="true" data-slot="indicator">{{ indicator() ?? '⌄' }}</span>
       </button>
       @if (name()) {
         @for (item of current(); track $index) {
@@ -337,7 +343,12 @@ export class DnTreeSelectAdapter extends PopupPicker {
                 [attr.data-parent]="item.children?.length || null"
                 (click)="choose(depth, item)"
               >
-                <span>{{ item.label }}</span>
+                <span>{{ optionRender()?.(item, depth) ?? item.label }}</span>
+                @if (model().path[depth]?.value === item.value && renderSelectionMark()) {
+                  <span aria-hidden="true" data-slot="mark">{{
+                    renderSelectionMark()?.(item)
+                  }}</span>
+                }
                 @if (item.children?.length) {
                   <span data-slot="next" aria-hidden="true">{{ nextIndicator() ?? '›' }}</span>
                 }
@@ -352,10 +363,17 @@ export class DnCascaderAdapter extends PopupPicker {
   readonly options = input.required<readonly CascaderOption[]>();
   readonly emptyContent = input('Нет данных');
   readonly nextIndicator = input<string>();
+  readonly indicator = input<string>();
+  readonly labelledBy = input<string>();
+  readonly displayRender = input<(path: readonly CascaderOption[]) => string>();
+  readonly optionRender = input<(item: CascaderOption, depth: number) => string>();
+  readonly renderSelectionMark = input<(item: CascaderOption) => string>();
   protected kind = 'cascader';
   private injector = inject(Injector);
   private path = signal<string[] | undefined>(undefined);
-  protected model = computed(() => cascadePicker(this.options(), this.current(), this.path()));
+  protected model = computed(() =>
+    cascadePicker(this.options(), this.current(), this.path(), this.displayRender()),
+  );
   protected reset() {
     this.path.set(undefined);
   }

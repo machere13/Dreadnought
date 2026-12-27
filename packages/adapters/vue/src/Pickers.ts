@@ -48,6 +48,11 @@ export const treeSelectProps = {
 export const cascaderProps = {
   emptyContent: { type: String, default: 'Нет данных' },
   nextIndicator: String,
+  indicator: String,
+  labelledBy: String,
+  displayRender: Function as PropType<(path: readonly CascaderOption[]) => string>,
+  optionRender: Function as PropType<(item: CascaderOption, depth: number) => string>,
+  renderSelectionMark: Function as PropType<(item: CascaderOption) => string>,
   ...common,
   options: { type: Array as PropType<readonly CascaderOption[]>, required: true },
 } as const;
@@ -71,6 +76,8 @@ function usePicker(
     name?: string;
     form?: string;
     triggerId?: string;
+    indicator?: string;
+    labelledBy?: string;
     popupClassName?: string;
     clearContent?: string;
     placement: TooltipPlacement;
@@ -144,6 +151,7 @@ function usePicker(
               {
                 ref: trigger,
                 id: p.triggerId,
+                'aria-labelledby': p.labelledBy,
                 'aria-controls': id,
                 type: 'button',
                 'data-slot': 'trigger',
@@ -165,7 +173,7 @@ function usePicker(
                   { 'data-slot': 'value', 'data-empty': !title || undefined },
                   title || p.placeholder,
                 ),
-                h('span', { 'aria-hidden': true, 'data-slot': 'indicator' }, '⌄'),
+                h('span', { 'aria-hidden': true, 'data-slot': 'indicator' }, p.indicator ?? '⌄'),
               ],
             ),
             ...(p.name
@@ -272,7 +280,9 @@ export const CascaderAdapter = defineComponent({
   setup(p, { emit }) {
     const path = ref<string[]>();
     const picker = usePicker(p, emit, () => (path.value = undefined));
-    const model = computed(() => cascadePicker(p.options, picker.value.value, path.value));
+    const model = computed(() =>
+      cascadePicker(p.options, picker.value.value, path.value, p.displayRender),
+    );
     function choose(depth: number, item: CascaderOption) {
       const { next, complete } = model.value.choose(depth, item);
       if (complete) picker.set(next);
@@ -307,7 +317,14 @@ export const CascaderAdapter = defineComponent({
                         onClick: () => choose(depth, item),
                       },
                       [
-                        h('span', item.label),
+                        h('span', p.optionRender?.(item, depth) ?? item.label),
+                        model.value.path[depth]?.value === item.value && p.renderSelectionMark
+                          ? h(
+                              'span',
+                              { 'aria-hidden': true, 'data-slot': 'mark' },
+                              p.renderSelectionMark(item),
+                            )
+                          : null,
                         item.children?.length
                           ? h(
                               'span',
