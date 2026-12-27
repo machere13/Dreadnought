@@ -1,6 +1,33 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  parts: 'Порядок видимых частей графика — plot, legend, controls, table',
+  slotProps: 'Классы, title, aria-label и атрибуты data-* для частей графика',
+  closeIcon: 'Текст или символ кнопки закрытия',
+  content: 'Текст основной области окна',
+  footer: 'Текст под содержимым окна',
+  rootClassName: 'Дополнительный класс панели',
+  rootStyle: 'Стили корневого элемента панели',
+  initialFocus: 'При открытии фокусировать первый доступный пункт (first) или выбранный (selected)',
+  describedBy:
+    'Идентификаторы дополнительных описаний через пробел. Сохраняются после закрытия подсказки',
+  labelledBy: 'Идентификаторы элементов с доступным именем поля',
+  displayRender: 'Текст выбранного пути от корня до конечного пункта',
+  optionRender: 'Текст пункта в раскрытом списке',
+  tagRender: 'Текст выбранного элемента',
+  renderSelectionMark: 'Текстовая отметка выбранного пункта',
+  renderLabel: 'Текст узла дерева',
+  renderCheckbox: 'Символ флажка в зависимости от состояния узла',
+  renderIndicator: 'Символ раскрытия ветки',
+  passwordVisibilityContent: 'Текст кнопки для показа и скрытия пароля',
+  renderStepButton: 'Текст кнопки для направления increase или decrease',
+  fallback: 'Текст вместо инициалов при отсутствии изображения',
+  target: 'Текст под значком в режиме наложения',
+  copyIcons: 'Символы кнопки копирования для состояний copy, copied и error',
+  dropzone: 'Принимать перетаскиваемые файлы. При false остаётся кнопка выбора',
+  renderThumb: 'Текст бегунка по значению и индексу',
+  tooltip:
+    'Формат значения в нативной подсказке и aria-valuetext. Значение false отключает подсказку',
   mountPolicy:
     'eager сохраняет панель в DOM с начала работы, lazy — с первого открытия, unmount удаляет при закрытии',
   visibleSeries: 'Идентификаторы видимых серий в управляемом режиме',
@@ -603,7 +630,15 @@ const treeSourceDescriptions = {
   getSelectable: 'Разрешить выбор строки независимо от раскрытия и отметки',
   getCheckDisabled: 'Запретить отметку флажком и исключить узел из каскадного выбора',
 };
+const choiceSlots = { slotProps: 'Класс, id и title для подписи label и индикатора indicator' };
 const componentDescriptions = {
+  Checkbox: choiceSlots,
+  Radio: choiceSlots,
+  Switch: choiceSlots,
+  Drawer: {
+    size: 'Ширина боковой панели или высота верхней и нижней. Число задаёт пиксели',
+    placement: 'Сторона открытия панели, имеет приоритет над side',
+  },
   Layout: { direction: 'Направление раскладки, vertical или horizontal' },
   Card: {
     variant: 'С рамкой (outlined) или без неё (borderless)',
@@ -663,9 +698,14 @@ const componentDescriptions = {
     resizeEnd: 'Размер и причина завершения операции (commit или cancel)',
   },
   Table: recordDescriptions,
-  DataGrid: recordDescriptions,
+  DataGrid: {
+    ...recordDescriptions,
+    searchBy: 'Ключи полей или функция получения текста для локального поиска',
+  },
   CrudView: {
     ...recordDescriptions,
+    fields: 'Поля формы создания и редактирования. По умолчанию берутся из columns',
+    headingLevel: 'Уровень заголовка над таблицей, 2 или 3',
     defaultRows: 'Начальные записи до загрузки',
     getLabel: 'Подпись записи при подтверждении удаления',
     load: 'Загрузка записей с AbortSignal',
@@ -789,6 +829,7 @@ const componentDescriptions = {
     defaultValue: 'Начальный путь',
   },
   Transfer: {
+    labels: 'Подписи списков, поиска, действий и функция formatCount для счётчика',
     items: 'Строки с уникальным id, label и необязательными description и disabled',
     value: transferDescription,
     modelValue: transferDescription,

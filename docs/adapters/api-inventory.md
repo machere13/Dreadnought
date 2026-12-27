@@ -14,20 +14,20 @@
 | Badge | — | — | 0 / 0 |
 | BarChart | children | children | 12 / 12 |
 | BoxPlot | children | children | 12 / 12 |
-| Breadcrumb | slotClassNames | slotClassNames | 0 / 0 |
+| Breadcrumb | — | — | 0 / 0 |
 | Button | ref | icon, name, ref, value, target | 1 / 1 |
 | CandlestickChart | children | children | 10 / 10 |
-| Card | slotClassNames | slotClassNames | 0 / 0 |
-| Cascader | aria-labelledby, displayRender, indicator, optionRender, renderSelectionMark | aria-labelledby, displayRender, indicator, optionRender, renderSelectionMark | 1 / 1 |
-| Checkbox | slotProps | slotProps | 0 / 0 |
-| CodeBlock | slotClassNames | slotClassNames | 0 / 0 |
+| Card | — | — | 0 / 0 |
+| Cascader | — | — | 1 / 1 |
+| Checkbox | — | — | 0 / 0 |
+| CodeBlock | — | — | 0 / 0 |
 | CommandPalette | children | children | 0 / 0 |
-| CrudView | actions, controls, fields, grid, headingLevel, renderDialog, renderFields, renderGrid, title | actions, controls, fields, grid, headingLevel, renderDialog, renderFields, renderGrid, title | 1 / 1 |
-| DataGrid | actions, filterBar, renderFilters, renderTable, searchBy, slotProps | actions, filterBar, renderFilters, renderTable, searchBy, slotProps | 1 / 1 |
-| DatePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
+| CrudView | actions, controls, grid, renderDialog, renderFields, renderGrid | actions, controls, grid, renderDialog, renderFields, renderGrid | 1 / 1 |
+| DataGrid | actions, filterBar, renderFilters, renderTable, slotProps | actions, filterBar, renderFilters, renderTable, slotProps | 1 / 1 |
+| DatePicker | ref | ref | 1 / 1 |
 | Descriptions | — | — | 0 / 0 |
 | Drawer | children | children | 1 / 1 |
-| Dropdown | arrow, children, initialFocus, menuProps | arrow, children, initialFocus, menuProps | 0 / 0 |
+| Dropdown | arrow, children, menuProps | arrow, children, menuProps | 0 / 0 |
 | Empty | — | — | 0 / 0 |
 | FilterBar | renderAction, renderFilter, renderSearch | renderAction, renderFilter, renderSearch | 1 / 1 |
 | FloatingPanel | children | children | 1 / 1 |
@@ -38,7 +38,7 @@
 | Heatmap | children | children | 12 / 12 |
 | Histogram | children | children | 10 / 10 |
 | Icon | — | — | 0 / 0 |
-| Input | passwordVisibilityContent, renderStepButton | passwordVisibilityContent, renderStepButton | 1 / 1 |
+| Input | — | — | 1 / 1 |
 | Layout | — | — | 8 / 8 |
 | LineChart | children | children | 14 / 14 |
 | List | — | — | 0 / 0 |
@@ -48,35 +48,35 @@
 | MarkdownPreview | — | — | 0 / 0 |
 | Menu | renderIndicator, slotProps | renderIndicator, slotProps | 1 / 1 |
 | Modal | children | children | 1 / 1 |
-| Pagination | slotClassNames, slotProps | slotClassNames, slotProps | 0 / 0 |
+| Pagination | slotProps | slotProps | 0 / 0 |
 | PieChart | children | children | 10 / 10 |
 | Popconfirm | arrow, children | arrow, children | 0 / 0 |
 | Popover | arrow, children | arrow, children | 3 / 3 |
 | Progress | — | — | 0 / 0 |
 | RadarChart | children | children | 8 / 8 |
-| Radio | slotProps | slotProps | 0 / 0 |
+| Radio | — | — | 0 / 0 |
 | Sankey | children | children | 10 / 10 |
 | ScatterChart | children | children | 12 / 12 |
-| Select | optionRender, slotProps, tagRender | optionRender, slotProps, tagRender | 1 / 1 |
+| Select | slotProps | slotProps | 1 / 1 |
 | Skeleton | — | — | 0 / 0 |
-| Slider | ref, renderThumb, slotProps, tooltip | ref, renderThumb, slotProps, tooltip | 1 / 1 |
+| Slider | ref, slotProps | ref, slotProps | 1 / 1 |
 | Splitter | slotProps | slotProps | 1 / 1 |
 | Statistic | — | — | 0 / 0 |
 | Steps | — | — | 0 / 0 |
-| Switch | slotProps | slotProps | 0 / 0 |
+| Switch | — | — | 0 / 0 |
 | Table | slotProps | slotProps | 0 / 0 |
 | Tabs | children | children | 7 / 7 |
 | TextArea | — | — | 1 / 1 |
-| TimePicker | ref, slotClassNames | ref, slotClassNames | 1 / 1 |
+| TimePicker | ref | ref | 1 / 1 |
 | Timeline | — | — | 0 / 0 |
 | Toast | — | — | 2 / 2 |
 | Toolbar | — | — | 1 / 1 |
-| Tooltip | arrow, children, describedBy | arrow, children, describedBy | 1 / 1 |
+| Tooltip | arrow, children | arrow, children | 1 / 1 |
 | Transfer | controls | controls | 0 / 0 |
-| Tree | renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | 1 / 1 |
-| TreeSelect | ref, renderLabel, slotClassNames, tagRender | ref, renderLabel, slotClassNames, tagRender | 1 / 1 |
+| Tree | — | — | 1 / 1 |
+| TreeSelect | ref | ref | 1 / 1 |
 | Treemap | children | children | 14 / 14 |
-| Upload | dropzone, slotClassNames, upload | dropzone, slotClassNames, upload | 1 / 1 |
+| Upload | upload | upload | 1 / 1 |
 | WaterfallChart | children | children | 10 / 10 |
 
 ## События основного UI
