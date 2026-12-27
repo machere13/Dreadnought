@@ -57,7 +57,7 @@
 | Radio | slotProps | slotProps | 0 / 0 |
 | Sankey | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |
 | ScatterChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 12 / 12 |
-| Select | clearContent, indicator, optionRender, removeContent, slotProps, tagRender | clearContent, indicator, optionRender, removeContent, slotProps, tagRender | 1 / 1 |
+| Select | optionRender, slotProps, tagRender | optionRender, slotProps, tagRender | 1 / 1 |
 | Skeleton | — | — | 0 / 0 |
 | Slider | ref, renderThumb, slotProps, tooltip | ref, renderThumb, slotProps, tooltip | 1 / 1 |
 | Splitter | primary, secondary, slotProps | primary, secondary, slotProps | 1 / 1 |
@@ -73,8 +73,8 @@
 | Toolbar | — | — | 1 / 1 |
 | Tooltip | arrow, children, content, describedBy | arrow, children, content, describedBy | 1 / 1 |
 | Transfer | controls, labels | controls, labels | 0 / 0 |
-| Tree | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | 1 / 1 |
-| TreeSelect | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, ref, renderLabel, slotClassNames, tagRender | getCheckDisabled, getChildren, getDisabled, getKey, getLabel, getSelectable, records, ref, renderLabel, slotClassNames, tagRender | 1 / 1 |
+| Tree | renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | renderCheckbox, renderIndicator, renderLabel, renderSelectionMark, slotClassNames | 1 / 1 |
+| TreeSelect | ref, renderLabel, slotClassNames, tagRender | ref, renderLabel, slotClassNames, tagRender | 1 / 1 |
 | Treemap | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 14 / 14 |
 | Upload | dropzone, slotClassNames, upload | dropzone, slotClassNames, upload | 1 / 1 |
 | WaterfallChart | children, dangerouslySetInnerHTML, slotProps | children, dangerouslySetInnerHTML, slotProps | 10 / 10 |

@@ -594,6 +594,15 @@ const recordDescriptions = {
   locale: 'Текст пустой таблицы в поле emptyText',
   rowKey: 'Имя поля или функция для вычисления ключа строки. По умолчанию id, затем key',
 };
+const treeSourceDescriptions = {
+  records: 'Исходные записи вместо items. Укажите getKey и getLabel',
+  getKey: 'Уникальный строковый ключ записи во всём дереве',
+  getLabel: 'Подпись узла для отображения и поиска',
+  getChildren: 'Дочерние записи узла или undefined для листа',
+  getDisabled: 'Запретить раскрытие, выбор и отметку узла',
+  getSelectable: 'Разрешить выбор строки независимо от раскрытия и отметки',
+  getCheckDisabled: 'Запретить отметку флажком и исключить узел из каскадного выбора',
+};
 const componentDescriptions = {
   Layout: { direction: 'Направление раскладки, vertical или horizontal' },
   Card: {
@@ -682,6 +691,9 @@ const componentDescriptions = {
     emptyContent: 'Текст при пустом списке',
     autoAdjustOverflow: 'Перенести список на противоположную сторону при нехватке места',
     removeLabel: 'Функция возвращает доступное имя кнопки удаления выбранного варианта',
+    clearContent: 'Текст кнопки очистки вместо иконки. Доступное имя задаёт clearLabel',
+    removeContent: 'Текст кнопки удаления метки вместо иконки. Доступное имя задаёт removeLabel',
+    indicator: 'Текст индикатора раскрытия вместо стандартной стрелки',
     clearLabel: 'Доступное имя кнопки очистки выбора',
     defaultValue: 'Начальный ключ или массив ключей для множественного выбора',
     valuesChange: 'Новый набор выбранных ключей',
@@ -752,6 +764,7 @@ const componentDescriptions = {
   },
   MarkdownPreview: { source: 'Исходный текст Markdown' },
   TreeSelect: {
+    ...treeSourceDescriptions,
     checkStrictly: 'Выбирать родителя и дочерние узлы независимо друг от друга',
     expandedKeys: 'Раскрытые ветки под управлением приложения',
     defaultExpandedKeys: 'Ветки, раскрытые при первом показе',
@@ -857,6 +870,7 @@ const componentDescriptions = {
     current: 'Номер текущего шага, начиная с 1',
   },
   Tree: {
+    ...treeSourceDescriptions,
     selectable: 'Разрешить выбор узлов независимо от отметок флажками',
     items: 'Узлы с уникальным value, подписью label и необязательными children и disabled',
     checked: 'Ключи отмеченных узлов',
