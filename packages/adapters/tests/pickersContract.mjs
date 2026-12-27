@@ -136,7 +136,30 @@ export async function verifyPickerOpen(root, tree, update, events) {
     assert.match(button.textContent, /Group/);
     assert.deepEqual(rows(), ['true', 'false', 'true']);
     assert.equal(panel.querySelectorAll('input[type=checkbox]')[1].disabled, true);
+    await update({
+      renderLabel: (item) => 'Node ' + item.label,
+      tagRender: (item) => 'Tag ' + item.label,
+    });
+    assert.match(button.textContent, /Tag Group/);
+    assert.match(panel.textContent, /Node Read only/);
+    assert.deepEqual(rows(), ['true', 'false', 'true']);
   } else {
+    await update({
+      displayRender: (path) => path.map((item) => item.label).join(' → '),
+      optionRender: (item, level) => level + '-' + item.label,
+      renderSelectionMark: () => '*',
+      labelledBy: 'external-label',
+      indicator: 'Expand',
+    });
+    assert.match(button.textContent, /Team → Ada/);
+    assert.equal(button.getAttribute('aria-labelledby'), 'external-label');
+    assert.match(button.textContent, /Expand/);
+    assert.match(panel.textContent, /1-Ada/);
+    assert.equal(panel.querySelectorAll('[data-slot=mark]').length, 2);
+    assert.deepEqual(
+      hidden().map((input) => input.value),
+      ['a', 'b'],
+    );
     await update({ options: [], emptyContent: 'Nothing here' });
     assert.equal(panel.querySelector('[role=status]').textContent.trim(), 'Nothing here');
   }
