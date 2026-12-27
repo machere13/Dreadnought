@@ -11,11 +11,18 @@ import {
   type PropType,
 } from 'vue';
 import { bindTrigger, treePicker, cascadePicker, pickerKeys, focusColumn } from '@dreadnought/dom';
-import type { CascaderOption } from '@dreadnought/core';
+import type { CascaderOption, TooltipPlacement } from '@dreadnought/core';
 import type { NavigationItem } from './Structure.ts';
 import { TreeAdapter } from './Navigation.ts';
 type Classes = Readonly<Record<string, string>>;
 const common = {
+  name: String,
+  form: String,
+  triggerId: String,
+  popupClassName: String,
+  clearContent: String,
+  placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
+  autoAdjustOverflow: { type: Boolean, default: true },
   label: { type: String, required: true },
   modelValue: Array as PropType<readonly string[]>,
   defaultValue: Array as PropType<readonly string[]>,
@@ -28,6 +35,7 @@ const common = {
   placeholder: { type: String, default: 'Выберите значение' },
 } as const;
 export const treeSelectProps = {
+  checkStrictly: Boolean,
   ...common,
   items: { type: Array as PropType<readonly NavigationItem[]>, required: true },
   expandedKeys: Array as PropType<readonly string[]>,
@@ -37,6 +45,8 @@ export const treeSelectProps = {
   multiple: Boolean,
 } as const;
 export const cascaderProps = {
+  emptyContent: { type: String, default: 'Нет данных' },
+  nextIndicator: String,
   ...common,
   options: { type: Array as PropType<readonly CascaderOption[]>, required: true },
 } as const;
@@ -57,6 +67,13 @@ function usePicker(
     allowClear: boolean;
     invalid: boolean;
     clearLabel?: string;
+    name?: string;
+    form?: string;
+    triggerId?: string;
+    popupClassName?: string;
+    clearContent?: string;
+    placement: TooltipPlacement;
+    autoAdjustOverflow: boolean;
     classes?: Classes;
   },
   emit: {
@@ -73,7 +90,8 @@ function usePicker(
   let handler: ReturnType<typeof bindTrigger> | undefined;
   onMounted(() => {
     handler = bindTrigger(trigger.value!, panel.value!, {
-      placement: 'bottom',
+      placement: p.placement,
+      autoAdjustOverflow: p.autoAdjustOverflow,
       delay: 0,
       tooltip: false,
       requestOpen(open) {
@@ -87,6 +105,11 @@ function usePicker(
     handler.sync(!p.disabled && (p.open ?? p.defaultOpen));
   });
   onBeforeUnmount(() => handler?.destroy());
+  watch(
+    () => [p.placement, p.autoAdjustOverflow] as const,
+    ([placement, adjust]) => handler?.position(placement, adjust),
+    { flush: 'post' },
+  );
   watch(
     () => [p.open, p.disabled] as const,
     ([open, disabled]) => {
@@ -119,6 +142,8 @@ function usePicker(
               'button',
               {
                 ref: trigger,
+                id: p.triggerId,
+                'aria-controls': id,
                 type: 'button',
                 'data-slot': 'trigger',
                 'aria-expanded': 'false',
@@ -142,6 +167,18 @@ function usePicker(
                 h('span', { 'aria-hidden': true, 'data-slot': 'indicator' }, '⌄'),
               ],
             ),
+            ...(p.name
+              ? value.value.map((item, index) =>
+                  h('input', {
+                    type: 'hidden',
+                    key: index,
+                    form: p.form,
+                    name: p.name,
+                    disabled: p.disabled,
+                    value: item,
+                  }),
+                )
+              : []),
             p.allowClear && value.value.length
               ? h(
                   'button',
@@ -152,7 +189,7 @@ function usePicker(
                     'aria-label': p.clearLabel ?? 'Очистить ' + p.label,
                     onClick: () => set([]),
                   },
-                  '×',
+                  p.clearContent ?? '×',
                 )
               : null,
           ],
@@ -166,7 +203,7 @@ function usePicker(
             'aria-label': p.label,
             tabindex: -1,
             hidden: true,
-            class: c.popup,
+            class: [c.popup, p.popupClassName],
             onKeydown: pickerKeys,
           },
           content(),
@@ -182,7 +219,9 @@ export const TreeSelectAdapter = defineComponent({
     const query = ref(''),
       expanded = ref<readonly string[]>(p.defaultExpandedKeys ?? []);
     const picker = usePicker(p, emit, () => (query.value = ''));
-    const model = computed(() => treePicker(p.items, picker.value.value, query.value, p.multiple));
+    const model = computed(() =>
+      treePicker(p.items, picker.value.value, query.value, p.multiple, p.checkStrictly),
+    );
     return () =>
       picker.render('tree-select', model.value.title, () => [
         ...(p.showSearch
@@ -208,6 +247,7 @@ export const TreeSelectAdapter = defineComponent({
                   label: p.label,
                   items: model.value.options,
                   checkable: p.multiple,
+                  checkStrictly: p.checkStrictly,
                   expanded: p.expandedKeys ?? expanded.value,
                   checked: model.value.checked,
                   value: p.multiple ? '' : (picker.value.value[0] ?? ''),
@@ -246,32 +286,38 @@ export const CascaderAdapter = defineComponent({
         h(
           'div',
           { 'data-slot': 'columns' },
-          model.value.columns.map((column, depth) =>
-            h(
-              'div',
-              { role: 'listbox', 'aria-label': 'Уровень ' + (depth + 1), key: depth },
-              column.map((item) =>
+          !p.options.length
+            ? [h('div', { role: 'status' }, p.emptyContent)]
+            : model.value.columns.map((column, depth) =>
                 h(
-                  'button',
-                  {
-                    key: item.value,
-                    type: 'button',
-                    role: 'option',
-                    disabled: item.disabled,
-                    'aria-selected': model.value.path[depth]?.value === item.value,
-                    'data-parent': item.children?.length || undefined,
-                    onClick: () => choose(depth, item),
-                  },
-                  [
-                    h('span', item.label),
-                    item.children?.length
-                      ? h('span', { 'data-slot': 'next', 'aria-hidden': true }, '›')
-                      : null,
-                  ],
+                  'div',
+                  { role: 'listbox', 'aria-label': 'Уровень ' + (depth + 1), key: depth },
+                  column.map((item) =>
+                    h(
+                      'button',
+                      {
+                        key: item.value,
+                        type: 'button',
+                        role: 'option',
+                        disabled: item.disabled,
+                        'aria-selected': model.value.path[depth]?.value === item.value,
+                        'data-parent': item.children?.length || undefined,
+                        onClick: () => choose(depth, item),
+                      },
+                      [
+                        h('span', item.label),
+                        item.children?.length
+                          ? h(
+                              'span',
+                              { 'data-slot': 'next', 'aria-hidden': true },
+                              p.nextIndicator ?? '›',
+                            )
+                          : null,
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
         ),
       ]);
   },

@@ -4,7 +4,7 @@ const children = {
   getChildren: (i) => i.children,
   getDisabled: (i) => !!i.disabled,
 };
-export function treePicker(items, value, query, multiple) {
+export function treePicker(items, value, query, multiple, checkStrictly = false) {
   const { allRows, matchedKeys } = getTreeSearchRows(items, {
     ...children,
     getLabel: (i) => i.label,
@@ -20,18 +20,22 @@ export function treePicker(items, value, query, multiple) {
       })
     : items;
   const checked = multiple
-    ? getTreeCheckState(items, { ...children, checkedKeys: value }).checkedKeys
+    ? getTreeCheckState(items, { ...children, checkStrictly, checkedKeys: value }).checkedKeys
     : value;
   const selected = new Set(checked);
-  const keys = multiple
-    ? checked.filter((key) => !selected.has(byKey.get(key)?.parentKey))
-    : value.slice(0, 1);
+  const keys =
+    multiple && !checkStrictly
+      ? checked.filter((key) => !selected.has(byKey.get(key)?.parentKey))
+      : multiple
+        ? checked
+        : value.slice(0, 1);
   const title = keys.map((k) => byKey.get(k)?.record.label ?? k).join(', ');
 
   function choose(key) {
     if (!multiple) return [key];
     return getTreeCheckState(items, {
       ...children,
+      checkStrictly,
       checkedKeys: checked,
       action: { key, checked: !checked.includes(key) },
     }).checkedKeys;

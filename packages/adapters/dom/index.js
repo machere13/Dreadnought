@@ -24,7 +24,7 @@ function register(node, close, anchor) {
   };
 }
 
-export function anchorPopup(anchor, node, placement, close) {
+export function anchorPopup(anchor, node, placement, close, autoAdjustOverflow = true) {
   const win = node.ownerDocument.defaultView;
   const reposition = () => {
     if (!anchor.isConnected) {
@@ -38,9 +38,15 @@ export function anchorPopup(anchor, node, placement, close) {
       popup,
       viewport,
       placement,
+      autoAdjustOverflow,
       gap: 8,
     });
     node.dataset.placement = pos.placement;
+    if (!autoAdjustOverflow) {
+      node.style.left = pos.left + 'px';
+      node.style.top = pos.top + 'px';
+      return;
+    }
     const gutter = Math.min(8, Math.max(0, (viewport.width - popup.width) / 2));
     node.style.left =
       Math.max(gutter, Math.min(pos.left, viewport.width - popup.width - gutter)) + 'px';
@@ -63,13 +69,22 @@ export function anchorPopup(anchor, node, placement, close) {
   win.addEventListener('resize', reposition);
   win.addEventListener('scroll', reposition, true);
   const remove = register(node, close, anchor);
-  return () => {
-    remove();
-    observer?.disconnect();
-    win.removeEventListener('resize', reposition);
-    win.removeEventListener('scroll', reposition, true);
-    if (node.isConnected) node.hidePopover?.();
-  };
+  return Object.assign(
+    () => {
+      remove();
+      observer?.disconnect();
+      win.removeEventListener('resize', reposition);
+      win.removeEventListener('scroll', reposition, true);
+      if (node.isConnected) node.hidePopover?.();
+    },
+    {
+      position(next, adjust) {
+        placement = next;
+        autoAdjustOverflow = adjust;
+        reposition();
+      },
+    },
+  );
 }
 
 const locks = new WeakMap();
@@ -232,7 +247,7 @@ export function bindTrigger(button, panel, options) {
     clearTimeout(timer);
     if (cleanup || button.disabled || (!sync && options.requestOpen?.(true) === false)) return;
     panel.hidden = false;
-    cleanup = anchorPopup(button, panel, options.placement, close);
+    cleanup = anchorPopup(button, panel, options.placement, close, options.autoAdjustOverflow);
     if (tooltip) button.setAttribute('aria-describedby', panel.id);
     else {
       button.setAttribute('aria-expanded', 'true');
@@ -281,6 +296,12 @@ export function bindTrigger(button, panel, options) {
   }
   return {
     close,
+    position(placement, autoAdjustOverflow) {
+      if (options.placement === placement && options.autoAdjustOverflow === autoAdjustOverflow)
+        return;
+      options = { ...options, placement, autoAdjustOverflow };
+      cleanup?.position(placement, autoAdjustOverflow);
+    },
     sync(showPanel, restore = false) {
       if (showPanel) show(true);
       else close(restore, true);
@@ -380,7 +401,7 @@ export function createPopupController(button, panel, request, visible) {
     const initial = !settings;
     const wasOpen = binding && !panel.hidden;
     settings = next;
-    if (!binding || ['placement', 'delay', 'closeDelay'].some((k) => previous[k] !== next[k])) {
+    if (!binding || ['delay', 'closeDelay'].some((k) => previous[k] !== next[k])) {
       binding?.destroy();
       binding = bindTrigger(button, panel, {
         ...next,
@@ -393,6 +414,7 @@ export function createPopupController(button, panel, request, visible) {
       });
       previous = next;
     }
+    binding.position(next.placement, next.autoAdjustOverflow ?? true);
     const show = !next.disabled && (next.open ?? (initial ? next.defaultOpen : wasOpen));
     binding.sync(!!show, panel.contains(panel.ownerDocument.activeElement));
   }

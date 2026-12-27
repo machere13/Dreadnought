@@ -58,11 +58,25 @@ export async function verifyPickers(root, flush, changes) {
 }
 
 export async function verifyPickerOpen(root, tree, update, events) {
+  const hidden = () => [...root.querySelectorAll('input[type=hidden][name=department]')];
   const button = root.querySelector('[data-slot=trigger]'),
     panel = root.querySelector('[role=dialog]'),
     win = root.ownerDocument.defaultView;
   assert.equal(panel.hidden, false);
   assert.equal(button.getAttribute('aria-invalid'), 'true');
+  assert.equal(button.id, 'department-field');
+  assert.equal(button.getAttribute('aria-controls'), panel.id);
+  assert.ok(panel.classList.contains('options'));
+  assert.deepEqual(
+    hidden().map((input) => input.value),
+    tree ? ['a'] : ['a', 'b'],
+  );
+  assert.ok(hidden().every((input) => input.getAttribute('form') === 'team'));
+  assert.equal(panel.dataset.placement, 'bottom');
+  await update({ placement: 'top' });
+  assert.equal(panel.dataset.placement, 'top');
+  assert.equal(panel.hidden, false);
+
   assert.equal(root.querySelector('[data-slot=clear]'), null);
   if (tree) {
     assert.equal(panel.querySelector('input'), null);
@@ -84,24 +98,44 @@ export async function verifyPickerOpen(root, tree, update, events) {
   await update({ open: false, allowClear: true, clearLabel: 'Reset' });
   assert.equal(panel.hidden, true);
   assert.equal(root.querySelector('[data-slot=clear]').getAttribute('aria-label'), 'Reset');
+  assert.equal(root.querySelector('[data-slot=clear]').textContent.trim(), 'Reset value');
   button.click();
   await update({});
   assert.equal(panel.hidden, true);
   assert.deepEqual(events.splice(0), [true]);
   await update({ open: true, disabled: true });
+  assert.ok(hidden().every((input) => input.disabled));
   assert.equal(panel.hidden, true);
   await update({ disabled: false });
   assert.equal(panel.hidden, false);
   assert.deepEqual(events, []);
+  if (tree) {
+    await update({ multiple: true, checkStrictly: true, expandedKeys: ['a'] });
+    const rows = () =>
+      Array.from(panel.querySelectorAll('[role=treeitem]'), (e) => e.getAttribute('aria-checked'));
+    assert.deepEqual(rows().slice(0, 3), ['true', 'false', 'false']);
+    await update({ checkStrictly: false });
+    assert.deepEqual(rows().slice(0, 3), ['true', 'true', 'true']);
+  } else {
+    await update({ options: [], emptyContent: 'Nothing here' });
+    assert.equal(panel.querySelector('[role=status]').textContent.trim(), 'Nothing here');
+  }
 }
 export function popupOptions(tree) {
   return {
+    name: 'department',
+    form: 'team',
+    triggerId: 'department-field',
+    placement: 'bottom',
+    autoAdjustOverflow: false,
+    popupClassName: 'options',
+    clearContent: 'Reset value',
     label: 'Pick',
     open: true,
     invalid: true,
     allowClear: false,
     ...(tree
-      ? { items: choices, showSearch: false, expandedKeys: ['a'], defaultValue: ['b'] }
+      ? { items: choices, showSearch: false, expandedKeys: ['a'], defaultValue: ['a'] }
       : { options: choices, defaultValue: ['a', 'b'] }),
   };
 }

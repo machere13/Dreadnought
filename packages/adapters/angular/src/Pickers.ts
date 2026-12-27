@@ -16,7 +16,7 @@ import {
   Injector,
   inject,
 } from '@angular/core';
-import type { CascaderOption } from '@dreadnought/core';
+import type { CascaderOption, TooltipPlacement } from '@dreadnought/core';
 import {
   bindTrigger,
   treePicker,
@@ -30,6 +30,13 @@ type Classes = Readonly<Record<string, string>>;
 let sequence = 0;
 @Directive()
 abstract class Picker {
+  readonly name = input<string>();
+  readonly form = input<string>();
+  readonly triggerId = input<string>();
+  readonly popupClassName = input<string>();
+  readonly clearContent = input<string>();
+  readonly placement = input<TooltipPlacement>('bottom');
+  readonly autoAdjustOverflow = input(true, { transform: booleanAttribute });
   readonly open = input<boolean>();
   readonly defaultOpen = input(false, { transform: booleanAttribute });
   readonly openChange = output<boolean>();
@@ -52,10 +59,13 @@ export abstract class DnTreeSelectBinding extends Picker {
   readonly defaultExpandedKeys = input<readonly string[]>();
   readonly expandedKeysChange = output<string[]>();
   readonly multiple = input(false, { transform: booleanAttribute });
+  readonly checkStrictly = input(false, { transform: booleanAttribute });
 }
 @Directive()
 export abstract class DnCascaderBinding extends Picker {
   readonly options = input.required<readonly CascaderOption[]>();
+  readonly emptyContent = input('Нет данных');
+  readonly nextIndicator = input<string>();
 }
 @Directive()
 abstract class PopupPicker extends Picker {
@@ -73,14 +83,17 @@ abstract class PopupPicker extends Picker {
     super();
     inject(DestroyRef).onDestroy(() => this.handler?.destroy());
     afterRenderEffect(() => {
-      const open = this.open(),
+      const placement = this.placement(),
+        adjust = this.autoAdjustOverflow(),
+        open = this.open(),
         disabled = this.disabled(),
         panel = this.panel().nativeElement,
         trigger = this.trigger().nativeElement;
       untracked(() => {
         const initial = !this.handler;
         this.handler ??= bindTrigger(trigger, panel, {
-          placement: 'bottom',
+          placement,
+          autoAdjustOverflow: adjust,
           delay: 0,
           tooltip: false,
           requestOpen: (next) => {
@@ -91,6 +104,7 @@ abstract class PopupPicker extends Picker {
             if (!next) this.reset();
           },
         });
+        this.handler.position(placement, adjust);
         if (initial || disabled || open !== undefined)
           this.handler.sync(
             !disabled && (open ?? this.defaultOpen()),
@@ -125,6 +139,8 @@ abstract class PopupPicker extends Picker {
     >
       <button
         #trigger
+        [attr.id]="triggerId()"
+        [attr.aria-controls]="id"
         type="button"
         data-slot="trigger"
         aria-haspopup="dialog"
@@ -139,6 +155,17 @@ abstract class PopupPicker extends Picker {
         }}</span
         ><span aria-hidden="true" data-slot="indicator">⌄</span>
       </button>
+      @if (name()) {
+        @for (item of current(); track $index) {
+          <input
+            type="hidden"
+            [attr.name]="name()"
+            [attr.form]="form()"
+            [disabled]="disabled()"
+            [value]="item"
+          />
+        }
+      }
       @if (allowClear() && current().length) {
         <button
           type="button"
@@ -147,7 +174,7 @@ abstract class PopupPicker extends Picker {
           [attr.aria-label]="clearLabel() ?? 'Очистить ' + label()"
           (click)="set([])"
         >
-          ×
+          {{ clearContent() ?? '×' }}
         </button>
       }
     </div>
@@ -158,7 +185,7 @@ abstract class PopupPicker extends Picker {
       role="dialog"
       [attr.aria-label]="label()"
       tabindex="-1"
-      [class]="c().popup"
+      [class]="(c().popup ?? '') + ' ' + (popupClassName() ?? '')"
       (keydown)="keys($event)"
     >
       @if (showSearch()) {
@@ -179,6 +206,7 @@ abstract class PopupPicker extends Picker {
             [items]="model().options"
             [label]="label()"
             [checkable]="multiple()"
+            [checkStrictly]="checkStrictly()"
             [expanded]="expanded()"
             (expandedChange)="expand($event)"
             [checked]="model().checked"
@@ -200,6 +228,7 @@ export class DnTreeSelectAdapter extends PopupPicker {
   readonly defaultExpandedKeys = input<readonly string[]>();
   readonly expandedKeysChange = output<string[]>();
   readonly multiple = input(false, { transform: booleanAttribute });
+  readonly checkStrictly = input(false, { transform: booleanAttribute });
   protected kind = 'tree-select';
   protected query = signal('');
   private localExpanded = signal<string[] | undefined>(undefined);
@@ -211,7 +240,7 @@ export class DnTreeSelectAdapter extends PopupPicker {
     this.expandedKeysChange.emit(keys);
   }
   protected model = computed(() =>
-    treePicker(this.items(), this.current(), this.query(), this.multiple()),
+    treePicker(this.items(), this.current(), this.query(), this.multiple(), this.checkStrictly()),
   );
   protected reset() {
     this.query.set('');
@@ -228,6 +257,8 @@ export class DnTreeSelectAdapter extends PopupPicker {
     >
       <button
         #trigger
+        [attr.id]="triggerId()"
+        [attr.aria-controls]="id"
         type="button"
         data-slot="trigger"
         aria-haspopup="dialog"
@@ -242,6 +273,17 @@ export class DnTreeSelectAdapter extends PopupPicker {
         }}</span
         ><span aria-hidden="true" data-slot="indicator">⌄</span>
       </button>
+      @if (name()) {
+        @for (item of current(); track $index) {
+          <input
+            type="hidden"
+            [attr.name]="name()"
+            [attr.form]="form()"
+            [disabled]="disabled()"
+            [value]="item"
+          />
+        }
+      }
       @if (allowClear() && current().length) {
         <button
           type="button"
@@ -250,7 +292,7 @@ export class DnTreeSelectAdapter extends PopupPicker {
           [attr.aria-label]="clearLabel() ?? 'Очистить ' + label()"
           (click)="set([])"
         >
-          ×
+          {{ clearContent() ?? '×' }}
         </button>
       }
     </div>
@@ -261,10 +303,13 @@ export class DnTreeSelectAdapter extends PopupPicker {
       role="dialog"
       [attr.aria-label]="label()"
       tabindex="-1"
-      [class]="c().popup"
+      [class]="(c().popup ?? '') + ' ' + (popupClassName() ?? '')"
       (keydown)="keys($event)"
     >
       <div data-slot="columns">
+        @if (!options().length) {
+          <div role="status">{{ emptyContent() }}</div>
+        }
         @for (column of model().columns; track $index; let depth = $index) {
           <div role="listbox" [attr.aria-label]="'Уровень ' + (depth + 1)">
             @for (item of column; track item.value) {
@@ -278,7 +323,7 @@ export class DnTreeSelectAdapter extends PopupPicker {
               >
                 <span>{{ item.label }}</span>
                 @if (item.children?.length) {
-                  <span data-slot="next" aria-hidden="true">›</span>
+                  <span data-slot="next" aria-hidden="true">{{ nextIndicator() ?? '›' }}</span>
                 }
               </button>
             }
@@ -289,6 +334,8 @@ export class DnTreeSelectAdapter extends PopupPicker {
 })
 export class DnCascaderAdapter extends PopupPicker {
   readonly options = input.required<readonly CascaderOption[]>();
+  readonly emptyContent = input('Нет данных');
+  readonly nextIndicator = input<string>();
   protected kind = 'cascader';
   private injector = inject(Injector);
   private path = signal<string[] | undefined>(undefined);

@@ -58,6 +58,7 @@ function usePopup(
   props: {
     label: string;
     placement: TooltipPlacement;
+    autoAdjustOverflow: boolean;
     disabled: boolean;
     delay?: number;
     openDelay?: number;
@@ -81,6 +82,7 @@ function usePopup(
       handler.update({
         tooltip,
         placement: props.placement,
+        autoAdjustOverflow: props.autoAdjustOverflow,
         disabled: props.disabled,
         open: props.open,
         defaultOpen: props.defaultOpen,
@@ -131,6 +133,7 @@ export const tooltipProps = {
   closeDelay: Number,
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
+  autoAdjustOverflow: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
   description: { type: String, required: true },
   delay: { type: Number, default: 300 },
@@ -148,6 +151,7 @@ export const popoverProps = {
   ...visibilityProps,
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
+  autoAdjustOverflow: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
 } as const;
 export const popoverEmits = { openChange: (_value: boolean) => true };
@@ -166,6 +170,7 @@ export const popconfirmProps = {
   errorMessage: { type: String, default: 'Не удалось выполнить действие. Повторите попытку' },
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
+  autoAdjustOverflow: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
   title: { type: String, required: true },
   confirmText: { type: String, default: 'Подтвердить' },
@@ -339,6 +344,7 @@ export const dropdownProps = {
   ...visibilityProps,
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
+  autoAdjustOverflow: { type: Boolean, default: true },
   disabled: { type: Boolean, default: false },
   items: { type: Array as PropType<readonly MenuEntry[]>, required: true },
   value: { type: String, default: '' },

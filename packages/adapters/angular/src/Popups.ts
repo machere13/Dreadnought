@@ -28,6 +28,7 @@ let sequence = 0;
 abstract class Popup {
   readonly label = input.required<string>();
   readonly placement = input<TooltipPlacement>('bottom');
+  readonly autoAdjustOverflow = input(true, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly openChange = output<boolean>();
   protected tooltip = false;
@@ -53,6 +54,7 @@ abstract class Popup {
       const options = {
         tooltip: this.tooltip,
         placement: this.placement(),
+        autoAdjustOverflow: this.autoAdjustOverflow(),
         disabled: this.disabled(),
         delay: this.delayMs(),
         ...this.settings(),

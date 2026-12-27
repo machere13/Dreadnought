@@ -5,6 +5,7 @@ export function treePicker(
   value: readonly string[],
   query: string,
   multiple: boolean,
+  checkStrictly?: boolean,
 ): {
   options: readonly NavigationItem[];
   checked: readonly string[];

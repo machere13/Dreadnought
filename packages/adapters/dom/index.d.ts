@@ -13,6 +13,7 @@ export function anchorPopup(
   node: HTMLElement,
   placement: TooltipPlacement,
   close: (restore?: boolean) => void,
+  autoAdjustOverflow?: boolean,
 ): () => void;
 export function enterDialog(
   node: HTMLDialogElement,
@@ -29,11 +30,13 @@ export function bindTrigger(
     delay: number;
     closeDelay?: number;
     placement: TooltipPlacement;
+    autoAdjustOverflow?: boolean;
     onOpen: (open: boolean) => void;
     requestOpen?: (open: boolean) => boolean;
   },
 ): {
   sync: (open: boolean, restore?: boolean) => void;
+  position: (placement: TooltipPlacement, autoAdjustOverflow: boolean) => void;
   close: (restore?: boolean) => void;
   destroy: () => void;
 };
@@ -114,6 +117,7 @@ export function createPopupController(
   update: (options: {
     tooltip: boolean;
     placement: TooltipPlacement;
+    autoAdjustOverflow?: boolean;
     disabled: boolean;
     delay: number;
     closeDelay?: number | undefined;
