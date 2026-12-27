@@ -28,12 +28,12 @@ export function copyCode(code, notify) {
     clearTimeout(timer);
   };
 }
-export function displayList(items, loading) {
+export function displayList(items, loading, getKey, getGroup) {
   const state = getListState({
     items,
     loading,
-    getKey: (item) => item.id,
-    getGroup: (item) => item.group,
+    getKey: getKey ?? ((item) => item.id),
+    getGroup: getGroup ?? ((item) => item.group),
   });
   return { ...state, groups: Array.from(state.groups) };
 }

@@ -27,6 +27,7 @@ export interface NavigationItem extends Entry {}
 type Classes = Readonly<Record<string, string>>;
 @Directive()
 export abstract class DnLayoutBinding {
+  readonly direction = input<'vertical' | 'horizontal'>();
   readonly sidebar = input(false, { transform: booleanAttribute });
   readonly defaultCollapsed = input(false, { transform: booleanAttribute });
   readonly breakpoint = input<number>(640);
@@ -36,7 +37,13 @@ export abstract class DnLayoutBinding {
   selector: 'dn-layout-adapter',
   styles: [':host {display:contents} [data-optional]:empty{display:none}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div #root [class]="c.root">
+  template: `<div
+    #root
+    [class]="c.root"
+    data-ui="layout"
+    [attr.data-direction]="direction() ?? 'vertical'"
+  >
+    <div data-optional data-slot="cover" [class]="c.cover"><ng-content select="[dnCover]" /></div>
     <header [class]="c.header" data-optional><ng-content select="[dnHeader]" /></header>
     <div [class]="c.root" data-direction="horizontal">
       @if (sidebar()) {
@@ -192,16 +199,22 @@ export class DnSplitterAdapter extends DnSplitterBinding {
 }
 @Directive()
 export abstract class DnCardBinding {
+  readonly size = input<'default' | 'compact'>();
+  readonly variant = input<'outlined' | 'borderless'>();
   readonly title = input<string>();
   readonly compact = input(false, { transform: booleanAttribute });
 }
 @Component({
   selector: 'dn-card-adapter',
-  styles: [':host {display:contents} [data-optional]:empty{display:none}'],
+  styles: [
+    ':host {display:contents} [data-optional]:empty,header:has(> [data-optional]:only-child:empty){display:none} header:has(> [data-optional]:only-child:empty) + [data-slot=body]{padding-block-start:var(--dreadnought-card-padding)}',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<article
     [class]="c.root"
-    [attr.data-size]="compact() ? 'compact' : 'default'"
+    data-ui="card"
+    [attr.data-variant]="variant() ?? 'outlined'"
+    [attr.data-size]="size() ?? (compact() ? 'compact' : 'default')"
     data-has-sections="true"
   >
     <header [class]="c.header" data-optional>
@@ -210,7 +223,7 @@ export abstract class DnCardBinding {
       }
       <div [class]="c.extra" data-optional><ng-content select="[dnExtra]" /></div>
     </header>
-    <div [class]="c.body"><ng-content /></div>
+    <div [class]="c.body" data-slot="body"><ng-content /></div>
     <footer [class]="c.footer" data-optional><ng-content select="[dnFooter]" /></footer>
     <div [class]="c.actions" data-optional><ng-content select="[dnActions]" /></div>
   </article>`,

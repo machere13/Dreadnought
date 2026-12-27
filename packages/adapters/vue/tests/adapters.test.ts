@@ -1184,3 +1184,25 @@ for (const component of [ModalAdapter, DrawerAdapter, CommandPaletteAdapter])
       restore();
     }
   });
+
+import { verifyList, groupFor, keyFor } from '../../tests/listParity.mjs';
+it('retains grouped records during refresh', async () => {
+  const items = ref<{ id: string; label: string }[]>([]),
+    loading = ref(false);
+  const root = mount(() =>
+    h(
+      ListAdapter,
+      { items: items.value, loading: loading.value, getKey: keyFor, getGroup: groupFor },
+      {
+        loading: () => h('span', 'Busy'),
+        empty: () => h('span', 'Empty'),
+        description: ({ index }: { index: number }) => h('span', String(index)),
+      },
+    ),
+  );
+  await verifyList(root, (data: typeof items.value, busy: boolean) => {
+    items.value = data;
+    loading.value = busy;
+    return nextTick();
+  });
+});

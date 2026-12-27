@@ -13,6 +13,7 @@ export const DnList = defineComponent({
     item?: (scope: { item: DisplayRow; index: number }) => VNode[];
     actions?: (scope: { item: DisplayRow; index: number }) => VNode[];
     empty?: () => VNode[];
+    description?: (scope: { item: DisplayRow; index: number }) => VNode[];
     loading?: () => VNode[];
   }>,
   setup(props, { slots }) {

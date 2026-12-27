@@ -54,6 +54,7 @@ export const DnCard = defineComponent({
   props: cardProps,
   slots: Object as SlotsType<{
     extra?: () => VNode[];
+    cover?: () => VNode[];
     default?: () => VNode[];
     footer?: () => VNode[];
     actions?: () => VNode[];

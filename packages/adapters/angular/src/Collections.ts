@@ -20,6 +20,12 @@ import {
 type Classes = Readonly<Record<string, string>>;
 @Directive()
 export abstract class DnListBinding {
+  readonly size = input<'default' | 'compact'>();
+  readonly getKey = input<(item: DisplayRow, index: number) => string | number>();
+  readonly getGroup = input<(item: DisplayRow, index: number) => string | undefined>();
+  readonly descriptionTemplate = input<TemplateRef<{ $implicit: DisplayRow; index: number }>>();
+  readonly emptyTemplate = input<TemplateRef<unknown>>();
+  readonly loadingTemplate = input<TemplateRef<unknown>>();
   readonly items = input.required<readonly DisplayRow[]>();
   readonly loading = input<boolean, unknown>(false, { transform: booleanAttribute });
   readonly label = input<string>();
@@ -39,54 +45,68 @@ export abstract class DnListBinding {
     data-ui="list"
     [class]="classes()?.root"
     [attr.data-bordered]="bordered() || null"
-    [attr.data-size]="compact() ? 'compact' : null"
+    [attr.data-size]="size() ?? (compact() ? 'compact' : 'default')"
     [attr.aria-busy]="loading()"
   >
     @if (state().empty || loading()) {
-      <div role="status" data-slot="status">{{ loading() ? loadingText() : emptyText() }}</div>
-    } @else {
-      @for (group of state().groups; track group[0]) {
-        <div data-slot="group">
-          @if (group[0]) {
-            <div data-slot="group-label">{{ group[0] }}</div>
-          }
-          <ul data-slot="items" [attr.aria-label]="group[0] || label()">
-            @for (row of group[1]; track row.key) {
-              <li data-slot="item">
-                <div data-slot="content">
-                  <div data-slot="label">
-                    @if (itemTemplate()) {
-                      <ng-container
-                        [ngTemplateOutlet]="itemTemplate() ?? null"
-                        [ngTemplateOutletContext]="{ $implicit: row.item, index: row.index }"
-                      />
-                    } @else {
-                      {{ row.item.label }}
-                    }
-                  </div>
-                  @if (row.item.description) {
-                    <div data-slot="description">{{ row.item.description }}</div>
+      <div role="status" data-slot="status">
+        @if (loading() ? loadingTemplate() : emptyTemplate(); as template) {
+          <ng-container [ngTemplateOutlet]="template" />
+        } @else {
+          {{ loading() ? loadingText() : emptyText() }}
+        }
+      </div>
+    }
+    @for (group of state().groups; track group[0]) {
+      <div data-slot="group">
+        @if (group[0]) {
+          <div data-slot="group-label">{{ group[0] }}</div>
+        }
+        <ul data-slot="items" [attr.aria-label]="group[0] || label()">
+          @for (row of group[1]; track row.key) {
+            <li data-slot="item">
+              <div data-slot="content">
+                <div data-slot="label">
+                  @if (itemTemplate()) {
+                    <ng-container
+                      [ngTemplateOutlet]="itemTemplate() ?? null"
+                      [ngTemplateOutletContext]="{ $implicit: row.item, index: row.index }"
+                    />
+                  } @else {
+                    {{ row.item.label }}
                   }
                 </div>
-                @if (actionsTemplate()) {
-                  <div data-slot="actions">
+                @if (descriptionTemplate(); as description) {
+                  <div data-slot="description">
                     <ng-container
-                      [ngTemplateOutlet]="actionsTemplate() ?? null"
+                      [ngTemplateOutlet]="description"
                       [ngTemplateOutletContext]="{ $implicit: row.item, index: row.index }"
                     />
                   </div>
+                } @else if (row.item.description) {
+                  <div data-slot="description">{{ row.item.description }}</div>
                 }
-              </li>
-            }
-          </ul>
-        </div>
-      }
+              </div>
+              @if (actionsTemplate()) {
+                <div data-slot="actions">
+                  <ng-container
+                    [ngTemplateOutlet]="actionsTemplate() ?? null"
+                    [ngTemplateOutletContext]="{ $implicit: row.item, index: row.index }"
+                  />
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      </div>
     }
   </div>`,
 })
 export class DnListAdapter extends DnListBinding {
   readonly classes = input<Classes>();
-  readonly state = computed(() => displayList(this.items(), this.loading()));
+  readonly state = computed(() =>
+    displayList(this.items(), this.loading(), this.getKey(), this.getGroup()),
+  );
 }
 @Directive()
 export abstract class DnDescriptionsBinding {
@@ -171,6 +191,7 @@ export class DnTimelineAdapter extends DnTimelineBinding {
 }
 @Directive()
 export abstract class DnStatisticBinding {
+  readonly variant = input<'outlined' | 'plain'>();
   readonly label = input.required<string>();
   readonly value = input.required<number | null>();
   readonly unit = input<string>();
@@ -178,7 +199,7 @@ export abstract class DnStatisticBinding {
   readonly change = input<Delta>();
   readonly formatOptions = input<Intl.NumberFormatOptions>();
   readonly emptyText = input<string>('—');
-  readonly outlined = input<boolean, unknown>(false, { transform: booleanAttribute });
+  readonly outlined = input<boolean, unknown>(true, { transform: booleanAttribute });
 }
 @Component({
   selector: 'dn-statistic-adapter',
@@ -188,7 +209,7 @@ export abstract class DnStatisticBinding {
   template: `<dl
     data-ui="statistic"
     [class]="classes()?.root"
-    [attr.data-variant]="outlined() ? 'outlined' : null"
+    [attr.data-variant]="variant() ?? (outlined() ? 'outlined' : 'plain')"
   >
     <dt data-slot="label">{{ label() }}</dt>
     <dd data-slot="value">

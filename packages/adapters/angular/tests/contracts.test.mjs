@@ -1036,3 +1036,24 @@ test('Mark preserves whitespace around partial matches', (t) => {
   assert.equal(fixture.nativeElement.textContent, 'Задачи проекта');
   assert.equal(fixture.nativeElement.querySelector('mark').textContent, 'проект');
 });
+
+import { verifyList, groupFor, keyFor } from '../../tests/listParity.mjs';
+test('retains grouped records during refresh', async (t) => {
+  class Host {
+    items = [];
+    loading = false;
+    keyFor = keyFor;
+    groupFor = groupFor;
+  }
+  Component({
+    imports: [DnListAdapter],
+    template:
+      '<ng-template #desc let-i="index">{{i}}</ng-template><ng-template #busy>Busy</ng-template><ng-template #empty>Empty</ng-template><dn-list-adapter [items]="items" [loading]="loading" [getKey]="keyFor" [getGroup]="groupFor" [descriptionTemplate]="desc" [loadingTemplate]="busy" [emptyTemplate]="empty" />',
+  })(Host);
+  const fixture = mount(t, Host);
+  await verifyList(fixture.nativeElement, (items, loading) => {
+    Object.assign(fixture.componentInstance, { items, loading });
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  });
+});

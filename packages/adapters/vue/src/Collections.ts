@@ -10,6 +10,9 @@ import {
 } from '@dreadnought/dom';
 type Classes = Readonly<Record<string, string>>;
 export const listProps = {
+  size: String as PropType<'default' | 'compact'>,
+  getKey: Function as PropType<(item: DisplayRow, index: number) => string | number>,
+  getGroup: Function as PropType<(item: DisplayRow, index: number) => string | undefined>,
   items: { type: Array as PropType<readonly DisplayRow[]>, required: true as const },
   loading: { type: Boolean, default: false },
   label: { type: String },
@@ -24,10 +27,11 @@ export const ListAdapter = defineComponent({
     item?: (scope: { item: DisplayRow; index: number }) => VNode[];
     actions?: (scope: { item: DisplayRow; index: number }) => VNode[];
     empty?: () => VNode[];
+    description?: (scope: { item: DisplayRow; index: number }) => VNode[];
     loading?: () => VNode[];
   }>,
   setup(p, { slots }) {
-    const state = computed(() => displayList(p.items, p.loading));
+    const state = computed(() => displayList(p.items, p.loading, p.getKey, p.getGroup));
     return () =>
       h(
         'div',
@@ -36,42 +40,47 @@ export const ListAdapter = defineComponent({
           'data-ui': 'list',
           'aria-busy': p.loading,
           'data-bordered': p.bordered || undefined,
-          'data-size': p.compact ? 'compact' : undefined,
+          'data-size': p.size ?? (p.compact ? 'compact' : 'default'),
         },
-        p.loading || state.value.empty
-          ? [
-              h(
+        [
+          p.loading || state.value.empty
+            ? h(
                 'div',
                 { role: 'status', 'data-slot': 'status' },
                 p.loading ? (slots.loading?.() ?? p.loadingText) : (slots.empty?.() ?? p.emptyText),
-              ),
-            ]
-          : state.value.groups.map(([group, rows]) =>
-              h('div', { key: group, 'data-slot': 'group' }, [
-                group ? h('div', { 'data-slot': 'group-label' }, group) : null,
-                h(
-                  'ul',
-                  { 'data-slot': 'items', 'aria-label': group || p.label },
-                  rows.map(({ key, item, index }) =>
-                    h('li', { key, 'data-slot': 'item' }, [
-                      h('div', { 'data-slot': 'content' }, [
-                        h(
-                          'div',
-                          { 'data-slot': 'label' },
-                          slots.item?.({ item, index }) ?? item.label,
-                        ),
-                        item.description
-                          ? h('div', { 'data-slot': 'description' }, item.description)
-                          : null,
-                      ]),
-                      slots.actions
-                        ? h('div', { 'data-slot': 'actions' }, slots.actions({ item, index }))
+              )
+            : null,
+          ...state.value.groups.map(([group, rows]) =>
+            h('div', { key: group, 'data-slot': 'group' }, [
+              group ? h('div', { 'data-slot': 'group-label' }, group) : null,
+              h(
+                'ul',
+                { 'data-slot': 'items', 'aria-label': group || p.label },
+                rows.map(({ key, item, index }) =>
+                  h('li', { key, 'data-slot': 'item' }, [
+                    h('div', { 'data-slot': 'content' }, [
+                      h(
+                        'div',
+                        { 'data-slot': 'label' },
+                        slots.item?.({ item, index }) ?? item.label,
+                      ),
+                      slots.description || item.description
+                        ? h(
+                            'div',
+                            { 'data-slot': 'description' },
+                            slots.description?.({ item, index }) ?? item.description,
+                          )
                         : null,
                     ]),
-                  ),
+                    slots.actions
+                      ? h('div', { 'data-slot': 'actions' }, slots.actions({ item, index }))
+                      : null,
+                  ]),
                 ),
-              ]),
-            ),
+              ),
+            ]),
+          ),
+        ],
       );
   },
 });
@@ -147,6 +156,7 @@ export const TimelineAdapter = defineComponent({
   },
 });
 export const statisticProps = {
+  variant: String as PropType<'outlined' | 'plain'>,
   label: { type: String, required: true as const },
   value: { type: [Number, null] as PropType<number | null>, required: true as const },
   unit: { type: String },
@@ -154,7 +164,7 @@ export const statisticProps = {
   change: { type: Object as PropType<Delta> },
   formatOptions: { type: Object as PropType<Intl.NumberFormatOptions> },
   emptyText: { type: String, default: '—' },
-  outlined: { type: Boolean, default: false },
+  outlined: { type: Boolean, default: true },
 };
 export const StatisticAdapter = defineComponent({
   props: { ...statisticProps, classes: Object as PropType<Classes> },
@@ -167,7 +177,7 @@ export const StatisticAdapter = defineComponent({
         {
           class: p.classes?.root,
           'data-ui': 'statistic',
-          'data-variant': p.outlined ? 'outlined' : undefined,
+          'data-variant': p.variant ?? (p.outlined ? 'outlined' : 'plain'),
         },
         [
           h('dt', { 'data-slot': 'label' }, p.label),

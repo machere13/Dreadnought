@@ -34,6 +34,8 @@ export type Delta = {
 export function displayList(
   items: readonly DisplayRow[],
   loading: boolean,
+  getKey?: (item: DisplayRow, index: number) => string | number,
+  getGroup?: (item: DisplayRow, index: number) => string | undefined,
 ): {
   groups: [string | undefined, import('@dreadnought/core').ListRow<DisplayRow>[]][];
   empty: boolean;

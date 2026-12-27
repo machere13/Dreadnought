@@ -14,6 +14,7 @@ import { DnLayoutBinding, DnLayoutAdapter } from '@dreadnought/angular/unstyled'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnLayoutAdapter],
   template: `<dn-layout-adapter
+    [direction]="direction()"
     [classes]="styles"
     [sidebar]="sidebar()"
     [defaultCollapsed]="defaultCollapsed()"
@@ -63,7 +64,13 @@ import { DnCardBinding, DnCardAdapter } from '@dreadnought/angular/unstyled';
   styles: [':host { display: contents; }'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnCardAdapter],
-  template: `<dn-card-adapter [classes]="styles" [title]="title()" [compact]="compact()"
+  template: `<dn-card-adapter
+    [size]="size()"
+    [variant]="variant()"
+    [classes]="styles"
+    [title]="title()"
+    [compact]="compact()"
+    ><ng-container ngProjectAs="[dnCover]"><ng-content select="[dnCover]" /></ng-container
     ><ng-container ngProjectAs="[dnExtra]"><ng-content select="[dnExtra]" /></ng-container
     ><ng-content /><ng-container ngProjectAs="[dnFooter]"
       ><ng-content select="[dnFooter]" /></ng-container

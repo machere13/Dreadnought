@@ -12,6 +12,12 @@ import { DnListBinding, DnListAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnListAdapter],
   template: `<dn-list-adapter
+    [size]="size()"
+    [getKey]="getKey()"
+    [getGroup]="getGroup()"
+    [descriptionTemplate]="descriptionTemplate()"
+    [loadingTemplate]="loadingTemplate()"
+    [emptyTemplate]="emptyTemplate()"
     [classes]="styles"
     [items]="items()"
     [loading]="loading()"
@@ -69,6 +75,7 @@ import { DnStatisticBinding, DnStatisticAdapter } from '@dreadnought/angular/uns
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnStatisticAdapter],
   template: `<dn-statistic-adapter
+    [variant]="variant()"
     [classes]="styles"
     [label]="label()"
     [value]="value()"

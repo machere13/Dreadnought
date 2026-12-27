@@ -22,6 +22,7 @@ import {
 export interface NavigationItem extends Entry {}
 type Classes = Readonly<Record<string, string>>;
 export const layoutProps = {
+  direction: String as PropType<'vertical' | 'horizontal'>,
   sidebar: { type: Boolean, default: false },
   defaultCollapsed: { type: Boolean, default: false },
   breakpoint: { type: Number, default: 640 },
@@ -54,35 +55,48 @@ export const LayoutAdapter = defineComponent({
     onBeforeUnmount(() => stop?.());
     return () => {
       const c = props.classes ?? {};
-      return h('div', { ref: root, class: c.root }, [
-        slots.header && h('header', { class: c.header }, slots.header()),
-        h('div', { class: c.root, 'data-direction': 'horizontal' }, [
-          props.sidebar &&
-            h(
-              'aside',
-              { class: c.sidebar, 'data-mobile': mobile.value, 'data-collapsed': collapsed.value },
-              [
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    class: c.trigger,
-                    'aria-expanded': !collapsed.value,
-                    'aria-label': collapsed.value ? 'Развернуть меню' : 'Свернуть меню',
-                    onClick: () => {
-                      collapsed.value = !collapsed.value;
-                      emit('collapsedChange', collapsed.value);
+      return h(
+        'div',
+        {
+          ref: root,
+          class: c.root,
+          'data-ui': 'layout',
+          'data-direction': props.direction ?? 'vertical',
+        },
+        [
+          slots.header && h('header', { class: c.header }, slots.header()),
+          h('div', { class: c.root, 'data-direction': 'horizontal' }, [
+            props.sidebar &&
+              h(
+                'aside',
+                {
+                  class: c.sidebar,
+                  'data-mobile': mobile.value,
+                  'data-collapsed': collapsed.value,
+                },
+                [
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      class: c.trigger,
+                      'aria-expanded': !collapsed.value,
+                      'aria-label': collapsed.value ? 'Развернуть меню' : 'Свернуть меню',
+                      onClick: () => {
+                        collapsed.value = !collapsed.value;
+                        emit('collapsedChange', collapsed.value);
+                      },
                     },
-                  },
-                  collapsed.value ? '›' : '‹',
-                ),
-                h('div', { class: c.body, hidden: collapsed.value }, slots.sidebar?.()),
-              ],
-            ),
-          h('div', { class: c.content }, slots.default?.()),
-        ]),
-        slots.footer && h('footer', { class: c.footer }, slots.footer()),
-      ]);
+                    collapsed.value ? '›' : '‹',
+                  ),
+                  h('div', { class: c.body, hidden: collapsed.value }, slots.sidebar?.()),
+                ],
+              ),
+            h('div', { class: c.content }, slots.default?.()),
+          ]),
+          slots.footer && h('footer', { class: c.footer }, slots.footer()),
+        ],
+      );
     };
   },
 });
@@ -187,6 +201,8 @@ export const SplitterAdapter = defineComponent({
   },
 });
 export const cardProps = {
+  size: String as PropType<'default' | 'compact'>,
+  variant: String as PropType<'outlined' | 'borderless'>,
   title: { type: String },
   compact: { type: Boolean, default: false },
 } as const;
@@ -195,6 +211,7 @@ export const CardAdapter = defineComponent({
   props: { ...cardProps, classes: Object as PropType<Classes> },
   slots: Object as SlotsType<{
     extra?: () => VNode[];
+    cover?: () => VNode[];
     default?: () => VNode[];
     footer?: () => VNode[];
     actions?: () => VNode[];
@@ -207,16 +224,27 @@ export const CardAdapter = defineComponent({
         'article',
         {
           class: c.root,
-          'data-size': props.compact ? 'compact' : 'default',
-          'data-has-sections': !!(props.title || slots.extra || slots.footer || slots.actions),
+          'data-ui': 'card',
+          'data-variant': props.variant ?? 'outlined',
+          'data-size': props.size ?? (props.compact ? 'compact' : 'default'),
+          'data-has-sections': !!(
+            slots.cover ||
+            props.title ||
+            slots.extra ||
+            slots.footer ||
+            slots.actions
+          ),
         },
         [
+          slots.cover && h('div', { class: c.cover, 'data-slot': 'cover' }, slots.cover()),
           (props.title || slots.extra) &&
             h('header', { class: c.header }, [
               props.title && h('div', { class: c.title }, props.title),
               slots.extra && h('div', { class: c.extra }, slots.extra()),
             ]),
-          h('div', { class: c.body }, slots.default?.()),
+          props.title || slots.extra || slots.cover || slots.footer || slots.actions
+            ? h('div', { class: c.body, 'data-slot': 'body' }, slots.default?.())
+            : slots.default?.(),
           slots.footer && h('footer', { class: c.footer }, slots.footer()),
           slots.actions && h('div', { class: c.actions }, slots.actions()),
         ],
