@@ -25,6 +25,8 @@ export const inputProps = {
   prefix: String,
   suffix: String,
   passwordToggle: Boolean,
+  passwordVisibilityContent: Object as PropType<{ show: string; hide: string }>,
+  renderStepButton: Function as PropType<(direction: 'increase' | 'decrease') => string>,
   passwordVisibilityLabels: Object as PropType<{ show: string; hide: string }>,
   stepButtonLabels: Object as PropType<{ increase: string; decrease: string }>,
   type: {
@@ -184,7 +186,7 @@ export const InputAdapter = defineComponent({
                         input.focus();
                       },
                     },
-                    up ? '+' : '−',
+                    props.renderStepButton?.(up ? 'increase' : 'decrease') ?? (up ? '+' : '−'),
                   ),
                 ),
               )
@@ -205,7 +207,9 @@ export const InputAdapter = defineComponent({
                     field.control.value?.focus();
                   },
                 },
-                revealed.value ? 'Скрыть' : 'Показать',
+                revealed.value
+                  ? (props.passwordVisibilityContent?.hide ?? 'Скрыть')
+                  : (props.passwordVisibilityContent?.show ?? 'Показать'),
               )
             : null,
           props.suffix ? h('span', { 'data-slot': 'suffix' }, props.suffix) : null,

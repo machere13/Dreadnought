@@ -56,6 +56,8 @@ export abstract class DnInputBinding extends TextFieldBinding {
   readonly prefix = input<string>();
   readonly suffix = input<string>();
   readonly passwordVisibilityLabels = input<{ show: string; hide: string }>();
+  readonly passwordVisibilityContent = input<{ show: string; hide: string }>();
+  readonly renderStepButton = input<(direction: 'increase' | 'decrease') => string>();
   readonly stepButtonLabels = input<{ increase: string; decrease: string }>();
   readonly passwordToggle = input(false, { transform: booleanAttribute });
   readonly state = computed(() => getInputState(this.options()));
@@ -117,7 +119,7 @@ export abstract class DnInputBinding extends TextFieldBinding {
             [attr.aria-label]="field.stepButtonLabels()?.increase ?? 'Увеличить'"
             (click)="stepBy(control, true)"
           >
-            +
+            {{ field.renderStepButton()?.('increase') ?? '+' }}
           </button>
           <button
             type="button"
@@ -126,7 +128,7 @@ export abstract class DnInputBinding extends TextFieldBinding {
             [attr.aria-label]="field.stepButtonLabels()?.decrease ?? 'Уменьшить'"
             (click)="stepBy(control, false)"
           >
-            −
+            {{ field.renderStepButton()?.('decrease') ?? '−' }}
           </button>
         </span>
       }
@@ -143,7 +145,11 @@ export abstract class DnInputBinding extends TextFieldBinding {
           [attr.aria-pressed]="revealed()"
           (click)="revealed.set(!revealed()); control.focus()"
         >
-          {{ revealed() ? 'Скрыть' : 'Показать' }}
+          {{
+            revealed()
+              ? (field.passwordVisibilityContent()?.hide ?? 'Скрыть')
+              : (field.passwordVisibilityContent()?.show ?? 'Показать')
+          }}
         </button>
       }
       @if (field.suffix()) {

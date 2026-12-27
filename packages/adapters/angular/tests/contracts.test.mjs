@@ -306,11 +306,13 @@ test('conforms to the shared accessibility contract', async (t) => {
 
 import { verifyFieldActions } from '../../tests/fieldContract.mjs';
 test('steps within limits and toggles password visibility', async (t) => {
-  class Host {}
+  class Host {
+    step = (direction) => direction;
+  }
   Component({
     imports: [DnInputAdapter],
     template:
-      '<dn-input-adapter type="number" defaultValue="2" [min]="0" [max]="4" [step]="2" [stepButtonLabels]="{increase:&quot;More&quot;,decrease:&quot;Less&quot;}" /><dn-input-adapter type="password" defaultValue="example" passwordToggle allowClear clearLabel="Reset" clearContent="Clear" [passwordVisibilityLabels]="{show:&quot;Show&quot;,hide:&quot;Hide&quot;}" />',
+      '<dn-input-adapter type="number" defaultValue="2" [min]="0" [max]="4" [step]="2" [renderStepButton]="step" [stepButtonLabels]="{increase:&quot;More&quot;,decrease:&quot;Less&quot;}" /><dn-input-adapter type="password" defaultValue="example" passwordToggle allowClear clearLabel="Reset" clearContent="Clear" [passwordVisibilityContent]="{show:&quot;Reveal&quot;,hide:&quot;Mask&quot;}" [passwordVisibilityLabels]="{show:&quot;Show&quot;,hide:&quot;Hide&quot;}" />',
   })(Host);
   const fixture = mount(t, Host);
   fixture.detectChanges();

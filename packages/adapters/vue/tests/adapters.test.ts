@@ -330,6 +330,7 @@ it('steps within limits and toggles password visibility', async () => {
         max: 4,
         step: 2,
         stepButtonLabels: { increase: 'More', decrease: 'Less' },
+        renderStepButton: (direction: string) => direction,
       }),
       h(InputAdapter, {
         type: 'password',
@@ -339,6 +340,7 @@ it('steps within limits and toggles password visibility', async () => {
         clearLabel: 'Reset',
         clearContent: 'Clear',
         passwordVisibilityLabels: { show: 'Show', hide: 'Hide' },
+        passwordVisibilityContent: { show: 'Reveal', hide: 'Mask' },
       }),
     ]),
   );
