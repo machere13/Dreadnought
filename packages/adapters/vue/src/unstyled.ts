@@ -37,3 +37,4 @@ export * from './Compose.ts';
 export * from './Records.ts';
 
 export * from './Charts.ts';
+export type { ChartPart, ChartSlotProps, TransferLabels, PanelPlacement } from '@dreadnought/dom';
