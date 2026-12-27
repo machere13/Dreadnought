@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { isValidElement } from 'react';
 import { expect, it } from 'vitest';
@@ -8,10 +8,13 @@ import { getCatalogDoc } from '../src/data/catalog/getCatalogDoc.ts';
 
 const modules = import.meta.glob('../src/content/components/**/*Doc.tsx', { eager: true });
 const pages = Object.entries(modules).map(([path, module]) => {
-  const doc = Object.values(module as Record<string, unknown>).find(
+  const exported = Object.values(module as Record<string, unknown>).find(
     (value): value is ComponentDoc =>
       typeof value === 'object' && value !== null && 'apiRows' in value,
   );
+  const page = (module as Record<string, unknown>)[basename(path, 'Doc.tsx') + 'Page'];
+  const element = !exported && typeof page === 'function' ? page() : null;
+  const doc = exported ?? (isValidElement<{ doc: ComponentDoc }>(element) ? element.props.doc : undefined);
   if (!doc) throw new Error(`Missing component documentation in ${path}`);
   return { path, doc };
 });
@@ -20,15 +23,18 @@ it('covers every component in the documentation navigation', () => {
   expect(pages.map(({ doc }) => doc.title).sort()).toEqual(Object.values(componentTitles).sort());
 });
 
-it('keeps each component page and its demos in a dedicated component directory', () => {
+function demoPath(path: string, name: string) {
+  const page = resolve('apps/docs/tests', path);
+  const imports = Array.from(readFileSync(page, 'utf8').matchAll(/from ['"]([^'"]+\.tsx)\?raw['"]/g));
+  const sources = imports.filter(([, file]) => basename(file) === name + '.tsx');
+  expect(sources, path + ' ' + name).toHaveLength(1);
+  return resolve(dirname(page), sources[0][1]);
+}
+
+it('keeps each component page in its component directory', () => {
   for (const { path, doc } of pages) {
     expect(basename(dirname(path))).toBe(doc.title);
     expect(basename(path)).toBe(`${doc.title}Doc.tsx`);
-    for (const example of doc.examples ?? []) {
-      if (!isValidElement(example.demo) || typeof example.demo.type !== 'function') continue;
-      const files = readdirSync(resolve('apps/docs/tests', dirname(path)));
-      expect(files).toContain(`${example.demo.type.name}.tsx`);
-    }
   }
 });
 
@@ -56,13 +62,7 @@ it.each(pages)('copies the complete live example source for $doc.title', ({ path
     if (!isValidElement(example.demo) || typeof example.demo.type !== 'function') {
       throw new Error(`Missing standalone demo in ${doc.title}: ${example.id}`);
     }
-    const directory = resolve('apps/docs/tests', dirname(path));
-    const name = `${example.demo.type.name}.tsx`;
-    const files = readdirSync(directory, { recursive: true }).filter(
-      (file) => basename(String(file)) === name,
-    );
-    expect(files).toHaveLength(1);
-    const source = readFileSync(resolve(directory, String(files[0])), 'utf8');
+    const source = readFileSync(demoPath(path, example.demo.type.name), 'utf8');
     expect(example.code).toBe(source);
     expect(example.code).not.toMatch(/from ['"]\./);
   }

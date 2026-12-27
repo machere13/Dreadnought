@@ -56,6 +56,30 @@ export function coreReferenceEntries(catalog) {
   return [...functions.values()].sort((left, right) => left.name.localeCompare(right.name));
 }
 
+function frameworkDocs(entry) {
+  const frameworks = {};
+  for (const binding of entry.bindings.filter(item => item.layer === 3 && !item.partName && ['vue', 'angular'].includes(item.framework))) {
+    const unstyled = entry.bindings.find(item => item.framework === binding.framework && item.layer === 2);
+    const rows = binding.contracts[0].variants[0].properties.map(prop => [
+      prop.name, prop.type, String(binding.defaults[prop.name] ?? '—'),
+      binding.propertyDescriptions[prop.name] ?? 'Свойство компонента',
+    ]);
+    const parts = entry.bindings.filter(item => item.framework === binding.framework && item.layer === 3 && item.partName).map(part => {
+      const adapter = entry.bindings.find(item => item.framework === binding.framework && item.layer === 2 && item.partName === part.partName);
+      if (!adapter) throw new Error('Missing adapter for ' + part.exportName);
+      for (const prop of part.contracts[0].variants[0].properties) {
+        rows.push([part.exportName + '.' + prop.name, prop.type, String(part.defaults[prop.name] ?? '—'), part.propertyDescriptions[prop.name] ?? prop.name]);
+      }
+      return { name: part.exportName, readyCode: part.examples[0].code, adapterCode: adapter.examples[0].code };
+    });
+    frameworks[binding.framework] = {
+      parts,
+      readyCode: binding.examples[0].code, adapterCode: unstyled.examples[0].code, apiRows: rows,
+    };
+  }
+  return frameworks;
+}
+
 export function prepareCatalogDocs(root, context) {
   const catalog = JSON.parse(readFileSync(path.join(root, 'tools/catalog/dist/catalog.json'), 'utf8'));
   const components = {};
@@ -73,26 +97,7 @@ export function prepareCatalogDocs(root, context) {
       .find(item => item?.kind === 'domain')?.bindings.find(binding => binding.id === 'core');
     const logic = entry.bindings.find((binding) => binding.id === 'react-logic') ?? entry.bindings.find((binding) => binding.layer === 1) ?? relatedCore;
     if (!adapter?.examples.length || (ready && !ready.examples.length)) throw new Error(`Missing documentation example: ${entry.name}`);
-    const frameworks = {};
-    for (const binding of entry.bindings.filter(item => item.layer === 3 && !item.partName && ['vue', 'angular'].includes(item.framework))) {
-      const unstyled = entry.bindings.find(item => item.framework === binding.framework && item.layer === 2);
-      const rows = binding.contracts[0].variants[0].properties.map(prop => [
-        prop.name, prop.type, String(binding.defaults[prop.name] ?? '—'),
-        binding.propertyDescriptions[prop.name] ?? 'Свойство компонента',
-      ]);
-      const parts = entry.bindings.filter(item => item.framework === binding.framework && item.layer === 3 && item.partName).map(part => {
-        const adapter = entry.bindings.find(item => item.framework === binding.framework && item.layer === 2 && item.partName === part.partName);
-        if (!adapter) throw new Error('Missing adapter for ' + part.exportName);
-        for (const prop of part.contracts[0].variants[0].properties) {
-          rows.push([part.exportName + '.' + prop.name, prop.type, String(part.defaults[prop.name] ?? '—'), part.propertyDescriptions[prop.name] ?? prop.name]);
-        }
-        return { name: part.exportName, readyCode: part.examples[0].code, adapterCode: adapter.examples[0].code };
-      });
-      frameworks[binding.framework] = {
-        parts,
-        readyCode: binding.examples[0].code, adapterCode: unstyled.examples[0].code, apiRows: rows,
-      };
-    }
+    const frameworks = frameworkDocs(entry);
     components[entry.name.toLowerCase()] = {
       ...(Object.keys(frameworks).length ? { frameworks } : {}),
       ...(ready ? { readyCode: ready.examples[0].code } : {}),
@@ -105,6 +110,15 @@ export function prepareCatalogDocs(root, context) {
   for (const { owner, entry, ready } of sharedPages) {
     const page = components[owner];
     if (!page) throw new Error(`Missing documentation page for ${entry.name}: ${owner}`);
+
+    for (const [framework, helper] of Object.entries(frameworkDocs(entry))) {
+      const target = page.frameworks?.[framework];
+      if (!target) throw new Error('Missing ' + framework + ' documentation for ' + owner);
+      target.parts.push({ name: entry.name, readyCode: helper.readyCode, adapterCode: helper.adapterCode }, ...helper.parts);
+      for (const [name, ...values] of helper.apiRows) {
+        target.apiRows.push([entry.name + '.' + name, ...values]);
+      }
+    }
     for (const [name, ...values] of apiRows(entry, ready)) {
       page.apiRows.push([`${entry.name}.${name}`, ...values]);
     }

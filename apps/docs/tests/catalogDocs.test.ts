@@ -13,13 +13,13 @@ it('lists UI-only helpers on the owning page without inventing an adapter', () =
     mkdirSync(path.dirname(input), { recursive: true });
     const prop = { name: 'fields', type: 'Field[]', origin: 'library' };
     const ui = {
-      id: 'react-ui', layer: 3, examples: [{ code: '<FormView />' }],
+      framework: 'react', id: 'react-ui', layer: 3, examples: [{ code: '<FormView />' }],
       contracts: [{ variants: [{ properties: [prop] }] }],
     };
     const helper = { kind: 'component', name: 'FormView', docsUrl: '/components/form/#form-api', bindings: [ui] };
     const form = {
       kind: 'component', name: 'Form',
-      bindings: [{ id: 'react-adapter', layer: 2, examples: [{ code: '<FormAdapter />' }], contracts: [] }],
+      bindings: [{ framework: 'react', id: 'react-adapter', layer: 2, examples: [{ code: '<FormAdapter />' }], contracts: [] }],
     };
     writeFileSync(input, JSON.stringify({ entries: [helper, form] }));
     prepareCatalogDocs(root);
@@ -43,8 +43,8 @@ it('derives nested table properties from public types without rewriting the cata
     mkdirSync(path.dirname(input), { recursive: true });
     const contract = { variants: [{ properties: [{ name: 'columns', type: 'TableColumn[]', origin: 'library' }] }] };
     const catalog = JSON.stringify({ packageVersions: {}, entries: [{ kind: 'component', name: 'Table', bindings: [
-      { id: 'react-adapter', layer: 2, exportName: 'TableAdapter', examples: [{ code: '<TableAdapter />' }], contracts: [contract] },
-      { id: 'react-ui', layer: 3, exportName: 'Table', examples: [{ code: '<Table />' }], contracts: [contract] },
+      { framework: 'react', id: 'react-adapter', layer: 2, exportName: 'TableAdapter', examples: [{ code: '<TableAdapter />' }], contracts: [contract] },
+      { framework: 'react', id: 'react-ui', layer: 3, exportName: 'Table', examples: [{ code: '<Table />' }], contracts: [contract] },
     ] }] });
     writeFileSync(input, catalog);
     const definitions = 'export type TableColumn = { key: string; width?: number; sortOrder?: "ascend" | null };\n' +
@@ -75,8 +75,8 @@ it('does not project a core function default onto a controlled React prop', () =
   ] }] };
   const catalog = { packageVersions: {}, entries: [{ kind: 'component', name: 'Pagination', bindings: [
     { id: 'core', layer: 1, exportName: 'getPaginationState', defaults: { current: 1 }, examples: [{ code: 'getPaginationState({ total: 20 })' }], contracts: [] },
-    { id: 'react-adapter', layer: 2, exportName: 'PaginationAdapter', defaults: { defaultCurrent: 1 }, examples: [{ code: '<PaginationAdapter total={20} />' }], contracts: [contract] },
-    { id: 'react-ui', layer: 3, exportName: 'Pagination', defaults: { defaultCurrent: 1 }, examples: [{ code: '<Pagination total={20} />' }], contracts: [contract] },
+    { framework: 'react', id: 'react-adapter', layer: 2, exportName: 'PaginationAdapter', defaults: { defaultCurrent: 1 }, examples: [{ code: '<PaginationAdapter total={20} />' }], contracts: [contract] },
+    { framework: 'react', id: 'react-ui', layer: 3, exportName: 'Pagination', defaults: { defaultCurrent: 1 }, examples: [{ code: '<Pagination total={20} />' }], contracts: [contract] },
   ] }] };
   try {
     mkdirSync(path.dirname(input), { recursive: true });
@@ -91,7 +91,7 @@ it('does not project a core function default onto a controlled React prop', () =
 it('keeps a separately exported viewport API distinct from its toast', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'dreadnought-docs-viewport-'));
   const binding = (id: string, layer: number, exportName: string, name: string, origin: string) => ({
-    id, layer, exportName, propertyDescriptions: { [name]: name }, defaults: {}, examples: [{ code: 'public example' }],
+    id, layer, framework: 'react', exportName, propertyDescriptions: { [name]: name }, defaults: {}, examples: [{ code: 'public example' }],
     contracts: [{ variants: [{ properties: [{ name, type: 'string', origin }, { name: 'title', type: 'string', origin: 'native' }] }] }],
   });
   try {
@@ -111,7 +111,7 @@ it('keeps a separately exported viewport API distinct from its toast', () => {
 it('projects adapter-only API and related core without claiming a ready component', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'dreadnought-docs-l2-'));
   const input = path.join(root, 'tools/catalog/dist/catalog.json');
-  const adapter = { id: 'react-adapter', layer: 2, examples: [{ code: 'RadarChartAdapter' }], defaults: {}, propertyDescriptions: { label: 'Название' },
+  const adapter = { framework: 'react', id: 'react-adapter', layer: 2, examples: [{ code: 'RadarChartAdapter' }], defaults: {}, propertyDescriptions: { label: 'Название' },
     contracts: [{ variants: [{ properties: [{ name: 'label', type: 'string', origin: 'library' },
       { name: 'children', type: 'undefined', origin: 'library' }] }] }] };
   const catalog = { packageVersions: {}, entries: [
@@ -123,7 +123,7 @@ it('projects adapter-only API and related core without claiming a ready componen
     prepareCatalogDocs(root);
     const doc = JSON.parse(readFileSync(path.join(root, 'apps/docs/src/data/catalog/generated/catalog-docs.json'), 'utf8')).components.radarchart;
     expect(doc).toEqual({ adapterCode: 'RadarChartAdapter', logicCode: 'buildRadarLayout', apiRows: [['label', 'string', '—', 'Название']] });
-    catalog.entries[0].bindings.push({ ...adapter, id: 'react-ui', layer: 3, examples: [] });
+    catalog.entries[0].bindings.push({ ...adapter, framework: 'react', id: 'react-ui', layer: 3, examples: [] });
     writeFileSync(input, JSON.stringify(catalog));
     expect(() => prepareCatalogDocs(root)).toThrow('Missing documentation example: RadarChart');
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -132,7 +132,7 @@ it('projects adapter-only API and related core without claiming a ready componen
 it('projects current catalog properties and keeps compound defaults separate', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'dreadnought-docs-'));
   const binding = (id: string, layer: number, propertyPath: string[], name: string, value: boolean) => ({
-    id, layer, propertyPath, defaults: { [name]: value }, propertyDescriptions: { [name]: propertyPath.length ? 'Sidebar option' : 'Root option' },
+    id, layer, framework: 'react', propertyPath, defaults: { [name]: value }, propertyDescriptions: { [name]: propertyPath.length ? 'Sidebar option' : 'Root option' },
     examples: [{ code: 'public example' }], contracts: [{ variants: [{ properties: [{ name, type: 'boolean', origin: 'library' }] }] }],
   });
   try {
@@ -148,4 +148,29 @@ it('projects current catalog properties and keeps compound defaults separate', (
     prepareCatalogDocs(root);
     expect(readRows()).toEqual([['renamed', 'boolean', 'true', 'Root option']]);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+
+it('keeps Vue and Angular examples on shared documentation pages', () => {
+  const { components } = JSON.parse(readFileSync('apps/docs/src/data/catalog/generated/catalog-docs.json', 'utf8'));
+  const { entries } = JSON.parse(readFileSync('tools/catalog/dist/catalog.json', 'utf8'));
+  for (const entry of entries) {
+    if (entry.kind !== 'component') continue;
+    const owner = entry.docsUrl?.match(/^\/components\/([^/]+)\//)?.[1] ?? entry.name.toLowerCase();
+    for (const framework of ['react', 'vue', 'angular']) {
+      const component = components[owner];
+      const page = framework === 'react' ? component : component.frameworks[framework];
+      if (framework === 'react' && owner !== entry.name.toLowerCase()) {
+        expect(page.apiRows.some(([name]: string[]) => name.startsWith(entry.name + '.'))).toBe(true);
+        continue;
+      }
+      const example = owner === entry.name.toLowerCase()
+        ? page
+        : page.parts.find((part: { name: string }) => part.name === entry.name);
+      for (const [layer, key] of [['ui', 'readyCode'], ['adapter', 'adapterCode']]) {
+        const binding = entry.bindings.find((item: { id: string }) => item.id === framework + '-' + layer);
+        expect(example?.[key], entry.name + ' ' + binding.id).toBe(binding.examples[0].code);
+      }
+    }
+  }
 });
