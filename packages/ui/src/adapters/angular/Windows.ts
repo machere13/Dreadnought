@@ -158,6 +158,8 @@ import { DnSliderBinding, DnSliderAdapter } from '@dreadnought/angular/unstyled'
     [values]="values()"
     [defaultValues]="defaultValues()"
     [marks]="marks()"
+    [tooltip]="tooltip()"
+    [renderThumb]="renderThumb()"
     [orientation]="orientation()"
     [classes]="styles"
     [label]="label()"

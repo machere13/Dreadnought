@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 export const settings = {
   label: 'Цена',
+  tooltip: { formatter: (v) => v + ' ₽' },
+  renderThumb: (_, index) => (index ? 'B' : 'A'),
   name: 'cost',
   range: true,
   orientation: 'vertical',
@@ -16,6 +18,12 @@ export async function verifySlider(root, update, events) {
     el.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   const values = () => [...root.querySelectorAll('input[name=cost]')].map((e) => Number(e.value));
   assert.equal(lo.getAttribute('aria-orientation'), 'vertical');
+  assert.equal(hi.title, '80 ₽');
+  assert.equal(lo.getAttribute('aria-valuetext'), '20 ₽');
+  assert.equal(hi.textContent, 'B');
+  await update({ tooltip: false });
+  assert.equal(hi.hasAttribute('title'), false);
+  assert.equal(lo.hasAttribute('aria-valuetext'), false);
   assert.deepEqual(values(), [20, 80]);
   key(lo, 'ArrowUp');
   assert.deepEqual(events, [[30, 80]]);

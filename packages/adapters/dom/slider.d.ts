@@ -1,4 +1,6 @@
 export interface SliderSettings {
+  tooltip?: false | { formatter?: (value: number) => string };
+  renderThumb?: (value: number, index: 0 | 1) => string;
   label: string;
   orientation: 'vertical' | 'horizontal';
   min: number;

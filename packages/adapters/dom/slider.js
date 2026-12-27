@@ -126,7 +126,14 @@ export function mountSlider(root, change) {
         disabled: !!disabled(),
       }))
         thumb.setAttribute('aria-' + k, String(val));
-      thumb.title = String(v);
+      const tooltip = settings.tooltip;
+      const formatted = tooltip && tooltip.formatter?.(v);
+      if (tooltip === false) thumb.removeAttribute('title');
+      else thumb.title = formatted ?? String(v);
+      if (typeof formatted === 'string') thumb.setAttribute('aria-valuetext', formatted);
+      else thumb.removeAttribute('aria-valuetext');
+      const content = settings.renderThumb?.(v, i) ?? '';
+      if (thumb.textContent !== content) thumb.textContent = content;
     });
     root.toggleAttribute('data-disabled', !!disabled());
     if (form !== fields[0].form) {
