@@ -54,6 +54,8 @@ abstract class Picker {
 @Directive()
 export abstract class DnTreeSelectBinding extends Picker {
   readonly items = input<readonly NavigationItem[]>();
+  readonly tagRender = input<(item: NavigationItem) => string>();
+  readonly renderLabel = input<(item: NavigationItem) => string>();
   readonly records = input<TreeSource['records']>();
   readonly getKey = input<TreeSource['getKey']>();
   readonly getLabel = input<TreeSource['getLabel']>();
@@ -215,6 +217,7 @@ abstract class PopupPicker extends Picker {
       <div [class]="c().viewport">
         @if (model().options.length) {
           <dn-tree-adapter
+            [renderLabel]="renderLabel()"
             [classes]="c()"
             [items]="model().options"
             [label]="label()"
@@ -235,6 +238,8 @@ abstract class PopupPicker extends Picker {
 })
 export class DnTreeSelectAdapter extends PopupPicker {
   readonly items = input<readonly NavigationItem[]>();
+  readonly tagRender = input<(item: NavigationItem) => string>();
+  readonly renderLabel = input<(item: NavigationItem) => string>();
   readonly records = input<TreeSource['records']>();
   readonly getKey = input<TreeSource['getKey']>();
   readonly getLabel = input<TreeSource['getLabel']>();
@@ -261,7 +266,14 @@ export class DnTreeSelectAdapter extends PopupPicker {
   }
   private nodes = mappedTree(this);
   protected model = computed(() =>
-    treePicker(this.nodes(), this.current(), this.query(), this.multiple(), this.checkStrictly()),
+    treePicker(
+      this.nodes(),
+      this.current(),
+      this.query(),
+      this.multiple(),
+      this.checkStrictly(),
+      this.tagRender(),
+    ),
   );
   protected reset() {
     this.query.set('');

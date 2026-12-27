@@ -4,7 +4,7 @@ const children = {
   getChildren: (i) => i.children,
   getDisabled: (i) => !!i.disabled,
 };
-export function treePicker(items, value, query, multiple, checkStrictly = false) {
+export function treePicker(items, value, query, multiple, checkStrictly = false, tagRender) {
   const { allRows, matchedKeys } = getTreeSearchRows(items, {
     ...children,
     getLabel: (i) => i.label,
@@ -38,7 +38,12 @@ export function treePicker(items, value, query, multiple, checkStrictly = false)
       : multiple
         ? checked
         : value.slice(0, 1);
-  const title = keys.map((k) => byKey.get(k)?.record.label ?? k).join(', ');
+  const title = keys
+    .map((k) => {
+      const item = byKey.get(k)?.record;
+      return item ? (tagRender?.(item) ?? item.label) : k;
+    })
+    .join(', ');
 
   function choose(key) {
     if (!multiple) return [key];

@@ -246,6 +246,12 @@ export const treeSourceProps = {
   getCheckDisabled: Function as PropType<TreeSource['getCheckDisabled']>,
 } as const;
 export const treeProps = {
+  renderSelectionMark: Function as PropType<(item: NavigationItem) => string>,
+  renderIndicator: Function as PropType<(item: NavigationItem, expanded: boolean) => string>,
+  renderCheckbox: Function as PropType<
+    (item: NavigationItem, state: 'mixed' | 'true' | 'false') => string
+  >,
+  renderLabel: Function as PropType<(item: NavigationItem) => string>,
   ...treeSourceProps,
   disabled: { type: Boolean, default: false },
   selectable: { type: Boolean, default: true },
@@ -386,22 +392,26 @@ export const TreeAdapter = defineComponent({
                   h(
                     'span',
                     { class: c.indicator, 'data-branch': '', 'aria-hidden': true },
-                    h('span', '⌄'),
+                    h('span', props.renderIndicator?.(r.record, !!r.expanded) ?? '⌄'),
                   ),
                 props.checkable &&
                   h(
                     'span',
                     { 'data-slot': 'tree-checkbox', 'aria-hidden': true },
-                    h('input', {
-                      type: 'checkbox',
-                      tabindex: -1,
-                      checked: state === 'true',
-                      indeterminate: state === 'mixed',
-                      disabled: props.disabled || r.record.disabled || r.record.checkDisabled,
-                      style: { pointerEvents: 'none', accentColor: 'currentColor' },
-                    }),
+                    props.renderCheckbox?.(r.record, state) ??
+                      h('input', {
+                        type: 'checkbox',
+                        tabindex: -1,
+                        checked: state === 'true',
+                        indeterminate: state === 'mixed',
+                        disabled: props.disabled || r.record.disabled || r.record.checkDisabled,
+                        style: { pointerEvents: 'none', accentColor: 'currentColor' },
+                      }),
                   ),
-                r.record.label,
+                props.renderLabel?.(r.record) ?? r.record.label,
+                props.selectable && selected.value.includes(r.key) && props.renderSelectionMark
+                  ? h('span', { 'aria-hidden': true }, props.renderSelectionMark(r.record))
+                  : null,
               ],
             ),
           );

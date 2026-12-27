@@ -253,6 +253,11 @@ export function mappedTree(source: { [K in keyof TreeSource]-?: () => TreeSource
 
 @Directive()
 export abstract class DnTreeBinding {
+  readonly renderSelectionMark = input<(item: NavigationItem) => string>();
+  readonly renderIndicator = input<(item: NavigationItem, expanded: boolean) => string>();
+  readonly renderCheckbox =
+    input<(item: NavigationItem, state: 'mixed' | 'true' | 'false') => string>();
+  readonly renderLabel = input<(item: NavigationItem) => string>();
   readonly selectedKeysChange = output<string[]>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly selectable = input(true, { transform: booleanAttribute });
@@ -316,20 +321,30 @@ export abstract class DnTreeBinding {
           (click)="!r.record.disabled && click($event, r.key)"
         >
           @if (r.expandable) {
-            <span [class]="c.indicator" data-branch aria-hidden="true"><span>⌄</span></span>
+            <span [class]="c.indicator" data-branch aria-hidden="true"
+              ><span>{{ renderIndicator()?.(r.record, !!r.expanded) ?? '⌄' }}</span></span
+            >
           }
           @if (checkable()) {
-            <span data-slot="tree-checkbox" aria-hidden="true"
-              ><input
-                type="checkbox"
-                tabindex="-1"
-                style="pointer-events:none;accent-color:currentColor"
-                [disabled]="disabled() || !!r.record.disabled || !!r.record.checkDisabled"
-                [checked]="state === 'true'"
-                [indeterminate]="state === 'mixed'"
-            /></span>
+            <span data-slot="tree-checkbox" aria-hidden="true">
+              @if (renderCheckbox()) {
+                {{ renderCheckbox()?.(r.record, state) }}
+              } @else {
+                <input
+                  type="checkbox"
+                  tabindex="-1"
+                  style="pointer-events:none;accent-color:currentColor"
+                  [disabled]="disabled() || !!r.record.disabled || !!r.record.checkDisabled"
+                  [checked]="state === 'true'"
+                  [indeterminate]="state === 'mixed'"
+                />
+              }
+            </span>
           }
-          {{ r.record.label }}
+          {{ renderLabel()?.(r.record) ?? r.record.label }}
+          @if (selectable() && selected().includes(r.key) && renderSelectionMark()) {
+            <span aria-hidden="true">{{ renderSelectionMark()?.(r.record) }}</span>
+          }
         </div>
       </li>
     }

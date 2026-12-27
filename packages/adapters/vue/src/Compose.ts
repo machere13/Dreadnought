@@ -101,6 +101,7 @@ export const uploadProps = {
   label: { type: String, required: true },
   disabled: Boolean,
   accept: String,
+  dropzone: { type: Boolean, default: true },
   multiple: Boolean,
   maxSize: Number,
   maxCount: Number,

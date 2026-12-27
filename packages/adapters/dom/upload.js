@@ -116,19 +116,20 @@ export function mountUpload(root, change) {
   };
   zone.ondragover = (e) => {
     e.preventDefault();
-    root.toggleAttribute('data-dragging', !options.disabled);
+    root.toggleAttribute('data-dragging', options.dropzone !== false && !options.disabled);
   };
   zone.ondragleave = () => root.removeAttribute('data-dragging');
   zone.ondrop = (e) => {
     e.preventDefault();
     zone.ondragleave();
-    if (e.dataTransfer) add(Array.from(e.dataTransfer.files));
+    if (options.dropzone !== false && e.dataTransfer) add(Array.from(e.dataTransfer.files));
   };
   return {
     update(opts) {
       options = opts;
       root.className = opts.classes.root ?? '';
-      root.dataset.dropzone = '';
+      root.toggleAttribute('data-dropzone', opts.dropzone !== false);
+      if (opts.dropzone === false || opts.disabled) zone.ondragleave();
       root.toggleAttribute('data-disabled', opts.disabled);
       pick.textContent = opts.label;
       pick.className = opts.classes.button ?? '';

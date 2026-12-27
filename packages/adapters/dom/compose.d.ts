@@ -69,6 +69,7 @@ export function mountUpload(
     label: string;
     disabled: boolean;
     accept?: string | undefined;
+    dropzone?: boolean;
     multiple: boolean;
     maxSize?: number | undefined;
     maxCount?: number | undefined;

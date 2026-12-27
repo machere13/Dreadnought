@@ -1,3 +1,4 @@
+import type { NavigationItem } from './Structure.ts';
 import { treeItems } from '@dreadnought/dom';
 import {
   defineComponent,
@@ -36,6 +37,8 @@ const common = {
   placeholder: { type: String, default: 'Выберите значение' },
 } as const;
 export const treeSelectProps = {
+  tagRender: Function as PropType<(item: NavigationItem) => string>,
+  renderLabel: Function as PropType<(item: NavigationItem) => string>,
   checkStrictly: Boolean,
   ...common,
   ...treeSourceProps,
@@ -230,7 +233,14 @@ export const TreeSelectAdapter = defineComponent({
     const picker = usePicker(p, emit, () => (query.value = ''));
     const nodes = computed(() => treeItems(p));
     const model = computed(() =>
-      treePicker(nodes.value, picker.value.value, query.value, p.multiple, p.checkStrictly),
+      treePicker(
+        nodes.value,
+        picker.value.value,
+        query.value,
+        p.multiple,
+        p.checkStrictly,
+        p.tagRender,
+      ),
     );
     return () =>
       picker.render('tree-select', model.value.title, () => [
@@ -256,6 +266,7 @@ export const TreeSelectAdapter = defineComponent({
                   classes: p.classes,
                   label: p.label,
                   items: model.value.options,
+                  renderLabel: p.renderLabel,
                   checkable: p.multiple,
                   checkStrictly: p.checkStrictly,
                   expanded: p.expandedKeys ?? expanded.value,

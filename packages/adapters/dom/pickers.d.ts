@@ -6,6 +6,7 @@ export function treePicker(
   query: string,
   multiple: boolean,
   checkStrictly?: boolean,
+  tagRender?: (item: NavigationItem) => string,
 ): {
   options: readonly NavigationItem[];
   checked: readonly string[];

@@ -162,6 +162,7 @@ export abstract class DnUploadBinding {
   readonly label = input.required<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly accept = input<string>();
+  readonly dropzone = input(true, { transform: booleanAttribute });
   readonly multiple = input(false, { transform: booleanAttribute });
   readonly maxSize = input<number>();
   readonly maxCount = input<number>();
@@ -188,6 +189,7 @@ export class DnUploadAdapter extends DnUploadBinding {
         label: this.label(),
         disabled: this.disabled(),
         accept: this.accept(),
+        dropzone: this.dropzone(),
         multiple: this.multiple(),
         maxSize: this.maxSize(),
         maxCount: this.maxCount(),
