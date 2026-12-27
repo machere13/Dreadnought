@@ -164,6 +164,10 @@ export function mountRecords(
     label: string;
     rows?: readonly DataRow[] | undefined;
     columns?: readonly RecordField[] | undefined;
+    fields?: readonly RecordField[] | undefined;
+    title?: string | undefined;
+    headingLevel?: 2 | 3 | undefined;
+    searchBy?: readonly string[] | ((row: DataRow) => string) | undefined;
     pageSize: number;
     selectable: boolean;
     rowKey?: string | ((row: DataRow) => RecordKey) | undefined;

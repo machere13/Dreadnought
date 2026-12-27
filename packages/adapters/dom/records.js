@@ -110,6 +110,7 @@ const cssSize = (value) => (typeof value === 'number' ? value + 'px' : (value ??
 export function mountRecords(root, events, mode) {
   const grid = mode !== 'Table',
     crud = mode === 'CrudView';
+  let heading;
   const toolbar = node(root, 'div'),
     filters = grid
       ? mountFilterBar(node(toolbar, 'div'), (value) => {
@@ -247,7 +248,13 @@ export function mountRecords(root, events, mode) {
     }
     if (!items) {
       const filtered = getFilterBarItems(rows, filter, {
-        getSearchText: (r) => columns.map((f) => r[f.key]).join(' '),
+        getSearchText:
+          typeof opts.searchBy === 'function'
+            ? opts.searchBy
+            : (r) =>
+                opts.searchBy
+                  ? opts.searchBy.map((key) => r[key]).join(' ')
+                  : columns.map((f) => r[f.key]).join(' '),
         filters: Object.fromEntries(
           (opts.filters ?? []).map((f) => [f.key, (r) => String(r[f.key])]),
         ),
@@ -501,7 +508,7 @@ export function mountRecords(root, events, mode) {
       classes: c,
       fields: remove
         ? []
-        : opts.columns
+        : (opts.fields ?? opts.columns)
             .filter((f) => f.key !== key)
             .map((f) => ({ ...f, initial: String(row?.[f.key] ?? f.initial ?? '') })),
       submitLabel: remove ? 'Удалить' : 'Сохранить',
@@ -575,6 +582,20 @@ export function mountRecords(root, events, mode) {
       scroll.style.overflow = opts.scroll ? 'auto' : '';
       pages.className = c.pages ?? '';
       toolbar.className = c.toolbar ?? '';
+      if (crud) {
+        const tag = opts.headingLevel === 3 ? 'h3' : 'h2';
+        if (!opts.title || heading?.localName !== tag) {
+          heading?.remove();
+          heading = undefined;
+        }
+        if (opts.title) {
+          if (!heading) {
+            heading = root.ownerDocument.createElement(tag);
+            root.prepend(heading);
+          }
+          heading.textContent = opts.title;
+        }
+      }
       if (add) {
         add.className = c.primary ?? '';
         if (!opts.load) {

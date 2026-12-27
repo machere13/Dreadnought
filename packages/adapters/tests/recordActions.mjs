@@ -86,6 +86,9 @@ export async function checkCrud(root, log, update) {
     });
     await flush();
     await update({
+      title: 'Projects',
+      headingLevel: 3,
+      fields: [{ key: 'name', label: 'Edit title' }],
       load: async () => dataSource.slice(0, 1),
       saveRecord: async (draft, row, signal) => {
         assert.equal(row.id, 1);
@@ -99,7 +102,9 @@ export async function checkCrud(root, log, update) {
     await flush();
     assert.ok(aborted.aborted);
     assert.equal(root.querySelectorAll('tbody tr').length, 1);
+    assert.equal(root.querySelector('h3').textContent, 'Projects');
     click('edit-1');
+    assert.match(root.querySelector('dialog').textContent, /Edit title/);
     const send = () => root.querySelector('dialog [type=submit]').click();
     root.querySelector('dialog input').value = 'Saved';
     send();

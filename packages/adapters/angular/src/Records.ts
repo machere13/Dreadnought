@@ -284,6 +284,7 @@ export class DnTableAdapter extends DnTableBinding {
 }
 @Directive()
 export abstract class DnDataGridBinding extends DnRecordOptions {
+  readonly searchBy = input<readonly string[] | ((row: DataRow) => string)>();
   readonly rowKey = input<string | ((row: DataRow) => RecordKey)>();
   readonly label = input.required<string>();
   readonly columns = input.required<readonly RecordField[]>();
@@ -321,6 +322,7 @@ export class DnDataGridAdapter extends DnDataGridBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        searchBy: this.searchBy(),
         columns: this.columns(),
         rows: this.rows(),
         selectable: this.selectable(),
@@ -350,6 +352,9 @@ export class DnDataGridAdapter extends DnDataGridBinding {
 }
 @Directive()
 export abstract class DnCrudViewBinding extends DnRecordOptions {
+  readonly headingLevel = input<2 | 3>();
+  readonly title = input<string>();
+  readonly fields = input<readonly RecordField[]>();
   readonly defaultRows = input<readonly DataRow[]>();
   readonly getLabel = input<(row: DataRow) => string>();
   readonly saveRecord = input<SaveRecord>();
@@ -394,6 +399,9 @@ export class DnCrudViewAdapter extends DnCrudViewBinding {
       () => ({
         classes: this.classes(),
         label: this.label(),
+        headingLevel: this.headingLevel(),
+        title: this.title(),
+        fields: this.fields(),
         columns: this.columns(),
         rows: this.rows(),
         selectable: this.selectable(),

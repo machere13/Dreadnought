@@ -118,6 +118,7 @@ import { DnDataGridAdapter, DnDataGridBinding } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnDataGridAdapter],
   template: `<dn-data-grid-adapter
+    [searchBy]="searchBy()"
     [classes]="styles"
     [label]="label()"
     [columns]="columns()"
@@ -157,6 +158,9 @@ import { DnCrudViewAdapter, DnCrudViewBinding } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnCrudViewAdapter],
   template: `<dn-crud-view-adapter
+    [headingLevel]="headingLevel()"
+    [title]="title()"
+    [fields]="fields()"
     [defaultRows]="defaultRows()"
     [getLabel]="getLabel()"
     [saveRecord]="saveRecord()"

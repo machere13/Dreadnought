@@ -183,6 +183,7 @@ export const TableAdapter = defineComponent({
   },
 });
 export const dataGridProps = {
+  searchBy: [Array, Function] as PropType<readonly string[] | ((row: DataRow) => string)>,
   label: { type: String, required: true },
   columns: { type: Array as PropType<readonly RecordField[]>, required: true },
   rows: Array as PropType<readonly DataRow[]>,
@@ -215,6 +216,9 @@ export const DataGridAdapter = defineComponent({
   },
 });
 export const crudViewProps = {
+  fields: Array as PropType<readonly RecordField[]>,
+  title: String,
+  headingLevel: Number as PropType<2 | 3>,
   defaultRows: Array as PropType<readonly DataRow[]>,
   getLabel: Function as PropType<(row: DataRow) => string>,
   saveRecord: Function as PropType<SaveRecord>,
