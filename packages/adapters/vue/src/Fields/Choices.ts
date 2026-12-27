@@ -37,6 +37,9 @@ export const selectProps = {
   emptyContent: String,
   loadingContent: String,
   clearLabel: String,
+  clearContent: String,
+  removeContent: String,
+  indicator: String,
   removeLabel: Function as PropType<SelectSettings['removeLabel']>,
   showSearch: Boolean,
   allowClear: Boolean,
@@ -203,6 +206,9 @@ export const SelectAdapter = defineComponent({
         props.emptyContent ||
         props.loadingContent ||
         props.clearLabel ||
+        props.clearContent !== undefined ||
+        props.removeContent !== undefined ||
+        props.indicator !== undefined ||
         props.removeLabel ||
         props.options.some((o) => 'options' in o)
       )

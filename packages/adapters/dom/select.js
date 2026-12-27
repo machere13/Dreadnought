@@ -10,7 +10,11 @@ export function mountSelect(root, events) {
     if (text !== undefined) node.textContent = text;
     return node;
   }
-  function icon(host, name, fallback) {
+  function icon(host, name, fallback, content) {
+    if (content !== undefined) {
+      host.textContent = content;
+      return;
+    }
     const classes = props.classes;
     const data = classes?.icons?.[name];
     if (!data) {
@@ -169,8 +173,8 @@ export function mountSelect(root, events) {
       form?.addEventListener('reset', resetForm);
     }
     const classes = props.classes ?? {};
-    icon(toggle, 'down', '⌄');
-    icon(clear, 'close', '×');
+    icon(toggle, 'down', '⌄', props.indicator);
+    icon(clear, 'close', '×', props.clearContent);
     box.className = classes.root ?? '';
     list.className = classes.popup ?? '';
     clear.className = classes.clear ?? '';
@@ -212,7 +216,7 @@ export function mountSelect(root, events) {
         const remove = make('button', 'remove', '×');
         remove.type = 'button';
         remove.className = classes.clear ?? '';
-        icon(remove, 'close', '×');
+        icon(remove, 'close', '×', props.removeContent);
         remove.disabled = state.disabled || !!item.disabled;
         remove.setAttribute('aria-label', props.removeLabel?.(item) ?? 'Удалить ' + item.label);
         remove.onmousedown = retain;

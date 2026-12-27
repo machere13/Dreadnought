@@ -63,6 +63,18 @@ export async function verifyWindow(root, update, opens, values) {
     assert.deepEqual(new win.FormData(form).getAll('unit'), ['4', '2', '8']);
     assert.equal(root.querySelectorAll('[data-slot=remove]').length, 1);
     assert.ok(root.textContent.includes('+2'));
+    await update({ clearContent: 'Сброс', removeContent: 'Убрать', indicator: '↓' });
+    for (const [slot, text] of [
+      ['clear', 'Сброс'],
+      ['remove', 'Убрать'],
+      ['indicator', '↓'],
+    ]) {
+      assert.equal(root.querySelector('[data-slot=' + slot + ']').textContent, text);
+    }
+    assert.equal(
+      root.querySelector('[data-slot=remove]').getAttribute('aria-label'),
+      'Удалить Отдел 4',
+    );
     root.querySelector('[aria-label="Снять выбор"]').click();
     assert.deepEqual(values.at(-1), []);
     assert.deepEqual(new win.FormData(form).getAll('unit'), []);

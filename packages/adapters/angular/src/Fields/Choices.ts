@@ -128,6 +128,9 @@ export abstract class DnSelectBinding extends ChoiceBinding {
   readonly emptyContent = input<string>();
   readonly loadingContent = input<string>();
   readonly clearLabel = input<string>();
+  readonly clearContent = input<string>();
+  readonly removeContent = input<string>();
+  readonly indicator = input<string>();
   readonly removeLabel = input<SelectSettings['removeLabel']>();
   readonly custom = computed(
     () =>
@@ -141,6 +144,9 @@ export abstract class DnSelectBinding extends ChoiceBinding {
       !!this.emptyContent() ||
       !!this.loadingContent() ||
       !!this.clearLabel() ||
+      this.clearContent() !== undefined ||
+      this.removeContent() !== undefined ||
+      this.indicator() !== undefined ||
       !!this.removeLabel() ||
       this.options().some((o) => 'options' in o),
   );
@@ -201,6 +207,9 @@ export class DnSelectField {
           emptyContent: f.emptyContent(),
           loadingContent: f.loadingContent(),
           clearLabel: f.clearLabel(),
+          clearContent: f.clearContent(),
+          removeContent: f.removeContent(),
+          indicator: f.indicator(),
           removeLabel: f.removeLabel(),
           options: f.options(),
           label: f.label(),
