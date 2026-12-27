@@ -220,6 +220,42 @@ export class DnMarkdownPreviewAdapter extends DnMarkdownPreviewBinding {
 }
 @Directive()
 export abstract class DnMarkdownEditorBinding {
+  readonly toolbar = input(true, { transform: booleanAttribute });
+  readonly allowClear = input(false, { transform: booleanAttribute });
+  readonly clearLabel = input<string>();
+  readonly showCount = input(false, { transform: booleanAttribute });
+  readonly autoSize = input(false, { transform: booleanAttribute });
+  readonly minRows = input<number>();
+  readonly maxRows = input<number>();
+  readonly labels =
+    input<
+      Partial<
+        Record<
+          | 'toolbar'
+          | 'bold'
+          | 'italic'
+          | 'strikethrough'
+          | 'heading'
+          | 'quote'
+          | 'orderedList'
+          | 'unorderedList'
+          | 'inlineCode'
+          | 'codeBlock'
+          | 'link'
+          | 'image'
+          | 'table'
+          | 'undo'
+          | 'redo'
+          | 'edit'
+          | 'live'
+          | 'preview'
+          | 'cancelUpload'
+          | 'uploadError',
+          string
+        >
+      >
+    >();
+  readonly uploadImage = input<(file: File, context: { signal: AbortSignal }) => Promise<string>>();
   readonly defaultValue = input<string>();
   readonly preview = input<'edit' | 'live' | 'preview'>();
   readonly defaultPreview = input<'edit' | 'live' | 'preview'>('edit');
@@ -256,6 +292,15 @@ export class DnMarkdownEditorAdapter extends DnMarkdownEditorBinding {
         preview: this.preview(),
         defaultPreview: this.defaultPreview(),
         historyLimit: this.historyLimit(),
+        toolbar: this.toolbar(),
+        allowClear: this.allowClear(),
+        clearLabel: this.clearLabel(),
+        showCount: this.showCount(),
+        autoSize: this.autoSize(),
+        minRows: this.minRows(),
+        maxRows: this.maxRows(),
+        labels: this.labels(),
+        uploadImage: this.uploadImage(),
         invalid: this.invalid(),
         readOnly: this.readOnly(),
         classes: this.classes(),

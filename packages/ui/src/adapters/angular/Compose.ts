@@ -112,6 +112,15 @@ import { markdownEditorFieldPresentation } from '@dreadnought/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnMarkdownEditorAdapter],
   template: `<dn-markdown-editor-adapter
+    [toolbar]="toolbar()"
+    [allowClear]="allowClear()"
+    [clearLabel]="clearLabel()"
+    [showCount]="showCount()"
+    [autoSize]="autoSize()"
+    [minRows]="minRows()"
+    [maxRows]="maxRows()"
+    [labels]="labels()"
+    [uploadImage]="uploadImage()"
     [defaultValue]="defaultValue()"
     [preview]="preview()"
     [defaultPreview]="defaultPreview()"

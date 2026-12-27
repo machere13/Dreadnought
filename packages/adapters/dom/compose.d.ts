@@ -94,6 +94,41 @@ export function mountMarkdownEditor(
     preview?: ViewMode | undefined;
     defaultPreview?: ViewMode | undefined;
     historyLimit?: number;
+    toolbar?: boolean | undefined;
+    allowClear?: boolean | undefined;
+    clearLabel?: string | undefined;
+    showCount?: boolean | undefined;
+    autoSize?: boolean | undefined;
+    minRows?: number | undefined;
+    maxRows?: number | undefined;
+    labels?:
+      | Partial<
+          Record<
+            | 'toolbar'
+            | 'bold'
+            | 'italic'
+            | 'strikethrough'
+            | 'heading'
+            | 'quote'
+            | 'orderedList'
+            | 'unorderedList'
+            | 'inlineCode'
+            | 'codeBlock'
+            | 'link'
+            | 'image'
+            | 'table'
+            | 'undo'
+            | 'redo'
+            | 'edit'
+            | 'live'
+            | 'preview'
+            | 'cancelUpload'
+            | 'uploadError',
+            string
+          >
+        >
+      | undefined;
+    uploadImage?: ((file: File, context: { signal: AbortSignal }) => Promise<string>) | undefined;
     readOnly?: boolean;
     invalid?: boolean;
   }

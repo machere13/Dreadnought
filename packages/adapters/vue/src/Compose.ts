@@ -133,6 +133,43 @@ export const MarkdownPreviewAdapter = defineComponent({
   },
 });
 export const markdownEditorProps = {
+  toolbar: { type: Boolean, default: true },
+  allowClear: Boolean,
+  clearLabel: String,
+  showCount: Boolean,
+  autoSize: Boolean,
+  minRows: Number,
+  maxRows: Number,
+  labels: Object as PropType<
+    Partial<
+      Record<
+        | 'toolbar'
+        | 'bold'
+        | 'italic'
+        | 'strikethrough'
+        | 'heading'
+        | 'quote'
+        | 'orderedList'
+        | 'unorderedList'
+        | 'inlineCode'
+        | 'codeBlock'
+        | 'link'
+        | 'image'
+        | 'table'
+        | 'undo'
+        | 'redo'
+        | 'edit'
+        | 'live'
+        | 'preview'
+        | 'cancelUpload'
+        | 'uploadError',
+        string
+      >
+    >
+  >,
+  uploadImage: Function as PropType<
+    (file: File, context: { signal: AbortSignal }) => Promise<string>
+  >,
   defaultValue: String,
   readOnly: Boolean,
   invalid: Boolean,

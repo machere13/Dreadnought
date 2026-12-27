@@ -1,5 +1,5 @@
 import { fromMarkdown } from 'mdast-util-from-markdown';
-import { applyMarkdownCommand } from '@dreadnought/core';
+import { applyMarkdownCommand, pickFiles, safeMarkdownUrl } from '@dreadnought/core';
 
 const tags = {
   paragraph: 'p',
@@ -23,11 +23,13 @@ function render(root, text) {
     let tag = tags[node.type];
     if (node.type === 'heading') tag = 'h' + node.depth;
     if (node.type === 'list') tag = node.ordered ? 'ol' : 'ul';
-    if (node.type === 'link') {
-      try {
-        if (['https:', 'http:', 'mailto:'].includes(new URL(node.url, doc.baseURI).protocol))
-          tag = 'a';
-      } catch {}
+    if (node.type === 'link' && safeMarkdownUrl(node.url, 'href')) tag = 'a';
+    if (node.type === 'image' && safeMarkdownUrl(node.url, 'src')) {
+      const image = doc.createElement('img');
+      image.alt = node.alt ?? '';
+      image.src = node.url;
+      parent.append(image);
+      return;
     }
     const target = tag ? parent.appendChild(doc.createElement(tag)) : parent;
     if (tag === 'a') target.href = node.url;
@@ -70,6 +72,58 @@ export function mountMarkdownEditor(root, change, previewChange) {
   edit.dataset.ui = 'markdown-editor-edit';
   preview.dataset.ui = 'markdown-editor-preview';
   preview.hidden = true;
+  const clear = make(edit, 'button'),
+    count = make(edit, 'span'),
+    cancel = make(bar, 'button'),
+    error = make(editor, 'div');
+  clear.type = cancel.type = 'button';
+  clear.dataset.slot = 'clear';
+  clear.textContent = '×';
+  count.dataset.slot = 'count';
+  error.setAttribute('role', 'alert');
+  error.hidden = true;
+  let options = {},
+    request;
+  function abortUpload() {
+    request?.abort();
+    request = undefined;
+    cancel.hidden = true;
+  }
+  cancel.onclick = () => {
+    abortUpload();
+    area.focus();
+  };
+  clear.onclick = () => {
+    if (area.readOnly || area.disabled || composing || !area.value) return;
+    save(snapshot());
+    restore({ text: '', selection: { start: 0, end: 0 } });
+  };
+  async function upload(state) {
+    abortUpload();
+    error.hidden = true;
+    const controller = (request = new AbortController());
+    const { signal } = controller;
+    cancel.hidden = false;
+    try {
+      const [file] = await pickFiles({ accept: 'image/*', signal });
+      if (signal.aborted || !file) return;
+      if (!file.type.startsWith('image/')) throw new TypeError('Expected image');
+      const url = await options.uploadImage(file, { signal });
+      if (signal.aborted) return;
+      const destination = typeof url === 'string' && safeMarkdownUrl(url, 'src');
+      if (!destination) throw new TypeError('Invalid image URL');
+      const next = applyMarkdownCommand(state, { type: 'image', destination });
+      save(state);
+      restore(next);
+    } catch {
+      if (!signal.aborted) {
+        error.hidden = false;
+        error.textContent = options.labels?.uploadError ?? 'Не удалось загрузить изображение';
+      }
+    } finally {
+      if (request === controller) abortUpload();
+    }
+  }
   const undo = [],
     redo = [];
   let mode,
@@ -89,6 +143,8 @@ export function mountMarkdownEditor(root, change, previewChange) {
     redo.length = 0;
   }
   function publish() {
+    abortUpload();
+    error.hidden = true;
     last = area.value;
     if (mode === 'live') render(preview, last);
     sync();
@@ -103,6 +159,13 @@ export function mountMarkdownEditor(root, change, previewChange) {
   const commands = {
     bold: 'Жирный',
     italic: 'Курсив',
+    strikethrough: 'Зачёркнутый',
+    quote: 'Цитата',
+    unorderedList: 'Маркированный список',
+    orderedList: 'Нумерованный список',
+    codeBlock: 'Блок кода',
+    image: 'Изображение',
+    table: 'Таблица',
     inlineCode: 'Код',
     link: 'Ссылка',
     heading: 'Заголовок',
@@ -141,8 +204,17 @@ export function mountMarkdownEditor(root, change, previewChange) {
       return;
     }
     const state = snapshot();
+    if (key === 'image' && options.uploadImage) {
+      void upload(state);
+      return;
+    }
+    const command =
+      key === 'orderedList' || key === 'unorderedList'
+        ? { type: 'list', style: key === 'orderedList' ? 'ordered' : 'unordered' }
+        : { type: key, level: 2 };
+    const next = applyMarkdownCommand(state, command);
     save(state);
-    restore(applyMarkdownCommand(state, { type: key, level: 2 }));
+    restore(next);
   }
   for (const [key, name] of Object.entries(commands)) {
     const button = make(group, 'button');
@@ -153,6 +225,23 @@ export function mountMarkdownEditor(root, change, previewChange) {
     button.onclick = () => run(key);
   }
   function sync() {
+    clear.hidden = !options.allowClear || !area.value || area.disabled || area.readOnly;
+    count.hidden = !options.showCount;
+    if (options.showCount) count.textContent = String(area.value.length);
+    if (options.autoSize && !edit.hidden) {
+      area.style.height = 'auto';
+      const style = doc.defaultView.getComputedStyle(area);
+      const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2 || 16;
+      const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+      const border =
+        (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
+      const rows = Math.min(
+        options.maxRows ?? Infinity,
+        Math.max(area.rows, Math.ceil((area.scrollHeight - padding) / line)),
+      );
+      area.style.height =
+        rows * line + (style.boxSizing === 'border-box' ? padding + border : 0) + 'px';
+    } else area.style.height = '';
     for (const b of group.children) {
       const key = b.dataset.command;
       const view = modes.includes(key);
@@ -196,18 +285,39 @@ export function mountMarkdownEditor(root, change, previewChange) {
     }
   };
   return {
-    update({
-      value,
-      defaultValue = '',
-      label,
-      disabled,
-      readOnly = false,
-      invalid = false,
-      preview: current,
-      defaultPreview = 'edit',
-      historyLimit = 100,
-      classes: c,
-    }) {
+    update(nextOptions) {
+      const {
+        value,
+        defaultValue = '',
+        label,
+        disabled,
+        readOnly = false,
+        invalid = false,
+        preview: current,
+        defaultPreview = 'edit',
+        historyLimit = 100,
+        classes: c,
+      } = nextOptions;
+      if (
+        disabled ||
+        readOnly ||
+        nextOptions.uploadImage !== options.uploadImage ||
+        (value !== undefined && value !== last)
+      )
+        abortUpload();
+      options = nextOptions;
+      bar.hidden = options.toolbar === false;
+      bar.style.display = bar.hidden ? 'none' : '';
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', options.labels?.toolbar ?? 'Форматирование Markdown');
+      clear.setAttribute('aria-label', options.clearLabel ?? 'Очистить');
+      cancel.hidden = !request;
+      cancel.textContent = options.labels?.cancelUpload ?? 'Отменить загрузку изображения';
+      for (const b of group.children) {
+        const key = b.dataset.command;
+        b.textContent = options.labels?.[key] ?? commands[key];
+      }
+
       if (!Number.isInteger(historyLimit) || historyLimit < 1)
         throw new RangeError('Expected positive historyLimit');
       limit = historyLimit;
@@ -230,7 +340,10 @@ export function mountMarkdownEditor(root, change, previewChange) {
       for (const b of group.children) b.className = c.button ?? '';
       preview.className = c.preview ?? '';
       area.className = c.field ?? '';
-      area.rows = 6;
+      area.rows = Math.max(
+        1,
+        Math.min(options.minRows ?? (options.autoSize ? 5 : 6), options.maxRows ?? Infinity),
+      );
       area.disabled = disabled;
       area.setAttribute('aria-label', label);
       if (value !== undefined && value !== last) {
@@ -244,6 +357,7 @@ export function mountMarkdownEditor(root, change, previewChange) {
       else sync();
     },
     destroy() {
+      abortUpload();
       root.replaceChildren();
     },
   };

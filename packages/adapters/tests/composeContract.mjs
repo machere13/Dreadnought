@@ -119,4 +119,69 @@ export async function verifyEditor(root, update, events) {
   assert.equal(area.value, 'Third');
   await update({ disabled: true });
   assert.equal(action('preview').disabled, true);
+
+  await update({
+    disabled: false,
+    toolbar: false,
+    allowClear: true,
+    clearLabel: 'Reset',
+    showCount: true,
+    minRows: 3,
+    maxRows: 4,
+    autoSize: true,
+    labels: { bold: 'Strong', toolbar: 'Format', uploadError: 'Invalid' },
+  });
+  const toolbar = action('bold').closest('[role=group]');
+  assert.equal(toolbar.hidden, true);
+  assert.equal(toolbar.getAttribute('aria-label'), 'Format');
+  assert.equal(action('bold').textContent, 'Strong');
+  assert.equal(area.rows, 3);
+  const clear = root.querySelector('[data-slot=clear]');
+  assert.equal(clear.getAttribute('aria-label'), 'Reset');
+  clear.click();
+  assert.equal(area.value, '');
+  assert.equal(root.querySelector('[data-slot=count]').textContent, '0');
+  assert.equal(clear.hidden, true);
+  assert.equal(root.ownerDocument.activeElement, area);
+  await update({ toolbar: true });
+  action('undo').click();
+  assert.equal(area.value, 'Third');
+  assert.equal(root.querySelector('[data-slot=count]').textContent, '5');
+  area.setSelectionRange(0, 5);
+  action('strikethrough').click();
+  assert.equal(area.value, '~~Third~~');
+  action('undo').click();
+  const selectFile = async () => {
+    action('image').click();
+    const picker = root.ownerDocument.querySelector('input[type=file][accept="image/*"]');
+    Object.defineProperty(picker, 'files', {
+      value: [new win.File(['x'], 'a.png', { type: 'image/png' })],
+    });
+    picker.dispatchEvent(new win.Event('change'));
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  await update({ uploadImage: async () => 'javascript:alert(1)' });
+  await selectFile();
+  assert.equal(root.querySelector('[role=alert]').textContent, 'Invalid');
+  assert.equal(area.value, 'Third');
+  let release, signal;
+  await update({
+    uploadImage: (_, ctx) => {
+      signal = ctx.signal;
+      return new Promise((r) => {
+        release = r;
+      });
+    },
+  });
+  await selectFile();
+  area.value = 'Changed';
+  area.dispatchEvent(new win.Event('input'));
+  assert.equal(signal.aborted, true);
+  release('/stale.png');
+  await update({});
+  assert.equal(area.value, 'Changed');
+  await update({ uploadImage: async () => '/new.png', preview: 'live' });
+  await selectFile();
+  assert.match(area.value, /new.png/);
+  assert.equal(preview.querySelector('img').getAttribute('src'), '/new.png');
 }
