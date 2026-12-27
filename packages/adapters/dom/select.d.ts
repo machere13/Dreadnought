@@ -13,6 +13,8 @@ export interface SelectSettings extends SelectCoreOptions {
   clearContent?: string;
   removeContent?: string;
   indicator?: string;
+  optionRender?: (option: { value: string; label: string; disabled?: boolean }) => string;
+  tagRender?: (option: { value: string; label: string; disabled?: boolean }) => string;
   removeLabel?: (option: { value: string; label: string; disabled?: boolean }) => string;
   name?: string;
   label?: string;

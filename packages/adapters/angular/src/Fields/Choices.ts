@@ -132,6 +132,8 @@ export abstract class DnSelectBinding extends ChoiceBinding {
   readonly removeContent = input<string>();
   readonly indicator = input<string>();
   readonly removeLabel = input<SelectSettings['removeLabel']>();
+  readonly tagRender = input<SelectSettings['tagRender']>();
+  readonly optionRender = input<SelectSettings['optionRender']>();
   readonly custom = computed(
     () =>
       this.open() !== undefined ||
@@ -148,6 +150,8 @@ export abstract class DnSelectBinding extends ChoiceBinding {
       this.removeContent() !== undefined ||
       this.indicator() !== undefined ||
       !!this.removeLabel() ||
+      !!this.tagRender() ||
+      !!this.optionRender() ||
       this.options().some((o) => 'options' in o),
   );
   readonly valuesChange = output<string[]>();
@@ -211,6 +215,8 @@ export class DnSelectField {
           removeContent: f.removeContent(),
           indicator: f.indicator(),
           removeLabel: f.removeLabel(),
+          tagRender: f.tagRender(),
+          optionRender: f.optionRender(),
           options: f.options(),
           label: f.label(),
           name: f.name(),

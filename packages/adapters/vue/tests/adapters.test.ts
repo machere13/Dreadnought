@@ -673,6 +673,8 @@ it('navigates and filters a multiple select', async () => {
       allowClear: true,
       values: values.value,
       name: 'team',
+      tagRender: (item: { label: string }) => 'tagRender ' + item.label,
+      optionRender: (item: { label: string }) => 'optionRender ' + item.label,
       maxCount: 1,
       options: [
         { label: 'Disabled', value: 'c', disabled: true },

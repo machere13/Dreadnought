@@ -40,6 +40,8 @@ export const selectProps = {
   clearContent: String,
   removeContent: String,
   indicator: String,
+  optionRender: Function as PropType<SelectSettings['optionRender']>,
+  tagRender: Function as PropType<SelectSettings['tagRender']>,
   removeLabel: Function as PropType<SelectSettings['removeLabel']>,
   showSearch: Boolean,
   allowClear: Boolean,
@@ -210,6 +212,8 @@ export const SelectAdapter = defineComponent({
         props.removeContent !== undefined ||
         props.indicator !== undefined ||
         props.removeLabel ||
+        props.tagRender ||
+        props.optionRender ||
         props.options.some((o) => 'options' in o)
       )
         return h(SelectField, {

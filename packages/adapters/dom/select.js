@@ -221,7 +221,7 @@ export function mountSelect(root, events) {
         remove.setAttribute('aria-label', props.removeLabel?.(item) ?? 'Удалить ' + item.label);
         remove.onmousedown = retain;
         remove.onclick = () => choose(item.value);
-        tag.append(make('span', 'tag-label', item.label), remove);
+        tag.append(make('span', 'tag-label', props.tagRender?.(item) ?? item.label), remove);
         selection.insertBefore(tag, field);
       }
     }
@@ -268,7 +268,7 @@ export function mountSelect(root, events) {
       option.setAttribute('aria-disabled', String(!!item.disabled));
       const selected = state.values.includes(item.value);
       option.setAttribute('aria-selected', String(selected));
-      option.append(make('span', 'option-label', item.label));
+      option.append(make('span', 'option-label', props.optionRender?.(item) ?? item.label));
       const check = make('span', 'option-check');
       check.className = classes.mark ?? '';
       check.setAttribute('aria-hidden', 'true');

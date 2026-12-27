@@ -16,6 +16,11 @@ export async function verifySelect(root, flush, actions) {
   assert.equal(root.querySelectorAll('[role=option]').length, 1);
   await key('Enter');
   assert.deepEqual(actions, [['b']]);
+  assert.equal(root.querySelector('[data-slot=tag-label]').textContent, 'tagRender Beta');
+  assert.equal(
+    root.querySelector('[data-value=b] [data-slot=option-label]').textContent,
+    'optionRender Beta',
+  );
   assert.equal(field.value, '');
   assert.equal(root.querySelector('[role=option][aria-selected=true]').dataset.value, 'b');
   assert.equal(root.querySelector('[data-value=a]').getAttribute('aria-disabled'), 'true');
