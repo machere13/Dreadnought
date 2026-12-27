@@ -1,3 +1,4 @@
+import { treeItems, type TreeSource } from '@dreadnought/dom';
 import {
   defineComponent,
   h,
@@ -234,7 +235,18 @@ export const StepsAdapter = defineComponent({
       );
   },
 });
+export const treeSourceProps = {
+  items: Array as PropType<readonly NavigationItem[]>,
+  records: Array as PropType<TreeSource['records']>,
+  getKey: Function as PropType<TreeSource['getKey']>,
+  getLabel: Function as PropType<TreeSource['getLabel']>,
+  getChildren: Function as PropType<TreeSource['getChildren']>,
+  getDisabled: Function as PropType<TreeSource['getDisabled']>,
+  getSelectable: Function as PropType<TreeSource['getSelectable']>,
+  getCheckDisabled: Function as PropType<TreeSource['getCheckDisabled']>,
+} as const;
 export const treeProps = {
+  ...treeSourceProps,
   disabled: { type: Boolean, default: false },
   selectable: { type: Boolean, default: true },
   multiple: { type: Boolean, default: false },
@@ -244,7 +256,7 @@ export const treeProps = {
   defaultSelectedKeys: Array as PropType<readonly string[]>,
   selectedKeys: Array as PropType<readonly string[]>,
   label: { type: String, required: true },
-  items: { type: Array as PropType<readonly NavigationItem[]>, required: true },
+
   value: { type: String },
   checkable: { type: Boolean, default: false },
   expanded: { type: Array as PropType<readonly string[]> },
@@ -272,7 +284,7 @@ export const TreeAdapter = defineComponent({
     const expanded = computed(() => props.expanded ?? open.value);
     const model = computed(() =>
       treeModel(
-        props.items,
+        treeItems(props),
         expanded.value,
         props.checked ?? ticks.value,
         props.checkStrictly,
@@ -283,7 +295,7 @@ export const TreeAdapter = defineComponent({
       () => model.value.enabled.find((r) => r.key === focus.value) ?? model.value.enabled[0],
     );
     function act(type: string, key: string) {
-      if (props.disabled) return;
+      if (props.disabled || !model.value.allows(type, key)) return;
       focus.value = key;
       if (type === 'select' && props.selectable) {
         const next = props.multiple ? toggleAccordionValue(selected.value, key) : [key];
@@ -341,7 +353,10 @@ export const TreeAdapter = defineComponent({
               key: r.key,
               'aria-level': r.depth + 1,
               'aria-disabled': props.disabled || !!r.record.disabled,
-              'aria-selected': props.selectable ? selected.value.includes(r.key) : undefined,
+              'aria-selected':
+                props.selectable && r.record.selectable !== false
+                  ? selected.value.includes(r.key)
+                  : undefined,
               'aria-expanded': r.expandable ? r.expanded : undefined,
               'aria-checked': props.checkable ? state : undefined,
               'data-active': r === active.value,
@@ -381,7 +396,7 @@ export const TreeAdapter = defineComponent({
                       tabindex: -1,
                       checked: state === 'true',
                       indeterminate: state === 'mixed',
-                      disabled: props.disabled || r.record.disabled,
+                      disabled: props.disabled || r.record.disabled || r.record.checkDisabled,
                       style: { pointerEvents: 'none', accentColor: 'currentColor' },
                     }),
                   ),

@@ -1,3 +1,4 @@
+import { treeItems, type TreeSource } from '@dreadnought/dom';
 import {
   Component,
   Directive,
@@ -247,7 +248,14 @@ export abstract class DnTreeBinding {
   readonly defaultSelectedKeys = input<readonly string[]>();
   readonly selectedKeys = input<readonly string[]>();
   readonly label = input.required<string>();
-  readonly items = input.required<readonly NavigationItem[]>();
+  readonly items = input<readonly NavigationItem[]>();
+  readonly records = input<TreeSource['records']>();
+  readonly getKey = input<TreeSource['getKey']>();
+  readonly getLabel = input<TreeSource['getLabel']>();
+  readonly getChildren = input<TreeSource['getChildren']>();
+  readonly getDisabled = input<TreeSource['getDisabled']>();
+  readonly getSelectable = input<TreeSource['getSelectable']>();
+  readonly getCheckDisabled = input<TreeSource['getCheckDisabled']>();
   readonly value = input<string>();
   readonly checkable = input(false, { transform: booleanAttribute });
   readonly expanded = input<readonly string[]>();
@@ -279,7 +287,9 @@ export abstract class DnTreeBinding {
         [class]="c.item"
         [attr.aria-level]="r.depth + 1"
         [attr.aria-disabled]="disabled() || !!r.record.disabled"
-        [attr.aria-selected]="selectable() ? selected().includes(r.key) : null"
+        [attr.aria-selected]="
+          selectable() && r.record.selectable !== false ? selected().includes(r.key) : null
+        "
         [attr.aria-expanded]="r.expandable ? r.expanded : null"
         [attr.aria-checked]="checkable() ? state : null"
         [attr.data-active]="r === active()"
@@ -299,7 +309,7 @@ export abstract class DnTreeBinding {
                 type="checkbox"
                 tabindex="-1"
                 style="pointer-events:none;accent-color:currentColor"
-                [disabled]="disabled() || !!r.record.disabled"
+                [disabled]="disabled() || !!r.record.disabled || !!r.record.checkDisabled"
                 [checked]="state === 'true'"
                 [indeterminate]="state === 'mixed'"
             /></span>
@@ -332,7 +342,16 @@ export class DnTreeAdapter extends DnTreeBinding {
   private ticks = signal<string[]>([]);
   protected model = computed(() =>
     treeModel(
-      this.items(),
+      treeItems({
+        items: this.items(),
+        records: this.records(),
+        getKey: this.getKey(),
+        getLabel: this.getLabel(),
+        getChildren: this.getChildren(),
+        getDisabled: this.getDisabled(),
+        getSelectable: this.getSelectable(),
+        getCheckDisabled: this.getCheckDisabled(),
+      }),
       this.expanded() ?? this.open(),
       this.checked() ?? this.ticks(),
       this.checkStrictly(),
@@ -343,7 +362,7 @@ export class DnTreeAdapter extends DnTreeBinding {
     () => this.model().enabled.find((r) => r.key === this.focused()) ?? this.model().enabled[0],
   );
   protected act(type: string, key: string) {
-    if (this.disabled()) return;
+    if (this.disabled() || !this.model().allows(type, key)) return;
     this.focused.set(key);
     if (type === 'select' && this.selectable()) {
       const next = this.multiple() ? toggleAccordionValue(this.selected(), key) : [key];

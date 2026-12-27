@@ -78,14 +78,48 @@ const treeOptions = {
   getChildren: (i) => i.children,
   getDisabled: (i) => !!i.disabled,
 };
+export function treeItems(source) {
+  if (!source.records) return source.items ?? [];
+  if (!source.getKey || !source.getLabel)
+    throw new TypeError('Tree records require getKey and getLabel');
+  const keys = new Set();
+  function visit(record) {
+    const value = source.getKey(record);
+    if (keys.has(value)) throw new TypeError('Duplicate tree key: ' + value);
+    keys.add(value);
+    return {
+      value,
+      label: source.getLabel(record),
+      disabled: source.getDisabled?.(record),
+      selectable: source.getSelectable?.(record),
+      checkDisabled: source.getCheckDisabled?.(record),
+      children: source.getChildren?.(record)?.map(visit),
+    };
+  }
+  return source.records.map(visit);
+}
+
 export function treeModel(items, expanded, checked, checkStrictly = false, selectable = true) {
   const rows = getVisibleTreeRows(items, { ...treeOptions, expandedKeys: expanded });
-  const options = { ...treeOptions, checkStrictly, checkedKeys: checked };
+  const options = {
+    ...treeOptions,
+    getDisabled: (i) => !!(i.disabled || i.checkDisabled),
+    checkStrictly,
+    checkedKeys: checked,
+  };
   const selection = getTreeCheckState(items, options);
   const enabled = rows.filter((row) => !row.record.disabled);
+  function allows(type, key) {
+    const node = enabled.find((row) => row.key === key)?.record;
+    if (!node) return false;
+    if (type === 'select') return selectable && node.selectable !== false;
+    if (type === 'check') return !node.checkDisabled;
+    return true;
+  }
   return {
     rows,
     enabled,
+    allows,
     state: (key) =>
       selection.halfCheckedKeys.includes(key)
         ? 'mixed'

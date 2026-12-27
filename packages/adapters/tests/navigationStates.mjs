@@ -82,6 +82,39 @@ export async function verifyNavigationStates(name, root, update, events) {
       click();
       assert.equal(events.length, 2);
       assert.equal(root.querySelector('[role=tree]').tabIndex, -1);
+      await update({
+        disabled: false,
+        items: undefined,
+        records: [
+          {
+            id: 'root',
+            text: 'Folder',
+            nodes: [
+              { id: 'a', text: 'Pinned' },
+              { id: 'b', text: 'Hidden' },
+              { id: 'c', text: 'Draft' },
+            ],
+          },
+        ],
+        getKey: (r) => r.id,
+        getLabel: (r) => r.text,
+        getChildren: (r) => r.nodes,
+        getSelectable: (r) => r.id !== 'a',
+        getDisabled: (r) => r.id === 'b',
+        getCheckDisabled: (r) => r.id === 'c',
+      });
+      const records = all('[role=treeitem]');
+      assert.equal(records.length, 4);
+      assert.match(records[1].textContent, /Pinned/);
+      assert.equal(records[1].hasAttribute('aria-selected'), false);
+      assert.equal(records[2].getAttribute('aria-disabled'), 'true');
+      assert.equal(records[3].querySelector('input').disabled, true);
+      for (const row of records.slice(1)) row.querySelector('[data-slot=content]').click();
+      await update({});
+      assert.deepEqual(events.slice(2), [['a', 'c']]);
+      records[3].querySelector('[data-slot=tree-checkbox]').click();
+      await update({});
+      assert.equal(records[3].getAttribute('aria-checked'), 'false');
       break;
     }
   }

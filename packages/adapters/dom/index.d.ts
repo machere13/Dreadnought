@@ -45,6 +45,8 @@ export function rangeFill(value: number, min: number, max: number): string;
 
 import type { VisibleTreeRow, TreeKeyAction } from '@dreadnought/core';
 export interface NavigationItem {
+  selectable?: boolean;
+  checkDisabled?: boolean;
   value: string;
   label: string;
   disabled?: boolean;
@@ -74,6 +76,18 @@ export function navigateItems(
   vertical?: boolean,
   loop?: boolean,
 ): string | undefined;
+export type TreeAccessor<T> = { read(record: unknown): T }['read'];
+export interface TreeSource {
+  items?: readonly NavigationItem[];
+  records?: readonly unknown[];
+  getKey?: TreeAccessor<string>;
+  getLabel?: TreeAccessor<string>;
+  getChildren?: TreeAccessor<readonly unknown[] | undefined>;
+  getDisabled?: TreeAccessor<boolean>;
+  getSelectable?: TreeAccessor<boolean>;
+  getCheckDisabled?: TreeAccessor<boolean>;
+}
+export function treeItems(source: TreeSource): readonly NavigationItem[];
 export function treeModel(
   items: readonly NavigationItem[],
   expanded: readonly string[],
@@ -85,6 +99,7 @@ export function treeModel(
   enabled: VisibleTreeRow<NavigationItem, string>[];
   state: (key: string) => 'mixed' | 'true' | 'false';
   toggle: (key: string) => string[];
+  allows: (type: string, key: string) => boolean;
   keyAction: (
     key: string,
     event: KeyboardEvent,

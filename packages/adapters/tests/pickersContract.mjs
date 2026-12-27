@@ -116,6 +116,26 @@ export async function verifyPickerOpen(root, tree, update, events) {
     assert.deepEqual(rows().slice(0, 3), ['true', 'false', 'false']);
     await update({ checkStrictly: false });
     assert.deepEqual(rows().slice(0, 3), ['true', 'true', 'true']);
+    await update({
+      items: undefined,
+      records: [
+        {
+          id: 'a',
+          name: 'Group',
+          nodes: [
+            { id: 'b', name: 'Read only' },
+            { id: 'c', name: 'Other' },
+          ],
+        },
+      ],
+      getKey: (r) => r.id,
+      getLabel: (r) => r.name,
+      getChildren: (r) => r.nodes,
+      getCheckDisabled: (r) => r.id === 'b',
+    });
+    assert.match(button.textContent, /Group/);
+    assert.deepEqual(rows(), ['true', 'false', 'true']);
+    assert.equal(panel.querySelectorAll('input[type=checkbox]')[1].disabled, true);
   } else {
     await update({ options: [], emptyContent: 'Nothing here' });
     assert.equal(panel.querySelector('[role=status]').textContent.trim(), 'Nothing here');

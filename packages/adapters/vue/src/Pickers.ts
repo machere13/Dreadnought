@@ -1,3 +1,4 @@
+import { treeItems } from '@dreadnought/dom';
 import {
   defineComponent,
   h,
@@ -12,8 +13,8 @@ import {
 } from 'vue';
 import { bindTrigger, treePicker, cascadePicker, pickerKeys, focusColumn } from '@dreadnought/dom';
 import type { CascaderOption, TooltipPlacement } from '@dreadnought/core';
-import type { NavigationItem } from './Structure.ts';
-import { TreeAdapter } from './Navigation.ts';
+
+import { TreeAdapter, treeSourceProps } from './Navigation.ts';
 type Classes = Readonly<Record<string, string>>;
 const common = {
   name: String,
@@ -37,7 +38,7 @@ const common = {
 export const treeSelectProps = {
   checkStrictly: Boolean,
   ...common,
-  items: { type: Array as PropType<readonly NavigationItem[]>, required: true },
+  ...treeSourceProps,
   expandedKeys: Array as PropType<readonly string[]>,
   defaultExpandedKeys: Array as PropType<readonly string[]>,
   showSearch: { type: Boolean, default: true },
@@ -220,7 +221,7 @@ export const TreeSelectAdapter = defineComponent({
       expanded = ref<readonly string[]>(p.defaultExpandedKeys ?? []);
     const picker = usePicker(p, emit, () => (query.value = ''));
     const model = computed(() =>
-      treePicker(p.items, picker.value.value, query.value, p.multiple, p.checkStrictly),
+      treePicker(treeItems(p), picker.value.value, query.value, p.multiple, p.checkStrictly),
     );
     return () =>
       picker.render('tree-select', model.value.title, () => [

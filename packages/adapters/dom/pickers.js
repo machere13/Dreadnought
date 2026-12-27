@@ -11,7 +11,7 @@ export function treePicker(items, value, query, multiple, checkStrictly = false)
     searchValue: query,
   });
   const byKey = new Map(allRows.map((row) => [row.key, row]));
-  const options = query.trim()
+  const visible = query.trim()
     ? matchedKeys.map((key) => {
         const row = byKey.get(key);
         const labels = [];
@@ -19,8 +19,17 @@ export function treePicker(items, value, query, multiple, checkStrictly = false)
         return { ...row.record, label: labels.reverse().join(' / '), children: undefined };
       })
     : items;
+  function choice(node) {
+    return {
+      ...node,
+      selectable: node.selectable !== false && !node.checkDisabled,
+      children: node.children?.map(choice),
+    };
+  }
+  const options = multiple ? visible.map(choice) : visible;
+  const checking = { ...children, getDisabled: (i) => !!(i.disabled || i.checkDisabled) };
   const checked = multiple
-    ? getTreeCheckState(items, { ...children, checkStrictly, checkedKeys: value }).checkedKeys
+    ? getTreeCheckState(items, { ...checking, checkStrictly, checkedKeys: value }).checkedKeys
     : value;
   const selected = new Set(checked);
   const keys =
@@ -34,14 +43,14 @@ export function treePicker(items, value, query, multiple, checkStrictly = false)
   function choose(key) {
     if (!multiple) return [key];
     return getTreeCheckState(items, {
-      ...children,
+      ...checking,
       checkStrictly,
       checkedKeys: checked,
       action: { key, checked: !checked.includes(key) },
     }).checkedKeys;
   }
   function check(next) {
-    if (options === items) return next;
+    if (visible === items) return next;
     const key = options.find((i) => next.includes(i.value) !== checked.includes(i.value))?.value;
     return key === undefined ? [...checked] : choose(key);
   }

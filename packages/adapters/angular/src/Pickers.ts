@@ -1,3 +1,4 @@
+import { treeItems, type TreeSource } from '@dreadnought/dom';
 import {
   Component,
   Directive,
@@ -52,7 +53,14 @@ abstract class Picker {
 }
 @Directive()
 export abstract class DnTreeSelectBinding extends Picker {
-  readonly items = input.required<readonly NavigationItem[]>();
+  readonly items = input<readonly NavigationItem[]>();
+  readonly records = input<TreeSource['records']>();
+  readonly getKey = input<TreeSource['getKey']>();
+  readonly getLabel = input<TreeSource['getLabel']>();
+  readonly getChildren = input<TreeSource['getChildren']>();
+  readonly getDisabled = input<TreeSource['getDisabled']>();
+  readonly getSelectable = input<TreeSource['getSelectable']>();
+  readonly getCheckDisabled = input<TreeSource['getCheckDisabled']>();
   readonly showSearch = input(true, { transform: booleanAttribute });
   readonly emptyContent = input('Ничего не найдено');
   readonly expandedKeys = input<readonly string[]>();
@@ -221,7 +229,14 @@ abstract class PopupPicker extends Picker {
     </div>`,
 })
 export class DnTreeSelectAdapter extends PopupPicker {
-  readonly items = input.required<readonly NavigationItem[]>();
+  readonly items = input<readonly NavigationItem[]>();
+  readonly records = input<TreeSource['records']>();
+  readonly getKey = input<TreeSource['getKey']>();
+  readonly getLabel = input<TreeSource['getLabel']>();
+  readonly getChildren = input<TreeSource['getChildren']>();
+  readonly getDisabled = input<TreeSource['getDisabled']>();
+  readonly getSelectable = input<TreeSource['getSelectable']>();
+  readonly getCheckDisabled = input<TreeSource['getCheckDisabled']>();
   readonly showSearch = input(true, { transform: booleanAttribute });
   readonly emptyContent = input('Ничего не найдено');
   readonly expandedKeys = input<readonly string[]>();
@@ -240,7 +255,22 @@ export class DnTreeSelectAdapter extends PopupPicker {
     this.expandedKeysChange.emit(keys);
   }
   protected model = computed(() =>
-    treePicker(this.items(), this.current(), this.query(), this.multiple(), this.checkStrictly()),
+    treePicker(
+      treeItems({
+        items: this.items(),
+        records: this.records(),
+        getKey: this.getKey(),
+        getLabel: this.getLabel(),
+        getChildren: this.getChildren(),
+        getDisabled: this.getDisabled(),
+        getSelectable: this.getSelectable(),
+        getCheckDisabled: this.getCheckDisabled(),
+      }),
+      this.current(),
+      this.query(),
+      this.multiple(),
+      this.checkStrictly(),
+    ),
   );
   protected reset() {
     this.query.set('');
