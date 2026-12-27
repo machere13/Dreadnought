@@ -13,6 +13,8 @@ const popups = [
   'CommandPalette',
 ];
 function behavior(name, row) {
+  if (name === 'Tree') return [row.collapsed, row.expanded, row.childFocused];
+  if (name === 'Select' || name === 'TreeSelect') return [row.openedByArrow, row.closedByEscape];
   const { key, before, after, end } = row;
   if (['Checkbox', 'Switch'].includes(name))
     return [key === 'Space', before.checked !== after?.checked, row.restored];

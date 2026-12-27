@@ -392,6 +392,42 @@ async function inspect(page, fw, name, url, row) {
       row.errors.push('Edit state was lost');
   }
   await keyboard(page, name, row);
+  if (name === 'Tree') {
+    const branch = page.getByRole('treeitem').first();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowLeft');
+    await page.locator('[role=treeitem][aria-expanded=false]').first().waitFor({ timeout: 2000 });
+    row.collapsed = (await branch.getAttribute('aria-expanded')) === 'false';
+    await page.keyboard.press('ArrowRight');
+    await page.getByRole('treeitem').nth(1).waitFor({ timeout: 2000 });
+    row.expanded = (await branch.getAttribute('aria-expanded')) === 'true';
+    await page.keyboard.press('ArrowRight');
+    row.childFocused = await page
+      .getByRole('treeitem')
+      .nth(1)
+      .evaluate((node) => {
+        const active = node.ownerDocument.activeElement;
+        return (
+          node === active || (!!node.id && active.getAttribute('aria-activedescendant') === node.id)
+        );
+      });
+  }
+  if (name === 'TreeSelect' || name === 'Select') {
+    const trigger =
+      name === 'TreeSelect' && fw !== 'react'
+        ? page.locator('[data-slot=trigger]').first()
+        : page.getByRole('combobox').first();
+    await trigger.press('ArrowDown', { timeout: 2500 });
+    const content = page.getByRole(name === 'TreeSelect' ? 'treeitem' : 'option').first();
+    await content.waitFor({ state: 'visible', timeout: 2500 });
+    row.openedByArrow = (await trigger.getAttribute('aria-expanded')) === 'true';
+    await page.keyboard.press('Escape');
+    await content.waitFor({ state: 'hidden', timeout: 2500 });
+    row.closedByEscape = await trigger.evaluate(
+      (node) =>
+        node.getAttribute('aria-expanded') === 'false' && node === node.ownerDocument.activeElement,
+    );
+  }
   if (fw !== 'react' && name === 'Slider') {
     const thumb = page.getByRole('slider');
     for (const [key, expected] of [

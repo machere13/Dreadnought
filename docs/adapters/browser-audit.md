@@ -7,7 +7,7 @@
 
 В последнем прогоне все 210 страниц прошли проверку на трёх ширинах в двух темах. Это 1 260 сочетаний. Клавиша совпала у 52 компонентов. Совпадение клавиши само по себе не доказывает одинаковый результат.
 
-Отдельно проверяются 13 общих сценариев. Checkbox и Switch должны переключиться и вернуться в исходное состояние после второго Space. Input и TextArea принимают символ. В Tabs меняется вкладка, в Accordion раскрывается раздел. Drawer, Modal, Dropdown, Popover, Popconfirm, Cascader и CommandPalette открываются по Enter, закрываются по Escape и возвращают фокус к исходному элементу.
+Отдельно проверяются 16 общих сценариев. В Tree проверяется сворачивание и раскрытие ветки со стрелок, затем переход к первому потомку. В Select и TreeSelect проверяется раскрытие по ArrowDown и закрытие по Escape с возвратом фокуса. Checkbox и Switch должны переключиться и вернуться в исходное состояние после второго Space. Input и TextArea принимают символ. В Tabs меняется вкладка, в Accordion раскрывается раздел. Drawer, Modal, Dropdown, Popover, Popconfirm, Cascader и CommandPalette открываются по Enter, закрываются по Escape и возвращают фокус к исходному элементу.
 
 В столбцах фреймворков указана клавиша для первого доступного элемента. Если исходного фокуса нет, проверка начинается с Tab. Затем отправляется Escape. Знак «—» означает, что дополнительной клавиши не было. Для Upload выбор файла пропускаем. У CodeBlock в Vue и Angular проверяем успешное копирование и отказ на имитации буфера обмена. Основной проход клавиатурой идёт при ширине 320 px с уменьшенной анимацией. Размер первой панели Splitter дополнительно меняется при ширине 768 px.
 
@@ -96,8 +96,8 @@
 | Toolbar | ArrowRight | ArrowRight | ArrowRight | Есть orientation, loop и navigation. Проверены режимы native и roving |
 | Tooltip | Enter | Enter | Enter | Отдельные openDelay и closeDelay. При открытии кнопка получает aria-describedby |
 | Transfer | Enter | Enter | Enter | Подписи списков через sourceTitle и targetTitle. Нет controls |
-| Tree | ArrowRight | ArrowRight | ArrowRight | Есть checkStrictly и множественный выбор через selectedKeys |
-| TreeSelect | Enter | Enter | Enter | Проверен возврат фокуса после Escape. Есть expandedKeys, defaultExpandedKeys и showSearch |
+| Tree | ArrowRight | ArrowRight | ArrowRight | Проверены records, запрет выбора строки и независимая блокировка флажка |
+| TreeSelect | Enter | Enter | Enter | Проверен возврат фокуса после Escape. Для records проверена каскадная отметка с исключением заблокированного потомка |
 | Treemap | Enter | Enter | Enter | Есть rootId, rootChange, formatPercent и formatValue |
 | Upload | — | — | — | Запрос через request. Нет настройки dropzone |
 | WaterfallChart | Enter | Enter | Enter | Есть domain, pageSize и formatValue |

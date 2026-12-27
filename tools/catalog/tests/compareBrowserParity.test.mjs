@@ -35,3 +35,24 @@ test('rejects failures shared by all frameworks', () => {
   for (const { Switch: row } of Object.values(runs)) row.after.checked = 0;
   assert.equal(compare(['Switch'], runs).errors.length, 3);
 });
+
+test('requires child focus and Escape focus restoration on all three frameworks', () => {
+  const runs = sample();
+  for (const run of Object.values(runs)) {
+    const { Switch: base } = run;
+    delete run.Switch;
+    run.Tree = { ...base, key: 'ArrowRight', collapsed: true, expanded: true, childFocused: true };
+    run.TreeSelect = { ...base, key: 'Enter', openedByArrow: true, closedByEscape: true };
+    run.Select = { ...run.TreeSelect };
+  }
+  const names = ['Tree', 'TreeSelect', 'Select'];
+  assert.deepEqual(compare(names, runs).errors, []);
+  runs.vue.Tree.childFocused = false;
+  runs.angular.TreeSelect.closedByEscape = false;
+  runs.react.Select.openedByArrow = false;
+  assert.deepEqual(compare(names, runs).errors, [
+    'vue Tree failed [true,true,false]',
+    'angular TreeSelect failed [true,false]',
+    'react Select failed [false,true]',
+  ]);
+});
