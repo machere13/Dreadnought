@@ -1,3 +1,4 @@
+import type { ChoiceSlotProps } from '@dreadnought/dom';
 import { mountSelect, type SelectSettings } from '@dreadnought/dom';
 import { useField } from '../fieldHost.ts';
 import { defineComponent, h, type PropType, type SlotsType, type VNode, nextTick } from 'vue';
@@ -11,12 +12,14 @@ const common = {
   label: String,
 } as const;
 export const checkboxProps = {
+  slotProps: Object as PropType<ChoiceSlotProps>,
   indeterminate: Boolean,
   ...common,
   modelValue: { type: Boolean, required: true },
   value: String,
 } as const;
 export const radioProps = {
+  slotProps: Object as PropType<ChoiceSlotProps>,
   ...common,
   modelValue: { type: String, required: true },
   value: { type: String, required: true },
@@ -79,6 +82,7 @@ function choice(
   props: Parameters<typeof attributes>[0] & {
     value?: string;
     indeterminate?: boolean;
+    slotProps?: ChoiceSlotProps;
     modelValue?: boolean | string;
   },
   checked: boolean,
@@ -90,6 +94,9 @@ function choice(
   return h(
     'label',
     {
+      id: props.slotProps?.label?.id,
+      title: props.slotProps?.label?.title,
+      class: props.slotProps?.label?.className,
       'data-disabled': state.disabled ? '' : undefined,
       'data-invalid': state.invalid ? '' : undefined,
     },
@@ -112,9 +119,17 @@ function choice(
             });
         },
       }),
-      h('span', { 'aria-hidden': 'true', 'data-slot': 'indicator' }, [
-        props.indeterminate ? h('span', { 'data-slot': 'mixed-mark' }) : mark,
-      ]),
+      h(
+        'span',
+        {
+          'aria-hidden': 'true',
+          'data-slot': 'indicator',
+          class: props.slotProps?.indicator?.className,
+          id: props.slotProps?.indicator?.id,
+          title: props.slotProps?.indicator?.title,
+        },
+        [props.indeterminate ? h('span', { 'data-slot': 'mixed-mark' }) : mark],
+      ),
       h('span', { 'data-slot': 'label' }, children),
     ],
   );

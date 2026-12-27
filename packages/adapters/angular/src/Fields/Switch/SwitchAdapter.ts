@@ -1,3 +1,4 @@
+import type { ChoiceSlotProps } from '@dreadnought/dom';
 import {
   afterNextRender,
   booleanAttribute,
@@ -24,6 +25,7 @@ function optionalBoolean(value: unknown) {
 
 @Directive()
 export abstract class DnSwitchBinding {
+  readonly slotProps = input<ChoiceSlotProps>();
   readonly checked = input(undefined, { transform: optionalBoolean });
   readonly defaultChecked = input(undefined, { transform: optionalBoolean });
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -75,7 +77,9 @@ export abstract class DnSwitchBinding {
     @let state = field.state();
     <label
       data-ui="switch"
-      [class]="rootClass()"
+      [class]="[rootClass(), field.slotProps()?.label?.className].join(' ')"
+      [attr.id]="field.slotProps()?.label?.id"
+      [attr.title]="field.slotProps()?.label?.title"
       [attr.data-disabled]="state.disabled ? '' : null"
       [attr.data-invalid]="state.invalid ? '' : null"
       [attr.data-loading]="field.loading() ? '' : null"
@@ -99,7 +103,14 @@ export abstract class DnSwitchBinding {
         (change)="change(control)"
         (blur)="field.controlBlur.emit()"
       />
-      <span data-slot="indicator" aria-hidden="true"><ng-content select="[data-ui=loader]" /></span>
+      <span
+        data-slot="indicator"
+        [class]="field.slotProps()?.indicator?.className"
+        [attr.id]="field.slotProps()?.indicator?.id"
+        [attr.title]="field.slotProps()?.indicator?.title"
+        aria-hidden="true"
+        ><ng-content select="[data-ui=loader]"
+      /></span>
       <span data-slot="label"><ng-content /></span>
     </label>
   `,

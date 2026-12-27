@@ -1,5 +1,7 @@
+import type { ChoiceSlotProps } from '@dreadnought/dom';
 import {
   type VNode,
+  type PropType,
   type SlotsType,
   defineComponent,
   h,
@@ -12,6 +14,7 @@ import {
 import { useSwitch } from './useSwitch.ts';
 
 export const switchProps = {
+  slotProps: Object as PropType<ChoiceSlotProps>,
   name: String,
   value: [String, Number],
   modelValue: { type: Boolean, default: undefined },
@@ -58,7 +61,9 @@ export const SwitchAdapter = defineComponent({
       return h(
         'label',
         {
-          class: classes,
+          id: props.slotProps?.label?.id,
+          title: props.slotProps?.label?.title,
+          class: [classes, props.slotProps?.label?.className],
           style,
           'data-ui': 'switch',
           'data-disabled': disabled ? '' : undefined,
@@ -92,7 +97,17 @@ export const SwitchAdapter = defineComponent({
               nextTick(sync);
             },
           }),
-          h('span', { 'data-slot': 'indicator', 'aria-hidden': 'true' }, slots.indicator?.()),
+          h(
+            'span',
+            {
+              'data-slot': 'indicator',
+              class: props.slotProps?.indicator?.className,
+              id: props.slotProps?.indicator?.id,
+              title: props.slotProps?.indicator?.title,
+              'aria-hidden': 'true',
+            },
+            slots.indicator?.(),
+          ),
           slots.default && h('span', { 'data-slot': 'label' }, slots.default()),
         ],
       );

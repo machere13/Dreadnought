@@ -38,3 +38,31 @@ for (const [name, props] of Object.entries(fixtures)) {
     assert.doesNotMatch(html, /slotclassnames=/i);
   });
 }
+
+for (const [component, props] of [
+  [components.DnCheckbox, { modelValue: true }],
+  [components.DnRadio, { modelValue: 'a', value: 'a', name: 'group' }],
+  [components.DnSwitch, { modelValue: true }],
+] as const) {
+  it('keeps the built-in label and indicator for ' + component.name, async () => {
+    const app = createSSRApp({
+      render: () =>
+        h(
+          component as import('vue').Component,
+          {
+            ...props,
+            slotProps: {
+              label: { className: 'custom-label', title: 'Choose' },
+              indicator: { id: 'custom-mark' },
+            },
+          },
+          () => 'Choice',
+        ),
+    });
+    const html = await renderToString(app);
+    assert.match(html, /<label[^>]*title="Choose"/);
+    assert.match(html, /<label[^>]*class="[^"]*custom-label/);
+    assert.match(html, /<span[^>]*id="custom-mark"/);
+    assert.match(html, /<input[^>]*data-slot="control"/);
+  });
+}

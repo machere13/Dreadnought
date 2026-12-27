@@ -652,10 +652,17 @@ it('validates quick jumps, clamps and resets on page size changes', async () => 
 it('keeps a controlled mixed checkbox until accepted', async () => {
   const change = vi.fn();
   const root = mount(() =>
-    h(CheckboxAdapter, { modelValue: false, indeterminate: true, 'onUpdate:modelValue': change }),
+    h(CheckboxAdapter, {
+      modelValue: false,
+      indeterminate: true,
+      slotProps: { indicator: { className: 'marker' }, label: { title: 'Choose' } },
+      'onUpdate:modelValue': change,
+    }),
   );
   const field = root.querySelector('input')!;
   expect(field.indeterminate).toBe(true);
+  expect(field.closest('label')?.title).toBe('Choose');
+  expect(root.querySelector('.marker')?.getAttribute('data-slot')).toBe('indicator');
   field.click();
   await nextTick();
   expect(change).toHaveBeenCalledWith(true);

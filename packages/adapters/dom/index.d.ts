@@ -173,3 +173,7 @@ export function menuState(
 >;
 
 export function bindPaletteShortcut(doc: Document, open: () => void): () => void;
+
+export type ChoiceSlotProps = Partial<
+  Record<'label' | 'indicator', { className?: string; title?: string; id?: string }>
+>;

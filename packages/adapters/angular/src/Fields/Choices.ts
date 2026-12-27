@@ -1,3 +1,4 @@
+import type { ChoiceSlotProps } from '@dreadnought/dom';
 import { mountSelect, type SelectSettings } from '@dreadnought/dom';
 import { bindField } from '../fieldHost';
 import { viewChild, ElementRef } from '@angular/core';
@@ -25,6 +26,7 @@ abstract class ChoiceBinding {
 
 @Directive()
 export abstract class DnCheckboxBinding extends ChoiceBinding {
+  readonly slotProps = input<ChoiceSlotProps>();
   readonly name = input<string>();
   readonly type = 'checkbox';
   readonly indeterminate = input(false, { transform: booleanAttribute });
@@ -38,6 +40,7 @@ export abstract class DnCheckboxBinding extends ChoiceBinding {
 }
 @Directive()
 export abstract class DnRadioBinding extends ChoiceBinding {
+  readonly slotProps = input<ChoiceSlotProps>();
   readonly type = 'radio';
   readonly name = input.required<string>();
   readonly value = input.required<string>();
@@ -58,7 +61,9 @@ export abstract class DnRadioBinding extends ChoiceBinding {
   template: ` @let field = model();
     @let state = field.state();
     <label
-      [class]="rootClass()"
+      [class]="[rootClass(), field.slotProps()?.label?.className].join(' ')"
+      [attr.id]="field.slotProps()?.label?.id"
+      [attr.title]="field.slotProps()?.label?.title"
       [attr.data-disabled]="state.disabled || null"
       [attr.data-invalid]="state.invalid || null"
     >
@@ -77,7 +82,13 @@ export abstract class DnRadioBinding extends ChoiceBinding {
         [attr.aria-checked]="mixed() ? 'mixed' : null"
         (change)="toggle(control)"
       />
-      <span data-slot="indicator" aria-hidden="true">
+      <span
+        data-slot="indicator"
+        [class]="field.slotProps()?.indicator?.className"
+        [attr.id]="field.slotProps()?.indicator?.id"
+        [attr.title]="field.slotProps()?.indicator?.title"
+        aria-hidden="true"
+      >
         @if (mixed()) {
           <span data-slot="mixed-mark"></span>
         } @else if (field.type === 'checkbox') {

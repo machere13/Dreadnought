@@ -645,6 +645,10 @@ test('validates quick jumps, clamps and resets on page size changes', (t) => {
 
 test('keeps a controlled mixed checkbox until accepted', (t) => {
   const fixture = mount(t, DnCheckboxAdapter);
+  fixture.componentRef.setInput('slotProps', {
+    indicator: { className: 'marker' },
+    label: { title: 'Choose' },
+  });
   fixture.componentRef.setInput('checked', false);
   fixture.componentRef.setInput('indeterminate', true);
   const changes = [];
@@ -652,6 +656,8 @@ test('keeps a controlled mixed checkbox until accepted', (t) => {
   fixture.detectChanges();
   const field = fixture.nativeElement.querySelector('input');
   assert.equal(field.indeterminate, true);
+  assert.equal(field.closest('label').title, 'Choose');
+  assert.equal(fixture.nativeElement.querySelector('.marker').dataset.slot, 'indicator');
   field.click();
   fixture.detectChanges();
   assert.deepEqual(changes, [true]);
