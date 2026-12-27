@@ -144,4 +144,14 @@ export async function checkRemote(root, update) {
   await flush();
   assert.deepEqual(requests, [1, 2]);
   assert.match(root.querySelector('tbody').textContent, /Alpha/);
+  await update({ pagination: undefined, load: undefined, rows: dataSource, searchBy: ['id'] });
+  const input = root.querySelector('input');
+  input.value = '2';
+  input.dispatchEvent(new root.ownerDocument.defaultView.Event('input', { bubbles: true }));
+  await flush();
+  assert.match(root.querySelector('tbody').textContent, /Alpha/);
+  assert.doesNotMatch(root.querySelector('tbody').textContent, /Bravo/);
+  await update({ searchBy: (row) => (row.id === 1 ? '2' : '') });
+  assert.match(root.querySelector('tbody').textContent, /Bravo/);
+  assert.doesNotMatch(root.querySelector('tbody').textContent, /Alpha/);
 }
