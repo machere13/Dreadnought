@@ -105,11 +105,11 @@ export const lineChartProps = {
   series: { type: Array as unknown as PropType<readonly LineSeries[]>, required: true },
   xDomain: { type: Array as unknown as PropType<readonly [number, number]>, required: true },
   yDomain: { type: Array as unknown as PropType<readonly [number, number]>, required: true },
-  rangeControls: Boolean,
+  rangeControls: { type: Boolean, default: true },
   xLabel: String,
   yLabel: String,
-  height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  height: Number,
+  pageSize: { type: Number, default: 50 },
 } as const;
 export const lineChartPropsEmits = {
   visibilityChange: (_v: string[]) => true,

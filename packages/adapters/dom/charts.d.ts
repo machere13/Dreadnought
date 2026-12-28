@@ -68,7 +68,7 @@ interface HistogramProps extends ChartProps<number | undefined> {
   categoryLabel?: string | undefined;
   valueLabel?: string | undefined;
 }
-interface LineChartProps extends ChartProps {
+interface LineChartProps extends ChartProps<number | undefined> {
   zoom?: boolean | undefined;
   visibleSeries?: readonly string[] | undefined;
   defaultVisibleSeries?: readonly string[] | undefined;

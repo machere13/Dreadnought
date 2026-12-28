@@ -1,8 +1,26 @@
+import { lineChartPresentation as line } from './Visualization/LineChart/lineChartPresentation.ts';
 import { barChartPresentation as bar } from './Visualization/BarChart/barChartPresentation.ts';
 import { recordsPresentation as r } from './records.ts';
 import { histogramPresentation as histogram } from './Visualization/Histogram/index.ts';
 import css from './Charts.module.css';
 export const chartsPresentation = {
+  lineRoot: line.root,
+  linePlot: line.plot,
+  lineContainer: line.plotContainer,
+  lineGrid: line.grid,
+  lineSeries: line.series,
+  linePoint: line.point,
+  lineLegend: line.legend,
+  lineButton: line.legendButton,
+  lineRange: line.rangeControls,
+  lineInput: line.rangeInput,
+  lineTable: ['dreadnought-text-table', r.table, line.table].join(' '),
+  line0: line.seriesStyles[0],
+  line1: line.seriesStyles[1],
+  line2: line.seriesStyles[2],
+  line3: line.seriesStyles[3],
+  line4: line.seriesStyles[4],
+  line5: line.seriesStyles[5],
   root: bar.root,
   histogramRoot: [bar.root, histogram.root].join(' '),
   histogramTable: ['dreadnought-text-table', r.table, bar.table, histogram.table].join(' '),

@@ -172,11 +172,11 @@ export abstract class DnLineChartBinding extends ChartBinding {
   readonly series = input.required<readonly LineSeries[]>();
   readonly xDomain = input.required<readonly [number, number]>();
   readonly yDomain = input.required<readonly [number, number]>();
-  readonly rangeControls = input(false, { transform: booleanAttribute });
+  readonly rangeControls = input(true, { transform: booleanAttribute });
   readonly xLabel = input<string>();
   readonly yLabel = input<string>();
-  readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly height = input<number>();
+  readonly pageSize = input(50);
   readonly visibilityChange = output<string[]>();
   readonly rangeChange = output<[number, number]>();
 }

@@ -89,6 +89,7 @@ function pie(parent, items, size, opts, style) {
 }
 
 export function plot(parent, kind, opts, hidden, range, available) {
+  const line = kind === 'LineChart';
   const c = opts.classes;
   const items = opts.series ?? (kind === 'PieChart' ? opts.data : []);
   let series = items.filter((s) => !hidden.has(s.id));
@@ -108,10 +109,18 @@ export function plot(parent, kind, opts, hidden, range, available) {
   const valueLabel = opts.valueLabel ?? (hist ? 'Наблюдения' : 'Значение');
   const axisX = bar ? (horizontal ? valueLabel : categoryLabel) : (opts.xLabel ?? 'X');
   const axisY = bar ? (horizontal ? categoryLabel : valueLabel) : (opts.yLabel ?? 'Y');
-  const drawable = bar ? Math.max(1, (opts.height ?? available * 0.8) - 60) : opts.height;
+  const drawable = line
+    ? Math.max(1, (opts.height ?? available * 0.8) - 48)
+    : bar
+      ? Math.max(1, (opts.height ?? available * 0.8) - 60)
+      : opts.height;
   const height = horizontal ? Math.max(drawable, opts.categories.length * minBand) : drawable;
-  const fx = hist ? (opts.formatBoundary ?? String) : formatter(opts.formatX),
-    fy = formatter(bar ? opts.formatTick : opts.formatY),
+  const fx = hist
+      ? (opts.formatBoundary ?? String)
+      : line
+        ? (opts.formatX ?? String)
+        : formatter(opts.formatX),
+    fy = line ? (opts.formatY ?? String) : formatter(bar ? opts.formatTick : opts.formatY),
     fv = hist
       ? (value) =>
           value + ' (' + (hist.total ? Math.round((value / hist.total) * 1000) / 10 : 0) + '%)'
@@ -147,31 +156,49 @@ export function plot(parent, kind, opts, hidden, range, available) {
   const left = horizontal
     ? Math.max(96, ...categories.map((item) => item.label.length * 8 + 8))
     : Math.max(
-        bar ? 48 : 0,
+        bar || line ? 48 : 0,
         12 +
           Math.max(...(bar ? layout(1).ticks : layout(1).yTicks).map((t) => fy(t.value).length)) *
             8,
       );
-  const right = bar ? 16 : Math.max(14, fx(xDomain.at(-1)).length * 4 + 8);
+  const right = bar || line ? 16 : Math.max(14, fx(xDomain.at(-1)).length * 4 + 8);
   const width = Math.max(
     160,
     available - left - right,
     bar && !horizontal ? categories.length * minBand : 0,
   );
   const chart = layout(width);
+  if (line) {
+    const [start, end] = xDomain,
+      span = end - start;
+    if (
+      Number.isSafeInteger(span) &&
+      Number.isSafeInteger(start) &&
+      Number.isSafeInteger(end) &&
+      span > 0 &&
+      items.every((s) => s.data.every((p) => Number.isSafeInteger(p.x))) &&
+      chart.xTicks.some((t) => !Number.isInteger(t.value))
+    ) {
+      const count = Math.min(span, Math.max(1, Math.floor(width / 76)));
+      chart.xTicks = Array.from({ length: count + 1 }, (_, i) => {
+        const offset = Math.round((i * span) / count);
+        return { value: start + offset, position: width * (offset / span) };
+      });
+    }
+  }
   const root = svg(parent, 'svg', {
     width: left + width + right,
-    height: height + 60,
+    height: height + (line ? 48 : 60),
     preserveAspectRatio: 'none',
-    viewBox: [0, 0, left + width + right, height + 60].join(' '),
+    viewBox: [0, 0, left + width + right, height + (line ? 48 : 60)].join(' '),
     role: 'img',
     'aria-label': opts.label,
-    class: c.plot,
+    class: line ? c.linePlot : c.plot,
   });
   if (bar) Object.assign(root.style, { position: 'sticky', top: '0', left: '0' });
-  const g = svg(root, 'g', { transform: 'translate(' + left + ' 20)' });
-  caption(g, 0, -6, axisY, width, 'start');
-  const titleX = caption(g, width, height + 34, axisX, width, 'end');
+  const g = svg(root, 'g', { transform: 'translate(' + left + (line ? ' 16)' : ' 20)') });
+  caption(g, 0, line ? -4 : -6, axisY, width, 'start');
+  const titleX = caption(g, width, height + (line ? 30 : 34), axisX, width, 'end');
   titleX.dataset.chartAxisTitle = 'x';
   if (horizontal) {
     for (const t of chart.categories) caption(g, -10, t.position + 4, t.label, left - 12, 'end');
@@ -195,17 +222,32 @@ export function plot(parent, kind, opts, hidden, range, available) {
       opacity: c.grid ? 1 : 0.45,
     });
   } else {
+    if (line)
+      for (const t of chart.xTicks)
+        svg(g, 'line', {
+          x1: t.position,
+          x2: t.position,
+          y1: 0,
+          y2: height,
+          class: c.lineGrid,
+          stroke: 'currentColor',
+        });
     for (const { position: y, value } of chart.ticks ?? chart.yTicks) {
       svg(g, 'line', {
         x1: 0,
         x2: width,
         y1: y,
         y2: y,
-        class: c.grid,
+        class: line ? c.lineGrid : c.grid,
         stroke: 'currentColor',
         'stroke-opacity': c.grid ? 1 : 0.25,
       });
-      svg(g, 'text', { x: bar ? -8 : -10, y: bar ? y : y + 4, 'text-anchor': 'end' }, fy(value));
+      svg(
+        g,
+        'text',
+        { x: bar || line ? -8 : -10, y: bar || line ? y : y + 4, 'text-anchor': 'end' },
+        fy(value),
+      );
     }
     if (bar)
       svg(g, 'line', {
@@ -240,9 +282,13 @@ export function plot(parent, kind, opts, hidden, range, available) {
       'text',
       {
         x,
-        y: height + (bar ? 16 : 23),
+        y: height + (bar || line ? 16 : 23),
         'text-anchor':
-          hist && t.position === 0 ? 'start' : hist && t.position === width ? 'end' : 'middle',
+          (hist || line) && t.position === 0
+            ? 'start'
+            : (hist || line) && t.position === width
+              ? 'end'
+              : 'middle',
       },
       text,
     );
@@ -293,20 +339,22 @@ export function plot(parent, kind, opts, hidden, range, available) {
       empty: !chart.bars.length,
     };
   }
-  const line = kind === 'LineChart',
-    rows = [];
+  const rows = [];
   const sizes = !line && series.some((s) => s.data.some((p) => p.size != null));
   const size = formatter(opts.formatSize);
   const sizeLabel = opts.sizeLabel ?? 'Размер';
   const marks = new Map();
   for (const s of chart.series) {
-    const color = style(s.id);
+    const color = line
+      ? { class: c['line' + getChartSeriesIndex(s.id, 6)], fill: 'currentColor' }
+      : style(s.id);
     const points = line ? s.segments.flat() : s.points;
     if (line)
       for (const segment of s.segments) {
         svg(g, 'polyline', {
           points: segment.map((p) => p.x + ',' + p.y).join(' '),
           ...color,
+          class: [c.lineSeries, color.class].join(' '),
           stroke: color.fill,
           fill: 'none',
           'stroke-width': 2,
@@ -334,27 +382,44 @@ export function plot(parent, kind, opts, hidden, range, available) {
       )
       .join('\n');
     group.forEach(({ p, color }, i) => {
-      const r = (p.radius ?? 3.5) + (group.length - i - 1) * 2;
-      hint(svg(g, 'circle', { cx: p.x, cy: p.y, r: Math.min(12, r), ...color }), title);
+      const r = (line ? 2 : (p.radius ?? 3.5)) + (group.length - i - 1) * 2;
+      hint(
+        svg(g, 'circle', {
+          cx: p.x,
+          cy: p.y,
+          r: Math.min(12, r),
+          ...color,
+          class: line ? [c.linePoint, color.class].join(' ') : color.class,
+        }),
+        title,
+      );
     });
+  }
+  if (line) {
+    const values = items.map((s) => new Map(s.data.map((p) => [p.x, p.y])));
+    const xs = Array.from(new Set(items.flatMap((s) => s.data.map((p) => p.x)))).sort(
+      (a, b) => a - b,
+    );
+    return {
+      head: [axisX, ...items.map((s) => (s.label || s.id) + ' (' + axisY + ')')],
+      rows: xs.map((x) => [
+        fx(x),
+        ...values.map((map) => (map.get(x) == null ? '—' : fy(map.get(x)))),
+      ]),
+      empty: !xs.length,
+    };
   }
   for (const s of series)
     for (const p of s.data)
       rows.push([
         s.label,
-        ...(line ? [] : [p.label]),
+        p.label,
         fx(p.x),
         fy(p.y),
         ...(sizes ? [p.size == null ? '—' : size(p.size)] : []),
       ]);
   return {
-    head: [
-      'Серия',
-      ...(line ? [] : ['Точка']),
-      opts.xLabel ?? 'X',
-      opts.yLabel ?? 'Y',
-      ...(sizes ? [sizeLabel] : []),
-    ],
+    head: ['Серия', 'Точка', opts.xLabel ?? 'X', opts.yLabel ?? 'Y', ...(sizes ? [sizeLabel] : [])],
     rows,
     empty: !marks.size,
   };

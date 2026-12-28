@@ -19,6 +19,7 @@ export function mountChart(root, kind, events) {
         });
   observer?.observe(root);
   function update(opts) {
+    const line = kind === 'LineChart';
     const c = opts.classes;
     const sections = new Map();
     function slot(name, element) {
@@ -63,20 +64,23 @@ export function mountChart(root, kind, events) {
     root.replaceChildren();
     const figure = slot(
       'root',
-      node(root, 'figure', kind === 'Histogram' ? c.histogramRoot : c.root),
+      node(root, 'figure', kind === 'Histogram' ? c.histogramRoot : line ? c.lineRoot : c.root),
     );
     slot('caption', node(figure, 'figcaption', null, opts.label));
     if (kind === 'BoxPlot' && opts.valueLabel) node(figure, 'span', null, opts.valueLabel);
     if (opts.description) slot('description', node(figure, 'p', null, opts.description));
     if (items.length) {
-      const legend = section('legend', node(figure, 'div', c.legend));
+      const legend = section('legend', node(figure, 'div', line ? c.lineLegend : c.legend));
       legend.setAttribute('role', 'group');
       legend.setAttribute('aria-label', labels.legend ?? 'Серии');
       items.forEach(({ label, id, value }) => {
         const b = action(
           legend,
           kind === 'PieChart' ? label + ' ' + number(value) : label,
-          [c.legendButton, c['series' + getChartSeriesIndex(id, 6)]].join(' '),
+          [
+            line ? c.lineButton : c.legendButton,
+            c[(line ? 'line' : 'series') + getChartSeriesIndex(id, 6)],
+          ].join(' '),
           () => {
             const next = [...getSelectionValue(visible(), { type: 'toggle', value: id })];
             if (controlled === undefined) {
@@ -94,43 +98,51 @@ export function mountChart(root, kind, events) {
         slot('legendButton', b);
       });
     }
-    if (kind === 'LineChart' && (opts.zoom ?? opts.rangeControls)) {
-      const [min, max] = opts.xDomain;
-      const xs = Array.from(
-        new Set([
-          min,
-          max,
-          ...items.flatMap((s) => s.data.map((p) => p.x).filter((x) => x >= min && x <= max)),
-        ]),
-      ).sort((a, b) => a - b);
+    const xs = line
+      ? [...new Set(items.flatMap((s) => s.data.map((p) => p.x)))].sort((a, b) => a - b)
+      : [];
+    if (line && xs.length > 1 && (opts.zoom ?? opts.rangeControls)) {
+      const extent = [xs[0], xs.at(-1)];
       if (range && !range.every((x) => xs.includes(x))) range = undefined;
-      const controls = section('controls', node(figure, 'div', c.legend));
-      const selects = ['От', 'До'].map((name, i) => {
-        const select = node(node(controls, 'label', null, name + ' '), 'select', c.select);
-        for (const x of xs)
-          node(select, 'option', null, formatter(opts.formatX)(x)).value = String(x);
-        select.onchange = () => {
-          range = selects.map((s) => Number(s.value));
-          sync();
+      const controls = section('controls', node(figure, 'div', c.lineRange));
+      controls.dataset.ui = 'line-range-controls';
+      const format = opts.formatX ?? String;
+      const inputs = ['Начало', 'Конец'].map((name, i) => {
+        const label = node(controls, 'label');
+        const text = label.appendChild(label.ownerDocument.createTextNode(''));
+        const input = node(label, 'input', c.lineInput);
+        input.type = 'range';
+        input.min = String(i);
+        input.max = String(xs.length - 2 + i);
+        input.setAttribute('aria-label', name + ' диапазона');
+        input.oninput = () => {
+          const bounds = range ?? extent;
+          const index = Number(input.value);
+          const next = i
+            ? [bounds[0], xs[Math.max(index, xs.indexOf(bounds[0]) + 1)]]
+            : [xs[Math.min(index, xs.indexOf(bounds[1]) - 1)], bounds[1]];
+          sync(next);
+          if (next.every((x, j) => x === bounds[j])) return;
+          range = next.every((x, j) => x === extent[j]) ? undefined : next;
           page = 1;
           draw();
-          events.rangeChange?.([...range]);
+          events.rangeChange?.([...next]);
         };
-        return select;
+        return { input, text, name };
       });
-      function sync() {
-        const bounds = range ?? opts.xDomain;
-        selects.forEach((s, i) => {
-          s.value = String(bounds[i]);
-          Array.from(s.options).forEach(
-            (option, j) => (option.disabled = i === 0 ? xs[j] >= bounds[1] : xs[j] <= bounds[0]),
-          );
+      function sync(bounds) {
+        inputs.forEach(({ input, text, name }, i) => {
+          input.value = String(xs.indexOf(bounds[i]));
+          text.data = name + ': ' + format(bounds[i]);
         });
       }
-      sync();
+      sync(range ?? extent);
     } else range = undefined;
     const bars = kind === 'BarChart' || kind === 'Histogram';
-    const viewport = section('plot', node(figure, 'div', bars ? c.plotContainer : c.scroll));
+    const viewport = section(
+      'plot',
+      node(figure, 'div', bars ? c.plotContainer : line ? c.lineContainer : c.scroll),
+    );
     const focusedIndex = () =>
       viewport.contains(root.ownerDocument.activeElement)
         ? Number(root.ownerDocument.activeElement.dataset.chartIndex ?? -1)
@@ -167,7 +179,7 @@ export function mountChart(root, kind, events) {
       }
       events.rootChange?.(id);
     }
-    const inline = bars && !opts.parts && !opts.renderParts;
+    const inline = (bars || line) && !opts.parts && !opts.renderParts;
     const details = section('table', node(figure, inline ? 'div' : 'details', c.details));
     arrange();
     const title = labels.dataTable ?? opts.label + ': Данные';
@@ -179,9 +191,14 @@ export function mountChart(root, kind, events) {
       };
     }
     const table = inline
-      ? node(details, 'table', kind === 'Histogram' ? c.histogramTable : c.barTable)
+      ? node(
+          details,
+          'table',
+          kind === 'Histogram' ? c.histogramTable : line ? c.lineTable : c.barTable,
+        )
       : node(node(details, 'div', c.scroll), 'table', c.table);
     if (inline) {
+      table.dataset.ui = 'table';
       details.style.display = 'contents';
       node(table, 'caption', null, title);
     } else table.setAttribute('aria-label', opts.label);
@@ -238,8 +255,14 @@ export function mountChart(root, kind, events) {
       enableChartKeys(viewport, restoreIndex);
       details.hidden = !result.rows.length;
       head.replaceChildren();
-      for (const name of result.head)
-        node(head, 'th', inline ? null : c.headerCell, name).scope = 'col';
+      for (const [index, name] of result.head.entries()) {
+        const th = node(head, 'th', inline ? null : c.headerCell);
+        th.scope = 'col';
+        if (line && index > 0) {
+          const series = items[index - 1];
+          th.append(series.label || series.id, ' (', opts.yLabel ?? 'Y', ')');
+        } else th.textContent = name;
+      }
       rows = result.rows;
       renderPage();
     };

@@ -117,11 +117,20 @@ export function checkCharts(root, changes) {
     'svg',
   );
   assert.equal(hist.querySelector('[data-chart-axis-title]').textContent, 'Интервал');
-  const select = line.querySelector('select');
+  const select = line.querySelector('input[type=range]');
   select.value = '1';
-  select.dispatchEvent(new select.ownerDocument.defaultView.Event('change'));
+  select.dispatchEvent(new select.ownerDocument.defaultView.Event('input'));
   assert.equal(line.querySelectorAll('circle').length, 1);
-  assert.equal(line.querySelectorAll('tbody tr').length, 2);
+  assert.deepEqual(
+    [...line.querySelectorAll('tbody tr')].map((tr) =>
+      Array.from(tr.cells, (cell) => cell.textContent),
+    ),
+    [
+      ['0', '1'],
+      ['1', '—'],
+      ['2', '2'],
+    ],
+  );
   assert.deepEqual(changes.at(-1), [1, 2]);
   assert.match(scatter.querySelector('title').textContent, /Alpha.*\n.*Beta/);
   assert.equal(scatter.querySelectorAll('tbody tr').length, 2);
