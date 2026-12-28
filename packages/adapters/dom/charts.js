@@ -1,3 +1,4 @@
+import { scatterColors, scatter } from './chartScatter.js';
 import { getSelectionValue, paginateTableRows } from '@dreadnought/core';
 import { node, action } from './forms.js';
 import { formatter, enableChartKeys, getChartSeriesIndex } from './chartSvg.js';
@@ -20,6 +21,8 @@ export function mountChart(root, kind, events) {
   observer?.observe(root);
   function update(opts) {
     const line = kind === 'LineChart';
+    const dots = kind === 'ScatterChart';
+    const meter = kind === 'Gauge';
     const c = opts.classes;
     const sections = new Map();
     function slot(name, element) {
@@ -55,6 +58,7 @@ export function mountChart(root, kind, events) {
       }
     }
     const items = opts.series ?? (kind === 'PieChart' ? opts.data : []);
+    const colors = dots ? scatterColors(items, c) : null;
     const ids = items.map((s) => s.id);
     const controlled = opts.visibleSeries ?? opts.visibleItems;
     internal ??= [...(opts.defaultVisibleSeries ?? opts.defaultVisibleItems ?? ids)];
@@ -64,13 +68,28 @@ export function mountChart(root, kind, events) {
     root.replaceChildren();
     const figure = slot(
       'root',
-      node(root, 'figure', kind === 'Histogram' ? c.histogramRoot : line ? c.lineRoot : c.root),
+      node(
+        root,
+        'figure',
+        meter
+          ? c.gaugeRoot
+          : kind === 'Histogram'
+            ? c.histogramRoot
+            : dots
+              ? c.scatterRoot
+              : line
+                ? c.lineRoot
+                : c.root,
+      ),
     );
     slot('caption', node(figure, 'figcaption', null, opts.label));
     if (kind === 'BoxPlot' && opts.valueLabel) node(figure, 'span', null, opts.valueLabel);
     if (opts.description) slot('description', node(figure, 'p', null, opts.description));
     if (items.length) {
-      const legend = section('legend', node(figure, 'div', line ? c.lineLegend : c.legend));
+      const legend = section(
+        'legend',
+        node(figure, 'div', dots ? c.scatterLegend : line ? c.lineLegend : c.legend),
+      );
       legend.setAttribute('role', 'group');
       legend.setAttribute('aria-label', labels.legend ?? 'Серии');
       items.forEach(({ label, id, value }) => {
@@ -78,8 +97,8 @@ export function mountChart(root, kind, events) {
           legend,
           kind === 'PieChart' ? label + ' ' + number(value) : label,
           [
-            line ? c.lineButton : c.legendButton,
-            c[(line ? 'line' : 'series') + getChartSeriesIndex(id, 6)],
+            dots ? c.scatterButton : line ? c.lineButton : c.legendButton,
+            dots ? colors.get(id) : c[(line ? 'line' : 'series') + getChartSeriesIndex(id, 6)],
           ].join(' '),
           () => {
             const next = [...getSelectionValue(visible(), { type: 'toggle', value: id })];
@@ -141,7 +160,11 @@ export function mountChart(root, kind, events) {
     const bars = kind === 'BarChart' || kind === 'Histogram';
     const viewport = section(
       'plot',
-      node(figure, 'div', bars ? c.plotContainer : line ? c.lineContainer : c.scroll),
+      node(
+        figure,
+        'div',
+        bars ? c.plotContainer : dots ? c.scatterContainer : line ? c.lineContainer : c.scroll,
+      ),
     );
     const focusedIndex = () =>
       viewport.contains(root.ownerDocument.activeElement)
@@ -153,7 +176,8 @@ export function mountChart(root, kind, events) {
       draw = () => {
         width = root.clientWidth;
         viewport.replaceChildren();
-        gauge(viewport, opts, available());
+        viewport.style.display = 'contents';
+        gauge(viewport, opts);
       };
       draw();
       return;
@@ -179,10 +203,12 @@ export function mountChart(root, kind, events) {
       }
       events.rootChange?.(id);
     }
-    const inline = (bars || line) && !opts.parts && !opts.renderParts;
+    const inline = (bars || line || dots) && !opts.parts && !opts.renderParts;
     const details = section('table', node(figure, inline ? 'div' : 'details', c.details));
     arrange();
-    const title = labels.dataTable ?? opts.label + ': Данные';
+    const title = dots
+      ? opts.label + ': ' + (labels.dataTable ?? 'Все исходные данные')
+      : (labels.dataTable ?? opts.label + ': Данные');
     if (!inline) {
       node(details, 'summary', null, title);
       details.open = expanded;
@@ -194,13 +220,25 @@ export function mountChart(root, kind, events) {
       ? node(
           details,
           'table',
-          kind === 'Histogram' ? c.histogramTable : line ? c.lineTable : c.barTable,
+          kind === 'Histogram'
+            ? c.histogramTable
+            : dots
+              ? c.scatterTable
+              : line
+                ? c.lineTable
+                : c.barTable,
         )
       : node(node(details, 'div', c.scroll), 'table', c.table);
     if (inline) {
       table.dataset.ui = 'table';
       details.style.display = 'contents';
-      node(table, 'caption', null, title);
+      if (dots || line)
+        node(table, 'caption').append(
+          opts.label,
+          ': ',
+          labels.dataTable ?? (dots ? 'Все исходные данные' : 'Данные'),
+        );
+      else node(table, 'caption', null, title);
     } else table.setAttribute('aria-label', opts.label);
     const head = node(node(table, 'thead'), 'tr');
     const body = node(table, 'tbody');
@@ -226,8 +264,12 @@ export function mountChart(root, kind, events) {
         const tr = node(body, 'tr');
         const item = groups?.[(page - 1) * size + i];
         row.forEach((value, j) => {
-          const cell = node(tr, inline && j === 0 ? 'th' : 'td', inline ? null : c.cell);
-          if (inline && j === 0) cell.scope = 'row';
+          const cell = node(
+            tr,
+            inline && j === (dots ? 1 : 0) ? 'th' : 'td',
+            inline ? null : c.cell,
+          );
+          if (inline && j === (dots ? 1 : 0)) cell.scope = 'row';
           if (j === 0 && item?.group) action(cell, value, c.button, () => navigate(item.id));
           else cell.textContent = value;
         });
@@ -246,6 +288,7 @@ export function mountChart(root, kind, events) {
         result = treemap(viewport, opts, available(), opts.rootId ?? selectedRoot, navigate);
       else if (kind === 'Sankey') result = sankey(viewport, opts, available());
       else if (kind === 'FunnelChart') result = funnel(viewport, opts, available());
+      else if (dots) result = scatter(viewport, opts, hidden, available());
       else result = plot(viewport, kind, opts, hidden, range, available());
       groups = result.groups;
       if (result.empty) {

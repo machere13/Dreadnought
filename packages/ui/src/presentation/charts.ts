@@ -1,9 +1,33 @@
+import { gaugePresentation as gauge } from './Visualization/Gauge/index.ts';
+import { markPresentation as mark } from './DataDisplay/Mark/index.ts';
+import { scatterChartPresentation as scatter } from './Visualization/ScatterChart/scatterChartPresentation.ts';
 import { lineChartPresentation as line } from './Visualization/LineChart/lineChartPresentation.ts';
 import { barChartPresentation as bar } from './Visualization/BarChart/barChartPresentation.ts';
 import { recordsPresentation as r } from './records.ts';
 import { histogramPresentation as histogram } from './Visualization/Histogram/index.ts';
 import css from './Charts.module.css';
 export const chartsPresentation = {
+  gaugeRoot: gauge.root,
+  gaugePlot: gauge.plot,
+  gaugeSegment: gauge.segment,
+  gaugeLegend: gauge.legend,
+  gaugeBand: gauge.band,
+  gaugeMark: [mark.root, gauge.mark].join(' '),
+  scatterRoot: scatter.root,
+  scatterPoint: scatter.point,
+  scatterAxis: scatter.axisLabel,
+  scatterGrid: scatter.grid,
+  scatterPlot: scatter.plot,
+  scatterContainer: scatter.plotContainer,
+  scatterButton: scatter.legendButton,
+  scatterLegend: scatter.legend,
+  scatterTable: ['dreadnought-text-table', r.table, scatter.table].join(' '),
+  scatter0: scatter.series1,
+  scatter1: scatter.series2,
+  scatter2: scatter.series3,
+  scatter3: scatter.series4,
+  scatter4: scatter.series5,
+  scatter5: scatter.series6,
   lineRoot: line.root,
   linePlot: line.plot,
   lineContainer: line.plotContainer,

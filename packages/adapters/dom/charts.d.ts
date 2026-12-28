@@ -82,7 +82,7 @@ interface LineChartProps extends ChartProps<number | undefined> {
   xLabel?: string | undefined;
   yLabel?: string | undefined;
 }
-interface ScatterChartProps extends ChartProps {
+interface ScatterChartProps extends ChartProps<number | undefined> {
   formatSize?: ((value: number) => string) | undefined;
   sizeLabel?: string | undefined;
   visibleSeries?: readonly string[] | undefined;

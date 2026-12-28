@@ -148,8 +148,8 @@ export const scatterChartProps = {
   yDomain: { type: Array as unknown as PropType<readonly [number, number]>, required: true },
   xLabel: String,
   yLabel: String,
-  height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  height: Number,
+  pageSize: { type: Number, default: 50 },
 } as const;
 export const scatterChartPropsEmits = { visibilityChange: (_v: string[]) => true };
 export const ScatterChartAdapter = defineComponent({

@@ -59,113 +59,101 @@ export function funnel(parent, opts, width) {
   };
 }
 
-export function gauge(parent, opts, width) {
-  const number = formatter(opts.formatValue);
-  const chart = buildGaugeLayout(opts);
-  const { min, max, needle, segments, startAngle, endAngle, value } = chart;
-  const circle = chart.variant === 'circle';
-  const radius = Math.max(28, Math.min(width / 2 - 22, (opts.height - 42) / (circle ? 1.8 : 1)));
-  const root = canvas(parent, opts, width, radius * (circle ? 1.8 : 1) + 42);
-  const g = svg(root, 'g', { transform: 'translate(' + width / 2 + ' ' + (radius + 12) + ')' });
-  const point = (angle, r) => [Math.cos(angle) * r, Math.sin(angle) * r];
-  const arc = (a, b, color, opacity) => {
-    const d =
-      'M ' +
-      point(a, radius).join(' ') +
-      ' A ' +
-      radius +
-      ' ' +
-      radius +
-      ' 0 ' +
-      (b - a > Math.PI ? 1 : 0) +
-      ' 1 ' +
-      point(b, radius).join(' ');
-    return svg(g, 'path', {
-      d,
-      class: color.class,
-      stroke: color.fill,
-      'stroke-width': 12,
-      fill: 'none',
-      opacity,
-    });
-  };
-  for (const segment of segments) {
-    const active = segment.id === chart.activeSegmentId;
-    hint(
-      arc(
-        segment.startAngle,
-        segment.endAngle,
-        paint(opts.classes, segment.index % 6),
-        active ? 1 : 0.45,
-      ),
-      segment.label,
-    );
-  }
-  if (!segments.length) {
-    arc(startAngle, endAngle, { fill: 'currentColor' }, 0.16);
-    if (chart.ratio)
-      arc(
-        startAngle,
-        startAngle + (endAngle - startAngle) * chart.ratio,
-        paint(opts.classes, 0),
-        1,
-      );
-  }
-  if (needle)
-    line(
-      g,
-      needle.x * (radius - 18),
-      needle.y * (radius - 18),
-      needle.x * (radius + 10),
-      needle.y * (radius + 10),
-      { 'stroke-width': 3 },
-    );
-  for (const [angle, label] of [
-    [startAngle, min],
-    [endAngle, max],
-  ]) {
-    const [x, y] = point(angle, radius);
-    text(g, x, y + 23, number(label));
-  }
-  const label = text(g, 0, 0, value == null ? (opts.labels?.empty ?? 'Нет данных') : number(value));
-  label.style.fontSize = Math.min(radius * 0.38, (1.35 * radius) / label.textContent.length) + 'px';
-  root.setAttribute(
+export function gauge(parent, opts) {
+  const { classes: c, formatValue: format = String, labels = {} } = opts;
+  const {
+    min,
+    max,
+    needle,
+    segments,
+    startAngle,
+    endAngle,
+    value,
+    variant,
+    ratio,
+    activeSegmentId,
+  } = buildGaugeLayout(opts);
+  const active = segments.find((s) => s.id === activeSegmentId);
+  const reading = value == null ? (labels.empty ?? 'Нет данных') : format(value);
+  const plot = node(parent, 'div', c.gaugePlot);
+  plot.dataset.ui = 'gauge-plot';
+  plot.tabIndex = value == null ? -1 : 0;
+  plot.setAttribute('role', 'img');
+  plot.setAttribute(
     'aria-label',
-    [opts.label, label.textContent, segments.find((s) => s.id === chart.activeSegmentId)?.label]
-      .filter(Boolean)
-      .join(', '),
+    opts.label +
+      ': ' +
+      reading +
+      '; ' +
+      format(min) +
+      ' — ' +
+      format(max) +
+      (active ? '; ' + active.label : ''),
   );
-  if (segments.length) {
-    const legend = node(parent, 'div', opts.classes.legend);
-    legend.style.justifyContent = 'center';
-    legend.style.marginBlockStart = '12px';
-    for (const segment of segments) {
-      const item = node(legend, 'span');
-      item.style.display = 'inline-flex';
-      item.style.alignItems = 'center';
-      const color = paint(opts.classes, segment.index % 6);
-      svg(svg(item, 'svg', { width: 16, height: 12, 'aria-hidden': true }), 'circle', {
-        cx: 6,
-        cy: 6,
-        r: 5,
-        ...color,
-      });
-      const active = segment.id === chart.activeSegmentId;
-      node(
-        item,
-        active ? 'strong' : 'span',
-        null,
-        segment.label +
-          ' ' +
-          number(segment.from) +
-          '–' +
-          number(segment.to) +
-          (active ? ' ✓' : ''),
-      );
-    }
+  if (active) plot.dataset.color = String(active.index % 6);
+  const height = variant === 'circle' ? 205 : 116;
+  const root = svg(plot, 'svg', {
+    width: 200,
+    height,
+    viewBox: '0 0 200 ' + height,
+    'aria-hidden': true,
+  });
+  const group = svg(root, 'g', { transform: 'translate(100 100)' });
+  const coordinate = (n) => Number(n.toFixed(6));
+  const point = (t) => [coordinate(80 * Math.cos(t)), coordinate(80 * Math.sin(t))].join(',');
+  function arc(a, b, slot, segment) {
+    const d = 'M' + point(a) + ' A80,80 0 ' + Number(b - a > Math.PI) + ' 1 ' + point(b);
+    svg(group, 'path', {
+      d,
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 14,
+      'data-ui': 'gauge-' + slot,
+      class: segment ? c.gaugeSegment : undefined,
+      'data-color': segment ? segment.index % 6 : undefined,
+    });
+  }
+  arc(startAngle, endAngle, 'track');
+  for (const s of segments) arc(s.startAngle, s.endAngle, 'segment', s);
+  if (!segments.length && ratio > 0)
+    arc(startAngle, startAngle + (endAngle - startAngle) * ratio, 'fill');
+  if (needle) {
+    const pointer = svg(group, 'g', { 'data-ui': 'gauge-needle' });
+    svg(pointer, 'line', {
+      x1: 0,
+      y1: 0,
+      x2: coordinate(needle.x * 58),
+      y2: coordinate(needle.y * 58),
+      stroke: 'currentColor',
+      'stroke-width': 3,
+    });
+    svg(pointer, 'circle', { r: 5, fill: 'currentColor' });
+  }
+  function field(name, text) {
+    const el = node(plot, name === 'value' ? 'strong' : 'span', null, text);
+    el.dataset.ui = 'gauge-' + name;
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+  }
+  const limits = field('limits');
+  node(limits, 'span', null, format(min));
+  node(limits, 'span', null, format(max));
+  field('value', reading);
+  if (active) field('status', active.label);
+  if (!segments.length) return;
+  const legend = node(parent, 'ul', c.gaugeLegend);
+  legend.setAttribute('aria-label', labels.thresholds ?? labels.legend ?? 'Диапазоны');
+  for (const s of segments) {
+    const item = node(legend, 'li', c.gaugeBand);
+    item.dataset.color = String(s.index % 6);
+    if (s === active) item.setAttribute('aria-current', 'true');
+    const mark = node(item, 'span', c.gaugeMark);
+    mark.dataset.shape = 'circle';
+    mark.setAttribute('aria-hidden', 'true');
+    node(item, 'span', null, s.label);
+    node(item, 'span', null, format(s.from) + ' — ' + format(s.to));
   }
 }
-
 export function sankey(parent, opts, available) {
   const number = formatter(opts.formatValue);
   const nodeWidth = 12;

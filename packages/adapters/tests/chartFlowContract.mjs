@@ -49,12 +49,12 @@ export function verifyFlows(root, changes) {
     ['8', '0', '0'],
   );
   assert.equal(rows(funnel)[2][3], '—');
-  assert.match(gauge.querySelector('strong').textContent, /Пик/);
+  assert.match(gauge.querySelector('[aria-current=true]').textContent, /Пик/);
   assert.equal(gauge.querySelector('table'), null);
-  assert.match(min.querySelector('strong').textContent, /Норма/);
+  assert.match(min.querySelector('[aria-current=true]').textContent, /Норма/);
   assert.ok(+min.querySelector('line').getAttribute('x2') < 0);
   assert.ok(+max.querySelector('line').getAttribute('x2') > 0);
-  assert.match(max.querySelector('strong').textContent, /Пик/);
+  assert.match(max.querySelector('[aria-current=true]').textContent, /Пик/);
   assert.equal(empty.querySelector('line'), null);
   assert.match(empty.textContent, /Нет данных/);
   assert.deepEqual(rows(sankey), [

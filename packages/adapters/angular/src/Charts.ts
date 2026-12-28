@@ -243,8 +243,8 @@ export abstract class DnScatterChartBinding extends ChartBinding {
   readonly yDomain = input.required<readonly [number, number]>();
   readonly xLabel = input<string>();
   readonly yLabel = input<string>();
-  readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly height = input<number>();
+  readonly pageSize = input(50);
   readonly visibilityChange = output<string[]>();
 }
 @Component({

@@ -1,10 +1,4 @@
-import {
-  buildBarLayout,
-  buildLineLayout,
-  buildScatterLayout,
-  buildPieLayout,
-  buildHistogram,
-} from '@dreadnought/core';
+import { buildBarLayout, buildLineLayout, buildPieLayout, buildHistogram } from '@dreadnought/core';
 
 import { formatter, number, getChartSeriesIndex, hint, svg, paint, caption } from './chartSvg.js';
 import { radar, heatmap, distributionPlot } from './chartAnalysis.js';
@@ -120,7 +114,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
       : line
         ? (opts.formatX ?? String)
         : formatter(opts.formatX),
-    fy = line ? (opts.formatY ?? String) : formatter(bar ? opts.formatTick : opts.formatY),
+    fy = line ? (opts.formatY ?? String) : formatter(opts.formatTick),
     fv = hist
       ? (value) =>
           value + ' (' + (hist.total ? Math.round((value / hist.total) * 1000) / 10 : 0) + '%)'
@@ -144,24 +138,22 @@ export function plot(parent, kind, opts, hidden, range, available) {
           orientation: opts.orientation,
           gapRatio: hist ? 0 : opts.gapRatio,
         })
-      : (kind === 'LineChart' ? buildLineLayout : buildScatterLayout)({
+      : buildLineLayout({
           series,
           width,
           height,
           xDomain,
           yDomain: opts.yDomain,
-          pointRadius: opts.pointRadius,
-          maxBubbleRadius: opts.maxBubbleRadius,
         });
   const left = horizontal
     ? Math.max(96, ...categories.map((item) => item.label.length * 8 + 8))
     : Math.max(
-        bar || line ? 48 : 0,
+        48,
         12 +
           Math.max(...(bar ? layout(1).ticks : layout(1).yTicks).map((t) => fy(t.value).length)) *
             8,
       );
-  const right = bar || line ? 16 : Math.max(14, fx(xDomain.at(-1)).length * 4 + 8);
+  const right = 16;
   const width = Math.max(
     160,
     available - left - right,
@@ -242,12 +234,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
         stroke: 'currentColor',
         'stroke-opacity': c.grid ? 1 : 0.25,
       });
-      svg(
-        g,
-        'text',
-        { x: bar || line ? -8 : -10, y: bar || line ? y : y + 4, 'text-anchor': 'end' },
-        fy(value),
-      );
+      svg(g, 'text', { x: -8, y, 'text-anchor': 'end' }, fy(value));
     }
     if (bar)
       svg(g, 'line', {
@@ -282,7 +269,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
       'text',
       {
         x,
-        y: height + (bar || line ? 16 : 23),
+        y: height + 16,
         'text-anchor':
           (hist || line) && t.position === 0
             ? 'start'
@@ -339,28 +326,21 @@ export function plot(parent, kind, opts, hidden, range, available) {
       empty: !chart.bars.length,
     };
   }
-  const rows = [];
-  const sizes = !line && series.some((s) => s.data.some((p) => p.size != null));
-  const size = formatter(opts.formatSize);
-  const sizeLabel = opts.sizeLabel ?? 'Размер';
   const marks = new Map();
   for (const s of chart.series) {
-    const color = line
-      ? { class: c['line' + getChartSeriesIndex(s.id, 6)], fill: 'currentColor' }
-      : style(s.id);
-    const points = line ? s.segments.flat() : s.points;
-    if (line)
-      for (const segment of s.segments) {
-        svg(g, 'polyline', {
-          points: segment.map((p) => p.x + ',' + p.y).join(' '),
-          ...color,
-          class: [c.lineSeries, color.class].join(' '),
-          stroke: color.fill,
-          fill: 'none',
-          'stroke-width': 2,
-          'stroke-linejoin': 'round',
-        });
-      }
+    const color = { class: c['line' + getChartSeriesIndex(s.id, 6)], fill: 'currentColor' };
+    const points = s.segments.flat();
+    for (const segment of s.segments) {
+      svg(g, 'polyline', {
+        points: segment.map((p) => p.x + ',' + p.y).join(' '),
+        ...color,
+        class: [c.lineSeries, color.class].join(' '),
+        stroke: color.fill,
+        fill: 'none',
+        'stroke-width': 2,
+        'stroke-linejoin': 'round',
+      });
+    }
     for (const p of points) {
       const key = p.x + ',' + p.y;
       if (!marks.has(key)) marks.set(key, []);
@@ -370,57 +350,33 @@ export function plot(parent, kind, opts, hidden, range, available) {
   for (const group of marks.values()) {
     const title = group
       .map(({ p, label }) =>
-        [
-          label,
-          p.value.label,
-          fx(p.value.x),
-          fy(p.value.y),
-          !line && p.value.size != null ? sizeLabel + ' ' + size(p.value.size) : null,
-        ]
-          .filter(Boolean)
-          .join(' — '),
+        [label, p.value.label, fx(p.value.x), fy(p.value.y)].filter(Boolean).join(' — '),
       )
       .join('\n');
     group.forEach(({ p, color }, i) => {
-      const r = (line ? 2 : (p.radius ?? 3.5)) + (group.length - i - 1) * 2;
+      const r = 2 + (group.length - i - 1) * 2;
       hint(
         svg(g, 'circle', {
           cx: p.x,
           cy: p.y,
           r: Math.min(12, r),
           ...color,
-          class: line ? [c.linePoint, color.class].join(' ') : color.class,
+          class: [c.linePoint, color.class].join(' '),
         }),
         title,
       );
     });
   }
-  if (line) {
-    const values = items.map((s) => new Map(s.data.map((p) => [p.x, p.y])));
-    const xs = Array.from(new Set(items.flatMap((s) => s.data.map((p) => p.x)))).sort(
-      (a, b) => a - b,
-    );
-    return {
-      head: [axisX, ...items.map((s) => (s.label || s.id) + ' (' + axisY + ')')],
-      rows: xs.map((x) => [
-        fx(x),
-        ...values.map((map) => (map.get(x) == null ? '—' : fy(map.get(x)))),
-      ]),
-      empty: !xs.length,
-    };
-  }
-  for (const s of series)
-    for (const p of s.data)
-      rows.push([
-        s.label,
-        p.label,
-        fx(p.x),
-        fy(p.y),
-        ...(sizes ? [p.size == null ? '—' : size(p.size)] : []),
-      ]);
+  const values = items.map((s) => new Map(s.data.map((p) => [p.x, p.y])));
+  const xs = Array.from(new Set(items.flatMap((s) => s.data.map((p) => p.x)))).sort(
+    (a, b) => a - b,
+  );
   return {
-    head: ['Серия', 'Точка', opts.xLabel ?? 'X', opts.yLabel ?? 'Y', ...(sizes ? [sizeLabel] : [])],
-    rows,
-    empty: !marks.size,
+    head: [axisX, ...items.map((s) => (s.label || s.id) + ' (' + axisY + ')')],
+    rows: xs.map((x) => [
+      fx(x),
+      ...values.map((map) => (map.get(x) == null ? '—' : fy(map.get(x)))),
+    ]),
+    empty: !xs.length,
   };
 }
