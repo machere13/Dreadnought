@@ -88,9 +88,9 @@
 | TreeSelect | Tree, Select | [Готов](reports/display.md#treeselect) | [Готов](reports/display.md#treeselect) | Проверить поиск в дереве, выбор нескольких узлов и сохранение раскрытых веток |
 | Cascader | Popover, Icon | [Готов](reports/display.md#cascader) | [Готов](reports/display.md#cascader) | Проверить путь по уровням, смену родителя, заблокированную ветку и отмену |
 | Transfer | Button, Checkbox, Input | [Готов](reports/display.md#transfer) | [Готов](reports/display.md#transfer) | Перенести выбранные элементы в обе стороны. Проверить фильтр и сохранение недоступных элементов |
-| DatePicker | Select, Input, Button | База | База | Проверить одиночную дату и диапазон, високосный февраль, запрещённые дни, ввод и переходы по сетке |
-| TimePicker | Input, Button, Popover | База | База | Проверить интервалы, запрещённое время, ручной ввод, полночь и очистку |
-| Upload | Button, Loader, Progress | База | База | Проверить выбор и перетаскивание файлов, отмену, ошибку, повтор и освобождение ресурсов |
+| DatePicker | Select, Input, Button | [Готов](reports/display.md#datepicker) | [Готов](reports/display.md#datepicker) | Проверить одиночную дату и диапазон, високосный февраль, запрещённые дни, ввод и переходы по сетке |
+| TimePicker | Input, Button, Popover | [Готов](reports/display.md#timepicker) | [Готов](reports/display.md#timepicker) | Проверить интервалы, запрещённое время, ручной ввод, полночь и очистку |
+| Upload | Button, Loader, Progress | [Готов](reports/display.md#upload) | [Готов](reports/display.md#upload) | Проверить выбор и перетаскивание файлов, отмену, ошибку, повтор и освобождение ресурсов |
 | MarkdownPreview | CodeBlock | [Готов](reports/display.md#markdownpreview) | [Готов](reports/display.md#markdownpreview) | Сравнить заголовки, ссылки, списки и код. Проверить экранирование разметки |
 | MarkdownEditor | MarkdownPreview, Toolbar, Alert, Tooltip, TextArea | База | База | Проверить выделение, вставку, отмену, горячие клавиши и переход к предпросмотру |
 | Form | Input, Checkbox, Select | База | База | Реализовать FormField и контекст формы. Проверить регистрацию и удаление полей, ошибки, reset, submit и фокус первой ошибки |
