@@ -10,7 +10,7 @@ import { formatter, number, getChartSeriesIndex, hint, svg, paint, caption } fro
 import { radar, heatmap, distributionPlot } from './chartAnalysis.js';
 export { number } from './chartSvg.js';
 function histogram(opts) {
-  const number = formatter(opts.formatBoundary);
+  const number = opts.formatBoundary ?? String;
   const { bins, total } = buildHistogram(opts);
   const categories = bins.map((b, i) => ({
     id: String(i),
@@ -19,6 +19,7 @@ function histogram(opts) {
   const counts = bins.map((b) => b.count);
   return {
     categories,
+    total,
     domain: [0, 4 * Math.ceil(Math.max(1, ...counts) / 4)],
     bounds: bins.length ? [bins[0].lower, ...bins.map((b) => b.upper)] : [],
     series: total
@@ -102,15 +103,19 @@ export function plot(parent, kind, opts, hidden, range, available) {
   const hist = kind === 'Histogram' ? histogram(opts) : null;
   if (hist) series = hist.series;
   const horizontal = kind === 'BarChart' && opts.orientation === 'horizontal';
-  const minBand = opts.minCategorySize ?? (hist ? 7 : Math.max(40, series.length * 14));
+  const minBand = opts.minCategorySize ?? (hist ? (hist.categories.length <= 12 ? 16 : 96) : 64);
   const categoryLabel = opts.categoryLabel ?? (hist ? 'Интервал' : 'Категория');
   const valueLabel = opts.valueLabel ?? (hist ? 'Наблюдения' : 'Значение');
   const axisX = bar ? (horizontal ? valueLabel : categoryLabel) : (opts.xLabel ?? 'X');
   const axisY = bar ? (horizontal ? categoryLabel : valueLabel) : (opts.yLabel ?? 'Y');
-  const height = horizontal ? Math.max(opts.height, opts.categories.length * minBand) : opts.height;
-  const fx = formatter(hist ? opts.formatBoundary : opts.formatX),
+  const drawable = bar ? Math.max(1, (opts.height ?? available * 0.8) - 60) : opts.height;
+  const height = horizontal ? Math.max(drawable, opts.categories.length * minBand) : drawable;
+  const fx = hist ? (opts.formatBoundary ?? String) : formatter(opts.formatX),
     fy = formatter(bar ? opts.formatTick : opts.formatY),
-    fv = formatter(opts.formatValue);
+    fv = hist
+      ? (value) =>
+          value + ' (' + (hist.total ? Math.round((value / hist.total) * 1000) / 10 : 0) + '%)'
+      : formatter(opts.formatValue);
   const categories = hist?.categories ?? opts.categories;
   const domain = hist?.domain ?? opts.domain;
   const xDomain = range ?? opts.xDomain;
@@ -128,7 +133,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
           width,
           height,
           orientation: opts.orientation,
-          gapRatio: opts.gapRatio,
+          gapRatio: hist ? 0 : opts.gapRatio,
         })
       : (kind === 'LineChart' ? buildLineLayout : buildScatterLayout)({
           series,
@@ -140,14 +145,14 @@ export function plot(parent, kind, opts, hidden, range, available) {
           maxBubbleRadius: opts.maxBubbleRadius,
         });
   const left = horizontal
-    ? Math.min(160, Math.max(28, ...categories.map((item) => item.label.length * 8 + 14)))
-    : 12 +
-      Math.max(...(bar ? layout(1).ticks : layout(1).yTicks).map((t) => fy(t.value).length)) * 8;
-  const right = horizontal
-    ? Math.max(...domain.map((v) => fy(v).length * 4 + 10))
-    : bar && !hist
-      ? 10
-      : Math.max(14, fx((hist?.bounds ?? xDomain).at(-1)).length * 4 + 8);
+    ? Math.max(96, ...categories.map((item) => item.label.length * 8 + 8))
+    : Math.max(
+        bar ? 48 : 0,
+        12 +
+          Math.max(...(bar ? layout(1).ticks : layout(1).yTicks).map((t) => fy(t.value).length)) *
+            8,
+      );
+  const right = bar ? 16 : Math.max(14, fx(xDomain.at(-1)).length * 4 + 8);
   const width = Math.max(
     160,
     available - left - right,
@@ -157,10 +162,13 @@ export function plot(parent, kind, opts, hidden, range, available) {
   const root = svg(parent, 'svg', {
     width: left + width + right,
     height: height + 60,
+    preserveAspectRatio: 'none',
+    viewBox: [0, 0, left + width + right, height + 60].join(' '),
     role: 'img',
     'aria-label': opts.label,
     class: c.plot,
   });
+  if (bar) Object.assign(root.style, { position: 'sticky', top: '0', left: '0' });
   const g = svg(root, 'g', { transform: 'translate(' + left + ' 20)' });
   caption(g, 0, -6, axisY, width, 'start');
   const titleX = caption(g, width, height + 34, axisX, width, 'end');
@@ -182,8 +190,9 @@ export function plot(parent, kind, opts, hidden, range, available) {
       x2: chart.baseline,
       y1: 0,
       y2: height,
+      class: c.grid,
       stroke: 'currentColor',
-      opacity: 0.45,
+      opacity: c.grid ? 1 : 0.45,
     });
   } else {
     for (const { position: y, value } of chart.ticks ?? chart.yTicks) {
@@ -196,7 +205,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
         stroke: 'currentColor',
         'stroke-opacity': c.grid ? 1 : 0.25,
       });
-      svg(g, 'text', { x: -10, y: y + 4, 'text-anchor': 'end' }, fy(value));
+      svg(g, 'text', { x: bar ? -8 : -10, y: bar ? y : y + 4, 'text-anchor': 'end' }, fy(value));
     }
     if (bar)
       svg(g, 'line', {
@@ -204,13 +213,14 @@ export function plot(parent, kind, opts, hidden, range, available) {
         x2: width,
         y1: chart.baseline,
         y2: chart.baseline,
+        class: c.grid,
         stroke: 'currentColor',
-        opacity: 0.45,
+        opacity: c.grid ? 1 : 0.45,
       });
   }
   const ticks = horizontal
     ? chart.ticks.map((t) => ({ ...t, label: fy(t.value) }))
-    : hist
+    : hist && width / categories.length < 96
       ? hist.bounds.map((v, i) => ({
           label: fx(v),
           position: (i * width) / (hist.bounds.length - 1),
@@ -225,7 +235,17 @@ export function plot(parent, kind, opts, hidden, range, available) {
       half = text.length * 4;
     if (i !== ticks.length - 1 && (t.position - half < edge || t.position + half > limit)) return;
     const x = Math.min(width + right - half - 2, Math.max(-left + half + 2, t.position));
-    const mark = svg(g, 'text', { x, y: height + 23, 'text-anchor': 'middle' }, text);
+    const mark = svg(
+      g,
+      'text',
+      {
+        x,
+        y: height + (bar ? 16 : 23),
+        'text-anchor':
+          hist && t.position === 0 ? 'start' : hist && t.position === width ? 'end' : 'middle',
+      },
+      text,
+    );
     if (half * 2 > width) {
       mark.textContent = text.slice(0, Math.floor(width / 8) - 1) + '…';
       mark.setAttribute('x', width / 2);
@@ -234,15 +254,18 @@ export function plot(parent, kind, opts, hidden, range, available) {
     edge = x + half + 8;
   });
   if (bar) {
+    const bars = svg(g, 'g', {
+      'clip-path': 'inset(' + [0, right + left, 60, 0].join('px ') + 'px) view-box',
+    });
     const names = new Map(categories.map((x) => [x.id, x.label]));
     const labels = new Map(series.map((x) => [x.id, x.label]));
     for (const b of chart.bars) {
-      const mark = svg(g, 'rect', {
+      const group = svg(bars, 'g', { class: c.bar });
+      const mark = svg(group, 'rect', {
         x: b.x,
         y: b.y,
         width: b.width,
         height: b.height,
-        rx: Math.min(3, b.width / 5),
         ...style(b.seriesId),
       });
       hint(

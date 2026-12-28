@@ -88,8 +88,7 @@ export function BarChartTableAdapter() {
           <TableAdapter.HeaderCell scope="col">{categoryLabel}</TableAdapter.HeaderCell>
           {series.map((item) => (
             <TableAdapter.HeaderCell key={item.id} scope="col">
-              {item.label || item.id}
-              {(item.label || item.id) !== valueLabel && ` (${valueLabel})`}
+              {(item.label || item.id) === valueLabel ? valueLabel : `${item.label || item.id} (${valueLabel})`}
             </TableAdapter.HeaderCell>
           ))}
         </TableAdapter.Row>

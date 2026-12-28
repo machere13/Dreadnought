@@ -60,8 +60,8 @@ export abstract class DnBarChartBinding extends ChartBinding {
   readonly domain = input.required<readonly [number, number]>();
   readonly categoryLabel = input<string>();
   readonly valueLabel = input<string>();
-  readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly height = input<number>();
+  readonly pageSize = input(50);
   readonly visibilityChange = output<string[]>();
 }
 @Component({
@@ -119,8 +119,8 @@ export abstract class DnHistogramBinding extends ChartBinding {
   readonly domain = input<readonly [number, number]>();
   readonly categoryLabel = input<string>();
   readonly valueLabel = input<string>();
-  readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly height = input<number>();
+  readonly pageSize = input(50);
 }
 @Component({
   selector: 'dn-histogram-adapter',

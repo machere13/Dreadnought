@@ -51,8 +51,8 @@ export const barChartProps = {
   domain: { type: Array as unknown as PropType<readonly [number, number]>, required: true },
   categoryLabel: String,
   valueLabel: String,
-  height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  height: Number,
+  pageSize: { type: Number, default: 50 },
 } as const;
 export const barChartPropsEmits = { visibilityChange: (_v: string[]) => true };
 export const BarChartAdapter = defineComponent({
@@ -79,8 +79,8 @@ export const histogramProps = {
   domain: Array as unknown as PropType<readonly [number, number]>,
   categoryLabel: String,
   valueLabel: String,
-  height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  height: Number,
+  pageSize: { type: Number, default: 50 },
 } as const;
 export const HistogramAdapter = defineComponent({
   props: { ...histogramProps, classes: Object as PropType<ChartClasses> },

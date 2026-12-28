@@ -31,7 +31,7 @@ export type ChartSlotProps = Partial<
     }
   >
 >;
-interface ChartProps {
+interface ChartProps<Height = number> {
   parts?: readonly ChartPart[];
   renderParts?:
     ((parts: Readonly<Partial<Record<ChartPart, HTMLElement>>>) => readonly Node[]) | undefined;
@@ -40,10 +40,10 @@ interface ChartProps {
   labels?: { empty?: string; legend?: string; dataTable?: string } | undefined;
   label: string;
   pageSize?: number;
-  height: number;
+  height: Height;
   classes: ChartClasses;
 }
-interface BarChartProps extends ChartProps {
+interface BarChartProps extends ChartProps<number | undefined> {
   orientation?: ('vertical' | 'horizontal') | undefined;
   visibleSeries?: readonly string[] | undefined;
   defaultVisibleSeries?: readonly string[] | undefined;
@@ -58,7 +58,7 @@ interface BarChartProps extends ChartProps {
   categoryLabel?: string | undefined;
   valueLabel?: string | undefined;
 }
-interface HistogramProps extends ChartProps {
+interface HistogramProps extends ChartProps<number | undefined> {
   formatBoundary?: ((value: number) => string) | undefined;
   width?: number | undefined;
   minCategorySize?: number | undefined;

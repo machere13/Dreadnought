@@ -61,7 +61,10 @@ export function mountChart(root, kind, events) {
     const hidden = new Set(ids.filter((id) => !visible().includes(id)));
     const labels = opts.labels ?? {};
     root.replaceChildren();
-    const figure = slot('root', node(root, 'figure', c.root));
+    const figure = slot(
+      'root',
+      node(root, 'figure', kind === 'Histogram' ? c.histogramRoot : c.root),
+    );
     slot('caption', node(figure, 'figcaption', null, opts.label));
     if (kind === 'BoxPlot' && opts.valueLabel) node(figure, 'span', null, opts.valueLabel);
     if (opts.description) slot('description', node(figure, 'p', null, opts.description));
@@ -126,7 +129,8 @@ export function mountChart(root, kind, events) {
       }
       sync();
     } else range = undefined;
-    const viewport = section('plot', node(figure, 'div', c.scroll));
+    const bars = kind === 'BarChart' || kind === 'Histogram';
+    const viewport = section('plot', node(figure, 'div', bars ? c.plotContainer : c.scroll));
     const focusedIndex = () =>
       viewport.contains(root.ownerDocument.activeElement)
         ? Number(root.ownerDocument.activeElement.dataset.chartIndex ?? -1)
@@ -163,15 +167,24 @@ export function mountChart(root, kind, events) {
       }
       events.rootChange?.(id);
     }
-    const details = section('table', node(figure, 'details', c.details));
+    const inline = bars && !opts.parts && !opts.renderParts;
+    const details = section('table', node(figure, inline ? 'div' : 'details', c.details));
     arrange();
-    node(details, 'summary', null, labels.dataTable ?? opts.label + ': Данные');
-    details.open = expanded;
-    details.ontoggle = () => {
-      if (root.contains(details)) expanded = details.open;
-    };
-    const table = node(node(details, 'div', c.scroll), 'table', c.table);
-    table.setAttribute('aria-label', opts.label);
+    const title = labels.dataTable ?? opts.label + ': Данные';
+    if (!inline) {
+      node(details, 'summary', null, title);
+      details.open = expanded;
+      details.ontoggle = () => {
+        if (root.contains(details)) expanded = details.open;
+      };
+    }
+    const table = inline
+      ? node(details, 'table', kind === 'Histogram' ? c.histogramTable : c.barTable)
+      : node(node(details, 'div', c.scroll), 'table', c.table);
+    if (inline) {
+      details.style.display = 'contents';
+      node(table, 'caption', null, title);
+    } else table.setAttribute('aria-label', opts.label);
     const head = node(node(table, 'thead'), 'tr');
     const body = node(table, 'tbody');
     const pages = slot('pagination', node(details, 'div', c.pages));
@@ -188,7 +201,7 @@ export function mountChart(root, kind, events) {
     let rows = [],
       groups;
     function renderPage() {
-      const size = Math.max(1, Math.trunc(opts.pageSize) || 5);
+      const size = Math.max(1, Math.trunc(opts.pageSize) || (bars ? 50 : 5));
       const count = Math.ceil(rows.length / size);
       page = Math.max(1, Math.min(count, page));
       body.replaceChildren();
@@ -196,7 +209,8 @@ export function mountChart(root, kind, events) {
         const tr = node(body, 'tr');
         const item = groups?.[(page - 1) * size + i];
         row.forEach((value, j) => {
-          const cell = node(tr, 'td', c.cell);
+          const cell = node(tr, inline && j === 0 ? 'th' : 'td', inline ? null : c.cell);
+          if (inline && j === 0) cell.scope = 'row';
           if (j === 0 && item?.group) action(cell, value, c.button, () => navigate(item.id));
           else cell.textContent = value;
         });
@@ -224,7 +238,8 @@ export function mountChart(root, kind, events) {
       enableChartKeys(viewport, restoreIndex);
       details.hidden = !result.rows.length;
       head.replaceChildren();
-      for (const name of result.head) node(head, 'th', c.headerCell, name).scope = 'col';
+      for (const name of result.head)
+        node(head, 'th', inline ? null : c.headerCell, name).scope = 'col';
       rows = result.rows;
       renderPage();
     };

@@ -102,10 +102,13 @@ export function checkCharts(root, changes) {
   assert.equal(bar.querySelector('svg'), null);
   bar.querySelector('[aria-pressed]').click();
   assert.deepEqual(changes, [[], ['net']]);
-  assert.match(hist.querySelector('tbody').textContent, /3$/);
-  for (const tick of hist.querySelectorAll(
-    'svg text[text-anchor="end"]:not([data-chart-axis-title])',
-  )) {
+  assert.match(hist.querySelector('tbody').textContent, /3 \(100%\)$/);
+  const counts = hist.querySelectorAll('svg text[text-anchor="end"][x="-8"]');
+  assert.ok(counts.length > 0);
+  assert.ok(
+    [...hist.querySelectorAll('svg text')].some((tick) => tick.textContent === '[4.5; 5.5]'),
+  );
+  for (const tick of counts) {
     assert.match(tick.textContent, /^\d+$/);
   }
   assert.equal(line.querySelectorAll('polyline').length, 2);
