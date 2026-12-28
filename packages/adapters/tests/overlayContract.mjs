@@ -11,6 +11,7 @@ export async function verifyOverlays(root, flush) {
   await flush();
   assert.equal(trigger.getAttribute('aria-expanded'), 'true');
   assert.equal(trigger.textContent.trim(), 'Open actions');
+  assert.equal(trigger.getAttribute('aria-label'), 'Open actions');
   assert.equal(root.querySelector('[role=menu]').getAttribute('aria-label'), 'Choices');
   assert.ok(root.querySelector('[data-ui=popover-arrow]'));
   assert.equal(trigger.nextElementSibling.style.overflow, 'visible');

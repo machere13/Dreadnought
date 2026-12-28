@@ -31,8 +31,8 @@ import { DnTooltipBinding, DnTooltipAdapter } from '@dreadnought/angular/unstyle
     [description]="description()"
     [delay]="delay()"
     (openChange)="openChange.emit($event)"
-    ><ng-content select="[dnTrigger]"
-  /></dn-tooltip-adapter>`,
+    ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></dn-tooltip-adapter
+  >`,
 })
 export class DnTooltip extends DnTooltipBinding {
   protected readonly styles = { ...actions, ...tooltipPresentation };
@@ -53,7 +53,8 @@ import { DnPopoverBinding, DnPopoverAdapter } from '@dreadnought/angular/unstyle
     [autoAdjustOverflow]="autoAdjustOverflow()"
     [disabled]="disabled()"
     (openChange)="openChange.emit($event)"
-    ><ng-content select="[dnTrigger]" /><ng-content
+    ><ng-content select="[dnTrigger]">{{ label() }}</ng-content
+    ><ng-content
   /></dn-popover-adapter>`,
 })
 export class DnPopover extends DnPopoverBinding {
@@ -82,8 +83,8 @@ import { DnPopconfirmBinding, DnPopconfirmAdapter } from '@dreadnought/angular/u
     (openChange)="openChange.emit($event)"
     (confirm)="confirm.emit()"
     (cancel)="cancel.emit()"
-    ><ng-content select="[dnTrigger]"
-  /></dn-popconfirm-adapter>`,
+    ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></dn-popconfirm-adapter
+  >`,
 })
 export class DnPopconfirm extends DnPopconfirmBinding {
   protected readonly styles = { ...actions, ...popoverPresentation };
@@ -132,8 +133,8 @@ import { DnDropdownBinding, DnDropdownAdapter } from '@dreadnought/angular/unsty
     [value]="value()"
     (openChange)="openChange.emit($event)"
     (selectItem)="selectItem.emit($event)"
-    ><ng-content select="[dnTrigger]"
-  /></dn-dropdown-adapter>`,
+    ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></dn-dropdown-adapter
+  >`,
 })
 export class DnDropdown extends DnDropdownBinding {
   protected readonly styles = { ...actions, ...menuClasses, root: menuPresentation.popup };

@@ -98,7 +98,13 @@ export abstract class DnTooltipBinding extends ControlledPopup {
   styles: [':host { display: contents; }'],
   selector: 'dn-tooltip-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button #trigger type="button" [class]="classes()['trigger']" [disabled]="disabled()">
+  template: `<button
+      #trigger
+      [attr.aria-label]="label()"
+      type="button"
+      [class]="classes()['trigger']"
+      [disabled]="disabled()"
+    >
       <ng-content select="[dnTrigger]">{{ label() }}</ng-content>
     </button>
     <div
@@ -127,6 +133,7 @@ export abstract class DnPopoverBinding extends ControlledPopup {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button
       #trigger
+      [attr.aria-label]="label()"
       type="button"
       [class]="classes()['trigger']"
       [disabled]="disabled()"
@@ -190,6 +197,7 @@ export abstract class DnPopconfirmBinding extends Popup {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button
       #trigger
+      [attr.aria-label]="label()"
       type="button"
       [class]="classes()['trigger']"
       [disabled]="disabled()"
@@ -376,6 +384,7 @@ export abstract class DnDropdownBinding extends ControlledPopup {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button
       #trigger
+      [attr.aria-label]="label()"
       type="button"
       [class]="classes()['trigger']"
       [disabled]="disabled()"

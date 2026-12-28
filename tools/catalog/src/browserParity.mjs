@@ -176,6 +176,12 @@ async function inspect(page, fw, name, url, row) {
     { timeout: 5000 },
   );
   await page.waitForTimeout(name === 'Loader' ? 300 : 80);
+  if (fw !== 'react' && ['Tooltip', 'Popover', 'Popconfirm', 'Dropdown'].includes(name)) {
+    const trigger = page.locator('app-example button').first();
+    const text = (await trigger.textContent({ timeout: 2500 }))?.trim();
+    if (!text || (await trigger.getAttribute('aria-label')) !== text)
+      row.errors.push('Missing trigger label');
+  }
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 700 });
     for (const theme of ['dark', 'light']) {

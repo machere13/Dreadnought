@@ -366,7 +366,7 @@ test('navigates enabled menu actions and retries a failed confirmation', async (
   Component({
     imports: [DnDropdownAdapter, DnPopconfirmAdapter],
     template:
-      '<dn-dropdown-adapter label="Actions" value="copy" initialFocus="first" arrow [menuProps]="{label:&quot;Choices&quot;}" [items]="items"><span dnTrigger>Open actions</span></dn-dropdown-adapter><dn-popconfirm-adapter label="Remove" title="Remove?" description="Check selection" errorMessage="Retry now" [confirmAction]="submit"/>',
+      '<dn-dropdown-adapter label="Open actions" value="copy" initialFocus="first" arrow [menuProps]="{label:&quot;Choices&quot;}" [items]="items"><span dnTrigger>Open actions</span></dn-dropdown-adapter><dn-popconfirm-adapter label="Remove" title="Remove?" description="Check selection" errorMessage="Retry now" [confirmAction]="submit"/>',
   })(Host);
   const fixture = mount(t, Host);
   fixture.detectChanges();

@@ -406,7 +406,7 @@ it('navigates enabled menu actions and retries a failed confirmation', async () 
       h(
         DropdownAdapter,
         {
-          label: 'Actions',
+          label: 'Open actions',
           items: menuOptions,
           value: 'copy',
           initialFocus: 'first',

@@ -116,6 +116,7 @@ function usePopup(
         {
           type: 'button',
           ref: button,
+          'aria-label': props.label,
           class: props.classes?.trigger,
           disabled: props.disabled,
           'aria-haspopup': tooltip ? undefined : 'dialog',
