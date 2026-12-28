@@ -1,5 +1,5 @@
 import { getPaginationSizes, parsePaginationPage } from '@dreadnought/core';
-import { defineComponent, h, type PropType, type SlotsType } from 'vue';
+import { defineComponent, h, type PropType, type VNode, type SlotsType } from 'vue';
 import { ButtonAdapter } from '../../Controls/Button/ButtonAdapter.ts';
 import { usePagination, type PaginationChange } from './usePagination.ts';
 
@@ -35,7 +35,15 @@ export const PaginationAdapter = defineComponent({
   name: 'PaginationAdapter',
   props: { ...paginationProps, slotClassNames: Object as PropType<SlotClasses> },
   emits: paginationEmits,
-  slots: Object as SlotsType<{ summary: PaginationSummary }>,
+  slots: Object as SlotsType<{
+    summary?: PaginationSummary;
+    sizeChanger?: (settings: {
+      value: number;
+      disabled: boolean;
+      options: readonly number[];
+      change: (size: number) => void;
+    }) => VNode[];
+  }>,
   setup(props, { slots, emit, expose }) {
     const { state, changePage, changePageSize } = usePagination(props, (next, previous) => {
       if (next.pageSize !== previous.pageSize) emit('update:pageSize', next.pageSize);
@@ -117,22 +125,28 @@ export const PaginationAdapter = defineComponent({
           button(next, '›', 'Следующая страница', 'next'),
           props.showSizeChanger &&
             h('div', { 'data-slot': 'size-changer' }, [
-              h(
-                'select',
-                {
-                  'aria-label': 'Строк на странице',
-                  disabled,
-                  value: state.value.pageSize,
-                  onChange: (event: Event) => {
-                    const select = event.target as HTMLSelectElement;
-                    changePageSize(Number(select.value));
-                    select.value = String(state.value.pageSize);
+              slots.sizeChanger?.({
+                value: state.value.pageSize,
+                disabled,
+                options: getPaginationSizes(state.value.pageSize, props.pageSizeOptions),
+                change: changePageSize,
+              }) ??
+                h(
+                  'select',
+                  {
+                    'aria-label': 'Строк на странице',
+                    disabled,
+                    value: state.value.pageSize,
+                    onChange: (event: Event) => {
+                      const select = event.target as HTMLSelectElement;
+                      changePageSize(Number(select.value));
+                      select.value = String(state.value.pageSize);
+                    },
                   },
-                },
-                getPaginationSizes(state.value.pageSize, props.pageSizeOptions).map((size) =>
-                  h('option', { key: size, value: size }, size + ' / стр.'),
+                  getPaginationSizes(state.value.pageSize, props.pageSizeOptions).map((size) =>
+                    h('option', { key: size, value: size }, size + ' / стр.'),
+                  ),
                 ),
-              ),
             ]),
           props.showQuickJumper &&
             h('label', { 'data-slot': 'quick-jumper' }, [

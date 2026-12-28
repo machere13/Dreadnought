@@ -146,16 +146,29 @@ export abstract class DnPaginationBinding {
       </button>
       @if (model().showSizeChanger()) {
         <div data-slot="size-changer">
-          <select
-            #sizes
-            aria-label="Строк на странице"
-            [disabled]="page.disabled"
-            (change)="resize(sizes)"
-          >
-            @for (size of options(); track size) {
-              <option [value]="size" [selected]="page.pageSize === size">{{ size }} / стр.</option>
-            }
-          </select>
+          @if (sizeChanger(); as custom) {
+            <ng-container
+              [ngTemplateOutlet]="custom"
+              [ngTemplateOutletContext]="{
+                value: page.pageSize,
+                disabled: page.disabled,
+                options: choices(),
+              }"
+            />
+          } @else {
+            <select
+              #sizes
+              aria-label="Строк на странице"
+              [disabled]="page.disabled"
+              (change)="resize(sizes)"
+            >
+              @for (size of options(); track size) {
+                <option [value]="size" [selected]="page.pageSize === size">
+                  {{ size }} / стр.
+                </option>
+              }
+            </select>
+          }
         </div>
       }
       @if (model().showQuickJumper()) {
@@ -172,6 +185,13 @@ export abstract class DnPaginationBinding {
   `,
 })
 export class DnPaginationView {
+  readonly sizeChanger =
+    input<
+      TemplateRef<{ value: number; disabled: boolean; options: { value: string; label: string }[] }>
+    >();
+  protected readonly choices = computed(() =>
+    this.options().map((n) => ({ value: String(n), label: n + ' / стр.' })),
+  );
   readonly model = input.required<DnPaginationBinding>();
   readonly classes = input<Partial<Record<'root' | 'summary' | 'button' | 'ellipsis', string>>>({});
   protected readonly state = computed(() => this.model().pagination.state());

@@ -25,7 +25,10 @@ export const accordionEmits = { expandedChange: (_value: string[]) => true };
 export const AccordionAdapter = defineComponent({
   props: { ...accordionProps, classes: Object as PropType<Classes> },
   emits: accordionEmits,
-  slots: Object as SlotsType<{ panel?: (item: NavigationItem) => VNode[] }>,
+  slots: Object as SlotsType<{
+    indicator?: () => VNode[];
+    panel?: (item: NavigationItem) => VNode[];
+  }>,
   setup(props, { emit, slots }) {
     const id = useId(),
       local = ref<string[]>([...(props.defaultExpanded ?? [])]);
@@ -64,7 +67,14 @@ export const AccordionAdapter = defineComponent({
                   onClick: () => toggle(i.value),
                   onKeydown: (e: KeyboardEvent) => navigateItems(e, props.items, i.value, true),
                 },
-                [i.label, h('span', { class: c.indicator, 'aria-hidden': true }, '⌄')],
+                [
+                  i.label,
+                  h(
+                    'span',
+                    { class: c.indicator, 'aria-hidden': true },
+                    slots.indicator?.() ?? '⌄',
+                  ),
+                ],
               ),
             ),
             h(
@@ -194,7 +204,7 @@ export const stepsEmits = { currentChange: (_value: number) => true };
 export const StepsAdapter = defineComponent({
   props: { ...stepsProps, classes: Object as PropType<Classes> },
   emits: stepsEmits,
-  setup(props, { emit }) {
+  setup(props, { emit, slots }) {
     const state = computed(() => getStepsState({ items: props.items, current: props.current }));
     return () =>
       h(
@@ -208,22 +218,29 @@ export const StepsAdapter = defineComponent({
           const s = state.value[k]!;
           return h(
             'li',
-            { key: i.value, 'data-slot': 'item', 'data-status': s.status },
+            {
+              key: i.value,
+              'data-slot': 'item',
+              'data-status': s.status,
+              'aria-current': s.status === 'current' ? 'step' : undefined,
+              'aria-disabled': i.disabled && s.status !== 'current' ? true : undefined,
+            },
             h(
-              'button',
+              s.canActivate ? 'button' : 'span',
               {
-                type: 'button',
                 'data-slot': 'step',
-                'aria-current': s.status === 'current' ? 'step' : undefined,
-                disabled: !s.canActivate,
-                onClick: () => emit('currentChange', s.number),
+                ...(s.canActivate
+                  ? { type: 'button', onClick: () => emit('currentChange', s.number) }
+                  : {}),
               },
               [
-                h('span', { 'data-slot': 'number' }, i.error ? '!' : s.number),
+                h('span', { 'data-slot': 'number', 'aria-hidden': true }, i.error ? '!' : s.number),
                 h('span', { 'data-slot': 'content' }, [
                   h('span', { 'data-slot': 'title' }, [
                     i.label,
-                    s.status === 'complete' ? props.completeIndicator : undefined,
+                    s.status === 'complete'
+                      ? (props.completeIndicator ?? slots.complete?.())
+                      : undefined,
                   ]),
                   (i.description || i.error) &&
                     h(
@@ -281,7 +298,7 @@ export const treeEmits = {
 export const TreeAdapter = defineComponent({
   props: { ...treeProps, classes: Object as PropType<Classes> },
   emits: treeEmits,
-  setup(props, { emit }) {
+  setup(props, { emit, slots }) {
     const id = useId(),
       root = ref<HTMLElement>(),
       focus = ref<string>(),
@@ -340,39 +357,33 @@ export const TreeAdapter = defineComponent({
     return () => {
       const c = props.classes ?? {},
         rows = model.value.rows;
-      return h(
-        'ul',
-        {
-          ref: root,
-          class: c.root,
-          role: 'tree',
-          'aria-multiselectable': props.multiple,
-          'aria-disabled': props.disabled,
-          tabindex: props.disabled ? -1 : 0,
-          'aria-label': props.label,
-          'aria-activedescendant': active.value ? id + '-' + rows.indexOf(active.value) : undefined,
-          onKeydown: keydown,
-        },
-        rows.map((r, k) => {
-          const state = model.value.state(r.key);
-          return h(
-            'li',
-            {
-              role: 'treeitem',
-              id: id + '-' + k,
-              class: c.item,
-              key: r.key,
-              'aria-level': r.depth + 1,
-              'aria-disabled': props.disabled || !!r.record.disabled,
-              'aria-selected':
-                props.selectable && r.record.selectable !== false
-                  ? selected.value.includes(r.key)
-                  : undefined,
-              'aria-expanded': r.expandable ? r.expanded : undefined,
-              'aria-checked': props.checkable ? state : undefined,
-              'data-active': r === active.value,
-              style: { marginInlineStart: r.depth + 'em' },
-            },
+      const renderRow = ({
+        index: k,
+        row: r,
+      }: {
+        index: number;
+        row: (typeof rows)[number];
+      }): VNode => {
+        const children = model.value.childrenOf(k);
+        const state = model.value.state(r.key);
+        return h(
+          'li',
+          {
+            role: 'treeitem',
+            id: id + '-' + k,
+            class: c.item,
+            key: r.key,
+            'aria-level': r.depth + 1,
+            'aria-disabled': props.disabled || !!r.record.disabled,
+            'aria-selected':
+              props.selectable && r.record.selectable !== false
+                ? selected.value.includes(r.key)
+                : undefined,
+            'aria-expanded': r.expandable ? r.expanded : undefined,
+            'aria-checked': props.checkable ? state : undefined,
+            'data-active': r === active.value,
+          },
+          [
             h(
               'div',
               {
@@ -396,13 +407,19 @@ export const TreeAdapter = defineComponent({
                   h(
                     'span',
                     { class: c.indicator, 'data-branch': '', 'aria-hidden': true },
-                    h('span', props.renderIndicator?.(r.record, !!r.expanded) ?? '⌄'),
+                    props.renderIndicator
+                      ? h('span', props.renderIndicator(r.record, !!r.expanded))
+                      : (slots.indicator?.() ?? h('span', '⌄')),
                   ),
                 props.checkable &&
                   h(
                     'span',
                     { 'data-slot': 'tree-checkbox', 'aria-hidden': true },
                     props.renderCheckbox?.(r.record, state) ??
+                      slots.checkbox?.({
+                        state,
+                        blocked: !!(props.disabled || r.record.disabled || r.record.checkDisabled),
+                      }) ??
                       h('input', {
                         type: 'checkbox',
                         tabindex: -1,
@@ -418,8 +435,26 @@ export const TreeAdapter = defineComponent({
                   : null,
               ],
             ),
-          );
-        }),
+            children.length
+              ? h('ul', { role: 'group', class: c.group }, children.map(renderRow))
+              : null,
+          ],
+        );
+      };
+      return h(
+        'ul',
+        {
+          ref: root,
+          class: c.root,
+          role: 'tree',
+          'aria-multiselectable': props.multiple,
+          'aria-disabled': props.disabled,
+          tabindex: props.disabled ? -1 : 0,
+          'aria-label': props.label,
+          'aria-activedescendant': active.value ? id + '-' + rows.indexOf(active.value) : undefined,
+          onKeydown: keydown,
+        },
+        model.value.childrenOf(-1).map(renderRow),
       );
     };
   },

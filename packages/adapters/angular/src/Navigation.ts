@@ -50,7 +50,14 @@ export abstract class DnAccordionBinding {
             (click)="toggle(i.value)"
             (keydown)="navigate($event, items(), i.value, true)"
           >
-            {{ i.label }}<span aria-hidden="true" [class]="c.indicator">⌄</span>
+            {{ i.label
+            }}<span aria-hidden="true" [class]="c.indicator">
+              @if (indicatorTemplate(); as tpl) {
+                <ng-container [ngTemplateOutlet]="tpl" />
+              } @else {
+                ⌄
+              }
+            </span>
           </button>
         </h3>
         <div
@@ -74,6 +81,7 @@ export abstract class DnAccordionBinding {
   </div>`,
 })
 export class DnAccordionAdapter extends DnAccordionBinding {
+  readonly indicatorTemplate = input<TemplateRef<unknown>>();
   readonly classes = input<Classes>({});
   protected get c() {
     return this.classes();
@@ -217,6 +225,7 @@ export abstract class DnStepsBinding {
 }
 @Component({
   selector: 'dn-steps-adapter',
+  imports: [NgTemplateOutlet],
   styles: [':host {display:contents} [data-optional]:empty{display:none}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ol
@@ -226,31 +235,45 @@ export abstract class DnStepsBinding {
   >
     @for (i of items(); track i.value) {
       @let s = state()[$index]!;
-      <li data-slot="item" [attr.data-status]="s.status">
-        <button
-          type="button"
-          data-slot="step"
-          [attr.aria-current]="s.status === 'current' ? 'step' : null"
-          [disabled]="!s.canActivate"
-          (click)="currentChange.emit(s.number)"
-        >
-          <span data-slot="number">{{ i.error ? '!' : s.number }}</span
+      <li
+        data-slot="item"
+        [attr.data-status]="s.status"
+        [attr.aria-current]="s.status === 'current' ? 'step' : null"
+        [attr.aria-disabled]="i.disabled && s.status !== 'current' ? true : null"
+      >
+        <ng-template #body>
+          <span data-slot="number" aria-hidden="true">{{ i.error ? '!' : s.number }}</span
           ><span data-slot="content"
             ><span data-slot="title"
-              >{{ i.label }}{{ s.status === 'complete' ? completeIndicator() : '' }}</span
-            >
+              ><ng-container>{{ i.label }}</ng-container>
+              @if (s.status === 'complete') {
+                @if (completeIndicator() != null) {
+                  <ng-container>{{ completeIndicator() }}</ng-container>
+                } @else {
+                  <ng-container [ngTemplateOutlet]="indicatorTemplate() ?? null" />
+                }
+              }
+            </span>
             @if (i.description || i.error) {
               <span data-slot="description"
                 >{{ i.error ? 'Ошибка. ' : '' }}{{ i.description }}</span
               >
             }
           </span>
-        </button>
+        </ng-template>
+        @if (s.canActivate) {
+          <button type="button" data-slot="step" (click)="currentChange.emit(s.number)">
+            <ng-container [ngTemplateOutlet]="body" />
+          </button>
+        } @else {
+          <span data-slot="step"><ng-container [ngTemplateOutlet]="body" /></span>
+        }
       </li>
     }
   </ol>`,
 })
 export class DnStepsAdapter extends DnStepsBinding {
+  readonly indicatorTemplate = input<TemplateRef<unknown>>();
   readonly classes = input<Classes>({});
   protected get c() {
     return this.classes();
@@ -307,6 +330,7 @@ export abstract class DnTreeBinding {
 }
 @Component({
   selector: 'dn-tree-adapter',
+  imports: [NgTemplateOutlet],
   styles: [':host {display:contents} [data-optional]:empty{display:none}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ul
@@ -320,58 +344,85 @@ export abstract class DnTreeBinding {
     [attr.aria-activedescendant]="active() ? id + '-' + model().rows.indexOf(active()!) : null"
     (keydown)="keydown($event)"
   >
-    @for (r of model().rows; track r.key) {
-      @let state = model().state(r.key);
-      <li
-        role="treeitem"
-        [id]="id + '-' + $index"
-        [class]="c.item"
-        [attr.aria-level]="r.depth + 1"
-        [attr.aria-disabled]="disabled() || !!r.record.disabled"
-        [attr.aria-selected]="
-          selectable() && r.record.selectable !== false ? selected().includes(r.key) : null
-        "
-        [attr.aria-expanded]="r.expandable ? r.expanded : null"
-        [attr.aria-checked]="checkable() ? state : null"
-        [attr.data-active]="r === active()"
-        [style.margin-inline-start.em]="r.depth"
-      >
-        <div
-          data-slot="content"
-          [class]="c.content"
-          (click)="!r.record.disabled && click($event, r.key)"
+    <ng-container [ngTemplateOutlet]="group" [ngTemplateOutletContext]="{ $implicit: -1 }" />
+    <ng-template #group let-parent>
+      @for (entry of model().childrenOf(parent); track entry.row.key) {
+        @let r = entry.row;
+        @let k = entry.index;
+        @let state = model().state(r.key);
+        <li
+          role="treeitem"
+          [id]="id + '-' + k"
+          [class]="c.item"
+          [attr.aria-level]="r.depth + 1"
+          [attr.aria-disabled]="disabled() || !!r.record.disabled"
+          [attr.aria-selected]="
+            selectable() && r.record.selectable !== false ? selected().includes(r.key) : null
+          "
+          [attr.aria-expanded]="r.expandable ? r.expanded : null"
+          [attr.aria-checked]="checkable() ? state : null"
+          [attr.data-active]="r === active()"
         >
-          @if (r.expandable) {
-            <span [class]="c.indicator" data-branch aria-hidden="true"
-              ><span>{{ renderIndicator()?.(r.record, !!r.expanded) ?? '⌄' }}</span></span
-            >
+          <div
+            data-slot="content"
+            [class]="c.content"
+            (click)="!r.record.disabled && click($event, r.key)"
+          >
+            @if (r.expandable) {
+              <span [class]="c.indicator" data-branch aria-hidden="true">
+                @if (!renderIndicator() && indicatorTemplate()) {
+                  <ng-container [ngTemplateOutlet]="indicatorTemplate() ?? null" />
+                } @else {
+                  <span>{{ renderIndicator()?.(r.record, !!r.expanded) ?? '⌄' }}</span>
+                }
+              </span>
+            }
+            @if (checkable()) {
+              <span data-slot="tree-checkbox" aria-hidden="true">
+                @if (renderCheckbox()) {
+                  {{ renderCheckbox()?.(r.record, state) }}
+                } @else if (checkboxTemplate(); as box) {
+                  <span inert style="display:contents"
+                    ><ng-container
+                      [ngTemplateOutlet]="box"
+                      [ngTemplateOutletContext]="{
+                        $implicit: state,
+                        blocked: disabled() || !!r.record.disabled || !!r.record.checkDisabled,
+                      }"
+                  /></span>
+                } @else {
+                  <input
+                    type="checkbox"
+                    tabindex="-1"
+                    style="pointer-events:none;accent-color:currentColor"
+                    [disabled]="disabled() || !!r.record.disabled || !!r.record.checkDisabled"
+                    [checked]="state === 'true'"
+                    [indeterminate]="state === 'mixed'"
+                  />
+                }
+              </span>
+            }
+            {{ renderLabel()?.(r.record) ?? r.record.label }}
+            @if (selectable() && selected().includes(r.key) && renderSelectionMark()) {
+              <span aria-hidden="true">{{ renderSelectionMark()?.(r.record) }}</span>
+            }
+          </div>
+          @if (model().childrenOf(k).length) {
+            <ul role="group" [class]="c.group">
+              <ng-container
+                [ngTemplateOutlet]="group"
+                [ngTemplateOutletContext]="{ $implicit: k }"
+              />
+            </ul>
           }
-          @if (checkable()) {
-            <span data-slot="tree-checkbox" aria-hidden="true">
-              @if (renderCheckbox()) {
-                {{ renderCheckbox()?.(r.record, state) }}
-              } @else {
-                <input
-                  type="checkbox"
-                  tabindex="-1"
-                  style="pointer-events:none;accent-color:currentColor"
-                  [disabled]="disabled() || !!r.record.disabled || !!r.record.checkDisabled"
-                  [checked]="state === 'true'"
-                  [indeterminate]="state === 'mixed'"
-                />
-              }
-            </span>
-          }
-          {{ renderLabel()?.(r.record) ?? r.record.label }}
-          @if (selectable() && selected().includes(r.key) && renderSelectionMark()) {
-            <span aria-hidden="true">{{ renderSelectionMark()?.(r.record) }}</span>
-          }
-        </div>
-      </li>
-    }
+        </li>
+      }
+    </ng-template>
   </ul>`,
 })
 export class DnTreeAdapter extends DnTreeBinding {
+  readonly checkboxTemplate = input<TemplateRef<{ $implicit: string; blocked: boolean }>>();
+  readonly indicatorTemplate = input<TemplateRef<unknown>>();
   readonly classes = input<Classes>({});
   protected get c() {
     return this.classes();

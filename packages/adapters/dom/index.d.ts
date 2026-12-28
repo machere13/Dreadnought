@@ -105,6 +105,9 @@ export function treeModel(
   checkStrictly?: boolean,
   selectable?: boolean,
 ): {
+  childrenOf: (
+    parent: number,
+  ) => readonly { index: number; row: VisibleTreeRow<NavigationItem, string> }[];
   rows: VisibleTreeRow<NavigationItem, string>[];
   enabled: VisibleTreeRow<NavigationItem, string>[];
   state: (key: string) => 'mixed' | 'true' | 'false';

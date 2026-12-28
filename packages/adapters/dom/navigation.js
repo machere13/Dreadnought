@@ -116,7 +116,16 @@ export function treeModel(items, expanded, checked, checkStrictly = false, selec
     if (type === 'check') return !node.checkDisabled;
     return true;
   }
+  const children = new Map();
+  const parents = [-1];
+  rows.forEach((row, index) => {
+    const parent = parents[row.depth];
+    if (!children.has(parent)) children.set(parent, []);
+    children.get(parent).push({ index, row });
+    parents[row.depth + 1] = index;
+  });
   return {
+    childrenOf: (parent) => children.get(parent) ?? [],
     rows,
     enabled,
     allows,
