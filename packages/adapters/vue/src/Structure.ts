@@ -339,26 +339,33 @@ export const breadcrumbEmits = {};
 export const BreadcrumbAdapter = defineComponent({
   props: { ...breadcrumbProps, classes: Object as PropType<Classes> },
   emits: breadcrumbEmits,
-  setup(props) {
+  setup(props, { slots }) {
     return () => {
+      if (!props.items.length) return null;
       const c = props.classes ?? {};
       return h(
         'nav',
-        { class: c.root, 'aria-label': props.label },
+        { class: c.root, 'aria-label': props.label, 'data-ui': 'breadcrumb' },
         h(
           'ol',
           { class: c.list },
-          props.items.map((i, index) =>
-            h(
+          props.items.map((item, index) => {
+            const current = index === props.items.length - 1;
+            const link = item.href != null && !item.disabled;
+            return h(
               'li',
-              { class: c.item, key: i.value },
-              index === props.items.length - 1
-                ? h('span', { class: c.current, 'aria-current': 'page' }, i.label)
-                : i.href && !i.disabled
-                  ? h('a', { class: c.link, href: i.href }, i.label)
-                  : h('span', i.label),
-            ),
-          ),
+              { class: c.item, key: item.value },
+              h(
+                link ? 'a' : 'span',
+                {
+                  class: [link && c.link, current && c.current],
+                  'aria-current': current ? 'page' : undefined,
+                  href: link ? item.href : undefined,
+                },
+                slots.item?.({ item, index, current }) ?? item.label,
+              ),
+            );
+          }),
         ),
       );
     };

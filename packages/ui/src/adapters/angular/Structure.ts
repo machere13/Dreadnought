@@ -120,6 +120,7 @@ import { DnBreadcrumbBinding, DnBreadcrumbAdapter } from '@dreadnought/angular/u
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnBreadcrumbAdapter],
   template: `<dn-breadcrumb-adapter
+    [itemTemplate]="itemTemplate()"
     [classes]="styles()"
     [label]="label()"
     [items]="items()"

@@ -1,4 +1,6 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
+  TemplateRef,
   Component,
   Directive,
   ChangeDetectionStrategy,
@@ -317,26 +319,46 @@ export class DnToolbarAdapter extends DnToolbarBinding {
 export abstract class DnBreadcrumbBinding {
   readonly label = input.required<string>();
   readonly items = input.required<readonly NavigationItem[]>();
+  readonly itemTemplate =
+    input<TemplateRef<{ $implicit: NavigationItem; index: number; current: boolean }>>();
 }
 @Component({
   selector: 'dn-breadcrumb-adapter',
-  styles: [':host {display:contents} [data-optional]:empty{display:none}'],
+  styles: [':host{display:contents}'],
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<nav [class]="c.root" [attr.aria-label]="label()">
-    <ol [class]="c.list">
-      @for (i of items(); track i.value) {
-        <li [class]="c.item">
-          @if ($last) {
-            <span aria-current="page" [class]="c.current">{{ i.label }}</span>
-          } @else if (i.href && !i.disabled) {
-            <a [class]="c.link" [href]="i.href">{{ i.label }}</a>
-          } @else {
-            <span>{{ i.label }}</span>
-          }
-        </li>
-      }
-    </ol>
-  </nav>`,
+  template: `@if (items().length) {
+    <nav data-ui="breadcrumb" [class]="c.root" [attr.aria-label]="label()">
+      <ol [class]="c.list">
+        @for (i of items(); track i.value) {
+          <li [class]="c.item">
+            <ng-template #caption>
+              @if (itemTemplate(); as tpl) {
+                <ng-container
+                  [ngTemplateOutlet]="tpl"
+                  [ngTemplateOutletContext]="{ $implicit: i, index: $index, current: $last }"
+                />
+              } @else {
+                {{ i.label }}
+              }
+            </ng-template>
+            @if (i.href != null && !i.disabled) {
+              <a
+                [class]="$last ? (c.link || '') + ' ' + (c.current || '') : c.link"
+                [attr.aria-current]="$last ? 'page' : null"
+                [href]="i.href"
+                ><ng-container [ngTemplateOutlet]="caption"
+              /></a>
+            } @else {
+              <span [class]="$last ? c.current : ''" [attr.aria-current]="$last ? 'page' : null"
+                ><ng-container [ngTemplateOutlet]="caption"
+              /></span>
+            }
+          </li>
+        }
+      </ol>
+    </nav>
+  }`,
 })
 export class DnBreadcrumbAdapter extends DnBreadcrumbBinding {
   readonly classes = input<Classes>({});
