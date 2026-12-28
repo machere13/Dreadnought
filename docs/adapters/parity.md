@@ -111,15 +111,15 @@
 | LineChart | BarChart | [Готов](reports/display.md#linechart) | [Готов](reports/display.md#linechart) | Согласовать RangeControls, легенду, таблицу и выбранный диапазон |
 | ScatterChart | BarChart | [Готов](reports/display.md#scatterchart) | [Готов](reports/display.md#scatterchart) | Проверить совпадающие точки, масштабы осей и выбор серии |
 | PieChart | BarChart | [Готов](reports/display.md#piechart) | [Готов](reports/display.md#piechart) | Проверить нулевую сумму, маленькие секторы и исключение серии |
-| RadarChart | BarChart | База | База | Проверить подписи по периметру, пересечения и скрытие серий |
+| RadarChart | BarChart | [Готов](reports/display.md#radarchart) | [Готов](reports/display.md#radarchart) | Проверить подписи по периметру, пересечения и скрытие серий |
 | Heatmap | BarChart | [Готов](reports/display.md#heatmap) | [Готов](reports/display.md#heatmap) | Отличить нулевое значение от пропуска, проверить шкалу и подписи ячеек |
-| BoxPlot | BarChart | База | База | Сверить ось, квартили, медиану, выбросы и таблицу |
-| CandlestickChart | BarChart | База | База | Проверить одинаковые открытие и закрытие, экстремумы и порядок данных |
-| WaterfallChart | BarChart | База | База | Сверить накопленные значения, уменьшения и промежуточный итог |
+| BoxPlot | BarChart | [Готов](reports/display.md#boxplot) | [Готов](reports/display.md#boxplot) | Сверить ось, квартили, медиану, выбросы и таблицу |
+| CandlestickChart | BarChart | [Готов](reports/display.md#candlestickchart) | [Готов](reports/display.md#candlestickchart) | Проверить одинаковые открытие и закрытие, экстремумы и порядок данных |
+| WaterfallChart | BarChart | [Готов](reports/display.md#waterfallchart) | [Готов](reports/display.md#waterfallchart) | Сверить накопленные значения, уменьшения и промежуточный итог |
 | FunnelChart | BarChart | [Готов](reports/display.md#funnelchart) | [Готов](reports/display.md#funnelchart) | Проверить нулевую ступень, подписи и порядок этапов |
 | Gauge | BarChart | [Готов](reports/display.md#gauge) | [Готов](reports/display.md#gauge) | Проверить пределы, положение индикатора и легенду |
-| Sankey | BarChart | База | База | Проверить связи, размеры узлов и соответствие табличным данным |
-| Treemap | BarChart, Breadcrumb | База | База | Проверить переход в узел, путь, Location, возврат и обновление таблицы |
+| Sankey | BarChart | [Готов](reports/display.md#sankey) | [Готов](reports/display.md#sankey) | Проверить связи, размеры узлов и соответствие табличным данным |
+| Treemap | BarChart, Breadcrumb | [Готов](reports/display.md#treemap) | [Готов](reports/display.md#treemap) | Проверить переход в узел, путь, Location, возврат и обновление таблицы |
 
 Зависимость от BarChart здесь означает готовность общих механизмов. Только Histogram использует сам BarChart в текущем UI. Импорт остальных графиков не должен подтягивать BarChart и все соседние визуализации.
 
