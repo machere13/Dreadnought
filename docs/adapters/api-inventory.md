@@ -8,7 +8,7 @@
 
 | Компонент | Vue | Angular | Привязки без пары |
 | --- | --- | --- | --- |
-| Accordion | children | children | 7 / 7 |
+| Accordion | — | — | 7 / 7 |
 | Alert | — | — | 0 / 0 |
 | Avatar | — | — | 0 / 0 |
 | Badge | — | — | 0 / 0 |
@@ -21,17 +21,17 @@
 | Cascader | — | — | 1 / 1 |
 | Checkbox | — | — | 0 / 0 |
 | CodeBlock | — | — | 0 / 0 |
-| CommandPalette | children | children | 0 / 0 |
-| CrudView | actions, controls, grid, renderDialog, renderFields, renderGrid | actions, controls, grid, renderDialog, renderFields, renderGrid | 1 / 1 |
-| DataGrid | actions, filterBar, renderFilters, renderTable, slotProps | actions, filterBar, renderFilters, renderTable, slotProps | 1 / 1 |
+| CommandPalette | — | — | 0 / 0 |
+| CrudView | — | — | 1 / 1 |
+| DataGrid | — | — | 1 / 1 |
 | DatePicker | ref | ref | 1 / 1 |
 | Descriptions | — | — | 0 / 0 |
-| Drawer | children | children | 1 / 1 |
-| Dropdown | arrow, children, menuProps | arrow, children, menuProps | 0 / 0 |
+| Drawer | — | — | 1 / 1 |
+| Dropdown | — | — | 0 / 0 |
 | Empty | — | — | 0 / 0 |
-| FilterBar | renderAction, renderFilter, renderSearch | renderAction, renderFilter, renderSearch | 1 / 1 |
-| FloatingPanel | children | children | 1 / 1 |
-| Form | form | form | 1 / 1 |
+| FilterBar | — | — | 1 / 1 |
+| FloatingPanel | — | — | 1 / 1 |
+| Form | — | — | 1 / 1 |
 | FormView | — | — | 0 / 0 |
 | FunnelChart | children | children | 10 / 10 |
 | Gauge | children | children | 6 / 6 |
@@ -44,39 +44,39 @@
 | List | — | — | 0 / 0 |
 | Loader | — | — | 0 / 0 |
 | Mark | — | — | 0 / 0 |
-| MarkdownEditor | renderPreview, renderToolbar | renderPreview, renderToolbar | 1 / 1 |
+| MarkdownEditor | — | — | 1 / 1 |
 | MarkdownPreview | — | — | 0 / 0 |
-| Menu | renderIndicator, slotProps | renderIndicator, slotProps | 1 / 1 |
-| Modal | children | children | 1 / 1 |
-| Pagination | slotProps | slotProps | 0 / 0 |
+| Menu | — | — | 1 / 1 |
+| Modal | — | — | 1 / 1 |
+| Pagination | — | — | 0 / 0 |
 | PieChart | children | children | 10 / 10 |
-| Popconfirm | arrow, children | arrow, children | 0 / 0 |
-| Popover | arrow, children | arrow, children | 3 / 3 |
+| Popconfirm | — | — | 0 / 0 |
+| Popover | — | — | 3 / 3 |
 | Progress | — | — | 0 / 0 |
 | RadarChart | children | children | 8 / 8 |
 | Radio | — | — | 0 / 0 |
 | Sankey | children | children | 10 / 10 |
 | ScatterChart | children | children | 12 / 12 |
-| Select | slotProps | slotProps | 1 / 1 |
+| Select | — | — | 1 / 1 |
 | Skeleton | — | — | 0 / 0 |
-| Slider | ref, slotProps | ref, slotProps | 1 / 1 |
-| Splitter | slotProps | slotProps | 1 / 1 |
+| Slider | ref | ref | 1 / 1 |
+| Splitter | — | — | 1 / 1 |
 | Statistic | — | — | 0 / 0 |
 | Steps | — | — | 0 / 0 |
 | Switch | — | — | 0 / 0 |
-| Table | slotProps | slotProps | 0 / 0 |
-| Tabs | children | children | 7 / 7 |
+| Table | — | — | 0 / 0 |
+| Tabs | — | — | 7 / 7 |
 | TextArea | — | — | 1 / 1 |
 | TimePicker | ref | ref | 1 / 1 |
 | Timeline | — | — | 0 / 0 |
 | Toast | — | — | 2 / 2 |
 | Toolbar | — | — | 1 / 1 |
-| Tooltip | arrow, children | arrow, children | 1 / 1 |
-| Transfer | controls | controls | 0 / 0 |
+| Tooltip | — | — | 1 / 1 |
+| Transfer | — | — | 0 / 0 |
 | Tree | — | — | 1 / 1 |
 | TreeSelect | ref | ref | 1 / 1 |
 | Treemap | children | children | 14 / 14 |
-| Upload | upload | upload | 1 / 1 |
+| Upload | — | — | 1 / 1 |
 | WaterfallChart | children | children | 10 / 10 |
 
 ## События основного UI

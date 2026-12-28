@@ -1,6 +1,10 @@
 import { createFrameworkReader } from './frameworkApi.mjs';
 
 const descriptions = {
+  panel: 'Шаблон содержимого панели для текущего элемента',
+  renderParts: 'Функция получает готовые части графика и возвращает DOM-узлы в порядке отображения',
+  arrow: 'Показывать указатель в сторону кнопки открытия',
+  trigger: 'Шаблон кнопки открытия',
   parts: 'Порядок видимых частей графика — plot, legend, controls, table',
   slotProps: 'Классы, title, aria-label и атрибуты data-* для частей графика',
   closeIcon: 'Текст или символ кнопки закрытия',
@@ -596,6 +600,7 @@ const pathDescription = 'Массив ключей от первого уров�
 const treeDescription = 'Массив ключей узлов. В одиночном режиме содержит не более одного ключа';
 const transferDescription = 'Идентификаторы элементов в правой колонке';
 const recordDescriptions = {
+  slotProps: 'Классы и подсказки для root, toolbar, scroll, table, header, body, pages и status',
   dataSource: 'Строки для отображения. Если заданы rows, используются они',
   rowProps: 'Функция получает запись и индекс строки, возвращает атрибуты и обработчики для tr',
   headerRowProps:
@@ -632,6 +637,11 @@ const treeSourceDescriptions = {
 };
 const choiceSlots = { slotProps: 'Класс, id и title для подписи label и индикатора indicator' };
 const componentDescriptions = {
+  Form: {
+    form: 'Внешние значения и ошибки формы, обработчики изменения, сброса, проверки и сохранения',
+  },
+  Pagination: { slotProps: 'Классы и подсказки для root, button, summary и ellipsis' },
+  Dropdown: { menuProps: 'Класс, доступное имя и подсказка меню' },
   Checkbox: choiceSlots,
   Radio: choiceSlots,
   Switch: choiceSlots,
@@ -650,12 +660,17 @@ const componentDescriptions = {
     selectItem: 'Ключ выбранной команды',
   },
   Menu: {
+    renderIndicator: 'Символ раскрытия по состоянию и ключу раздела',
+    slotProps: 'Класс и подсказка пункта item, функция renderSelectionMark для отметки выбора',
     mode: 'Режим действий actions или навигации navigation',
     openKeys: 'Ключи раскрытых разделов',
     defaultOpenKeys: 'Разделы, раскрытые при первом показе',
     openKeysChange: 'Новый набор ключей после раскрытия или сворачивания раздела',
   },
   FilterBar: {
+    renderAction: 'Оформление кнопки сброса с сохранением обработчика',
+    renderFilter: 'Возвращает узел для поля фильтра по элементу и описанию поля',
+    renderSearch: 'Возвращает узел для поля поиска',
     searchLabel: 'Доступное имя поля поиска',
     resetLabel: 'Текст кнопки сброса',
     defaultValue: 'Начальный запрос и фильтры',
@@ -679,6 +694,8 @@ const componentDescriptions = {
   },
 
   MarkdownEditor: {
+    renderPreview: 'Преобразует Markdown в DOM-узел или простой текст без разбора HTML',
+    renderToolbar: 'Собирает панель из готовых кнопок команд редактора',
     defaultValue: 'Начальный текст редактора',
     preview: 'Управляемый режим edit, live или preview',
     defaultPreview: 'Режим при первом отображении',
@@ -686,6 +703,7 @@ const componentDescriptions = {
     historyLimit: 'Число последних изменений для отмены и повтора',
   },
   Splitter: {
+    slotProps: 'Классы и подсказки для root, first, separator и second',
     size: 'Размер первой панели в пикселях под управлением приложения',
     defaultSize: 'Начальный размер первой панели в пикселях',
     minSize: 'Минимум для первой панели, имеет приоритет над minFirst',
@@ -699,10 +717,20 @@ const componentDescriptions = {
   },
   Table: recordDescriptions,
   DataGrid: {
+    actions: 'Дополнительный узел панели с доступом к обновлению и выбранным ключам',
+    filterBar: 'Фильтры, подписи и доступность панели поиска',
+    renderFilters: 'Возвращает узел с панелью фильтров',
+    renderTable: 'Возвращает узел с таблицей после обновления строк',
     ...recordDescriptions,
     searchBy: 'Ключи полей или функция получения текста для локального поиска',
   },
   CrudView: {
+    actions: 'Дополнительный узел панели с доступом к созданию, обновлению и выбранным ключам',
+    controls: 'Настройка готовых кнопок создания, изменения, удаления и отмены',
+    grid: 'Настройки фильтров, поиска, прокрутки и страниц таблицы',
+    renderDialog: 'Получает диалог и функцию закрытия',
+    renderGrid: 'Возвращает узел с готовой таблицей',
+    renderFields: 'Возвращает узел с формой создания или изменения',
     ...recordDescriptions,
     fields: 'Поля формы создания и редактирования. По умолчанию берутся из columns',
     headingLevel: 'Уровень заголовка над таблицей, 2 или 3',
@@ -715,6 +743,7 @@ const componentDescriptions = {
     rowKey: 'Имя поля идентификатора. По умолчанию id',
   },
   Slider: {
+    slotProps: 'Классы и подсказки для root, rail, track, thumb, mark и field',
     range: 'Два бегунка с нижней и верхней границами',
     values: 'Пара чисел для управляемого диапазона',
     defaultValues: 'Начальные границы диапазона',
@@ -723,6 +752,7 @@ const componentDescriptions = {
     step: 'Шаг изменения. При null доступны только значения из marks',
   },
   Select: {
+    slotProps: 'Классы и подсказки для root, popup, control, selection, indicator, clear и option',
     values: 'Ключи для множественного выбора',
     virtual:
       'Выводить только видимые строки и активный пункт. Принимает true или объект с height, itemHeight и overscan',
@@ -796,6 +826,7 @@ const componentDescriptions = {
     modelValue: 'Время HH:mm:ss. Без showSeconds секунды равны нулю',
   },
   Upload: {
+    upload: 'Внешняя очередь файлов и обработчики добавления, запуска, отмены, повтора и удаления',
     accept: 'Расширения или MIME-типы через запятую',
     multiple: 'Выбор нескольких файлов',
     maxSize: 'Максимальный размер файла в байтах',
@@ -829,6 +860,7 @@ const componentDescriptions = {
     defaultValue: 'Начальный путь',
   },
   Transfer: {
+    controls: 'Классы и подсказки для поиска Search, отметки Checkbox и кнопки Action',
     labels: 'Подписи списков, поиска, действий и функция formatCount для счётчика',
     items: 'Строки с уникальным id, label и необязательными description и disabled',
     value: transferDescription,

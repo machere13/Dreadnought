@@ -356,3 +356,51 @@ CommandPalette с включённым shortcut открывается по Ctrl
 Проверка `tools/catalog/tests/frameworkBoundaries.test.ts` сканирует импорты Core, общего DOM, оформления и трёх пар адаптеров и UI. Она также проверяет зависимости адаптеров и DOM из package.json. Динамически вычисленные пути и транзитивные зависимости в эту проверку не входят.
 
 Проверка адресов Markdown находится в Core. React сохраняет прежний экспорт, а Vue и Angular используют ту же функцию через общий DOM. Позиционирование открытой панели обновляется в DOM без повторного монтирования. Следующий источник дублирования — декларации входов в Angular для TreeSelect и Cascader. У фасада и адаптера разные базовые классы, поэтому изменение входа нужно проверять на обоих уровнях.
+
+### Содержимое окон и панелей
+
+У Modal, Drawer, FloatingPanel и CommandPalette шаблон trigger получает функцию open и признаки expanded и disabled. Приложение само выбирает элемент, который открывает окно. В управляемом режиме после openChange нужно обновить значение open.
+
+Vue
+
+```vue
+<DnModal title="Детали">
+  <template #trigger="{ open, expanded, disabled }">
+    <button type="button" :disabled="disabled" :aria-expanded="expanded" @click="open">Подробнее</button>
+  </template>
+  Содержимое окна
+</DnModal>
+```
+
+Angular
+
+```html
+<ng-template #opener let-open="open" let-expanded="expanded" let-disabled="disabled">
+  <button type="button" [disabled]="disabled" [attr.aria-expanded]="expanded" (click)="open()">Подробнее</button>
+</ng-template>
+<dn-modal title="Детали" [trigger]="opener">Содержимое окна</dn-modal>
+```
+
+У Tabs и Accordion шаблон panel получает текущий элемент. В Vue используйте `#panel="item"`, в Angular передайте ссылку на ng-template с `let-item` в свойство panel.
+
+У Tooltip, Dropdown, Popover и Popconfirm уже есть кнопка. В Vue слот trigger задаёт её содержимое, в Angular эту роль выполняет элемент с атрибутом dnTrigger. Для кнопки с одной иконкой укажите доступное имя. Параметр arrow включает указатель на кнопку, menuProps задаёт подпись и оформление меню Dropdown.
+
+### Работа с готовыми DOM-элементами
+
+В обоих адаптерах renderParts получает доступные части графика. Функция может собрать их в собственной обёртке. Обработчики легенды, клавиатуры и пагинации сохраняются, если использовать исходные узлы. Набор частей зависит от данных и настроек графика.
+
+```ts
+function renderParts({ plot, legend, table, controls }: Partial<Record<'plot' | 'legend' | 'table' | 'controls', HTMLElement>>) {
+  const section = document.createElement('section')
+  for (const part of [legend, controls, plot, table]) {
+    if (part) section.append(part)
+  }
+  return [section]
+}
+```
+
+В MarkdownEditor renderToolbar получает кнопки по именам команд. renderPreview возвращает узел или строку. Строка выводится как обычный текст.
+
+В FilterBar renderSearch, renderFilter и renderAction получают готовые элементы. В DataGrid renderFilters и renderTable задают обёртки панели и таблицы. В CrudView renderGrid и renderFields получают таблицу и форму, renderDialog получает элемент dialog и функцию закрытия. Возвращайте исходный узел или обёртку с ним. При замене узла обработчики на новый элемент не переносятся.
+
+В Form свойство form принимает значения, ошибки, setValue и reset. В Upload свойство upload принимает снимок очереди и методы для действий с файлами. Приложение обновляет входные данные после изменения. При работе с внешней очередью приложение отвечает за запросы и их отмену.
