@@ -134,6 +134,10 @@ export const MarkdownPreviewAdapter = defineComponent({
   },
 });
 export const markdownEditorProps = {
+  renderToolbar: Function as PropType<
+    (controls: Readonly<Record<string, HTMLButtonElement>>) => readonly Node[]
+  >,
+  renderPreview: Function as PropType<(value: string) => string | Node>,
   toolbar: { type: Boolean, default: true },
   allowClear: Boolean,
   clearLabel: String,

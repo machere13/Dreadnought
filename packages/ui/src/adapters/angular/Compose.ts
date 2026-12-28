@@ -126,6 +126,8 @@ import { markdownEditorFieldPresentation } from '@dreadnought/ui';
   imports: [DnMarkdownEditorAdapter],
   template: `<dn-markdown-editor-adapter
     [toolbar]="toolbar()"
+    [renderToolbar]="renderToolbar()"
+    [renderPreview]="renderPreview()"
     [allowClear]="allowClear()"
     [clearLabel]="clearLabel()"
     [showCount]="showCount()"

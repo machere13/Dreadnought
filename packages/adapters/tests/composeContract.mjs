@@ -184,4 +184,16 @@ export async function verifyEditor(root, update, events) {
   await selectFile();
   assert.match(area.value, /new.png/);
   assert.equal(preview.querySelector('img').getAttribute('src'), '/new.png');
+  const original = root.querySelectorAll('[data-command]').length;
+  await update({
+    preview: 'live',
+    renderPreview: (v) => '<em>' + v + '</em>',
+    renderToolbar: (c) => [c.bold],
+  });
+  assert.equal(preview.textContent, '<em>' + area.value + '</em>');
+  assert.equal(preview.children.length, 0);
+  assert.equal(root.querySelectorAll('[data-command]').length, 1);
+  await update({ preview: 'live', renderPreview: undefined, renderToolbar: undefined });
+  assert.equal(root.querySelectorAll('[data-command]').length, original);
+  assert.equal(preview.querySelector('img').getAttribute('src'), '/new.png');
 }

@@ -222,6 +222,9 @@ export class DnMarkdownPreviewAdapter extends DnMarkdownPreviewBinding {
 }
 @Directive()
 export abstract class DnMarkdownEditorBinding {
+  readonly renderToolbar =
+    input<(controls: Readonly<Record<string, HTMLButtonElement>>) => readonly Node[]>();
+  readonly renderPreview = input<(value: string) => string | Node>();
   readonly toolbar = input(true, { transform: booleanAttribute });
   readonly allowClear = input(false, { transform: booleanAttribute });
   readonly clearLabel = input<string>();
@@ -295,6 +298,8 @@ export class DnMarkdownEditorAdapter extends DnMarkdownEditorBinding {
         defaultPreview: this.defaultPreview(),
         historyLimit: this.historyLimit(),
         toolbar: this.toolbar(),
+        renderToolbar: this.renderToolbar(),
+        renderPreview: this.renderPreview(),
         allowClear: this.allowClear(),
         clearLabel: this.clearLabel(),
         showCount: this.showCount(),

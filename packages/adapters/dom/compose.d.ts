@@ -96,6 +96,9 @@ export function mountMarkdownEditor(
     defaultPreview?: ViewMode | undefined;
     historyLimit?: number;
     toolbar?: boolean | undefined;
+    renderToolbar?:
+      ((controls: Readonly<Record<string, HTMLButtonElement>>) => readonly Node[]) | undefined;
+    renderPreview?: ((value: string) => string | Node) | undefined;
     allowClear?: boolean | undefined;
     clearLabel?: string | undefined;
     showCount?: boolean | undefined;

@@ -146,7 +146,7 @@ export function mountMarkdownEditor(root, change, previewChange) {
     abortUpload();
     error.hidden = true;
     last = area.value;
-    if (mode === 'live') render(preview, last);
+    if (mode === 'live') drawPreview(last);
     sync();
     change(last);
   }
@@ -183,7 +183,7 @@ export function mountMarkdownEditor(root, change, previewChange) {
     preview.hidden = mode === 'edit';
     edit.hidden = mode === 'preview';
     for (const panel of [edit, preview]) panel.style.display = panel.hidden ? 'none' : '';
-    if (!preview.hidden) render(preview, area.value);
+    if (!preview.hidden) drawPreview(area.value);
     sync();
   }
   function run(key) {
@@ -224,6 +224,12 @@ export function mountMarkdownEditor(root, change, previewChange) {
     button.dataset.command = key;
     button.onclick = () => run(key);
   }
+  const buttons = Array.from(group.children);
+  const controls = Object.freeze(Object.fromEntries(buttons.map((b) => [b.dataset.command, b])));
+  function drawPreview(text) {
+    if (options.renderPreview) preview.replaceChildren(options.renderPreview(text));
+    else render(preview, text);
+  }
   function sync() {
     clear.hidden = !options.allowClear || !area.value || area.disabled || area.readOnly;
     count.hidden = !options.showCount;
@@ -242,7 +248,7 @@ export function mountMarkdownEditor(root, change, previewChange) {
       area.style.height =
         rows * line + (style.boxSizing === 'border-box' ? padding + border : 0) + 'px';
     } else area.style.height = '';
-    for (const b of group.children) {
+    for (const b of buttons) {
       const key = b.dataset.command;
       const view = modes.includes(key);
       if (view) b.setAttribute('aria-pressed', String(key === mode));
@@ -305,6 +311,8 @@ export function mountMarkdownEditor(root, change, previewChange) {
         (value !== undefined && value !== last)
       )
         abortUpload();
+      const toolbarChanged = options.renderToolbar !== nextOptions.renderToolbar;
+      const previewChanged = options.renderPreview !== nextOptions.renderPreview;
       options = nextOptions;
       bar.hidden = options.toolbar === false;
       bar.style.display = bar.hidden ? 'none' : '';
@@ -313,7 +321,7 @@ export function mountMarkdownEditor(root, change, previewChange) {
       clear.setAttribute('aria-label', options.clearLabel ?? 'Очистить');
       cancel.hidden = !request;
       cancel.textContent = options.labels?.cancelUpload ?? 'Отменить загрузку изображения';
-      for (const b of group.children) {
+      for (const b of buttons) {
         const key = b.dataset.command;
         b.textContent = options.labels?.[key] ?? commands[key];
       }
@@ -337,7 +345,8 @@ export function mountMarkdownEditor(root, change, previewChange) {
       bar.className = c.toolbar ?? '';
       group.style.gridColumn = '1 / -1';
       group.className = c.toolbarGroup ?? '';
-      for (const b of group.children) b.className = c.button ?? '';
+      if (toolbarChanged) group.replaceChildren(...(options.renderToolbar?.(controls) ?? buttons));
+      for (const b of buttons) b.className = c.button ?? '';
       preview.className = c.preview ?? '';
       area.className = c.field ?? '';
       area.rows = Math.max(
@@ -346,15 +355,18 @@ export function mountMarkdownEditor(root, change, previewChange) {
       );
       area.disabled = disabled;
       area.setAttribute('aria-label', label);
-      if (value !== undefined && value !== last) {
+      const changed = value !== undefined && value !== last;
+      if (changed) {
         before = null;
         last = area.value = value;
         undo.length = redo.length = 0;
-        if (!preview.hidden) render(preview, value);
       }
       const next = current ?? mode ?? defaultPreview;
       if (mode !== next) display(next);
-      else sync();
+      else {
+        if (!preview.hidden && (previewChanged || changed)) drawPreview(area.value);
+        sync();
+      }
     },
     destroy() {
       abortUpload();
