@@ -1,10 +1,10 @@
-import { Component, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, ElementRef, ChangeDetectorRef, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DnButton, DnCrudView, DnLineChart } from '@dreadnought/ui/angular';
+import { DnModal, DnButton, DnCrudView, DnLineChart } from '@dreadnought/ui/angular';
 import { ScreensModel } from '../queue/screens';
 @Component({
   selector: 'main',
-  imports: [FormsModule, DnButton, DnCrudView, DnLineChart],
+  imports: [FormsModule, DnModal, DnButton, DnCrudView, DnLineChart],
   template: `<article class="scenario">
     <nav aria-label="Примеры">
       @for (link of m.links; track link) {
@@ -148,12 +148,20 @@ import { ScreensModel } from '../queue/screens';
     }
     @if (m.screen === 'board') {
       <div class="tools">
-        <button dnButton type="button" (click)="m.edit()">Добавить задачу</button
-        ><button dnButton type="button" (click)="m.restore()">
-          Архив ({{ m.archived.length }})</button
-        ><label><input type="checkbox" [(ngModel)]="m.refuse" /> Отклонять переносы</label>
+        <button dnButton type="button" (click)="m.edit()">Добавить задачу</button>
+        @if (m.archived.length) {
+          <details>
+            <summary>Архив ({{ m.archived.length }})</summary>
+            @for (item of m.archived; track item.id) {
+              <button dnButton type="button" (click)="m.restore(item.id)">
+                {{ m.tasks[item.id].title }}
+              </button>
+            }
+          </details>
+        }
+        <label><input type="checkbox" [(ngModel)]="m.refuse" /> Отклонять переносы</label>
       </div>
-      @if (m.editing) {
+      <dn-modal [title]="m.editId ? 'Изменить задачу' : 'Новая задача'" [(open)]="m.editing">
         <fieldset>
           <label
             >Колонка<select [(ngModel)]="m.draftColumn">
@@ -171,16 +179,23 @@ import { ScreensModel } from '../queue/screens';
             </select></label
           ><label>Исполнитель<input [(ngModel)]="m.draft.assignee" /></label
           ><label>Срок<input type="date" [(ngModel)]="m.draft.due" /></label
-          ><button dnButton type="button" (click)="m.save()">Сохранить</button
+          ><button dnButton type="button" [disabled]="!m.draft.title.trim()" (click)="m.save()">
+            Сохранить</button
           ><button dnButton type="button" (click)="m.editing = false">Отмена</button>
-        </fieldset>
-      }
+        </fieldset></dn-modal
+      >
       <div class="columns">
         @for (c of m.columnsBoard; track c) {
           <section (dragover)="$event.preventDefault()" (drop)="m.move(m.drag, c.id)">
             <h2>{{ c.label }} ({{ c.items.length }})</h2>
             @for (id of c.items; track id) {
-              <div class="task" [draggable]="id !== 'locked'" (dragstart)="m.drag = id">
+              <div
+                class="task"
+                [draggable]="id !== 'locked'"
+                (dragstart)="m.drag = id"
+                (dragend)="m.drag = ''"
+                (drop)="$event.stopPropagation(); m.move(m.drag, c.id, id)"
+              >
                 <h3>{{ m.tasks[id].title }}</h3>
                 <p>{{ m.tasks[id].description }}</p>
                 <small
@@ -215,7 +230,14 @@ import { ScreensModel } from '../queue/screens';
         <button dnButton type="button" (click)="m.resetChat(true)">Показать длинную историю</button
         ><button dnButton type="button" (click)="m.resetChat()">Очистить чат</button>
       </div>
-      <div class="history" aria-label="История сообщений" aria-live="polite">
+      <div
+        (scroll)="m.trackHistory()"
+        class="history"
+        role="log"
+        tabindex="0"
+        aria-label="История сообщений"
+        aria-live="off"
+      >
         @for (q of m.messages; track q) {
           <h3>{{ q.question }}</h3>
           <p>{{ q.answer }}</p>
@@ -225,13 +247,12 @@ import { ScreensModel } from '../queue/screens';
           }
         }
       </div>
-      @if (m.source) {
-        <section>
-          <h2>Архитектура</h2>
-          <p>Core — логика, Adapters — поведение, UI — оформление</p>
-          <button dnButton type="button" (click)="m.source = false">Закрыть</button>
-        </section>
+      @if (!m.following) {
+        <button dnButton type="button" (click)="m.latest()">К последнему сообщению</button>
       }
+      <dn-modal title="Архитектура" [(open)]="m.source"
+        >Core — логика, Adapters — поведение, UI — оформление</dn-modal
+      >
       <label
         >Сообщение<input
           [(ngModel)]="m.question"
@@ -254,7 +275,11 @@ import { ScreensModel } from '../queue/screens';
 })
 export class Screens {
   private cd = inject(ChangeDetectorRef);
-  m = new ScreensModel(() => this.cd.markForCheck());
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  m = new ScreensModel(
+    () => this.cd.markForCheck(),
+    () => this.host.nativeElement.querySelector<HTMLElement>('[role=log]') ?? undefined,
+  );
   ngOnInit() {
     if (this.m.screen === 'crud') void this.m.load('ready');
   }

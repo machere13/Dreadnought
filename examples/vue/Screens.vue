@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { reactive, onBeforeUnmount } from 'vue';
-import { DnButton, DnCrudView, DnLineChart } from '@dreadnought/ui/vue';
+import { ref, reactive, onBeforeUnmount } from 'vue';
+import { DnModal, DnButton, DnCrudView, DnLineChart } from '@dreadnought/ui/vue';
 import { ScreensModel } from '../queue/screens';
-const m = reactive(new ScreensModel(() => {}));
+const history = ref<HTMLElement>();
+const m = reactive(
+  new ScreensModel(
+    () => {},
+    () => history.value,
+  ),
+);
 if (m.screen === 'crud') void m.load('ready');
 onBeforeUnmount(() => m.dispose());
 </script>
@@ -148,11 +154,19 @@ onBeforeUnmount(() => m.dispose());
     </template>
     <template v-if="m.screen === 'board'">
       <div class="tools">
-        <DnButton @click="m.edit()">Добавить задачу</DnButton
-        ><DnButton @click="m.restore()">Архив ({{ m.archived.length }})</DnButton
-        ><label><input type="checkbox" v-model="m.refuse" /> Отклонять переносы</label>
+        <DnButton @click="m.edit()">Добавить задачу</DnButton>
+        <details v-if="m.archived.length">
+          <summary>Архив ({{ m.archived.length }})</summary>
+          <DnButton v-for="item in m.archived" :key="item.id" @click="m.restore(item.id)">{{
+            m.tasks[item.id].title
+          }}</DnButton>
+        </details>
+        <label><input type="checkbox" v-model="m.refuse" /> Отклонять переносы</label>
       </div>
-      <template v-if="m.editing"
+      <DnModal
+        :title="m.editId ? 'Изменить задачу' : 'Новая задача'"
+        :open="m.editing"
+        @open-change="m.editing = $event"
         ><fieldset>
           <label
             >Колонка<select v-model="m.draftColumn">
@@ -170,16 +184,22 @@ onBeforeUnmount(() => m.dispose());
             </select></label
           ><label>Исполнитель<input v-model="m.draft.assignee" /></label
           ><label>Срок<input type="date" v-model="m.draft.due" /></label
-          ><DnButton @click="m.save()">Сохранить</DnButton
+          ><DnButton :disabled="!m.draft.title.trim()" @click="m.save()">Сохранить</DnButton
           ><DnButton @click="m.editing = false">Отмена</DnButton>
-        </fieldset></template
+        </fieldset></DnModal
       >
       <div class="columns">
         <template v-for="c in m.columnsBoard" :key="c.id"
           ><section @dragover="$event.preventDefault()" @drop="m.move(m.drag, c.id)">
             <h2>{{ c.label }} ({{ c.items.length }})</h2>
             <template v-for="id in c.items" :key="id"
-              ><div class="task" :draggable="id !== 'locked'" @dragstart="m.drag = id">
+              ><div
+                class="task"
+                :draggable="id !== 'locked'"
+                @dragstart="m.drag = id"
+                @dragend="m.drag = ''"
+                @drop.stop="m.move(m.drag, c.id, id)"
+              >
                 <h3>{{ m.tasks[id].title }}</h3>
                 <p>{{ m.tasks[id].description }}</p>
                 <small
@@ -211,7 +231,15 @@ onBeforeUnmount(() => m.dispose());
         <DnButton @click="m.resetChat(true)">Показать длинную историю</DnButton
         ><DnButton @click="m.resetChat()">Очистить чат</DnButton>
       </div>
-      <div class="history" aria-label="История сообщений" aria-live="polite">
+      <div
+        ref="history"
+        @scroll="m.trackHistory()"
+        class="history"
+        role="log"
+        tabindex="0"
+        aria-label="История сообщений"
+        aria-live="off"
+      >
         <template v-for="q in m.messages"
           ><h3>{{ q.question }}</h3>
           <p>{{ q.answer }}</p>
@@ -221,12 +249,9 @@ onBeforeUnmount(() => m.dispose());
           ></template
         >
       </div>
-      <template v-if="m.source"
-        ><section>
-          <h2>Архитектура</h2>
-          <p>Core — логика, Adapters — поведение, UI — оформление</p>
-          <DnButton @click="m.source = false">Закрыть</DnButton>
-        </section></template
+      <DnButton v-if="!m.following" @click="m.latest()">К последнему сообщению</DnButton>
+      <DnModal title="Архитектура" :open="m.source" @open-change="m.source = $event"
+        >Core — логика, Adapters — поведение, UI — оформление</DnModal
       >
       <label
         >Сообщение<input

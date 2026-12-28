@@ -36,6 +36,30 @@ async function exercise(page, fw, name) {
         .locator(react ? '[aria-label="Задачи: Готово"]' : '.columns > section:last-child')
         .getByText('План релиза', { exact: true })
         .waitFor();
+      await button('Добавить задачу').press('Enter');
+      const editor = page.getByRole('dialog');
+      await editor.getByLabel(/Название/).fill('Проверить сборку');
+      await editor.getByRole('button', { name: 'Сохранить' }).click();
+      await editor.waitFor({ state: 'hidden' });
+      await see('Проверить сборку');
+      if (react) await button('Действия: Проверить сборку').click();
+      else
+        await page
+          .locator('.task')
+          .filter({ hasText: 'Проверить сборку' })
+          .locator('summary')
+          .press('Enter');
+      await page.getByText('В архив', { exact: true }).filter({ visible: true }).first().click();
+      await page.getByText('Архив (1)', { exact: true }).click();
+      await page
+        .getByText('Проверить сборку', { exact: true })
+        .filter({ visible: true })
+        .first()
+        .click();
+      await page
+        .locator(react ? '[aria-label="Задачи: Запланировано"]' : '.columns > section:first-child')
+        .getByText('Проверить сборку', { exact: true })
+        .waitFor();
       break;
     }
     case 'analytics': {
@@ -101,14 +125,28 @@ async function exercise(page, fw, name) {
       await button('Повторить ответ').click();
       await see('Ответ готов');
       await button(react ? 'Источник: Архитектура' : 'Архитектура').click();
-      if (react) {
-        const dialog = page.getByRole('dialog');
-        await dialog.waitFor();
-        await page.keyboard.press('Escape');
-        await dialog.waitFor({ state: 'hidden' });
-      } else await button('Закрыть').click();
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert.ok(
+        await button(react ? 'Источник: Архитектура' : 'Архитектура').evaluate(
+          (el) => el === document.activeElement,
+        ),
+      );
       await button('Показать длинную историю').press('Enter');
       await see('Вопрос 20:');
+      await button('К последнему сообщению').press('Enter');
+      assert.ok(
+        await page
+          .getByRole('log')
+          .evaluate(
+            (el) =>
+              el === document.activeElement &&
+              el.scrollTop > 0 &&
+              el.scrollHeight - el.scrollTop - el.clientHeight <= 2,
+          ),
+      );
       await button('Очистить чат').click();
       const failure = page.getByRole('checkbox', { name: 'Ошибка следующего ответа' });
       await failure.press('Space');

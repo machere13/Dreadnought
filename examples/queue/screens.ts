@@ -7,13 +7,7 @@ import {
   type Dataset,
   type Team,
 } from './fixtures';
-import {
-  folders,
-  initialFiles,
-  copyName,
-  folderPath,
-  type FileEntry,
-} from './fileFixtures';
+import { folders, initialFiles, copyName, folderPath, type FileEntry } from './fileFixtures';
 import { chunks, defaults, initial, names, rows, formatDay, type Task } from './scenarioData';
 export const titles = {
   files: 'Файлы',
@@ -26,7 +20,30 @@ export const titles = {
 export const route = () => location.hash.slice(1);
 export const isScreen = () => Object.hasOwn(titles, route());
 export class ScreensModel {
-  constructor(private changed: () => void) {}
+  constructor(
+    private changed: () => void,
+    private history: () => HTMLElement | undefined,
+  ) {}
+  following = true;
+  trackHistory() {
+    const node = this.history();
+    if (node) this.following = node.scrollHeight - node.clientHeight - node.scrollTop <= 24;
+  }
+  latest() {
+    this.following = true;
+    const node = this.history();
+    if (node) {
+      node.focus({ preventScroll: true });
+      node.scrollTop = node.scrollHeight;
+    }
+  }
+  private followHistory() {
+    if (!this.following) return;
+    requestAnimationFrame(() => {
+      const node = this.history();
+      if (this.following && node?.isConnected) node.scrollTop = node.scrollHeight;
+    });
+  }
   screen = route();
   links = Object.entries(titles).map(([key, title]) => ({ key, title }));
   title = titles[this.screen as keyof typeof titles];
@@ -173,31 +190,44 @@ export class ScreensModel {
   save() {
     if (!this.draft.title.trim()) return;
     const id = this.editId || 'task' + ++this.seq;
-    this.tasks[id] = { ...this.draft };
+    this.tasks[id] = { ...this.draft, title: this.draft.title.trim() };
     if (!this.editId) this.columnsBoard.find((c) => c.id === this.draftColumn)!.items.push(id);
-    else this.move(id, this.draftColumn);
+    else this.move(id, this.draftColumn, undefined, true);
     this.editing = false;
   }
-  move(id: string, target: string) {
-    if (!id || id === 'locked' || !this.tasks[id]) return;
-    if (this.refuse) {
+  move(id: string, target: string, before?: string, editing = false) {
+    this.drag = '';
+    if (!id || id === 'locked' || id === before) return;
+    const source = this.columnsBoard.find((c) => c.items.includes(id));
+    const destination = this.columnsBoard.find((c) => c.id === target);
+    if (!source || (!destination && target !== 'archive')) return;
+    if (source === destination && !before && editing) return;
+    if (this.refuse && !editing && destination) {
       this.message = 'Перенос отклонён';
       return;
     }
-    const source = this.columnsBoard.find((c) => c.items.includes(id));
-    if (!source || source.id === target) return;
     source.items = source.items.filter((k) => k !== id);
-    if (target === 'archive') this.archived.push({ id, column: source.id });
-    else this.columnsBoard.find((c) => c.id === target)!.items.push(id);
-    this.drag = '';
-    this.message = 'Задача перемещена';
+    if (destination) {
+      const index = before ? destination.items.indexOf(before) : -1;
+      destination.items.splice(index < 0 ? destination.items.length : index, 0, id);
+      this.message = 'Задача перемещена';
+    } else {
+      this.archived.push({ id, column: source.id });
+      this.message = 'Задача в архиве';
+    }
   }
-  restore() {
-    const item = this.archived.pop();
-    if (item) this.columnsBoard.find((c) => c.id === item.column)!.items.push(item.id);
+  restore(id: string) {
+    const item = this.archived.find((a) => a.id === id);
+    if (!item) return;
+    this.archived = this.archived.filter((a) => a.id !== id);
+    this.columnsBoard.find((c) => c.id === item.column)!.items.push(id);
+    this.message = 'Задача восстановлена';
   }
   resetChat(long = false) {
     this.stop();
+    this.following = !long;
+    const history = this.history();
+    if (history) history.scrollTop = 0;
     this.source = false;
     this.question = '';
     this.messages = long
@@ -231,6 +261,7 @@ export class ScreensModel {
     const m = this.messages.at(-1)!;
     m.answer = '';
     m.status = 'Ответ поступает';
+    this.followHistory();
     const fail = this.fail;
     this.fail = false;
     const signal = this.begin();
@@ -242,6 +273,7 @@ export class ScreensModel {
           return;
         }
         m.answer += chunk;
+        this.followHistory();
         this.changed();
       }
       m.status = 'Ответ готов';
@@ -249,6 +281,7 @@ export class ScreensModel {
       if (!signal.aborted) throw e;
     } finally {
       this.finish(signal);
+      this.followHistory();
     }
   }
 }
