@@ -5,9 +5,12 @@
     "*.css"
   ],
   "files": [
-    "src/default"
+    "src/default",
+    "src/generator.mjs",
+    "src/generator.d.mts"
   ],
   "exports": {
+    "./generator": "./src/generator.mjs",
     "./default.css": "./src/default/index.css",
     "./buttons-on-light.css": "./src/default/buttons-on-light.css"
   },
