@@ -43,7 +43,7 @@ export function prepare(dir, fw, entries, render = source) {
   write(join(dir, main), lines.join('\n'));
   write(
     join(dir, 'index.html'),
-    '<!DOCTYPE html><html lang="ru"><link rel="icon" href="data:,"><body style="margin:0;background:var(--dreadnought-color-surface-canvas);color:var(--dreadnought-color-text-primary);font:16px/1.5 var(--dreadnought-font-family-ui)"><app-example style="display:block;padding:12px"></app-example><script type=module src="./' +
+    '<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0;background:var(--dreadnought-color-surface-canvas);color:var(--dreadnought-color-text-primary);font:16px/1.5 var(--dreadnought-font-family-ui)"><app-example style="display:block;padding:12px"></app-example><script type=module src="./' +
       main +
       '"></script></body></html>',
   );
