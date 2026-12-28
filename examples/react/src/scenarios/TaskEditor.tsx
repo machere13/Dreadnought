@@ -9,21 +9,8 @@ import {
 } from '@dreadnought/ui/react';
 import common from './scenarios.module.css';
 
-export type Task = {
-  title: string;
-  description: string;
-  priority: string;
-  assignee?: string;
-  due?: string | null;
-};
-
-export type Draft = Task & { id?: string; column: string };
-export const names: Record<string, string> = {
-  todo: 'Запланировано',
-  doing: 'В работе',
-  done: 'Готово',
-};
-
+import { names, type Task, type Draft } from '../../../queue/scenarioData.ts';
+export { names, type Task, type Draft } from '../../../queue/scenarioData.ts';
 export function TaskEditor({
   draft,
   onChange,

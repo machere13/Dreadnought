@@ -5,37 +5,7 @@ import { names, TaskEditor, type Draft, type Task } from './TaskEditor.tsx';
 import common from './scenarios.module.css';
 import styles from './workspace.module.css';
 
-type Column = { id: string; items: readonly string[] };
-const initial: readonly Column[] = [
-  { id: 'todo', items: ['plan', 'docs', 'locked'] },
-  { id: 'doing', items: ['table'] },
-  { id: 'done', items: [] },
-];
-const defaults: Record<string, Task> = {
-  plan: {
-    title: 'План релиза',
-    description: 'Согласовать состав следующего релиза.',
-    priority: 'Высокий',
-    assignee: 'Анна',
-  },
-  docs: {
-    title: 'Документация',
-    description: 'Проверить примеры и подписи компонентов.',
-    priority: 'Обычный',
-  },
-  locked: {
-    title: 'Согласование',
-    description: 'Задача закреплена; перенос недоступен.',
-    priority: 'Закреплено',
-  },
-  table: {
-    title: 'Проверка таблицы',
-    assignee: 'Марк',
-    description: 'Пройти таблицу с клавиатуры на узком экране.',
-    priority: 'Обычный',
-  },
-};
-
+import { initial, defaults } from '../../../queue/scenarioData.ts';
 export function KanbanScreen() {
   const [columns, setColumns] = useState(initial);
   const [refuse, setRefuse] = useState(false);

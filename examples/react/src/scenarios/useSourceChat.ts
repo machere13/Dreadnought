@@ -8,14 +8,7 @@ export type ChatMessage = {
   phase: 'streaming' | 'done' | 'stopped' | 'error';
   source?: boolean;
 };
-const chunks = [
-  'Библиотека состоит из трёх слоёв. ',
-  'Core содержит независимые механизмы и модели. ',
-  'React-адаптеры добавляют состояние, события и доступность. ',
-  'UI-компоненты добавляют оформление через токены темы. ',
-  'Можно использовать готовый компонент или собрать собственный из публичных частей. ',
-  'Подробности приведены в источнике «Архитектура».',
-];
+import { chunks } from '../../../queue/scenarioData.ts';
 export function useSourceChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);

@@ -3,14 +3,7 @@ import { Alert, Button, Card, FormField, LineChart, Select } from '@dreadnought/
 import common from './scenarios.module.css';
 import styles from './analytics-chat.module.css';
 
-const datasets = { library: 'Библиотека', website: 'Сайт' };
-const rows = Array.from({ length: 1000 }, (_, x) => ({
-  x,
-  requests: 40 + ((x * 17) % 120),
-  errors: 2 + ((x * 7) % 18),
-}));
-const formatDay = (x: number) => `День ${Math.round(x) + 1}`;
-
+import { datasets, rows, formatDay } from '../../../queue/scenarioData.ts';
 export function DashboardScreen() {
   const [project, setProject] = useState('library');
   const [period, setPeriod] = useState('30');
