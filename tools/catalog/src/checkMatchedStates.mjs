@@ -256,6 +256,76 @@ async function verify(page, name, states) {
     await settle();
     assert.ok(await items.last().evaluate((el) => el === document.activeElement));
   }
+  if (name === 'List') {
+    assert.equal(await sections.nth(2).getByRole('status').innerText(), 'Нет элементов');
+    assert.equal(await sections.nth(3).getByRole('status').innerText(), 'Загрузка…');
+    const pending = sections.nth(4).getByRole('list', { name: 'Задачи' });
+    assert.equal(await pending.getAttribute('aria-busy'), 'true');
+    assert.equal(await pending.getByRole('listitem').count(), 2);
+    const action = sections.last().getByRole('button', { name: 'Сверить изменения' });
+    await action.evaluate((el) =>
+      el.addEventListener('click', () => (el.dataset.done = 'yes'), { once: true }),
+    );
+    await action.press('Enter');
+    assert.equal(await action.getAttribute('data-done'), 'yes');
+  }
+  if (name === 'Toolbar') {
+    for (const [index, s] of states.entries()) {
+      const buttons = sections.nth(index).getByRole('button');
+      assert.ok(await buttons.nth(1).isDisabled());
+      await buttons.first().press(s.orientation === 'vertical' ? 'ArrowDown' : 'ArrowRight');
+      await settle();
+      assert.ok(await buttons.last().evaluate((el) => el === document.activeElement));
+      await buttons.last().press('Home');
+      await settle();
+      assert.ok(await buttons.first().evaluate((el) => el === document.activeElement));
+    }
+  }
+  if (name === 'Layout') {
+    const button = sections.first().getByRole('button');
+    for (const value of ['false', 'true']) {
+      await button.press('Enter');
+      await sections
+        .first()
+        .locator('[aria-expanded=' + value + ']')
+        .waitFor({ timeout: 1800 });
+      assert.equal(
+        await button.evaluate(
+          (el) => document.getElementById(el.getAttribute('aria-controls'))?.hidden,
+        ),
+        value === 'false',
+      );
+    }
+  }
+  if (name === 'Splitter') {
+    const bar = sections.first().getByRole('separator');
+    const value = async () => Number(await bar.getAttribute('aria-valuenow'));
+    const before = await value();
+    await bar.press('ArrowRight');
+    await settle();
+    assert.equal(await value(), before + 10);
+    await bar.press('Home');
+    await settle();
+    assert.equal(await value(), 80);
+    const box = await bar.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await settle();
+    assert.equal(await value(), 120);
+    await bar.press('End');
+    await settle();
+    assert.equal(await value(), Number(await bar.getAttribute('aria-valuemax')));
+    await page.setViewportSize({ width: 320, height: 720 });
+    await settle();
+    await settle();
+    assert.ok((await value()) <= 220);
+    assert.equal(
+      await sections.last().getByRole('separator').getAttribute('aria-disabled'),
+      'true',
+    );
+  }
   if (name === 'Breadcrumb') {
     assert.equal(await sections.first().getByRole('navigation').count(), 0);
     const path = sections.nth(1);
@@ -614,6 +684,8 @@ try {
           })
         : cases;
       prepare(root, fw, selected, renderStates);
+      const html=join(root,'index.html');
+      writeFileSync(html,readFileSync(html,'utf8').replace('<body','<style>section[data-case] [data-ui=splitter]{height:240px}</style><body'));
       const config = {
         root,
         configFile: fw === 'vue' ? join(parent, 'vite.config.ts') : false,
@@ -640,8 +712,22 @@ try {
             .last()
             .waitFor({ state: 'attached', timeout: 4500 });
           if (name === 'Loader') {
+            let previous;
             for (const motion of ['no-preference', 'reduce']) {
               await page.emulateMedia({ reducedMotion: motion });
+              const boxes = await page
+                .locator('[data-ui=loader]')
+                .evaluateAll((nodes) =>
+                  nodes.map((el) => [
+                    el.offsetWidth,
+                    el.offsetHeight,
+                    el.querySelector('[data-slot=label]').innerText,
+                  ]),
+                );
+              assert.equal(boxes.length, states.length);
+              assert.ok(boxes.every(([w, h, label]) => w > 0 && h > 0 && label === 'Ожидание'));
+              if (previous) assert.deepEqual(boxes, previous);
+              previous = boxes;
               const active = await page.locator('section[data-case]').evaluateAll(async (rows) => {
                 await new Promise((resolve) =>
                   requestAnimationFrame(() => requestAnimationFrame(resolve)),
@@ -755,6 +841,60 @@ try {
                 path: join(output, fw + '-' + file),
                 animations: 'disabled',
               });
+              if (name === 'Button' || name === 'Loader') {
+                const contrast = await page.evaluate(async (src) => {
+                  const image = new Image();
+                  image.src = 'data:image/png;base64,' + src;
+                  await image.decode();
+                  const canvas = document.createElement('canvas');
+                  canvas.width = image.width;
+                  canvas.height = image.height;
+                  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                  ctx.drawImage(image, 0, 0);
+                  return Array.from(
+                    document.querySelectorAll(
+                      'button[data-loading],[data-ui=loader] [data-slot=graphic]',
+                    ),
+                    (el) => {
+                      const rect = el.getBoundingClientRect();
+                      const button = el.tagName === 'BUTTON';
+                      const style = getComputedStyle(el);
+                      const width = button
+                        ? parseFloat(getComputedStyle(el, '::before').width)
+                        : rect.width;
+                      const x =
+                        rect.left +
+                        scrollX +
+                        (button ? parseFloat(style.paddingLeft) + el.clientLeft : 0);
+                      const y = rect.top + scrollY + (rect.height - width) / 2;
+                      const data = ctx.getImageData(
+                        Math.round(x),
+                        Math.round(y),
+                        Math.round(width),
+                        Math.round(width),
+                      ).data;
+                      const channel = (c) =>
+                        c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                      let min = 1,
+                        max = 0;
+                      for (let i = 0; i < data.length; i += 4) {
+                        const l =
+                          0.2126 * channel(data[i] / 255) +
+                          0.7152 * channel(data[i + 1] / 255) +
+                          0.0722 * channel(data[i + 2] / 255);
+                        min = Math.min(l, min);
+                        max = Math.max(l, max);
+                      }
+                      return (max + 0.05) / (min + 0.05);
+                    },
+                  );
+                }, shot.toString('base64'));
+                assert.equal(contrast.length, name === 'Button' ? 1 : states.length);
+                assert.ok(
+                  contrast.every((x) => x >= 3),
+                  theme + ' spinner contrast ' + contrast.join(', '),
+                );
+              }
               let pixels = 0;
               if (fw === 'react') references.set(file, shot);
               else {

@@ -4,6 +4,24 @@ const items = [
   { value: 'c', label: 'Файлы', description: 'Материалы проекта' },
 ];
 export const navigation = {
+  Layout: [{ sidebar: true, direction: 'vertical' }],
+  Splitter: [
+    { label: 'Ширина списка', defaultSize: 160, minSize: 80, minSecondarySize: 100, step: 10 },
+    {
+      label: 'Высота списка',
+      orientation: 'vertical',
+      defaultSize: 90,
+      minSize: 60,
+      minSecondarySize: 80,
+      step: 10,
+    },
+    { label: 'Без изменения', disabled: true },
+  ],
+  Toolbar: ['horizontal', 'vertical'].map((orientation) => ({
+    label: 'Инструменты',
+    orientation,
+    items: items.map(({ description, ...item }) => item),
+  })),
   Tabs: [
     { items, label: 'Разделы', defaultValue: 'a' },
     { items, label: 'Разделы', orientation: 'vertical', defaultValue: 'c' },
@@ -82,6 +100,26 @@ export function reactNavigation(name, props) {
     .map(([k, v]) => k + '={' + JSON.stringify(v) + '}')
     .join(' ');
   const json = JSON.stringify(items);
+  if (name === 'Layout')
+    return '<Layout><Layout.Header>Проект</Layout.Header><Layout direction="horizontal"><Layout.Sidebar aria-label="Навигация" expandLabel="Развернуть меню" collapseLabel="Свернуть меню"><div>Разделы</div></Layout.Sidebar><Layout.Content>Материалы</Layout.Content></Layout><Layout.Footer>Помощь</Layout.Footer></Layout>';
+  if (name === 'Splitter')
+    return (
+      '<Splitter ' +
+      attrs +
+      ' slotProps={{separator:{"aria-label":"' +
+      label +
+      '"}}} primary={<div>Список</div>} secondary="Детали"/>'
+    );
+  if (name === 'Toolbar')
+    return (
+      '<Toolbar aria-label="' +
+      label +
+      '" ' +
+      attrs +
+      '>{' +
+      json +
+      '.map(item=><Command key={item.value} {...item}/>)}</Toolbar>'
+    );
   if (name === 'Tabs')
     return (
       '<Tabs ' +

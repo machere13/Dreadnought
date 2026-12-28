@@ -34,7 +34,19 @@ export function matrix(entries) {
     .find((x) => x.name === 'Icon')
     .bindings.find((x) => x.id === 'react-ui')
     .contracts[0].variants[0].properties.find((p) => p.name === 'name').values;
+  const records = [
+    { id: 'a', label: 'Проверить сборку', description: 'До пятницы' },
+    { id: 'b', label: 'Сверить изменения', description: 'Сегодня' },
+  ];
   return {
+    List: [
+      { items: records },
+      { items: records, bordered: true, size: 'compact' },
+      { items: [] },
+      { items: [], loading: true },
+      { items: records, loading: true },
+      { items: records, label: 'Задачи' },
+    ],
     ...Object.fromEntries(Object.entries(charts).map(([name, props]) => [name, [props]])),
     FunnelChart: [
       charts.FunnelChart,
@@ -272,6 +284,45 @@ export function renderStates({ name, states }, fw) {
             '<ng-template #caption let-item><strong>{{item.label}}</strong></ng-template>';
         }
       }
+      if (name === 'List') {
+        if (react) {
+          const actions = props.label
+            ? 'renderActions={item=><button type="button">{item.label}</button>}'
+            : '';
+          return (
+            '<section data-case="' +
+            i +
+            '"><List aria-label="Задачи" items={' +
+            JSON.stringify(props.items) +
+            '} size="' +
+            (props.size ?? 'default') +
+            '" bordered={' +
+            !!props.bordered +
+            '} loading={' +
+            !!props.loading +
+            '} getKey={item=>item.id} renderItem={item=>item.label} renderDescription={item=>item.description} ' +
+            actions +
+            ' /></section>'
+          );
+        }
+        if (!props.label) attr.push('label="Задачи"');
+        else if (vue)
+          contentSlots =
+            '<template #actions="{item}"><button type="button">{{item.label}}</button></template>';
+        else {
+          attr.push('[actionsTemplate]="listActions"');
+          contentSlots =
+            '<ng-template #listActions let-item><button type="button">{{item.label}}</button></ng-template>';
+        }
+      }
+      if (name === 'Splitter' && !react)
+        contentSlots = vue
+          ? '<template #first><div>Список</div></template>Детали'
+          : '<div dnFirst>Список</div>Детали';
+      if (name === 'Layout' && !react)
+        contentSlots = vue
+          ? '<template #header>Проект</template><template #sidebar><div>Разделы</div></template>Материалы<template #footer>Помощь</template>'
+          : '<div dnHeader>Проект</div><div dnSidebar>Разделы</div>Материалы<div dnFooter>Помощь</div>';
       if (name === 'Steps' && !react)
         attr.push(vue ? '@current-change="recordStep"' : '(currentChange)="recordStep($event)"');
       if (button && !react && !vue) attr.push('dnButton');
@@ -327,7 +378,11 @@ export function renderStates({ name, states }, fw) {
       return '<section data-case="' + i + '">' + content + '</section>';
     })
     .join('');
-  const start = 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
+  const helper =
+    react && name === 'Toolbar'
+      ? "import {useToolbarItem} from '@dreadnought/react/logic';import {Button} from '@dreadnought/ui/react';function Command({value,label,disabled=false}){const {itemProps}=useToolbarItem({value,disabled});return <Button {...itemProps} disabled={disabled} variant='ghosted' size='compact'>{label}</Button>}"
+      : '';
+  const start = helper + 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
   const record =
     name === 'Steps' ? 'function recordStep(n:number){document.body.dataset.step=String(n)}' : '';
   if (react) return start + record + 'export default function Sample(){return <>' + markup + '</>}';
