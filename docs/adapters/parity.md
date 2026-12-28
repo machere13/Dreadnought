@@ -46,8 +46,8 @@
 
 | Компонент | Зависит от | Vue | Angular | Проверка перед приёмкой |
 | --- | --- | --- | --- | --- |
-| Tooltip | — | База | База | Наведение, фокус, задержка, Escape и связь с описанием. Проверить края окна |
-| Popover | — | База | База | Открыть по клику, переместить якорь, нажать внутри и снаружи, проверить возврат фокуса |
+| Tooltip | — | [Готов](reports/display.md#tooltip) | [Готов](reports/display.md#tooltip) | Наведение, фокус, задержка, Escape и связь с описанием. Проверить края окна |
+| Popover | — | [Готов](reports/display.md#popover) | [Готов](reports/display.md#popover) | Открыть по клику, переместить якорь, нажать внутри и снаружи, проверить возврат фокуса |
 | Select | Popover, Input, Checkbox | База | База | Перенести combobox, поиск, группы, множественный выбор, лимит, очистку и виртуализацию. Проверить IME, aria-activedescendant и пропуск недоступных вариантов |
 | Pagination | Select, Input | [Готов](reports/display.md#pagination) | [Готов](reports/display.md#pagination) | Добавить выбор размера и быстрый переход. Сверить пустую, последнюю страницу и уменьшение total |
 | Menu | Icon | [Готов](reports/display.md#menu) | [Готов](reports/display.md#menu) | Проверить вложенные группы, поиск по буквам, выбранный пункт и пропуск disabled |
@@ -64,7 +64,7 @@
 | Компонент | Зависит от | Vue | Angular | Проверка перед приёмкой |
 | --- | --- | --- | --- | --- |
 | Layout | Icon | [Готов](reports/display.md#layout) | [Готов](reports/display.md#layout) | Собрать Header, Sidebar, Content и Footer. Проверить сворачивание и узкую ширину |
-| Splitter | — | База | База | Изменить размер мышью и клавиатурой, проверить минимумы панелей и повторный расчёт после resize |
+| Splitter | — | [Готов](reports/display.md#splitter) | [Готов](reports/display.md#splitter) | Изменить размер мышью и клавиатурой, проверить минимумы панелей и повторный расчёт после resize |
 | Toolbar | Button | [Готов](reports/display.md#toolbar) | [Готов](reports/display.md#toolbar) | Проверить порядок фокуса, недоступные действия и узкий контейнер |
 | Card | — | [Готов](reports/display.md#card) | [Готов](reports/display.md#card) | Проверить шапку, действия, тело и нижнюю область по отдельности и вместе |
 | Breadcrumb | — | [Готов](reports/display.md#breadcrumb) | [Готов](reports/display.md#breadcrumb) | Проверить ссылки, текущую страницу, длинный путь и пользовательский рендер |
