@@ -39,6 +39,48 @@ export function matrix(entries) {
     { id: 'b', label: 'Сверить изменения', description: 'Сегодня' },
   ];
   return {
+    Dropdown: [false, true].map((defaultOpen) => ({
+      label: 'Действия',
+      placement: 'bottomLeft',
+      defaultOpen,
+      items: [
+        { value: 'edit', label: 'Изменить' },
+        { value: 'delete', label: 'Удалить', disabled: true },
+        { value: 'copy', label: 'Копировать' },
+      ],
+    })),
+    Popconfirm: [
+      {
+        label: 'Удалить',
+        title: 'Удалить запись?',
+        description: 'Запись будет удалена',
+        errorMessage: 'Попробуйте ещё раз',
+        arrow: true,
+      },
+    ],
+    Tooltip: [
+      {
+        label: 'Срок',
+        description: 'До пятницы',
+        placement: 'top',
+        openDelay: 100,
+        closeDelay: 60,
+        arrow: true,
+      },
+      {
+        label: 'Подсказка',
+        description: 'Текст',
+        placement: 'right',
+        defaultOpen: true,
+        arrow: true,
+      },
+      { label: 'Недоступно', description: 'Текст', disabled: true },
+    ],
+    Popover: [
+      { label: 'Детали', placement: 'bottom', arrow: true },
+      { label: 'Открыто', placement: 'right', arrow: true, defaultOpen: true },
+      { label: 'Недоступно', disabled: true },
+    ],
     List: [
       { items: records },
       { items: records, bordered: true, size: 'compact' },
@@ -187,6 +229,16 @@ export function matrix(entries) {
         announce: true,
       },
     ],
+    Toast: [
+      ...each('type', ['success', 'error', 'warning', 'info'], {
+        title: 'Проверка',
+        description: 'Изменения сохранены',
+        duration: 0,
+        closable: true,
+      }),
+      { title: 'Закреплено', duration: 0, closable: false },
+      { title: 'Скрыто', defaultOpen: false, duration: 0 },
+    ],
     Alert: [
       { type: 'error', title: 'Ошибка', closable: true },
       ...pairs(
@@ -284,6 +336,9 @@ export function renderStates({ name, states }, fw) {
             '<ng-template #caption let-item><strong>{{item.label}}</strong></ng-template>';
         }
       }
+      if (name === 'Popover' && !react) contentSlots = '<button type="button">Сохранить</button>';
+      if (name === 'Popconfirm' && !react)
+        attr.push(vue ? ':confirmAction="confirmAction"' : '[confirmAction]="confirmAction"');
       if (name === 'List') {
         if (react) {
           const actions = props.label
@@ -362,7 +417,9 @@ export function renderStates({ name, states }, fw) {
               '"',
           );
       }
-      const action = (name === 'Empty' && props.announce) || (name === 'Alert' && props.closable);
+      const action =
+        (name === 'Empty' && props.announce) ||
+        (['Alert', 'Toast'].includes(name) && props.closable);
       const buttonMarkup = '<button type="button">Повторить</button>';
       if (action && react) attr.push('action={' + buttonMarkup + '}');
       const children =
@@ -382,9 +439,17 @@ export function renderStates({ name, states }, fw) {
     react && name === 'Toolbar'
       ? "import {useToolbarItem} from '@dreadnought/react/logic';import {Button} from '@dreadnought/ui/react';function Command({value,label,disabled=false}){const {itemProps}=useToolbarItem({value,disabled});return <Button {...itemProps} disabled={disabled} variant='ghosted' size='compact'>{label}</Button>}"
       : '';
-  const start = helper + 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
+  const popupImport =
+    react && ['Tooltip', 'Popover', 'Popconfirm', 'Dropdown'].includes(name)
+      ? "import {Button} from '@dreadnought/ui/react';"
+      : '';
+  const start = popupImport + helper + 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
   const record =
-    name === 'Steps' ? 'function recordStep(n:number){document.body.dataset.step=String(n)}' : '';
+    name === 'Popconfirm'
+      ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);return count===1?Promise.reject(new Error('retry')):Promise.resolve()}"
+      : name === 'Steps'
+        ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
+        : '';
   if (react) return start + record + 'export default function Sample(){return <>' + markup + '</>}';
   if (vue)
     return (

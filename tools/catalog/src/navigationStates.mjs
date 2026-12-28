@@ -100,6 +100,48 @@ export function reactNavigation(name, props) {
     .map(([k, v]) => k + '={' + JSON.stringify(v) + '}')
     .join(' ');
   const json = JSON.stringify(items);
+  if (name === 'Dropdown')
+    return (
+      '<Dropdown aria-label="' +
+      label +
+      '" items={' +
+      json +
+      '} ' +
+      attrs +
+      '>{trigger=><Button variant="outlined" {...trigger}>' +
+      label +
+      '</Button>}</Dropdown>'
+    );
+  if (name === 'Popconfirm')
+    return (
+      '<Popconfirm {...' +
+      JSON.stringify(other) +
+      '} onConfirm={confirmAction}>{trigger=><Button variant="outlined" {...trigger}>' +
+      label +
+      '</Button>}</Popconfirm>'
+    );
+  if (name === 'Popover' || name === 'Tooltip') {
+    const { description, ...options } = other;
+    const content =
+      name === 'Tooltip' ? JSON.stringify(description) : '<button type="button">Сохранить</button>';
+    return (
+      '<' +
+      name +
+      ' {...' +
+      JSON.stringify(options) +
+      '} ' +
+      (name === 'Popover' ? 'aria-label="' + label + '"' : '') +
+      ' content={' +
+      content +
+      '}>{trigger=><Button variant="outlined" disabled={' +
+      !!props.disabled +
+      '} {...trigger}>' +
+      label +
+      '</Button>}</' +
+      name +
+      '>'
+    );
+  }
   if (name === 'Layout')
     return '<Layout><Layout.Header>Проект</Layout.Header><Layout direction="horizontal"><Layout.Sidebar aria-label="Навигация" expandLabel="Развернуть меню" collapseLabel="Свернуть меню"><div>Разделы</div></Layout.Sidebar><Layout.Content>Материалы</Layout.Content></Layout><Layout.Footer>Помощь</Layout.Footer></Layout>';
   if (name === 'Splitter')

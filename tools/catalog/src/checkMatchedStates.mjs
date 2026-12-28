@@ -256,6 +256,97 @@ async function verify(page, name, states) {
     await settle();
     assert.ok(await items.last().evaluate((el) => el === document.activeElement));
   }
+  if (name === 'Dropdown') {
+    const button = sections.first().getByRole('button', { name: 'Действия' });
+    const menu = page.getByRole('menu');
+    await menu.waitFor({ state: 'visible', timeout: 1800 });
+    await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden', timeout: 1800 });
+    await button.press('ArrowUp');
+    await menu.waitFor({ state: 'visible', timeout: 1800 });
+    assert.equal(await button.getAttribute('aria-controls'), await menu.getAttribute('id'));
+    assert.equal(
+      await page.evaluate(() => document.activeElement.textContent.trim()),
+      'Копировать',
+    );
+    await page.keyboard.press('ArrowUp');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Изменить');
+    await page.keyboard.press('Enter');
+    await menu.waitFor({ state: 'hidden', timeout: 1800 });
+    assert.ok(await button.evaluate((el) => document.activeElement === el));
+    await button.click();
+    await menu.waitFor({ state: 'visible', timeout: 1800 });
+    await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'hidden', timeout: 1800 });
+  }
+  if (name === 'Popconfirm') {
+    const trigger = sections.first().getByRole('button', { name: 'Удалить', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Удалить запись?' });
+    await trigger.click();
+    await dialog.getByRole('button', { name: 'Отмена' }).click();
+    await dialog.waitFor({ state: 'hidden', timeout: 1800 });
+    assert.equal(await page.evaluate(() => document.body.dataset.calls), undefined);
+    await trigger.press('Enter');
+    const confirm = dialog.getByRole('button', { name: 'Подтвердить' });
+    await confirm.click();
+    await dialog.getByRole('alert').waitFor({ state: 'visible', timeout: 1800 });
+    assert.equal(await dialog.getByRole('alert').innerText(), 'Попробуйте ещё раз');
+    assert.equal(await page.evaluate(() => document.body.dataset.calls), '1');
+    await confirm.click();
+    await dialog.waitFor({ state: 'hidden', timeout: 1800 });
+    assert.equal(await page.evaluate(() => document.body.dataset.calls), '2');
+    assert.ok(await trigger.evaluate((el) => document.activeElement === el));
+  }
+  if (name === 'Popover' || name === 'Tooltip') {
+    const tooltip = name === 'Tooltip';
+    const panel = page.getByRole(tooltip ? 'tooltip' : 'dialog');
+    const trigger = sections.first().getByRole('button', { name: states[0].label });
+    const second = sections.nth(1).getByRole('button', { name: states[1].label });
+    assert.ok(await sections.last().getByRole('button').isDisabled());
+    await panel.waitFor({ state: 'visible', timeout: 1800 });
+    await second.focus();
+    await page.keyboard.press('Escape');
+    await panel.waitFor({ state: 'hidden', timeout: 1800 });
+    if (tooltip) {
+      await trigger.hover();
+      await panel.waitFor({ state: 'visible', timeout: 1800 });
+      assert.equal(await panel.innerText(), 'До пятницы');
+      assert.ok(
+        (await trigger.getAttribute('aria-describedby'))
+          ?.split(' ')
+          .includes(await panel.getAttribute('id')),
+      );
+      const box = await panel.boundingBox();
+      assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= page.viewportSize().width);
+      await page.mouse.move(1, 1);
+      await panel.waitFor({ state: 'hidden', timeout: 1800 });
+      await trigger.focus();
+    } else {
+      await trigger.click();
+      const origin = await panel.boundingBox();
+      await trigger.evaluate((el) => {
+        el.style.translate = '0 40px';
+        window.dispatchEvent(new Event('resize'));
+      });
+      await page.waitForFunction(
+        ({ y }) => {
+          const moved = document.querySelector('[role=dialog]')?.getBoundingClientRect();
+          return moved && Math.abs(moved.y - y - 40) <= 1;
+        },
+        { y: origin.y },
+        { timeout: 1800 },
+      );
+      await panel.getByRole('button', { name: 'Сохранить' }).click();
+      assert.ok(await panel.isVisible());
+      await page.mouse.click(1, 1);
+      await panel.waitFor({ state: 'hidden', timeout: 1800 });
+      await trigger.press('Enter');
+    }
+    await panel.waitFor({ state: 'visible', timeout: 1800 });
+    await page.keyboard.press('Escape');
+    await panel.waitFor({ state: 'hidden', timeout: 1800 });
+    assert.ok(await trigger.evaluate((el) => document.activeElement === el));
+  }
   if (name === 'List') {
     assert.equal(await sections.nth(2).getByRole('status').innerText(), 'Нет элементов');
     assert.equal(await sections.nth(3).getByRole('status').innerText(), 'Загрузка…');
@@ -300,26 +391,32 @@ async function verify(page, name, states) {
   if (name === 'Splitter') {
     const bar = sections.first().getByRole('separator');
     const value = async () => Number(await bar.getAttribute('aria-valuenow'));
+    const waitSize = async (expected) => {
+      await sections
+        .first()
+        .locator('[role=separator][aria-valuenow="' + expected + '"]')
+        .waitFor({ timeout: 1800 });
+      assert.equal(await value(), expected);
+    };
     const before = await value();
     await bar.press('ArrowRight');
-    await settle();
-    assert.equal(await value(), before + 10);
+    await waitSize(before + 10);
     await bar.press('Home');
-    await settle();
-    assert.equal(await value(), 80);
+    await waitSize(80);
     const box = await bar.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 5 });
     await page.mouse.up();
-    await settle();
-    assert.equal(await value(), 120);
+    await waitSize(120);
     await bar.press('End');
-    await settle();
-    assert.equal(await value(), Number(await bar.getAttribute('aria-valuemax')));
+    await waitSize(Number(await bar.getAttribute('aria-valuemax')));
     await page.setViewportSize({ width: 320, height: 720 });
-    await settle();
-    await settle();
+    await page.waitForFunction(
+      () => Number(document.querySelector('[role=separator]').getAttribute('aria-valuenow')) <= 220,
+      null,
+      { timeout: 1800 },
+    );
     assert.ok((await value()) <= 220);
     assert.equal(
       await sections.last().getByRole('separator').getAttribute('aria-disabled'),
@@ -468,6 +565,19 @@ async function verify(page, name, states) {
         true,
       ]);
     }
+  }
+  if (name === 'Toast') {
+    const notices = page.locator('[data-ui=toast]');
+    assert.equal(await notices.count(), 5);
+    assert.equal(await notices.first().getAttribute('role'), 'status');
+    assert.equal(await notices.nth(1).getAttribute('role'), 'alert');
+    assert.equal(await notices.last().getByRole('button').count(), 0);
+    const first = sections.first();
+    await first.getByRole('button', { name: 'Повторить' }).press('Escape');
+    await first.locator('[data-ui=toast]').waitFor({ state: 'hidden', timeout: 1800 });
+    await sections.nth(1).getByRole('button').last().click();
+    await sections.nth(1).locator('[data-ui=toast]').waitFor({ state: 'hidden', timeout: 1800 });
+    assert.equal(await notices.count(), 3);
   }
   if (name === 'Empty' || name === 'Alert') {
     const sample = name === 'Empty' ? sections.last() : sections.first();
@@ -684,8 +794,14 @@ try {
           })
         : cases;
       prepare(root, fw, selected, renderStates);
-      const html=join(root,'index.html');
-      writeFileSync(html,readFileSync(html,'utf8').replace('<body','<style>section[data-case] [data-ui=splitter]{height:240px}</style><body'));
+      const html = join(root, 'index.html');
+      writeFileSync(
+        html,
+        readFileSync(html, 'utf8').replace(
+          '<body',
+          '<style>section[data-case] [data-ui=splitter]{height:240px}</style><body',
+        ),
+      );
       const config = {
         root,
         configFile: fw === 'vue' ? join(parent, 'vite.config.ts') : false,
