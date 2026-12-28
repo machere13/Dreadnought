@@ -9,9 +9,22 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
 const entries = JSON.parse(readFileSync('tools/catalog/dist/catalog.json', 'utf8')).entries;
 const cases = Object.entries(matrix(entries)).map(([name, states]) => ({ name, states }));
 const subset = process.env.PARITY_CASES?.split(',');
+if (!subset) {
+  const tested = new Set(cases.filter((c) => c.states.length > 0).map((c) => c.name));
+  const missing = entries
+    .filter((e) => e.kind === 'component' && !tested.has(e.name))
+    .map((e) => e.name);
+  assert.deepEqual(missing, [], 'Missing component samples: ' + missing.join(', '));
+}
 const output = resolve('tools/catalog/dist/states');
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+function afterPaint(page) {
+  return page.evaluate(
+    () =>
+      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+}
 async function verify(page, name, states, fw) {
   async function tap(target) {
     await target.scrollIntoViewIfNeeded();
@@ -777,14 +790,7 @@ async function verify(page, name, states, fw) {
       if (max === 1000) assert.equal(await el.innerText(), p.value === 1 ? '<1%' : '>99%');
     }
   }
-  function settle() {
-    return page.evaluate(
-      () =>
-        new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-        ),
-    );
-  }
+  const settle = () => afterPaint(page);
   if (name === 'Tabs') {
     const tabs = sections.first().getByRole('tab');
     await tabs.first().press('ArrowRight');
@@ -968,6 +974,7 @@ async function verify(page, name, states, fw) {
     assert.equal(await sections.last().innerText(), '');
   }
   if (name === 'Transfer') {
+    await settle();
     const panels = sections.first().locator('[data-slot=panel]');
     const left = panels.first(),
       right = panels.last();
@@ -975,16 +982,21 @@ async function verify(page, name, states, fw) {
     assert.equal(await panels.count(), 2);
     assert.ok(await right.getByRole('checkbox').isDisabled());
     await search.fill('Никто');
+    await settle();
     assert.equal(await left.locator('[data-slot=empty]').innerText(), 'Ничего не найдено');
     await search.fill('Анна');
+    await settle();
     assert.equal(await left.getByRole('status').innerText(), 'Отмечено 0, показано 1 из 2');
     await left.getByRole('checkbox').press('Space');
     await left.getByRole('button').click();
+    await settle();
     assert.ok(await search.evaluate((el) => el === document.activeElement));
     assert.equal(await right.getByRole('checkbox').count(), 2);
     await right.getByRole('checkbox', { name: /Анна/ }).press('Space');
     await right.getByRole('button').click();
+    await settle();
     await search.fill('');
+    await settle();
     assert.equal(await left.getByRole('checkbox').count(), 2);
     assert.ok(await left.getByRole('checkbox', { name: 'Марк' }).isDisabled());
     assert.ok(await right.getByRole('checkbox', { name: 'Саша' }).isDisabled());
@@ -1703,6 +1715,7 @@ try {
           const rows = (results[name] = []);
           for (const width of [320, 768, 1440]) {
             await page.setViewportSize({ width, height: 720 });
+            await afterPaint(page);
             for (const theme of ['dark', 'light']) {
               const measurements = await page.evaluate(async (theme) => {
                 document.body.dataset.dreadnoughtSurface = theme;
@@ -1728,6 +1741,7 @@ try {
               const file = name + '-' + width + '-' + theme + '.png';
               const shot = await page.screenshot({
                 fullPage: true,
+                timeout: 15000,
                 path: join(output, fw + '-' + file),
                 animations: 'disabled',
               });
