@@ -108,7 +108,7 @@
 | --- | --- | --- | --- | --- |
 | BarChart | Table, Pagination, Empty, Tooltip | База | База | Проверить столбцы по обе стороны нуля, легенду, таблицу и страницы |
 | Histogram | BarChart | [Готов](reports/display.md#histogram) | [Готов](reports/display.md#histogram) | Проверить границы интервалов, одинаковые значения и крайние подписи на 320 px |
-| LineChart | BarChart | База | База | Согласовать RangeControls, легенду, таблицу и выбранный диапазон |
+| LineChart | BarChart | [Готов](reports/display.md#linechart) | [Готов](reports/display.md#linechart) | Согласовать RangeControls, легенду, таблицу и выбранный диапазон |
 | ScatterChart | BarChart | База | База | Проверить совпадающие точки, масштабы осей и выбор серии |
 | PieChart | BarChart | База | База | Проверить нулевую сумму, маленькие секторы и исключение серии |
 | RadarChart | BarChart | База | База | Проверить подписи по периметру, пересечения и скрытие серий |
