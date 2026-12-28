@@ -4,9 +4,18 @@ import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
-const entries = JSON.parse(readFileSync('tools/catalog/dist/catalog.json', 'utf8')).entries.filter(
+import { instrument, verifyContract, charts, controls } from './adapterContracts.mjs';
+const contracts = process.env.PARITY_CONTRACTS === '1';
+const all = JSON.parse(readFileSync('tools/catalog/dist/catalog.json', 'utf8')).entries.filter(
   (e) => e.kind === 'component',
 );
+const entries = contracts
+  ? [...controls, ...charts].map((name) => {
+      const entry = all.find((e) => e.name === name);
+      if (!entry) throw Error('Missing component ' + name);
+      return entry;
+    })
+  : all;
 if (!entries.length) throw Error('Empty component catalog');
 for (const fw of process.argv.length > 2 ? process.argv.slice(2) : ['vue', 'angular']) {
   if (!['vue', 'angular'].includes(fw)) throw Error(fw);
@@ -22,7 +31,8 @@ for (const fw of process.argv.length > 2 ? process.argv.slice(2) : ['vue', 'angu
     for (const { name, bindings } of entries) {
       if (!/^[A-Za-z]+$/.test(name)) throw Error(name);
       const file = name + (vue ? '.vue' : '.ts');
-      write(file, bindings.find((x) => x.id === fw + '-ui').examples[0].code);
+      const source = bindings.find((x) => x.id === fw + '-ui').examples[0].code;
+      write(file, contracts ? instrument(name, source, vue) : source);
       imports +=
         'import ' +
         (vue ? 'Case' + name : '{ExampleComponent as Case' + name + '}') +
@@ -43,8 +53,34 @@ for (const fw of process.argv.length > 2 ? process.argv.slice(2) : ['vue', 'angu
       imports +
         'const C=cases[location.search.slice(1)];' +
         (vue
-          ? "createSSRApp(C).mount('app-example');window.ready=true"
-          : 'bootstrapApplication(C,{providers}).then(async ref=>{await ref.whenStable();window.ready=true})'),
+          ? `import {createApp,h,nextTick} from 'vue'
+const hydrated = createSSRApp(C)
+hydrated.mount('app-example')
+window.remount = async () => {
+  hydrated.unmount()
+  const app = createApp({ render: () => [h(C),h(C)] })
+  app.mount('app-example')
+  await nextTick()
+  return () => app.unmount()
+}
+window.ready = true`
+          : `import {createApplication} from '@angular/platform-browser'
+bootstrapApplication(C,{providers}).then(async ref=>{
+  await ref.whenStable()
+  window.remount = async () => {
+    ref.destroy()
+    const app = await createApplication({providers:[provideZonelessChangeDetection()]})
+    const root = document.body.appendChild(document.createElement('app-example'))
+    for(let i=0;i<2;i++){
+      const child = document.createElement('app-example')
+      root.append(child)
+      app.bootstrap(C, child)
+    }
+    await app.whenStable()
+    return () => app.destroy()
+  }
+  window.ready=true
+})`),
     );
     write(
       'index.html',
@@ -114,6 +150,21 @@ for (const fw of process.argv.length > 2 ? process.argv.slice(2) : ['vue', 'angu
             visible: document.querySelector('app-example').childElementCount > 0,
           })),
         );
+        if (contracts) await verifyContract(page, name, vue);
+        else {
+          row.lifecycle = await page.evaluate(async () => {
+            const destroy = await window.remount();
+            const root = document.querySelector('body > app-example:last-of-type');
+            const ids = Array.from(root.querySelectorAll('[id]'), (el) => el.id).filter(Boolean);
+            const double = root.childElementCount >= 2;
+            const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
+            destroy();
+            return { double, duplicates, detached: !window.original.isConnected };
+          });
+          const { double, duplicates, detached } = row.lifecycle;
+          if (!double || !detached || duplicates.length)
+            errors.push('Remount failed ' + JSON.stringify(row.lifecycle));
+        }
         if (!row.reused || !row.visible) errors.push('Lost server node or missing client content');
       } catch (e) {
         errors.push(e.message);
@@ -123,7 +174,10 @@ for (const fw of process.argv.length > 2 ? process.argv.slice(2) : ['vue', 'angu
         process.exitCode = 1;
       }
     }
-    writeFileSync('tools/catalog/dist/hydration-' + fw + '.json', JSON.stringify(results, null, 2));
+    writeFileSync(
+      'tools/catalog/dist/' + (contracts ? 'contracts-' : 'hydration-') + fw + '.json',
+      JSON.stringify(results, null, 2),
+    );
     console.log(
       fw,
       entries.length,
