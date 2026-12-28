@@ -49,7 +49,7 @@ export type {
   FormValidator,
   FormSave,
 } from '@dreadnought/dom';
-type Classes = Readonly<Record<string, string>>;
+type Classes = import('@dreadnought/dom').RecordClasses;
 export const formProps = {
   form: Object as PropType<{
     values: Readonly<Record<string, string>>;

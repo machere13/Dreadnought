@@ -444,6 +444,71 @@ async function verify(page, name, states, fw) {
     await box(5).press('Enter');
     assert.equal(await box(5).inputValue(), 'Город 79');
   }
+  if (name === 'Form' || name === 'FormView') {
+    const sample = sections.first(),
+      input = sample.locator('[name=name]'),
+      submit = sample.locator('[type=submit]');
+    const payload = () => page.evaluate(() => JSON.parse(document.body.dataset.values || 'null'));
+    await submit.click();
+    await settle();
+    assert.equal(await payload(), null);
+    if (name === 'Form') assert.ok(await input.evaluate((el) => document.activeElement === el));
+    else assert.match(await sample.getByRole('alert').innerText(), /Имя/);
+    await input.fill('Ира');
+    if (name === 'FormView') {
+      const type = sample.locator('select'),
+        note = sample.locator('[name=note]');
+      await type.selectOption('A');
+      await note.fill('Первая');
+      await type.selectOption('B');
+      assert.ok(await note.isHidden());
+      await type.selectOption('A');
+      assert.equal(await note.inputValue(), '');
+      await type.selectOption('B');
+    }
+    await submit.click();
+    await settle();
+    assert.deepEqual(
+      await payload(),
+      name === 'Form' ? { name: 'Ира' } : { name: 'Ира', kind: 'B' },
+    );
+    await sample.getByText('Сбросить').click();
+    await settle();
+    assert.equal(await input.inputValue(), '');
+    await input.fill('Марк');
+    await submit.click();
+    await settle();
+    assert.equal((await payload()).name, 'Марк');
+    if (name === 'FormView') {
+      const second = sections.last();
+      await second.locator('textarea').fill('Тест');
+      await second.getByRole('checkbox').check();
+      await second.locator('[type=submit]').click();
+      await settle();
+      assert.deepEqual(await payload(), { text: 'Тест', accept: true });
+    }
+  }
+  if (name === 'FilterBar') {
+    const first = sections.first(),
+      search = first.getByRole('searchbox'),
+      combo = first.getByRole('combobox'),
+      reset = first.getByRole('button', { name: 'Сбросить' });
+    assert.ok(await reset.isDisabled());
+    await search.fill('Ира');
+    await combo.press('ArrowDown');
+    await combo.press('Enter');
+    await settle();
+    const chip = first.getByRole('button', { name: /Снять: Тип:/ });
+    await chip.click();
+    assert.equal(await search.inputValue(), 'Ира');
+    await first.getByRole('button', { name: 'Очистить поиск' }).click();
+    await settle();
+    assert.ok(await reset.isDisabled());
+    await sections.nth(1).getByText('Сбросить').click();
+    await settle();
+    assert.equal(await sections.nth(1).getByRole('searchbox').inputValue(), '');
+    assert.ok(await sections.last().getByRole('searchbox').isDisabled());
+  }
   if (name === 'Table') {
     const sample = sections.first(),
       rows = sample.locator('tbody tr');

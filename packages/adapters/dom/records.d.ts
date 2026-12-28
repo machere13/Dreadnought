@@ -1,3 +1,10 @@
+export interface RecordClasses {
+  readonly [name: string]: string | import('./select.js').SelectSettings['classes'];
+  readonly form?: string;
+  readonly scroll?: string;
+  readonly table?: string;
+  readonly selectClasses?: import('./select.js').SelectSettings['classes'];
+}
 export interface RecordField {
   type?: 'text' | 'checkbox' | 'url' | 'email' | 'tel' | 'textarea' | 'select';
   key: string;
@@ -33,7 +40,7 @@ export type RowMutation = (
 export type FormValidator = (values: FormValues) => FormValues;
 export type FormSave = (values: FormValues, signal: AbortSignal) => Promise<void>;
 type Controller<T> = {
-  update(options: T & { classes: Readonly<Record<string, string>> }): void;
+  update(options: T & { classes: RecordClasses }): void;
   destroy(): void;
 };
 interface FormOptions {

@@ -6,7 +6,32 @@ const columns = [
   { key: 'name', label: 'Город', width: 200 },
   { key: 'count', label: 'Количество', width: 180, sortable: false },
 ];
+const person = { key: 'name', label: 'Имя', required: true };
+const kind = { key: 'kind', label: 'Тип', options: ['A', 'B'] };
 export const tables = {
+  Form: [{ field: person }],
+  FormView: [
+    {
+      title: 'Заявка',
+      fields: [
+        person,
+        kind,
+        { key: 'note', label: 'Комментарий', when: { key: 'kind', value: 'A' } },
+      ],
+      resetOnChange: { kind: ['note'] },
+    },
+    {
+      fields: [
+        { key: 'text', label: 'Описание', type: 'textarea' },
+        { key: 'accept', label: 'Согласен', type: 'checkbox' },
+      ],
+    },
+  ],
+  FilterBar: [
+    {},
+    { defaultValue: { query: 'Иван', filters: { kind: 'B' } } },
+    { disabled: true },
+  ].map((props) => ({ filters: [kind], ...props })),
   Table: [
     {},
     { rows: [] },

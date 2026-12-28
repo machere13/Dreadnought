@@ -56,6 +56,7 @@ export function mountSelect(root, events) {
   hidden.hidden = true;
   selection.append(field);
   box.append(selection, clear, toggle);
+  box.dataset.ui = 'select';
   root.append(box, hidden, list);
   let props,
     state,

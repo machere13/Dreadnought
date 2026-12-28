@@ -42,6 +42,11 @@ export function mountFormField(root) {
       const label = node(root, 'label', c.field);
       node(label, 'span', null, field.label).dataset.slot = 'label';
       const input = control(label, field, c);
+      if (field.required) {
+        const mark = node(label.firstElementChild, 'span', null, ' *');
+        mark.dataset.slot = 'required';
+        mark.setAttribute('aria-hidden', 'true');
+      }
       if (field.options) {
         for (const option of input.options) option.defaultSelected = option.value === field.initial;
       } else if (input.type === 'checkbox') input.defaultChecked = field.initial === 'true';
@@ -62,6 +67,7 @@ export function mountForm(root, emit, projected = false) {
   const form = projected ? root : node(root, 'form');
   form.noValidate = true;
   const heading = projected ? null : node(form, 'h2');
+  let view;
   const body = projected ? null : node(form, 'div');
   const message = node(form, 'div');
   message.setAttribute('role', 'alert');
@@ -88,6 +94,18 @@ export function mountForm(root, emit, projected = false) {
     const fields = opts.fields;
     state = createFormState(Object.fromEntries(fields.map((f) => [f.key, f.initial ?? ''])));
     for (const field of fields) {
+      if (view) {
+        const label = node(body, 'label');
+        label.dataset.kind = field.options ? 'select' : (field.type ?? 'text');
+        node(label, 'span', null, field.label + (field.required ? ' *' : ''));
+        const input = control(label, field, {});
+        if (field.options) {
+          input.options[0].textContent = 'Выберите';
+          input.options[0].value = '';
+        }
+        input.parentElement.replaceWith(input);
+        continue;
+      }
       const box = node(body, 'div');
       mountFormField(box).update({ field, classes: opts.classes });
     }
@@ -100,7 +118,9 @@ export function mountForm(root, emit, projected = false) {
       if (opts.testIds) input.dataset.testid = f.key;
       else delete input.dataset.testid;
       const hidden = !!f.when && state.values[f.when.key] !== f.when.value;
-      box.hidden = input.disabled = hidden;
+      box.hidden = hidden;
+      if (view) box.style.display = hidden ? 'none' : '';
+      input.disabled = hidden || (view && f.options?.length === 0);
       if (hidden) {
         state = setFormValue(state, f.key, '');
         clear(input);
@@ -112,6 +132,7 @@ export function mountForm(root, emit, projected = false) {
   function cancel() {
     if (result) {
       result.hidden = true;
+      result.style.display = 'none';
       result.textContent = '';
     }
     request?.abort();
@@ -183,7 +204,9 @@ export function mountForm(root, emit, projected = false) {
           !/^https?:\/\//i.test(el.value) &&
           'Укажите адрес сайта') ||
         (el.required && (el.type === 'checkbox' ? !el.checked : !el.value.trim())
-          ? 'Заполните поле'
+          ? view
+            ? 'Заполните поле «' + el.getAttribute('aria-label') + '»'
+            : 'Заполните поле'
           : el.validationMessage);
       clear(el, error);
       if (error && !first) {
@@ -217,6 +240,7 @@ export function mountForm(root, emit, projected = false) {
       if (!signal.aborted && result && opts.renderResult) {
         result.textContent = String(opts.renderResult(response));
         result.hidden = false;
+        result.style.display = '';
       }
       if (!signal.aborted) emit(values);
     } catch (err) {
@@ -251,7 +275,22 @@ export function mountForm(root, emit, projected = false) {
       send.className = c.primary ?? '';
       reset.className = c.button ?? '';
       message.className = c.error ?? '';
-      send.textContent = opts.submitLabel || 'Сохранить';
+      if (body && c.view && !opts.embedded) {
+        if (!view) {
+          view = node(root, 'section', c.view);
+          view.append(node(view, 'h1'), form, result);
+          result.style.display = 'none';
+          heading.remove();
+          body.style.display = 'contents';
+        }
+        view.firstElementChild.textContent = opts.title ?? '';
+        view.firstElementChild.hidden = !opts.title;
+        form.className = [c.form, c.panel].join(' ');
+        actions.className = c.formActions;
+        reset.className = c.reset;
+        message.className = '';
+      }
+      send.textContent = opts.submitLabel || (view ? 'Отправить' : 'Сохранить');
       if (body && (!old.fields || JSON.stringify(old.fields) !== JSON.stringify(opts.fields))) {
         cancel();
         draw();
@@ -262,7 +301,7 @@ export function mountForm(root, emit, projected = false) {
       form.oninput = form.onreset = form.onsubmit = null;
       message.remove();
       actions.remove();
-      if (!projected) form.remove();
+      if (!projected) (view ?? form).remove();
     },
   };
 }

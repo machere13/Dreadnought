@@ -1,3 +1,4 @@
+import { mountSelect } from './select.js';
 import { svg } from './chartSvg.js';
 import { applySlot } from './slots.js';
 function present(element, render, ...args) {
@@ -26,30 +27,82 @@ export function mountFilterBar(root, emit) {
     fields;
   const bar = node(root, 'div'),
     chips = node(root, 'div');
+  let prefix, clear;
+  const selects = new Map();
+  function cleanup() {
+    for (const select of selects.values()) select.destroy();
+    selects.clear();
+    prefix = clear = undefined;
+  }
+  function icon(parent, d) {
+    const wrapper = node(parent, 'span', opts.classes.icon);
+    wrapper.dataset.ui = 'icon';
+    wrapper.setAttribute('aria-hidden', 'true');
+    svg(svg(wrapper, 'svg', { viewBox: opts.classes.checkBox, fill: 'currentColor' }), 'path', {
+      d,
+    });
+  }
   function sync() {
     search.value = value.query;
     search.disabled = !!opts.disabled;
     search.placeholder = opts.placeholder ?? 'Поиск';
     search.setAttribute('aria-label', opts.searchLabel ?? 'Поиск');
+    if (prefix) {
+      search.parentElement.toggleAttribute('data-disabled', search.disabled);
+      prefix.replaceChildren();
+      if (search.value) node(prefix, 'span', opts.classes.queryLabel, search.placeholder);
+      else icon(prefix, opts.classes.searchPath);
+      clear.remove();
+      if (search.value && !search.disabled) search.after(clear);
+    }
     reset.textContent = opts.resetLabel ?? 'Сбросить';
     chips.replaceChildren();
     for (const [key, field] of fields) {
       const selected = value.filters[key] ?? '';
-      field.value = selected;
-      field.disabled = !!opts.disabled;
-      if (selected)
-        action(
-          chips,
-          field.getAttribute('aria-label') + ' — ' + selected + ' ×',
-          opts.classes.button,
-          () => {
-            change({ type: 'filter', key, value: null });
-            field.focus();
-          },
-        );
+      const f = opts.filters.find((item) => item.key === key);
+      const disabled = !!opts.disabled || !!f.disabled;
+      if (selects.has(key)) {
+        selects.get(key).update({
+          classes: opts.classes.selectClasses,
+          label: f.label,
+          placeholder: f.label,
+          options: f.options.map((value) => ({ value, label: value })),
+          value: selected || null,
+          disabled,
+          allowClear: true,
+          clearLabel: 'Снять фильтр: ' + f.label,
+        });
+      } else {
+        field.value = selected;
+        field.disabled = disabled;
+      }
+      if (!selected) continue;
+      const caption = f.label + ': ' + selected;
+      const styled = opts.classes.filterBar;
+      const chip = action(
+        styled ? node(chips, 'div') : chips,
+        styled ? caption : caption + ' ×',
+        opts.classes.chip ?? opts.classes.button,
+        () => {
+          change({ type: 'filter', key, value: null });
+          (field.querySelector('[role=combobox]') ?? field).focus();
+        },
+      );
+      chip.setAttribute('aria-label', 'Снять: ' + caption);
+      chip.disabled = disabled;
+      if (styled) {
+        chip.replaceChildren();
+        const text = node(chip, 'span', null, caption);
+        text.dataset.slot = 'label';
+        icon(text, opts.classes.closePath);
+      }
     }
     chips.hidden = !chips.childElementCount;
-    for (const chip of chips.children) chip.disabled = !!opts.disabled;
+    if (opts.classes.filterBar) {
+      if (chips.hidden) chips.remove();
+      else bar.after(chips);
+    }
+
     reset.disabled = !!opts.disabled || (!value.query && chips.hidden);
   }
   function change(event) {
@@ -83,27 +136,72 @@ export function mountFilterBar(root, emit) {
         old.renderAction !== opts.renderAction ||
         JSON.stringify(old.filters) !== JSON.stringify(opts.filters)
       ) {
-        bar.className = c.filters ?? '';
-        chips.className = c.chips ?? '';
+        cleanup();
+        const slot = (parent, name) => {
+          const box = node(parent, 'div');
+          box.dataset.slot = name;
+          return box;
+        };
+        if (c.filterBar) {
+          root.classList.add(c.filterBar);
+          bar.dataset.slot = 'controls';
+          chips.dataset.slot = 'active';
+        }
+        bar.className = c.filterBar ? '' : (c.filters ?? '');
+        chips.className = c.filterBar ? '' : (c.chips ?? '');
         bar.replaceChildren();
-        search = control(bar, { key: 'query', label: 'Поиск' }, c);
+        search = control(
+          c.filterBar ? slot(bar, 'search') : bar,
+          { key: 'query', label: 'Поиск' },
+          c,
+        );
         search.type = 'search';
         search.placeholder = 'Поиск';
         search.oninput = () => change({ type: 'search', query: search.value });
+        if (c.filterBar && !opts.renderSearch) {
+          prefix = node(search.parentElement, 'span');
+          prefix.dataset.slot = 'prefix';
+          search.before(prefix);
+          clear = action(search.parentElement, '', null, () => {
+            change({ type: 'search', query: '' });
+            search.focus();
+          });
+          delete clear.dataset.ui;
+          clear.dataset.slot = 'clear';
+          clear.setAttribute('aria-label', 'Очистить поиск');
+          icon(clear, c.closePath);
+        }
         present(search, opts.renderSearch);
         fields = new Map();
         for (const f of opts.filters ?? []) {
-          const field = control(bar, f, c);
+          const holder = c.filterBar ? slot(bar, 'filter') : bar;
+          if (c.selectClasses && f.options && !opts.renderFilter) {
+            fields.set(f.key, holder);
+            selects.set(
+              f.key,
+              mountSelect(holder, {
+                change: (value) => change({ type: 'filter', key: f.key, value }),
+                open() {},
+                search() {},
+              }),
+            );
+            continue;
+          }
+          const field = control(holder, f, c);
           fields.set(f.key, field);
           present(field, opts.renderFilter, f);
           field.onchange = () => change({ type: 'filter', key: f.key, value: field.value || null });
         }
-        reset = action(bar, 'Сбросить', c.button, () => change({ type: 'reset' }));
+        reset = action(bar, 'Сбросить', c.outlined ?? c.button, () => {
+          change({ type: 'reset' });
+          search.focus();
+        });
         present(reset, opts.renderAction);
       }
       sync();
     },
     destroy() {
+      cleanup();
       bar.remove();
       chips.remove();
     },
@@ -623,6 +721,7 @@ export function mountRecords(root, events, mode) {
     });
     const key = opts.rowKey ?? 'id';
     editor.update({
+      embedded: true,
       classes: c,
       fields: remove
         ? []

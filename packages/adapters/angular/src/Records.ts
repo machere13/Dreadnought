@@ -58,7 +58,7 @@ export type {
   FormValidator,
   FormSave,
 } from '@dreadnought/dom';
-type Classes = Readonly<Record<string, string>>;
+type Classes = import('@dreadnought/dom').RecordClasses;
 @Directive()
 export abstract class DnFormBinding {
   readonly form = input<{

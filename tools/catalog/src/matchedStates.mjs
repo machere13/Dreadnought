@@ -408,6 +408,46 @@ export function renderStates({ name, states }, fw) {
   const tag = name.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
   const markup = states
     .map((props, i) => {
+      if (name === 'Form') {
+        const body = react
+          ? '<Form noValidate onSubmit={e=>{e.preventDefault();if(e.currentTarget.reportValidity())recordValues(Object.fromEntries(new FormData(e.currentTarget)))}}><FormField required label="Имя">{props=><Input {...props} required name="name"/>}</FormField><div style={{display:"flex",gap:8}}><Button type="submit">Сохранить</Button><Button type="reset" variant="ghosted" size="compact">Сбросить</Button></div></Form>'
+          : vue
+            ? '<DnForm @submitted="recordValues"><DnFormField :field="cases[0].field"/></DnForm>'
+            : '<dn-form (submitted)="recordValues($event)"><dn-form-field [field]="cases[0].field"/></dn-form>';
+        return '<section data-case="0">' + body + '</section>';
+      }
+      if (name === 'FormView') {
+        const body = react
+          ? '<FormView {...' +
+            JSON.stringify(props) +
+            '} fields={' +
+            JSON.stringify(props.fields) +
+            '.map(({when,...field})=>({...field,type:field.options?"select":field.type,visible:when?(values)=>values[when.key]===when.value:undefined}))} onSubmit={recordValues}/>'
+          : vue
+            ? '<DnFormView v-bind="cases[' + i + ']" :submit-action="recordValues"/>'
+            : '<dn-form-view [fields]="cases[' +
+              i +
+              '].fields" [title]="cases[' +
+              i +
+              '].title" [resetOnChange]="cases[' +
+              i +
+              '].resetOnChange" [submitAction]="recordValues"/>';
+        return '<section data-case="' + i + '">' + body + '</section>';
+      }
+      if (react && name === 'FilterBar')
+        return (
+          '<section data-case="' +
+          i +
+          '"><FilterBar {...' +
+          JSON.stringify({
+            ...props,
+            filters: props.filters.map((f) => ({
+              ...f,
+              options: f.options.map((value) => ({ value, label: value })),
+            })),
+          }) +
+          '}/></section>'
+        );
       if (name === 'FloatingPanel') {
         const trigger = react
           ? '<FloatingPanel {...' +
@@ -664,17 +704,21 @@ export function renderStates({ name, states }, fw) {
     react && ['Drawer', 'Tooltip', 'Popover', 'Popconfirm', 'Dropdown'].includes(name)
       ? "import {Button} from '@dreadnought/ui/react';"
       : '';
-  const start = popupImport + helper + 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
+  const extra = name === 'Form' ? (react ? ',FormField,Input,Button' : ',DnFormField') : '';
+  const start =
+    popupImport + helper + 'import {' + symbol + extra + "} from '@dreadnought/ui/" + fw + "';";
   const record =
-    name === 'Upload'
-      ? "function request(file:File,signal:AbortSignal,progress:(value:number)=>void){const d=document.body.dataset;const run=Number(d.attempt||0)+1;d.attempt=String(run);progress(25);if(run===2)return Promise.reject(new Error('Offline'));if(run===3)return Promise.resolve();return new Promise<void>((_,reject)=>signal.addEventListener('abort',()=>{d.aborted=String(run);reject(new Error('aborted'))},{once:true}));}"
-      : name === 'CommandPalette'
-        ? 'function recordCommand(value:string){document.body.dataset.command=value}'
-        : name === 'Popconfirm'
-          ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);if(count===1)return Promise.reject(new Error('retry'));document.querySelector('[data-record=draft]')?.remove();return Promise.resolve()}"
-          : name === 'Steps'
-            ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
-            : '';
+    name === 'FormView' || name === 'Form'
+      ? 'function recordValues(values:unknown){document.body.dataset.values=JSON.stringify(values);return Promise.resolve(values)}'
+      : name === 'Upload'
+        ? "function request(file:File,signal:AbortSignal,progress:(value:number)=>void){const d=document.body.dataset;const run=Number(d.attempt||0)+1;d.attempt=String(run);progress(25);if(run===2)return Promise.reject(new Error('Offline'));if(run===3)return Promise.resolve();return new Promise<void>((_,reject)=>signal.addEventListener('abort',()=>{d.aborted=String(run);reject(new Error('aborted'))},{once:true}));}"
+        : name === 'CommandPalette'
+          ? 'function recordCommand(value:string){document.body.dataset.command=value}'
+          : name === 'Popconfirm'
+            ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);if(count===1)return Promise.reject(new Error('retry'));document.querySelector('[data-record=draft]')?.remove();return Promise.resolve()}"
+            : name === 'Steps'
+              ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
+              : '';
   if (react) return start + record + 'export default function Sample(){return <>' + markup + '</>}';
   if (vue)
     return (
@@ -691,6 +735,7 @@ export function renderStates({ name, states }, fw) {
     start +
     "import { Component } from '@angular/core'; @Component({selector:'app-example',standalone:true,imports:[" +
     symbol +
+    extra +
     '],template:' +
     JSON.stringify(markup) +
     '})export class ExampleComponent {' +
