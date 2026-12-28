@@ -47,3 +47,29 @@ export async function verifyFeedback(root, flush, setProgress) {
   assert.ok(event.defaultPrevented);
   assert.ok(!get('[data-ui=toast]'));
 }
+
+export function verifyQueue(create, read) {
+  for (const maxCount of [0, -1, 1.1, Infinity])
+    assert.throws(() => create({ maxCount }), RangeError);
+  const queue = create({ maxCount: 2 });
+  const a = queue.add({ title: 'One' });
+  const b = queue.add({ title: 'Two' });
+  const c = queue.add({ title: 'Three' });
+  assert.deepEqual(
+    read(queue).map((item) => item.id),
+    [b, c],
+  );
+  queue.update(a, { title: 'Discarded' });
+  queue.update(b, { description: 'Updated' });
+  assert.deepEqual(read(queue)[0].props, { title: 'Two', description: 'Updated', open: true });
+  read(queue)[0].openChange(false);
+  assert.deepEqual(
+    read(queue).map((item) => item.id),
+    [c],
+  );
+  queue.remove(c);
+  assert.equal(read(queue).length, 0);
+  assert.notEqual(queue.add({ title: 'Four' }), a);
+  queue.clear();
+  assert.equal(read(queue).length, 0);
+}

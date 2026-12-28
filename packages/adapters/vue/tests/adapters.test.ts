@@ -71,7 +71,7 @@ import {
   SwitchAdapter,
   PaginationAdapter,
 } from '../src/unstyled.ts';
-import { usePagination } from '../src/logic.ts';
+import { usePagination, useToastQueue } from '../src/logic.ts';
 
 const unmounts: (() => void)[] = [];
 function mount(render: () => VNode) {
@@ -347,7 +347,7 @@ it('steps within limits and toggles password visibility', async () => {
   await verifyFieldActions(root, () => nextTick());
 });
 
-import { verifyFeedback } from '../../tests/feedbackContract.mjs';
+import { verifyFeedback, verifyQueue } from '../../tests/feedbackContract.mjs';
 it('supports shared groups, placeholders and notifications', async () => {
   const progress = ref(999);
   const options = [
@@ -1343,3 +1343,6 @@ it('resets local choices and restores declined radio changes in the correct form
   );
   await checkChoiceDefaults(root, nextTick, events);
 });
+
+it('limits and updates the notification queue', () =>
+  verifyQueue(useToastQueue, (queue) => queue.items.value));

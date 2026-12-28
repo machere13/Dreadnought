@@ -534,3 +534,5 @@ export function restoreRadio(control, selected) {
 }
 
 export { observeTextArea } from './textArea.js';
+
+export { bindToastQueue } from './toastQueue.js';

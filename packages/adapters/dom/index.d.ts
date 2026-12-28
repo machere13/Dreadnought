@@ -187,3 +187,29 @@ export function observeTextArea(
   control: HTMLTextAreaElement,
   state: import('@dreadnought/core').TextAreaCore,
 ): () => void;
+
+export interface ToastQueueOptions {
+  maxCount?: number;
+}
+export interface ToastMessage {
+  title: string;
+  description?: string;
+  type?: 'info' | 'success' | 'warning' | 'error';
+  duration?: number;
+  closable?: boolean;
+  closeLabel?: string;
+}
+export interface ToastQueueItem {
+  readonly id: string;
+  readonly props: Readonly<ToastMessage & { open: true }>;
+  openChange(open: boolean): void;
+}
+export function bindToastQueue(
+  publish: (items: readonly ToastQueueItem[]) => void,
+  options?: ToastQueueOptions,
+): {
+  add(props: ToastMessage): string;
+  update(id: string, patch: Partial<ToastMessage>): void;
+  remove(id: string): void;
+  clear(): void;
+};

@@ -7,7 +7,7 @@ import { Component, provideZonelessChangeDetection, signal } from '@angular/core
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
-import { createPagination } from '@dreadnought/angular/logic';
+import { createPagination, createToastQueue } from '@dreadnought/angular/logic';
 import {
   DnCommandPaletteAdapter,
   DnModalAdapter,
@@ -320,7 +320,7 @@ test('steps within limits and toggles password visibility', async (t) => {
   await verifyFieldActions(fixture.nativeElement, () => fixture.detectChanges());
 });
 
-import { verifyFeedback } from '../../tests/feedbackContract.mjs';
+import { verifyFeedback, verifyQueue } from '../../tests/feedbackContract.mjs';
 test('supports shared groups, placeholders and notifications', async (t) => {
   class Host {
     options = [
@@ -1181,4 +1181,41 @@ test('resets local choices and restores declined radio changes in the correct fo
     () => fixture.detectChanges(),
     fixture.componentInstance.events,
   );
+});
+
+test('limits and updates the notification queue', () =>
+  verifyQueue(createToastQueue, (queue) => queue.items()));
+
+test('pauses Toast on focus and hover and clears pending timers on destroy', (t) => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'] });
+  class Host {
+    calls = [];
+  }
+  Component({
+    imports: [DnToastAdapter],
+    template:
+      '<dn-toast-adapter title="Saved" [duration]="1000" (openChange)="calls.push($event)"/><dn-toast-adapter title="Later" [duration]="5000" (openChange)="calls.push($event)"/>',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  const toast = fixture.nativeElement.querySelector('[data-ui=toast]');
+  const button = toast.querySelector('button');
+  t.mock.timers.tick(400);
+  toast.dispatchEvent(new window.Event('mouseenter'));
+  fixture.detectChanges();
+  button.focus();
+  fixture.detectChanges();
+  toast.dispatchEvent(new window.Event('mouseleave'));
+  fixture.detectChanges();
+  t.mock.timers.tick(1500);
+  button.blur();
+  fixture.detectChanges();
+  t.mock.timers.tick(599);
+  const events = fixture.componentInstance.calls;
+  assert.deepEqual(events, []);
+  t.mock.timers.tick(1);
+  assert.deepEqual(events, [false]);
+  fixture.destroy();
+  t.mock.timers.tick(6000);
+  assert.deepEqual(events, [false]);
 });
