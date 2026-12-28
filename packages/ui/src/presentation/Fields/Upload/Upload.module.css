@@ -38,6 +38,9 @@
     opacity: var(--dreadnought-opacity-disabled);
   }
 
+  .upload [data-slot='list'][hidden] {
+    display: none;
+  }
   .upload [data-slot='list'] {
     display: grid;
     gap: var(--dreadnought-upload-gap);

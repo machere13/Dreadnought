@@ -38,9 +38,14 @@ export const timePickerFieldPresentation = {
   button,
   option: button + ' ' + time.slots.option,
 };
+const retry = iconGeometry('redo');
 export const uploadFieldPresentation = {
+  ...pickerIcons,
+  retryBox: retry.viewBox,
+  retryPath: retry.paths.join(' '),
+  action: button,
   ...uploadPresentation,
-  button: [btn.root, btn.variants.outlined].join(' '),
+  button: [btn.root, btn.sizes.compact, btn.variants.primary].join(' '),
 };
 export const markdownPreviewFieldPresentation = markdownPreviewPresentation;
 export const markdownEditorFieldPresentation = {

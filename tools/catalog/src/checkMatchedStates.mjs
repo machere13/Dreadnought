@@ -214,6 +214,51 @@ async function verify(page, name, states) {
     assert.equal(await location.innerText(), 'Медиа: 24');
     assert.match(await sections.last().innerText(), /Нет положительных значений/);
   }
+  if (name === 'Upload') {
+    const sample = sections.first(),
+      zone = sample.locator('[data-slot=dropzone]');
+    const row = sample.locator('[data-slot=item]');
+    const drop = async (name) =>
+      zone.evaluate((element, name) => {
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(new File(['file'], name, { type: 'application/pdf' }));
+        element.dispatchEvent(
+          new DragEvent('dragenter', { dataTransfer, bubbles: true, cancelable: true }),
+        );
+        element.dispatchEvent(
+          new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }),
+        );
+      }, name);
+    const step = async (kind) => sample.locator('[data-action=' + kind + '] button').click();
+    const state = async (status) =>
+      sample.locator('[data-state=' + status + ']').waitFor({ state: 'visible' });
+    assert.ok(await sections.nth(1).getByRole('button').isDisabled());
+    await drop('bad.txt');
+    assert.equal(await row.count(), 0);
+    assert.match(await sample.innerText(), /bad.txt/);
+    await drop('report.pdf');
+    await state('uploading');
+    await step('cancel');
+    await state('canceled');
+    assert.equal(await page.locator('body').getAttribute('data-aborted'), '1');
+    await step('retry');
+    await state('error');
+    await step('retry');
+    await state('success');
+    await step('remove');
+    await settle();
+    assert.equal(await row.count(), 0);
+    const chooser = page.waitForEvent('filechooser', { timeout: 3500 });
+    await sample.getByRole('button', { name: 'Выбрать файл' }).click();
+    await (
+      await chooser
+    ).setFiles({ name: 'pick.pdf', mimeType: 'application/pdf', buffer: Buffer.from('test') });
+    await state('uploading');
+    await step('remove');
+    await settle();
+    assert.equal(await page.locator('body').getAttribute('data-aborted'), '4');
+    assert.equal(await row.count(), 0);
+  }
   if (name === 'DatePicker') {
     const field = sections.nth(1).getByRole('textbox');
     await field.press('Alt+ArrowDown');

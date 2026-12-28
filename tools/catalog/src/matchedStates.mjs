@@ -408,6 +408,14 @@ export function renderStates({ name, states }, fw) {
   const tag = name.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
   const markup = states
     .map((props, i) => {
+      if (react && name === 'Upload')
+        return (
+          '<section data-case="' +
+          i +
+          '"><UploadSample {...' +
+          JSON.stringify(props) +
+          '}/></section>'
+        );
       if (react && name === 'Transfer')
         return (
           '<section data-case="' +
@@ -461,6 +469,8 @@ export function renderStates({ name, states }, fw) {
         }
       }
       if (name === 'Popover' && !react) contentSlots = '<button type="button">Сохранить</button>';
+      if (name === 'Upload' && !react)
+        attr.push(vue ? ':request="request"' : '[request]="request"');
       if (name === 'Popconfirm' && !react)
         attr.push(vue ? ':confirmAction="confirmAction"' : '[confirmAction]="confirmAction"');
       if (react && name === 'TreeSelect') {
@@ -632,24 +642,28 @@ export function renderStates({ name, states }, fw) {
     })
     .join('');
   const helper =
-    react && name === 'Transfer'
-      ? "import {useState} from 'react';function TransferSample({items,defaultValue,label}){const [value,setValue]=useState(defaultValue);return <Transfer aria-label={label} items={items} value={value} onValueChange={setValue}/>;}"
-      : react && name === 'Toolbar'
-        ? "import {useToolbarItem} from '@dreadnought/react/logic';import {Button} from '@dreadnought/ui/react';function Command({value,label,disabled=false}){const {itemProps}=useToolbarItem({value,disabled});return <Button {...itemProps} disabled={disabled} variant='ghosted' size='compact'>{label}</Button>}"
-        : '';
+    react && name === 'Upload'
+      ? "import {useUpload} from '@dreadnought/react/logic';function UploadSample({label,dropzone,...props}){const upload=useUpload({...props,autoUpload:true,upload:(file,{signal,onProgress})=>request(file,signal,onProgress)});return <Upload label={label} dropzone={dropzone} upload={upload}/>;}"
+      : react && name === 'Transfer'
+        ? "import {useState} from 'react';function TransferSample({items,defaultValue,label}){const [value,setValue]=useState(defaultValue);return <Transfer aria-label={label} items={items} value={value} onValueChange={setValue}/>;}"
+        : react && name === 'Toolbar'
+          ? "import {useToolbarItem} from '@dreadnought/react/logic';import {Button} from '@dreadnought/ui/react';function Command({value,label,disabled=false}){const {itemProps}=useToolbarItem({value,disabled});return <Button {...itemProps} disabled={disabled} variant='ghosted' size='compact'>{label}</Button>}"
+          : '';
   const popupImport =
     react && ['Drawer', 'Tooltip', 'Popover', 'Popconfirm', 'Dropdown'].includes(name)
       ? "import {Button} from '@dreadnought/ui/react';"
       : '';
   const start = popupImport + helper + 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
   const record =
-    name === 'CommandPalette'
-      ? 'function recordCommand(value:string){document.body.dataset.command=value}'
-      : name === 'Popconfirm'
-        ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);if(count===1)return Promise.reject(new Error('retry'));document.querySelector('[data-record=draft]')?.remove();return Promise.resolve()}"
-        : name === 'Steps'
-          ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
-          : '';
+    name === 'Upload'
+      ? "function request(file:File,signal:AbortSignal,progress:(value:number)=>void){const d=document.body.dataset;const run=Number(d.attempt||0)+1;d.attempt=String(run);progress(25);if(run===2)return Promise.reject(new Error('Offline'));if(run===3)return Promise.resolve();return new Promise<void>((_,reject)=>signal.addEventListener('abort',()=>{d.aborted=String(run);reject(new Error('aborted'))},{once:true}));}"
+      : name === 'CommandPalette'
+        ? 'function recordCommand(value:string){document.body.dataset.command=value}'
+        : name === 'Popconfirm'
+          ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);if(count===1)return Promise.reject(new Error('retry'));document.querySelector('[data-record=draft]')?.remove();return Promise.resolve()}"
+          : name === 'Steps'
+            ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
+            : '';
   if (react) return start + record + 'export default function Sample(){return <>' + markup + '</>}';
   if (vue)
     return (

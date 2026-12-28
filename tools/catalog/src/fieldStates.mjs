@@ -21,6 +21,12 @@ const cities = [
   { label: 'Омск', value: 'o' },
 ];
 export const fields = {
+  Upload: [{}, { disabled: true }, { dropzone: false }].map((props) => ({
+    label: 'Выбрать файл',
+    accept: '.pdf',
+    dropzone: true,
+    ...props,
+  })),
   DatePicker: [
     {},
     { defaultValue: '2024-02-28', maxDate: '2024-02-29', minDate: '2024-02-01' },
