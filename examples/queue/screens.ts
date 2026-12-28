@@ -6,14 +6,14 @@ import {
   teams,
   type Dataset,
   type Team,
-} from '../react/src/scenarios/fixtures';
+} from './fixtures';
 import {
   folders,
   initialFiles,
   copyName,
   folderPath,
   type FileEntry,
-} from '../react/src/scenarios/fileFixtures';
+} from './fileFixtures';
 import { chunks, defaults, initial, names, rows, formatDay, type Task } from './scenarioData';
 export const titles = {
   files: 'Файлы',
