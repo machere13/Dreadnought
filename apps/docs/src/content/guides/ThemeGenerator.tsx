@@ -1,7 +1,11 @@
 import { useState, type CSSProperties } from 'react';
-import { Button, CodeBlock } from '@dreadnought/ui/react';
+import { Button, CodeBlock, Input, Switch, Table, Avatar } from '@dreadnought/ui/react';
 import {
-  generateTheme,
+  palette,
+  density,
+  typography,
+  rounding,
+  importVariables,
   parseTheme,
   themeCss,
   themeStyle,
@@ -10,8 +14,98 @@ import {
 import docs from '../../shared/Documentation.module.css';
 import styles from './ThemeGenerator.module.css';
 
-const initial = generateTheme({ accent: '#ececf1', radius: 8, padding: 16 });
-const variants = ['primary', 'secondary', 'outlined', 'ghosted'] as const;
+const initial = parseTheme({
+  version: 1,
+  tokens: { ...palette('#9de6c5'), ...density(1), ...rounding(8), ...typography(14) },
+});
+const colors = [
+  ['color-action-primary', 'Акцент', '#9de6c5'],
+  ['color-focus-ring', 'Фокус', '#a1bafb'],
+  ['color-status-success', 'Успех', '#76d3a0'],
+  ['color-status-warning', 'Внимание', '#f5bc66'],
+  ['color-status-error', 'Ошибка', '#ff7575'],
+] as const;
+const people = [
+  { name: 'Анна Орлова', role: 'Владелец', status: 'success' },
+  { name: 'Марк Серов', role: 'Редактор', status: 'warning' },
+  { name: 'Даша Волкова', role: 'Гость', status: 'error' },
+];
+function Preview({ theme, light, toggle }: { theme: Theme; light: boolean; toggle: () => void }) {
+  const [query, setQuery] = useState('');
+  const rows = people.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()));
+  return (
+    <div
+      className={styles.preview}
+      data-dreadnought-surface={light ? 'light' : 'dark'}
+      style={themeStyle(theme) as CSSProperties}
+    >
+      <div className={styles.row}>
+        <strong>Доступ к проекту</strong>
+        <Button variant="secondary" size="compact" onClick={toggle}>
+          {light ? 'Тёмный фон' : 'Светлый фон'}
+        </Button>
+      </div>
+      <Input
+        aria-label="Найти участника"
+        placeholder="Найти участника"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <Table
+        aria-label="Участники"
+        rowKey="name"
+        dataSource={rows}
+        pagination={false}
+        bordered={false}
+        columns={[
+          {
+            key: 'name',
+            title: 'Участник',
+            render: (_, person) => (
+              <span className={styles.person}>
+                <Avatar name={person.name} decorative size="compact" />
+                {person.name}
+                <span className={styles.mobileRole}>
+                  <i
+                    style={{ background: 'var(--dreadnought-color-status-' + person.status + ')' }}
+                  />
+                  {person.role}
+                </span>
+              </span>
+            ),
+          },
+          {
+            key: 'role',
+            title: 'Роль',
+            render: (_, person) => (
+              <span className={styles.person}>
+                <i
+                  style={{ background: 'var(--dreadnought-color-status-' + person.status + ')' }}
+                />
+                {person.role}
+              </span>
+            ),
+          },
+          {
+            key: 'access',
+            title: 'Доступ',
+            render: (_, person) => (
+              <Switch
+                aria-label={'Доступ: ' + person.name}
+                defaultChecked={person.status !== 'error'}
+              />
+            ),
+          },
+        ]}
+      />
+      <div className={styles.row}>
+        <Switch defaultChecked>Уведомления</Switch>
+        <Button onClick={() => setQuery('')}>Показать всех</Button>
+      </div>
+    </div>
+  );
+}
+
 function download(name: string, text: string) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(
@@ -26,22 +120,43 @@ export function ThemeGenerator() {
   const [pending, setPending] = useState<Theme>();
   const [message, setMessage] = useState('');
   const tokens = theme.tokens;
-  const css = themeCss(theme);
-  const radius = parseFloat(tokens['button-radius'] ?? '8');
-  const padding = parseFloat(tokens['button-padding-x'] ?? '16');
+
+  const [codeOpen, setCodeOpen] = useState(false);
+  const [light, setLight] = useState(false);
+  const radius = parseFloat(tokens['border-radius-x1'] ?? tokens['button-radius'] ?? '8');
+  const font = parseFloat(tokens['font-size-body-2'] ?? '14');
+  const scale = Math.round((parseFloat(tokens['spacing-cell'] ?? '12') / 12) * 100);
   function update(values: Theme['tokens']) {
     setTheme({ ...theme, tokens: { ...tokens, ...values } });
   }
   async function load(file: File) {
     setPending(undefined);
     try {
-      if (file.size > 65536) throw Error('Файл больше 64 КБ');
+      if (file.size > 1048576) throw Error('Файл больше 1 МБ');
       const raw = JSON.parse(await file.text());
-      const data = parseTheme(raw);
-      setPending(data);
-      setMessage(
-        raw.warnings?.length ? 'Часть свойств пропущена. Проверьте предупреждения в плагине.' : '',
-      );
+
+      if (raw?.format) {
+        const { theme: partial, skipped } = importVariables(raw);
+        setPending({
+          version: 1,
+          tokens: { ...theme.tokens, ...partial.tokens },
+          sources: { ...theme.sources, ...partial.sources },
+        });
+        setMessage(
+          'Распознано переменных: ' +
+            Object.keys(partial.tokens).length +
+            '. Пропущено: ' +
+            skipped.length +
+            (skipped.length ? ' (' + skipped.slice(0, 5).join(', ') + ')' : ''),
+        );
+      } else {
+        setPending(parseTheme(raw));
+        setMessage(
+          raw.warnings?.length
+            ? 'Часть свойств пропущена. Проверьте предупреждения в плагине.'
+            : '',
+        );
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Ошибка чтения файла');
     }
@@ -51,16 +166,71 @@ export function ThemeGenerator() {
       <h2 className={docs.sectionTitle} id="generator">
         Генератор темы
       </h2>
+
       <div className={styles.grid}>
         <div className={styles.settings}>
+          <div className={styles.palette}>
+            {colors.map(([key, label, fallback]) => (
+              <label key={key}>
+                {label}
+                <input
+                  type="color"
+                  value={(tokens[key] ?? fallback).slice(0, 7)}
+                  onChange={(e) =>
+                    update(
+                      key === 'color-action-primary'
+                        ? palette(e.target.value)
+                        : { [key]: e.target.value },
+                    )
+                  }
+                />
+              </label>
+            ))}
+          </div>
           <label>
-            Основной цвет
+            Шрифт
+            <select
+              value={tokens['font-family-ui'] ?? 'Inter Variable, sans-serif'}
+              onChange={(e) => update({ 'font-family-ui': e.target.value })}
+            >
+              {Array.from(
+                new Set([
+                  'Inter Variable, sans-serif',
+                  'system-ui',
+                  'Arial, sans-serif',
+                  'Georgia, serif',
+                  'Consolas, monospace',
+                  tokens['font-family-ui'],
+                ]),
+              ).map(
+                (v) =>
+                  v && (
+                    <option key={v} value={v}>
+                      {v.split(',')[0]}
+                    </option>
+                  ),
+              )}
+            </select>
+          </label>
+          <label>
+            Размер текста <span>{font} px</span>
             <input
-              type="color"
-              value={(tokens['button-primary-bg'] ?? '#ececf1').slice(0, 7)}
-              onChange={(e) =>
-                update(generateTheme({ accent: e.target.value, radius, padding }).tokens)
-              }
+              type="range"
+              min="12"
+              max="20"
+              value={font}
+              onChange={(e) => update(typography(+e.target.value))}
+            />
+          </label>
+          <label>
+            Плотность <span>{scale}%</span>
+            <input
+              type="range"
+              min="80"
+              max="130"
+              step="5"
+              value={scale}
+              onChange={(e) => update(density(+e.target.value / 100))}
             />
           </label>
           <label>
@@ -68,21 +238,14 @@ export function ThemeGenerator() {
             <input
               type="range"
               min="0"
-              max="100"
-              step="0.5"
+              max="24"
               value={radius}
-              onChange={(e) => update({ 'button-radius': e.target.value + 'px' })}
-            />
-          </label>
-          <label>
-            Отступ по горизонтали <span>{padding} px</span>
-            <input
-              type="range"
-              min="0"
-              max="64"
-              step="0.5"
-              value={padding}
-              onChange={(e) => update({ 'button-padding-x': e.target.value + 'px' })}
+              onChange={(e) =>
+                update({
+                  ...rounding(+e.target.value),
+                  ...(tokens['button-radius'] ? { 'button-radius': e.target.value + 'px' } : {}),
+                })
+              }
             />
           </label>
           <Button
@@ -96,26 +259,11 @@ export function ThemeGenerator() {
             Сбросить
           </Button>
         </div>
-        <div className={styles.samples}>
-          {(['dark', 'light'] as const).map((surface) => (
-            <div
-              key={surface}
-              data-dreadnought-surface={surface}
-              style={themeStyle(theme) as CSSProperties}
-            >
-              {variants.map((variant, i) => (
-                <Button key={variant} variant={variant}>
-                  {['Сохранить', 'Отмена', 'Изменить', 'Ещё'][i]}
-                </Button>
-              ))}
-              <Button disabled>Недоступно</Button>
-              <Button size="compact">Готово</Button>
-            </div>
-          ))}
-        </div>
+        <Preview theme={theme} light={light} toggle={() => setLight(!light)} />
       </div>
+
       <div className={docs.demoRow}>
-        <Button onClick={() => download('theme.css', css)}>Скачать CSS</Button>
+        <Button onClick={() => download('theme.css', themeCss(theme))}>Скачать CSS</Button>
         <Button
           variant="secondary"
           onClick={() => download('theme.json', JSON.stringify(theme, null, 2))}
@@ -140,7 +288,7 @@ export function ThemeGenerator() {
       <p role="status">{message}</p>
       {pending && (
         <div className={styles.changes}>
-          <strong>Заменить текущую тему?</strong>
+          <strong>Изменения темы</strong>
           {Object.entries({ ...tokens, ...pending.tokens }).map(
             ([key]) =>
               tokens[key] !== pending.tokens[key] && (
@@ -171,25 +319,28 @@ export function ThemeGenerator() {
         </div>
       )}
       <details>
-        <summary>Как перенести Button из Figma</summary>
+        <summary>Как импортировать тему из Figma</summary>
         <p className={docs.bodyText}>
           Импортируйте tools/figma-theme/manifest.json в Figma Desktop через Plugins → Development.
-          Выделите набор Button/primary или компонент с Variant и State. Запустите Dreadnought Theme
-          Export и загрузите полученный JSON здесь. Для повторной синхронизации с проверкой
-          локальных правок используйте tools/figma-theme/sync.mjs.
+          Запустите Dreadnought Theme Export, выберите Figma Variables, коллекцию и режим. Загрузите
+          полученный JSON здесь. Последняя часть имени переменной должна совпадать с именем токена,
+          например colors/color-action-primary. Переменные дополняют текущую тему. Для отдельной
+          кнопки выберите Button в плагине. Для повторной синхронизации с проверкой локальных правок
+          используйте tools/figma-theme/sync.mjs.
         </p>
       </details>
-      <details>
+      <details onToggle={(e) => setCodeOpen(e.currentTarget.open)}>
         <summary>CSS темы</summary>
         <p className={docs.bodyText}>
-          Подключите файл после стандартной темы. Цвет действия применяется в обеих темах, отступы и
-          скругления меняются у Button.
+          Подключите файл после стандартной темы. Настройки действуют на обеих поверхностях.
         </p>
-        <CodeBlock
-          code={css}
-          language="css"
-          copyLabels={{ copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' }}
-        />
+        {codeOpen && (
+          <CodeBlock
+            code={themeCss(theme)}
+            language="css"
+            copyLabels={{ copy: 'Копировать', copied: 'Скопировано', error: 'Ошибка копирования' }}
+          />
+        )}
       </details>
     </section>
   );

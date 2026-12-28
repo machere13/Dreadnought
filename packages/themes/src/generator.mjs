@@ -149,9 +149,7 @@ function validToken(key, value) {
 }
 export function palette(accent) {
   const result = generateTheme({ accent, radius: 8, padding: 12 }).tokens;
-  delete result['button-radius'];
-  delete result['button-padding-x'];
-  return result;
+  return Object.fromEntries(Object.entries(result).filter(([key]) => key.startsWith('color-')));
 }
 function scaleTokens(pattern, scale) {
   const result = {};

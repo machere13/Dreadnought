@@ -110,7 +110,8 @@ test('global settings rebind dependent component tokens inside a surface', () =>
   assert.equal(style['--dreadnought-input-radius'], 'var(--dreadnought-border-radius-x1)');
   assert.equal(style['--dreadnought-font-size-body-2'], '16px');
   assert.equal(style['--dreadnought-spacing-cell'], '14.4px');
-  assert.equal(style['--dreadnought-button-primary-bg'], '#332211');
+  assert.equal(style['--dreadnought-button-primary-bg'], 'var(--dreadnought-color-action-primary)');
+  assert.equal(style['--dreadnought-color-action-primary'], '#332211');
   assert.throws(() =>
     parseTheme({ version: 1, tokens: { 'font-family-ui': 'Arial; display:none' } }),
   );
