@@ -17,9 +17,9 @@ async function exercise(page, fw, name) {
   };
   switch (name) {
     case 'files': {
-      await button(react ? 'Открыть Документы' : 'Документы').click();
+      await button('Открыть Документы').click();
       await see('План релиза.md');
-      await button(react ? 'Открыть План релиза.md' : 'План релиза.md').click();
+      await button('Открыть План релиза.md').click();
       await see('завершить документацию');
       if (react) {
         await button('Действия План релиза.md').click();
@@ -33,7 +33,7 @@ async function exercise(page, fw, name) {
       else await page.locator('summary').first().press('Enter');
       await page.getByText('В колонку «Готово»', { exact: true }).first().click();
       await page
-        .locator(react ? '[aria-label="Задачи: Готово"]' : '.columns > section:last-child')
+        .locator('[aria-label="Задачи: Готово"]')
         .getByText('План релиза', { exact: true })
         .waitFor();
       await button('Добавить задачу').press('Enter');
@@ -57,7 +57,7 @@ async function exercise(page, fw, name) {
         .first()
         .click();
       await page
-        .locator(react ? '[aria-label="Задачи: Запланировано"]' : '.columns > section:first-child')
+        .locator('[aria-label="Задачи: Запланировано"]')
         .getByText('Проверить сборку', { exact: true })
         .waitFor();
       break;
@@ -95,13 +95,14 @@ async function exercise(page, fw, name) {
     }
     case 'crud': {
       await see('Анна Смирнова');
-      const q = page.getByPlaceholder(react ? 'Имя, email или город' : 'Поиск');
+      const q = page.getByPlaceholder('Имя, email или город');
+      assert.equal(await q.evaluate((el) => el.type), 'search');
       await q.fill('Марк');
       await page.getByText('Анна Смирнова', { exact: true }).first().waitFor({ state: 'hidden' });
       await see('Марк Петров');
       await q.clear();
       await see('Анна Смирнова');
-      await button(react ? 'Изменить Анна Смирнова' : 'Изменить').click();
+      await button('Изменить Анна Смирнова').click();
       const form = page.getByRole('dialog');
       await form.locator('input').first().fill('Анна Иванова');
       await form
@@ -124,15 +125,13 @@ async function exercise(page, fw, name) {
       await see('Ответ остановлен');
       await button('Повторить ответ').click();
       await see('Ответ готов');
-      await button(react ? 'Источник: Архитектура' : 'Архитектура').click();
+      await button('Источник: Архитектура').click();
       const dialog = page.getByRole('dialog');
       await dialog.waitFor();
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
       assert.ok(
-        await button(react ? 'Источник: Архитектура' : 'Архитектура').evaluate(
-          (el) => el === document.activeElement,
-        ),
+        await button('Источник: Архитектура').evaluate((el) => el === document.activeElement),
       );
       await button('Показать длинную историю').press('Enter');
       await see('Вопрос 20:');

@@ -72,6 +72,7 @@ export class ScreensModel {
     { key: 'email', label: 'Email', type: 'email' as const, required: true },
     { key: 'city', label: 'Город', required: true },
   ];
+  grid = { filterBar: { placeholder: 'Имя, email или город' } };
   filters = [{ key: 'city', label: 'Город', options: ['Москва', 'Казань'] }];
   async load(mode: Dataset) {
     const signal = this.begin();

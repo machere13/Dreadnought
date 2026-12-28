@@ -36,7 +36,13 @@ import { ScreensModel } from '../queue/screens';
       <ul>
         @for (e of m.entries; track e) {
           <li>
-            <button dnButton type="button" (click)="m.open(e)">{{ e.name }}</button
+            <button
+              dnButton
+              type="button"
+              [attr.aria-label]="'Открыть ' + e.name"
+              (click)="m.open(e)"
+            >
+              {{ e.name }}</button
             ><span>{{ e.size || 'Папка' }}</span>
             @if (e.kind === 'file') {
               <button dnButton type="button" (click)="m.copy(e)">Создать копию</button>
@@ -68,6 +74,7 @@ import { ScreensModel } from '../queue/screens';
           label="Участники команды"
           [rows]="m.people"
           [columns]="m.columns"
+          [grid]="m.grid"
           [filters]="m.filters"
           selectable
           (rowsChange)="m.people = $event"
@@ -186,7 +193,11 @@ import { ScreensModel } from '../queue/screens';
       >
       <div class="columns">
         @for (c of m.columnsBoard; track c) {
-          <section (dragover)="$event.preventDefault()" (drop)="m.move(m.drag, c.id)">
+          <section
+            [attr.aria-label]="'Задачи: ' + c.label"
+            (dragover)="$event.preventDefault()"
+            (drop)="m.move(m.drag, c.id)"
+          >
             <h2>{{ c.label }} ({{ c.items.length }})</h2>
             @for (id of c.items; track id) {
               <div
@@ -243,7 +254,14 @@ import { ScreensModel } from '../queue/screens';
           <p>{{ q.answer }}</p>
           <small>{{ q.status }}</small>
           @if (q.status === 'Ответ готов') {
-            <button dnButton type="button" (click)="m.source = true">Архитектура</button>
+            <button
+              dnButton
+              type="button"
+              aria-label="Источник: Архитектура"
+              (click)="m.source = true"
+            >
+              Архитектура
+            </button>
           }
         }
       </div>

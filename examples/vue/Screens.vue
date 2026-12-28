@@ -50,7 +50,7 @@ onBeforeUnmount(() => m.dispose());
       <ul>
         <template v-for="e in m.entries" :key="e.id"
           ><li>
-            <DnButton @click="m.open(e)">{{ e.name }}</DnButton
+            <DnButton :aria-label="'Открыть ' + e.name" @click="m.open(e)">{{ e.name }}</DnButton
             ><span>{{ e.size || 'Папка' }}</span
             ><template v-if="e.kind === 'file'"
               ><DnButton @click="m.copy(e)">Создать копию</DnButton></template
@@ -78,6 +78,7 @@ onBeforeUnmount(() => m.dispose());
           label="Участники команды"
           :rows="m.people"
           :columns="m.columns"
+          :grid="m.grid"
           :filters="m.filters"
           selectable
           @rowsChange="m.people = $event"
@@ -190,7 +191,11 @@ onBeforeUnmount(() => m.dispose());
       >
       <div class="columns">
         <template v-for="c in m.columnsBoard" :key="c.id"
-          ><section @dragover="$event.preventDefault()" @drop="m.move(m.drag, c.id)">
+          ><section
+            :aria-label="'Задачи: ' + c.label"
+            @dragover="$event.preventDefault()"
+            @drop="m.move(m.drag, c.id)"
+          >
             <h2>{{ c.label }} ({{ c.items.length }})</h2>
             <template v-for="id in c.items" :key="id"
               ><div
@@ -245,7 +250,9 @@ onBeforeUnmount(() => m.dispose());
           <p>{{ q.answer }}</p>
           <small>{{ q.status }}</small>
           <template v-if="q.status === 'Ответ готов'"
-            ><DnButton @click="m.source = true">Архитектура</DnButton></template
+            ><DnButton aria-label="Источник: Архитектура" @click="m.source = true"
+              >Архитектура</DnButton
+            ></template
           ></template
         >
       </div>
