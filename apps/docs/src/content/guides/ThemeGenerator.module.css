@@ -119,6 +119,17 @@
   overflow-wrap: anywhere;
   margin-block: 16px;
 }
+.changes input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: var(--dreadnought-color-surface-panel);
+  padding: 10px;
+  border: 1px solid var(--dreadnought-color-border-subtle);
+  border-radius: 8px;
+}
 .grid ~ details summary {
   cursor: pointer;
   padding-block: 10px;

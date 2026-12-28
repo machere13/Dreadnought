@@ -149,6 +149,7 @@ figma.ui.onmessage = async (message = {}) => {
       .map((v) => ({
         id: [fileKey || 'local', v.id, choice.mode].join('/'),
         name: v.name,
+        web: v.codeSyntax && v.codeSyntax.WEB,
         type: v.resolvedType,
         value: resolve(v, new Set()),
       }));

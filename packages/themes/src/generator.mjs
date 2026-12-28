@@ -174,6 +174,11 @@ export function rounding(radius) {
     'border-radius-choice': Math.round(radius * 0.5) + 'px',
   };
 }
+export function editableTokens() {
+  return Object.keys(contract)
+    .filter((key) => kind(key))
+    .sort();
+}
 export function importVariables(data) {
   if (data?.format !== 'dreadnought-variables-v1' || !Array.isArray(data.variables))
     throw Error('Нужен экспорт Figma Variables');
@@ -181,10 +186,13 @@ export function importVariables(data) {
     sources = {},
     skipped = [];
   for (const item of data.variables) {
-    const key = String(item.name)
-      .split('/')
-      .pop()
-      .replace(/^--dreadnought-/, '');
+    const mapped = String(item.web ?? '').match(/^(?:var\()?--dreadnought-([\w-]+)\)?$/);
+    const key =
+      mapped?.[1] ??
+      String(item.name)
+        .split('/')
+        .pop()
+        .replace(/^--dreadnought-/, '');
     const raw = item.value;
     let value;
     if (item.type === 'COLOR' && raw) {

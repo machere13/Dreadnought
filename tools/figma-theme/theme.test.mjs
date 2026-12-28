@@ -187,3 +187,7 @@ test('Figma plugin resolves cross-collection aliases in the selected mode and st
   assert.equal(result.theme.tokens['button-radius'], '9px');
   assert.deepEqual(result.skipped, ['cycle']);
 });
+test('Figma Web code syntax maps custom design names',()=>{
+ const {theme}=importVariables({format:'dreadnought-variables-v1',variables:[{id:'m/4',name:'Custom/Corner',web:'var(--dreadnought-border-radius-panel)',type:'FLOAT',value:13}]})
+ assert.equal(theme.tokens['border-radius-panel'],'13px')
+})

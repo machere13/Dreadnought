@@ -6,6 +6,7 @@ import {
   typography,
   rounding,
   importVariables,
+  editableTokens,
   parseTheme,
   themeCss,
   themeStyle,
@@ -115,7 +116,79 @@ function download(name: string, text: string) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
+function TokenEditor({ theme, change }: { theme: Theme; change: (theme: Theme) => void }) {
+  const [names] = useState(editableTokens);
+  const [name, setName] = useState('');
+  const [value, setValue] = useState('');
+  const [result, setResult] = useState('');
+  function apply(remove: boolean) {
+    const tokens = { ...theme.tokens };
+    const sources = { ...theme.sources };
+    if (remove) {
+      delete tokens[name];
+      delete sources[name];
+    } else tokens[name] = value.trim();
+    try {
+      change(parseTheme({ version: 1, tokens, sources }));
+      setResult(remove ? 'Переопределение удалено' : 'Применено');
+      if (remove) setValue('');
+    } catch {
+      setResult('Проверьте значение и единицы измерения');
+    }
+  }
+  return (
+    <form
+      className={styles.changes}
+      onSubmit={(e) => {
+        e.preventDefault();
+        apply(false);
+      }}
+    >
+      <input
+        aria-label="Имя токена"
+        list="theme-tokens"
+        placeholder="Например, color-surface-panel"
+        value={name}
+        onChange={(e) => {
+          const key = e.target.value;
+          setName(key);
+          setValue(Object.hasOwn(theme.tokens, key) ? theme.tokens[key] : '');
+          setResult('');
+        }}
+      />
+      <datalist id="theme-tokens">
+        {names.map((key) => (
+          <option key={key} value={key} />
+        ))}
+      </datalist>
+      <input
+        aria-label="Значение токена"
+        placeholder="#RRGGBB, 8px, число или шрифт"
+        value={value}
+        onChange={(e) => {
+          setValue(e.target.value);
+          setResult('');
+        }}
+      />
+      <div className={docs.demoRow}>
+        <Button type="submit" disabled={!names.includes(name) || !value.trim()}>
+          Задать токен
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={!Object.hasOwn(theme.tokens, name) || Object.keys(theme.tokens).length === 1}
+          onClick={() => apply(true)}
+        >
+          Наследовать
+        </Button>
+      </div>
+      <span role="status">{result}</span>
+    </form>
+  );
+}
 export function ThemeGenerator() {
+  const [editing, setEditing] = useState(false);
   const [theme, setTheme] = useState(initial);
   const [pending, setPending] = useState<Theme>();
   const [message, setMessage] = useState('');
@@ -285,6 +358,10 @@ export function ThemeGenerator() {
           }}
         />
       </div>
+      <details onToggle={(e) => setEditing(e.currentTarget.open)}>
+        <summary>Отдельные токены</summary>
+        {editing && <TokenEditor theme={theme} change={setTheme} />}
+      </details>
       <p role="status">{message}</p>
       {pending && (
         <div className={styles.changes}>
@@ -323,8 +400,8 @@ export function ThemeGenerator() {
         <p className={docs.bodyText}>
           Импортируйте tools/figma-theme/manifest.json в Figma Desktop через Plugins → Development.
           Запустите Dreadnought Theme Export, выберите Figma Variables, коллекцию и режим. Загрузите
-          полученный JSON здесь. Последняя часть имени переменной должна совпадать с именем токена,
-          например colors/color-action-primary. Переменные дополняют текущую тему. Для отдельной
+          полученный JSON здесь. Укажите в поле Web значение var(--dreadnought-color-action-primary)
+          или назовите переменную colors/color-action-primary. Переменные дополняют текущую тему. Для отдельной
           кнопки выберите Button в плагине. Для повторной синхронизации с проверкой локальных правок
           используйте tools/figma-theme/sync.mjs.
         </p>
