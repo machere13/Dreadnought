@@ -40,6 +40,14 @@ export function mountChart(root, kind, events) {
       return element;
     }
     function arrange() {
+      if (opts.renderParts) {
+        const available = Object.fromEntries(
+          [...sections].filter(([key]) => !opts.parts || opts.parts.includes(key)),
+        );
+        for (const part of Object.values(available)) part.remove();
+        figure.append(...opts.renderParts(available));
+        return;
+      }
       if (opts.parts)
         for (const key of new Set(opts.parts)) {
           const part = sections.get(key);

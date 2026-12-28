@@ -38,6 +38,8 @@ import { bindField } from './fieldHost';
 @Directive()
 abstract class ChartBinding {
   readonly parts = input<readonly ChartPart[]>();
+  readonly renderParts =
+    input<(parts: Readonly<Partial<Record<ChartPart, HTMLElement>>>) => readonly Node[]>();
   readonly slotProps = input<ChartSlotProps>();
 }
 @Directive()
@@ -81,6 +83,7 @@ export class DnBarChartAdapter extends DnBarChartBinding {
         orientation: this.orientation(),
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -136,6 +139,7 @@ export class DnHistogramAdapter extends DnHistogramBinding {
       () => ({
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -198,6 +202,7 @@ export class DnLineChartAdapter extends DnLineChartBinding {
         zoom: this.zoom(),
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -264,6 +269,7 @@ export class DnScatterChartAdapter extends DnScatterChartBinding {
         sizeLabel: this.sizeLabel(),
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -318,6 +324,7 @@ export class DnPieChartAdapter extends DnPieChartBinding {
       () => ({
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -365,6 +372,7 @@ export class DnRadarChartAdapter extends DnRadarChartBinding {
       () => ({
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -413,6 +421,7 @@ export class DnHeatmapAdapter extends DnHeatmapBinding {
         colorScale: this.colorScale(),
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -459,6 +468,7 @@ export class DnBoxPlotAdapter extends DnBoxPlotBinding {
         valueLabel: this.valueLabel(),
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -500,6 +510,7 @@ export class DnCandlestickChartAdapter extends DnCandlestickChartBinding {
       () => ({
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -541,6 +552,7 @@ export class DnWaterfallChartAdapter extends DnWaterfallChartBinding {
       () => ({
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -582,6 +594,7 @@ export class DnFunnelChartAdapter extends DnFunnelChartBinding {
       () => ({
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -625,6 +638,7 @@ export class DnGaugeAdapter extends DnGaugeBinding {
       () => ({
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -669,6 +683,7 @@ export class DnSankeyAdapter extends DnSankeyBinding {
       () => ({
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),
@@ -713,6 +728,7 @@ export class DnTreemapAdapter extends DnTreemapBinding {
       () => ({
         classes: this.classes(),
         parts: this.parts(),
+        renderParts: this.renderParts(),
         slotProps: this.slotProps(),
         label: this.label(),
         description: this.description(),

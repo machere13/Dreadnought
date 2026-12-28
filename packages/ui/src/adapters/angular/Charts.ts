@@ -10,6 +10,7 @@ import { DnBarChartAdapter, DnBarChartBinding } from '@dreadnought/angular/unsty
     [orientation]="orientation()"
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -43,6 +44,7 @@ import { DnHistogramAdapter, DnHistogramBinding } from '@dreadnought/angular/uns
   template: `<dn-histogram-adapter
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -72,6 +74,7 @@ import { DnLineChartAdapter, DnLineChartBinding } from '@dreadnought/angular/uns
     [zoom]="zoom()"
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -107,6 +110,7 @@ import { DnScatterChartAdapter, DnScatterChartBinding } from '@dreadnought/angul
     [sizeLabel]="sizeLabel()"
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -140,6 +144,7 @@ import { DnPieChartAdapter, DnPieChartBinding } from '@dreadnought/angular/unsty
   template: `<dn-pie-chart-adapter
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -166,6 +171,7 @@ import { DnRadarChartAdapter, DnRadarChartBinding } from '@dreadnought/angular/u
   template: `<dn-radar-chart-adapter
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -193,6 +199,7 @@ import { DnHeatmapAdapter, DnHeatmapBinding } from '@dreadnought/angular/unstyle
     [colorScale]="colorScale()"
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -220,6 +227,7 @@ import { DnBoxPlotAdapter, DnBoxPlotBinding } from '@dreadnought/angular/unstyle
     [valueLabel]="valueLabel()"
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -246,6 +254,7 @@ import {
   template: `<dn-candlestick-chart-adapter
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -269,6 +278,7 @@ import { DnWaterfallChartAdapter, DnWaterfallChartBinding } from '@dreadnought/a
   template: `<dn-waterfall-chart-adapter
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -292,6 +302,7 @@ import { DnFunnelChartAdapter, DnFunnelChartBinding } from '@dreadnought/angular
   template: `<dn-funnel-chart-adapter
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -315,6 +326,7 @@ import { DnGaugeAdapter, DnGaugeBinding } from '@dreadnought/angular/unstyled';
   template: `<dn-gauge-adapter
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -340,6 +352,7 @@ import { DnSankeyAdapter, DnSankeyBinding } from '@dreadnought/angular/unstyled'
   template: `<dn-sankey-adapter
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"
@@ -364,6 +377,7 @@ import { DnTreemapAdapter, DnTreemapBinding } from '@dreadnought/angular/unstyle
   template: `<dn-treemap-adapter
     [classes]="styles"
     [parts]="parts()"
+    [renderParts]="renderParts()"
     [slotProps]="slotProps()"
     [label]="label()"
     [description]="description()"

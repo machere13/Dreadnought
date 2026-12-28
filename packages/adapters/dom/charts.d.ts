@@ -33,6 +33,8 @@ export type ChartSlotProps = Partial<
 >;
 interface ChartProps {
   parts?: readonly ChartPart[];
+  renderParts?:
+    ((parts: Readonly<Partial<Record<ChartPart, HTMLElement>>>) => readonly Node[]) | undefined;
   slotProps?: ChartSlotProps;
   description?: string | undefined;
   labels?: { empty?: string; legend?: string; dataTable?: string } | undefined;

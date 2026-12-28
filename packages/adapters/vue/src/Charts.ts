@@ -28,6 +28,9 @@ import { defineComponent, type PropType } from 'vue';
 import { useField } from './fieldHost.ts';
 const chartOptions = {
   parts: Array as PropType<readonly ChartPart[]>,
+  renderParts: Function as PropType<
+    (parts: Readonly<Partial<Record<ChartPart, HTMLElement>>>) => readonly Node[]
+  >,
   slotProps: Object as PropType<ChartSlotProps>,
 } as const;
 export const barChartProps = {

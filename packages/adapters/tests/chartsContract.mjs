@@ -3,6 +3,11 @@ export const fixtures = [
   {
     label: 'Баланс',
     parts: ['table', 'plot', 'legend'],
+    renderParts: ({ table, plot, legend }) => {
+      const group = plot.ownerDocument.createElement('section');
+      group.append(table, plot, legend);
+      return [group];
+    },
     slotProps: {
       legendButton: { className: 'custom', title: 'Toggle' },
       plot: { 'data-test': 'plot' },
@@ -62,6 +67,7 @@ export const fixtures = [
 export function checkCharts(root, changes) {
   const [bar, hist, line, scatter, pie] = root.querySelectorAll('figure');
   assert.equal(bar.querySelector('details').nextElementSibling.dataset.test, 'plot');
+  assert.equal(bar.querySelector('details').parentElement.localName, 'section');
   assert.equal(bar.querySelector('[role=group] button.custom').title, 'Toggle');
   assert.equal(root.querySelectorAll('svg').length, 5);
   assert.doesNotMatch(root.innerHTML, /NaN|Infinity|undefined/);
