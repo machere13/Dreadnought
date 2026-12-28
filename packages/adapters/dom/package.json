@@ -7,6 +7,9 @@
   "types": "./index.d.ts",
   "dependencies": {
     "@dreadnought/core": "workspace:*",
-    "mdast-util-from-markdown": "2.1.0"
+    "mdast-util-from-markdown": "2.1.0",
+    "mdast-util-gfm": "3.1.0",
+    "mdast-util-to-hast": "13.2.1",
+    "micromark-extension-gfm": "3.0.0"
   }
 }

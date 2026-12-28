@@ -1,50 +1,66 @@
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { applyMarkdownCommand, pickFiles, safeMarkdownUrl } from '@dreadnought/core';
 
-const tags = {
-  paragraph: 'p',
-  emphasis: 'em',
-  strong: 'strong',
-  listItem: 'li',
-  blockquote: 'blockquote',
-  inlineCode: 'code',
-  thematicBreak: 'hr',
-  break: 'br',
-};
+import { gfmFromMarkdown } from 'mdast-util-gfm';
+import { gfm } from 'micromark-extension-gfm';
+import { toHast } from 'mdast-util-to-hast';
+
+const markdownOptions = { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] };
 function render(root, text) {
   const doc = root.ownerDocument;
   function append(parent, node) {
-    if (node.type === 'code') {
-      const pre = doc.createElement('pre');
-      pre.appendChild(doc.createElement('code')).textContent = node.value;
-      parent.append(pre);
+    if (node.type === 'text') {
+      parent.append(node.value);
       return;
     }
-    let tag = tags[node.type];
-    if (node.type === 'heading') tag = 'h' + node.depth;
-    if (node.type === 'list') tag = node.ordered ? 'ol' : 'ul';
-    if (node.type === 'link' && safeMarkdownUrl(node.url, 'href')) tag = 'a';
-    if (node.type === 'image' && safeMarkdownUrl(node.url, 'src')) {
-      const image = doc.createElement('img');
-      image.alt = node.alt ?? '';
-      image.src = node.url;
-      parent.append(image);
-      return;
+    if (node.type !== 'element') return;
+    if (node.tagName === 'table') {
+      parent = parent.appendChild(doc.createElement('div'));
+      parent.dataset.ui = 'markdown-preview-table';
     }
-    const target = tag ? parent.appendChild(doc.createElement(tag)) : parent;
-    if (tag === 'a') target.href = node.url;
-    if (tag === 'ol' && node.start != null) target.start = node.start;
-    if (node.value) target.append(node.value);
-    if (node.alt) target.append(node.alt);
-    node.children?.forEach((child) => append(target, child));
+    const element = doc.createElement(node.tagName);
+    for (const [key, value] of Object.entries(node.properties)) {
+      if (value == null || value === false) continue;
+      if (key === 'href' || key === 'src') {
+        const url = safeMarkdownUrl(String(value), key);
+        if (url) element.setAttribute(key, url);
+      } else if (key === 'className') element.className = [value].flat().join(' ');
+      else if (key === 'align') element.style.textAlign = value;
+      else if (key === 'tabIndex') element.tabIndex = Number(value);
+      else if (
+        [
+          'id',
+          'title',
+          'alt',
+          'start',
+          'checked',
+          'disabled',
+          'type',
+          'ariaLabel',
+          'ariaDescribedBy',
+          'dataFootnoteRef',
+          'dataFootnoteBackref',
+          'dataFootnotes',
+        ].includes(key)
+      ) {
+        element.setAttribute(
+          key.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()),
+          value === true ? '' : String(value),
+        );
+      }
+    }
+    for (const child of node.children) append(element, child);
+    parent.append(element);
   }
-  root.replaceChildren();
-  append(root, fromMarkdown(text));
+  const fragment = doc.createDocumentFragment();
+  for (const node of toHast(fromMarkdown(text, markdownOptions)).children) append(fragment, node);
+  root.replaceChildren(fragment);
 }
 export function mountMarkdownPreview(root) {
   let previous;
   return {
     update({ source, classes }) {
+      root.dataset.ui = 'markdown-preview';
       root.className = classes.root ?? '';
       if (source !== previous) {
         render(root, source);

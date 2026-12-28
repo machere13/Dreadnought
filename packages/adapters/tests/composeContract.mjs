@@ -59,7 +59,10 @@ export async function verifyCompose(root, flush, changes, requests) {
   input.parentElement.dispatchEvent(drop);
   assert.equal(requests[3].signal.aborted, false);
   assert.equal(root.querySelectorAll('li strong').length, 1);
-  assert.equal(root.querySelectorAll('a').length, 1);
+  assert.equal(root.querySelectorAll('a[href]').length, 1);
+  assert.equal(root.querySelector('a[href]').getAttribute('href'), 'https://example.org');
+  assert.equal(root.querySelector('a:not([href])').textContent, 'bad');
+  assert.doesNotMatch(root.textContent, /alert\(1\)/);
   assert.equal(root.querySelector('code').textContent, 'код');
   assert.ok(root.querySelector('h1'));
   assert.ok(!root.querySelector('script'));
