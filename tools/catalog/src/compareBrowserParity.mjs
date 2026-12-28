@@ -12,6 +12,20 @@ const popups = [
   'Cascader',
   'CommandPalette',
 ];
+export const touchRoles = {
+  Checkbox: 'checkbox',
+  Switch: 'switch',
+  Tabs: 'tab',
+  Accordion: 'button',
+  Modal: 'button',
+  Drawer: 'button',
+  Dropdown: 'button',
+  Popover: 'button',
+  Popconfirm: 'button',
+  CommandPalette: 'button',
+  Select: 'combobox',
+};
+
 function behavior(name, row) {
   if (name === 'Tree') return [row.collapsed, row.expanded, row.childFocused];
   if (name === 'Select' || name === 'TreeSelect') return [row.openedByArrow, row.closedByEscape];
@@ -58,6 +72,7 @@ export function compare(names, runs) {
           if (cases.length !== 1 || cases[0].overflow !== 0)
             errors.push(id + ' ' + width + ' ' + theme);
         }
+      if (touchRoles[name] && row.touch !== true) errors.push(id + ' missing successful tap');
       const checks = behavior(name, row);
       if (index === 0 && checks.length) contracts.push(name);
       if (checks.some((value) => value !== true))

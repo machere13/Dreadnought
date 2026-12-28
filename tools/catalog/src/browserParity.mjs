@@ -4,6 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'nod
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { touchRoles } from './compareBrowserParity.mjs';
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
 const output = join(root, 'tools/catalog/dist/parity');
@@ -470,6 +472,31 @@ async function inspect(page, fw, name, url, row) {
   }
 }
 
+async function touch(page, name, url, row) {
+  const role = touchRoles[name];
+  if (!role) return;
+  await page.goto(url + '?' + name);
+  const control = page.getByRole(role).first();
+  await control.waitFor({ timeout: 5000 });
+  const before = await snapshot(page);
+  if (name === 'Tabs') {
+    const next = page.getByRole('tab', { selected: false }).first();
+    const label = (await next.innerText()).trim();
+    await next.tap({ timeout: 3000 });
+    row.touch = !!label && (await snapshot(page)).selected === label;
+  } else if (name === 'Checkbox' || name === 'Switch') {
+    await control.tap({ timeout: 3000 });
+    const changed = (await snapshot(page)).checked !== before.checked;
+    await control.tap({ timeout: 3000 });
+    row.touch = changed && (await snapshot(page)).checked === before.checked;
+  } else {
+    await control.tap({ timeout: 3000 });
+    const after = await snapshot(page);
+    row.touch = after.expanded > before.expanded || after.dialogs > before.dialogs;
+  }
+  if (!row.touch) row.errors.push('Touch did not change the expected state');
+}
+
 async function check(fw) {
   const parent = join(root, 'examples', fw);
   const dir = mkdtempSync(join(parent, '.catalog-parity-'));
@@ -487,16 +514,20 @@ async function check(fw) {
     const url = 'http://127.0.0.1:' + server.httpServer.address().port + '/';
     browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
     const page = await browser.newPage();
+    const finger = await browser.newPage({ hasTouch: true, viewport: { width: 360, height: 740 } });
     const results = {};
     let row;
-    page.on('pageerror', (e) => row.errors.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() === 'error') row.errors.push(m.text());
-    });
+    for (const target of [page, finger]) {
+      target.on('pageerror', (e) => row.errors.push(e.message));
+      target.on('console', (m) => {
+        if (m.type() === 'error') row.errors.push(m.text());
+      });
+    }
     for (const { name } of entries) {
       row = results[name] = { sizes: [], errors: [] };
       try {
         await inspect(page, fw, name, url, row);
+        await touch(finger, name, url, row);
       } catch (error) {
         row.errors.push(error.message);
       }

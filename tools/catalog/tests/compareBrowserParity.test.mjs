@@ -13,6 +13,7 @@ function sample() {
     key: 'Space',
     end: { checked: 1 },
     restored: true,
+    touch: true,
   };
   return Object.fromEntries(
     ['react', 'vue', 'angular'].map((fw) => [fw, { Switch: structuredClone(row) }]),
@@ -54,5 +55,15 @@ test('requires child focus and Escape focus restoration on all three frameworks'
     'vue Tree failed [true,true,false]',
     'angular TreeSelect failed [true,false]',
     'react Select failed [false,true]',
+  ]);
+});
+
+test('requires a successful tap in every binding', () => {
+  const runs = sample();
+  delete runs.vue.Switch.touch;
+  runs.angular.Switch.touch = false;
+  assert.deepEqual(compare(['Switch'], runs).errors, [
+    'vue Switch missing successful tap',
+    'angular Switch missing successful tap',
   ]);
 });
