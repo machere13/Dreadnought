@@ -1,3 +1,4 @@
+import { DnIcon } from './Icon';
 import { mergeSlotClasses } from '@dreadnought/ui';
 import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
 import {
@@ -13,19 +14,21 @@ import { DnLayoutBinding, DnLayoutAdapter } from '@dreadnought/angular/unstyled'
   selector: 'dn-layout',
   styles: [':host { display: contents; }'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DnLayoutAdapter],
-  template: `<dn-layout-adapter
-    [direction]="direction()"
-    [classes]="styles"
-    [sidebar]="sidebar()"
-    [defaultCollapsed]="defaultCollapsed()"
-    [breakpoint]="breakpoint()"
-    (collapsedChange)="collapsedChange.emit($event)"
-    ><ng-container ngProjectAs="[dnHeader]"><ng-content select="[dnHeader]" /></ng-container
-    ><ng-container ngProjectAs="[dnSidebar]"><ng-content select="[dnSidebar]" /></ng-container
-    ><ng-content /><ng-container ngProjectAs="[dnFooter]"
-      ><ng-content select="[dnFooter]" /></ng-container
-  ></dn-layout-adapter>`,
+  imports: [DnLayoutAdapter, DnIcon],
+  template: `<ng-template #glyph><dn-icon name="menu" /></ng-template
+    ><dn-layout-adapter
+      [indicatorTemplate]="glyph"
+      [direction]="direction()"
+      [classes]="styles"
+      [sidebar]="sidebar()"
+      [defaultCollapsed]="defaultCollapsed()"
+      [breakpoint]="breakpoint()"
+      (collapsedChange)="collapsedChange.emit($event)"
+      ><ng-container ngProjectAs="[dnHeader]"><ng-content select="[dnHeader]" /></ng-container
+      ><ng-container ngProjectAs="[dnSidebar]"><ng-content select="[dnSidebar]" /></ng-container
+      ><ng-content /><ng-container ngProjectAs="[dnFooter]"
+        ><ng-content select="[dnFooter]" /></ng-container
+    ></dn-layout-adapter>`,
 })
 export class DnLayout extends DnLayoutBinding {
   protected readonly styles = layoutPresentation;

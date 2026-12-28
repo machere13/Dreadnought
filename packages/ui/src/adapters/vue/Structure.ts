@@ -1,3 +1,4 @@
+import { DnIcon } from './Icon.ts';
 import { mergeSlotClasses } from '@dreadnought/ui';
 import { type PropType, defineComponent, h, type VNode, type SlotsType } from 'vue';
 import {
@@ -27,7 +28,7 @@ export const DnLayout = defineComponent({
           classes: layoutPresentation,
           onCollapsedChange: (v: boolean) => emit('collapsedChange', v),
         },
-        slots,
+        { indicator: () => [h(DnIcon, { name: 'menu' })], ...slots },
       );
   },
 });

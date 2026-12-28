@@ -61,12 +61,18 @@ export async function verifySplit(root, flush) {
   assert.equal(separator.getAttribute('aria-valuenow'), '240');
   separator.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
   await flush();
-  assert.equal(separator.getAttribute('aria-valuenow'), '420');
-  await resize(169);
+  assert.equal(separator.getAttribute('aria-valuenow'), String(width - 8 - 80));
+  await resize(167);
   assert.equal(separator.hidden, true);
   await resize(510);
   assert.equal(separator.hidden, false);
-  assert.equal(separator.getAttribute('aria-valuenow'), '420');
+  assert.equal(separator.getAttribute('aria-valuenow'), String(width - 8 - 80));
+  await resize(168);
+  assert.equal(separator.hidden, false);
+  assert.equal(separator.getAttribute('aria-valuenow'), '80');
+  assert.equal(separator.getAttribute('aria-valuemax'), '80');
+  await resize(510);
+  assert.equal(separator.getAttribute('aria-valuenow'), '80');
 }
 
 export async function verifySplitEvents(root, update, events) {
@@ -104,31 +110,31 @@ export async function verifySplitEvents(root, update, events) {
   assert.equal(handle.getAttribute('aria-orientation'), 'horizontal');
   key('End');
   await update({});
-  assert.equal(size(), 300);
+  assert.equal(size(), 302);
   key('ArrowUp');
   await update({});
-  assert.equal(size(), 285);
+  assert.equal(size(), 287);
   assert.deepEqual(events.splice(0), [
-    300,
-    { size: 300, reason: 'commit' },
-    285,
-    { size: 285, reason: 'commit' },
+    302,
+    { size: 302, reason: 'commit' },
+    287,
+    { size: 287, reason: 'commit' },
   ]);
   pointer('pointerdown', 100);
   pointer('pointermove', 80, 2);
   pointer('pointermove', 60);
   await update({});
-  assert.equal(size(), 245);
+  assert.equal(size(), 247);
   key('Escape');
   await update({});
-  assert.equal(size(), 285);
-  assert.deepEqual(events.splice(0), [245, 285, { size: 285, reason: 'cancel' }]);
+  assert.equal(size(), 287);
+  assert.deepEqual(events.splice(0), [247, 287, { size: 287, reason: 'cancel' }]);
   pointer('pointerdown', 100);
   pointer('pointerup', 60);
   pointer('lostpointercapture', 60);
   await update({});
-  assert.equal(size(), 245);
-  assert.deepEqual(events.splice(0), [245, { size: 245, reason: 'commit' }]);
+  assert.equal(size(), 247);
+  assert.deepEqual(events.splice(0), [247, { size: 247, reason: 'commit' }]);
   await update({ disabled: true });
   key('Home');
   pointer('pointerdown', 100);

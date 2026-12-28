@@ -15,12 +15,12 @@ export function splitState(requested, dimensions, options) {
   const vertical = orientation === 'vertical';
   const extent = vertical ? dimensions.height : dimensions.width;
   const available = extent
-    ? Math.max(0, extent - 10)
+    ? Math.max(0, extent - 8)
     : (maxSize ?? Math.max(minSize, requested)) + minSecondarySize;
   const bounds = getResizeState(requested, { available, minSize, minSecondarySize, maxSize });
   const stacked = extent > 0 && available < minSize + minSecondarySize;
   const locked = disabled || stacked || bounds.min === bounds.max;
-  const tracks = bounds.size + 'px 10px minmax(0,1fr)';
+  const tracks = bounds.size + 'px 8px minmax(0,1fr)';
   return {
     ...bounds,
     vertical,

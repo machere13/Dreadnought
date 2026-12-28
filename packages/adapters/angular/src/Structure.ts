@@ -27,6 +27,7 @@ import {
 } from '@dreadnought/dom';
 export interface NavigationItem extends Entry {}
 type Classes = Readonly<Record<string, string>>;
+let sidebarSequence = 0;
 @Directive()
 export abstract class DnLayoutBinding {
   readonly direction = input<'vertical' | 'horizontal'>();
@@ -37,6 +38,7 @@ export abstract class DnLayoutBinding {
 }
 @Component({
   selector: 'dn-layout-adapter',
+  imports: [NgTemplateOutlet],
   styles: [':host {display:contents} [data-optional]:empty{display:none}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
@@ -56,13 +58,20 @@ export abstract class DnLayoutBinding {
           <button
             type="button"
             [class]="c.trigger"
+            [attr.aria-controls]="bodyId"
             [attr.aria-expanded]="!collapsed()"
             [attr.aria-label]="collapsed() ? 'Развернуть меню' : 'Свернуть меню'"
             (click)="toggle()"
           >
-            {{ collapsed() ? '›' : '‹' }}
+            @if (indicatorTemplate(); as icon) {
+              <span aria-hidden="true"><ng-container [ngTemplateOutlet]="icon" /></span>
+            } @else {
+              {{ collapsed() ? '›' : '‹' }}
+            }
           </button>
-          <div [class]="c.body" [hidden]="collapsed()"><ng-content select="[dnSidebar]" /></div>
+          <div [id]="bodyId" [class]="c.body" [hidden]="collapsed()">
+            <ng-content select="[dnSidebar]" />
+          </div>
         </aside>
       }
       <div [class]="c.content"><ng-content /></div>
@@ -71,6 +80,8 @@ export abstract class DnLayoutBinding {
   </div>`,
 })
 export class DnLayoutAdapter extends DnLayoutBinding {
+  readonly indicatorTemplate = input<TemplateRef<unknown>>();
+  protected readonly bodyId = 'dn-sidebar-' + ++sidebarSequence;
   readonly classes = input<Classes>({});
   protected get c() {
     return this.classes();

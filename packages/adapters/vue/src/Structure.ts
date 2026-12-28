@@ -31,6 +31,7 @@ export const layoutEmits = { collapsedChange: (_value: boolean) => true };
 export const LayoutAdapter = defineComponent({
   props: { ...layoutProps, classes: Object as PropType<Classes> },
   slots: Object as SlotsType<{
+    indicator?: () => VNode[];
     header?: () => VNode[];
     sidebar?: () => VNode[];
     default?: () => VNode[];
@@ -38,6 +39,7 @@ export const LayoutAdapter = defineComponent({
   }>,
   emits: layoutEmits,
   setup(props, { slots, emit }) {
+    const bodyId = useId();
     const root = ref<HTMLElement>(),
       mobile = ref(false),
       collapsed = ref(props.defaultCollapsed);
@@ -80,6 +82,7 @@ export const LayoutAdapter = defineComponent({
                     {
                       type: 'button',
                       class: c.trigger,
+                      'aria-controls': bodyId,
                       'aria-expanded': !collapsed.value,
                       'aria-label': collapsed.value ? 'Развернуть меню' : 'Свернуть меню',
                       onClick: () => {
@@ -87,9 +90,17 @@ export const LayoutAdapter = defineComponent({
                         emit('collapsedChange', collapsed.value);
                       },
                     },
-                    collapsed.value ? '›' : '‹',
+                    slots.indicator
+                      ? h('span', { 'aria-hidden': true }, slots.indicator())
+                      : collapsed.value
+                        ? '›'
+                        : '‹',
                   ),
-                  h('div', { class: c.body, hidden: collapsed.value }, slots.sidebar?.()),
+                  h(
+                    'div',
+                    { id: bodyId, class: c.body, hidden: collapsed.value },
+                    slots.sidebar?.(),
+                  ),
                 ],
               ),
             h('div', { class: c.content }, slots.default?.()),
