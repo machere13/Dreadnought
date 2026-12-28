@@ -10,64 +10,16 @@ import {
   type VNode,
   type SlotsType,
 } from 'vue';
-import {
-  createPopupController,
-  menuKeys,
-  menuState,
-  type NestedMenuEntry,
-  type MenuEntry as Entry,
-} from '@dreadnought/dom';
+import { createPopupController, menuKeys, menuState, type NestedMenuEntry } from '@dreadnought/dom';
 import type { TooltipPlacement } from '@dreadnought/core';
 
 type Classes = Readonly<Record<string, string>>;
-function menu(
-  items: readonly MenuEntry[],
-  label: string,
-  value: string,
-  c: Classes,
-  choose: (key: string) => void,
-  initialFocus: 'first' | 'selected',
-  menuProps?: { className?: string; label?: string; title?: string },
-) {
-  const first =
-    (initialFocus === 'selected'
-      ? items.find((i) => !i.disabled && i.value === value)
-      : undefined) ?? items.find((i) => !i.disabled);
-  return h(
-    'div',
-    {
-      role: 'menu',
-      'aria-label': menuProps?.label ?? label,
-      class: [c.menu, menuProps?.className],
-      title: menuProps?.title,
-      onKeydown: menuKeys,
-    },
-    items.map((item, index) =>
-      h('div', { 'data-slot': 'menu-entry', key: item.value, role: 'none' }, [
-        item.group && item.group !== items[index - 1]?.group
-          ? h('div', { class: c.groupLabel }, item.group)
-          : null,
-        h(
-          'button',
-          {
-            type: 'button',
-            role: 'menuitem',
-            tabindex: first === item ? 0 : -1,
-            class: c.item,
-            disabled: item.disabled,
-            'aria-disabled': !!item.disabled,
-            'aria-current': value === item.value ? 'page' : undefined,
-            onClick: () => choose(item.value),
-          },
-          item.label,
-        ),
-      ]),
-    ),
-  );
-}
 function usePopup(
   props: {
     label: string;
+    title?: string;
+    description?: string;
+    initialFocus?: 'first' | 'selected';
     placement: TooltipPlacement;
     arrow?: boolean;
     autoAdjustOverflow: boolean;
@@ -109,6 +61,7 @@ function usePopup(
   );
   onBeforeUnmount(() => handler?.destroy());
   return {
+    id,
     close: () => handler?.close(),
     render: (content: () => VNode[] | string | undefined) => [
       h(
@@ -119,7 +72,8 @@ function usePopup(
           'aria-label': props.label,
           class: props.classes?.trigger,
           disabled: props.disabled,
-          'aria-haspopup': tooltip ? undefined : 'dialog',
+          'aria-haspopup': tooltip ? undefined : props.initialFocus ? 'menu' : 'dialog',
+          'data-initial-focus': props.initialFocus,
         },
         slots.trigger?.() ?? props.label,
       ),
@@ -131,9 +85,12 @@ function usePopup(
           id,
           hidden: true,
           class: props.classes?.root,
-          role: tooltip ? 'tooltip' : 'dialog',
+          role: tooltip ? 'tooltip' : props.initialFocus ? undefined : 'dialog',
+          'data-ui': tooltip ? 'tooltip' : props.initialFocus ? 'dropdown' : 'popover',
           tabindex: -1,
-          'aria-label': tooltip ? undefined : props.label,
+          'aria-label': tooltip || props.title ? undefined : props.label,
+          'aria-labelledby': props.title ? id + '-title' : undefined,
+          'aria-describedby': props.title && props.description ? id + '-description' : undefined,
         },
         [
           content(),
@@ -229,6 +186,7 @@ export const PopconfirmAdapter = defineComponent({
     );
     async function confirm() {
       if (pending.value) return;
+      error.value = '';
       pending.value = true;
       try {
         await props.confirmAction?.();
@@ -242,33 +200,36 @@ export const PopconfirmAdapter = defineComponent({
     }
     return () =>
       popup.render(() => [
-        h('strong', props.title),
-        ...(props.description ? [h('p', props.description)] : []),
-        h('div', { role: 'alert' }, error.value),
-        h('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } }, [
-          h(
-            'button',
-            {
-              type: 'button',
-              class: props.classes?.trigger,
-              disabled: pending.value,
-              onClick: () => {
-                popup.close();
-                emit('cancel');
+        h('div', { 'data-ui': 'popconfirm' }, [
+          h('strong', { id: popup.id + '-title' }, props.title),
+          props.description && h('div', { id: popup.id + '-description' }, props.description),
+          error.value && h('div', { role: 'alert' }, error.value),
+          h('div', { 'data-slot': 'actions' }, [
+            h(
+              'button',
+              {
+                type: 'button',
+                class: props.classes?.cancel,
+                disabled: pending.value,
+                onClick: () => {
+                  popup.close();
+                  emit('cancel');
+                },
               },
-            },
-            props.cancelText,
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              class: props.classes?.primary,
-              disabled: pending.value,
-              onClick: confirm,
-            },
-            pending.value ? props.pendingLabel : props.confirmText,
-          ),
+              props.cancelText,
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: props.classes?.primary,
+                'data-loading': pending.value || undefined,
+                disabled: pending.value,
+                onClick: confirm,
+              },
+              pending.value ? props.pendingLabel : props.confirmText,
+            ),
+          ]),
         ]),
       ]);
   },
@@ -307,6 +268,7 @@ export const MenuAdapter = defineComponent({
       return h(
         'div',
         {
+          'data-ui': 'menu',
           role: props.mode === 'navigation' ? 'navigation' : 'menu',
           'aria-label': props.label,
           class: c.menu,
@@ -406,23 +368,33 @@ export const DropdownAdapter = defineComponent({
   emits: dropdownEmits,
   slots: Object as SlotsType<{ trigger?: () => VNode[] }>,
   setup(props, { emit }) {
-    const popup = usePopup(props, false, (v) => emit('openChange', v));
+    const expanded = ref<readonly string[]>([]);
+    const popup = usePopup(
+      props,
+      false,
+      (v) => emit('openChange', v),
+      (open) => {
+        if (!open) expanded.value = [];
+      },
+    );
     return () =>
       popup.render(() => [
-        menu(
-          props.items,
-          props.label,
-          props.value,
-          props.classes ?? {},
-          (v) => {
+        h(MenuAdapter, {
+          title: props.menuProps?.title,
+          class: props.menuProps?.className,
+          classes: props.classes,
+          items: props.items,
+          value: props.value,
+          label: props.menuProps?.label ?? props.label,
+          openKeys: expanded.value,
+          onOpenKeysChange: (keys: string[]) => (expanded.value = keys),
+          onSelectItem: (key: string) => {
             popup.close();
-            emit('selectItem', v);
+            emit('selectItem', key);
           },
-          props.initialFocus,
-          props.menuProps,
-        ),
+        }),
       ]);
   },
 });
 
-export interface MenuEntry extends Entry {}
+export interface MenuEntry extends NestedMenuEntry {}

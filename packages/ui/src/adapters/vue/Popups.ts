@@ -4,10 +4,25 @@ import {
   popoverPresentation,
   buttonPresentation,
   menuPresentation,
+  dropdownPresentation,
 } from '@dreadnought/ui';
 const actions = {
   trigger: buttonPresentation.root + ' ' + buttonPresentation.variants.outlined,
   primary: buttonPresentation.root + ' ' + buttonPresentation.variants.primary,
+};
+const confirmationClasses = {
+  ...actions,
+  root: [popoverPresentation.root, popoverPresentation.confirmation].join(' '),
+  cancel: [
+    buttonPresentation.root,
+    buttonPresentation.variants.secondary,
+    buttonPresentation.sizes.compact,
+  ].join(' '),
+  primary: [
+    buttonPresentation.root,
+    buttonPresentation.variants.primary,
+    buttonPresentation.sizes.compact,
+  ].join(' '),
 };
 const menuClasses = { ...menuPresentation, menu: menuPresentation.root };
 import { TooltipAdapter, tooltipProps, tooltipEmits } from '@dreadnought/vue/unstyled';
@@ -57,7 +72,7 @@ export const DnPopconfirm = defineComponent({
         PopconfirmAdapter,
         {
           ...props,
-          classes: { ...actions, ...popoverPresentation },
+          classes: confirmationClasses,
           onOpenChange: (v: boolean) => emit('openChange', v),
           onConfirm: () => emit('confirm'),
           onCancel: () => emit('cancel'),
@@ -95,7 +110,7 @@ export const DnDropdown = defineComponent({
         DropdownAdapter,
         {
           ...props,
-          classes: { ...actions, ...menuClasses, root: menuPresentation.popup },
+          classes: { ...actions, ...menuClasses, ...dropdownPresentation },
           onOpenChange: (v: boolean) => emit('openChange', v),
           onSelectItem: (v: string) => emit('selectItem', v),
         },

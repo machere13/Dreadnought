@@ -451,7 +451,7 @@ it('restores tab focus, isolates accordions and propagates branch selection', as
       h(TabsAdapter, { label: 'Sections', items: items.value }),
       h(AccordionAdapter, { items: sections }),
       h(AccordionAdapter, { items: sections }),
-      h(TreeAdapter, { label: 'Folders', items: branches, checkable: true, selectable:true }),
+      h(TreeAdapter, { label: 'Folders', items: branches, checkable: true, selectable: true }),
     ]),
   );
   await verifyNavigation(root, nextTick, () => (items.value = sections.slice(0, 2)));
@@ -1030,7 +1030,25 @@ it('preserves bounded history across live and controlled preview changes', async
   );
 });
 
-import { verifyMenuAction } from '../../tests/overlayContract.mjs';
+import {
+  verifyMenuAction,
+  verifyNestedActions,
+  nestedActions,
+} from '../../tests/overlayContract.mjs';
+it('opens dropdown at either edge and resets nested actions after selection', async () => {
+  const events: string[] = [];
+  const root = mount(() =>
+    h(DropdownAdapter, {
+      label: 'Actions',
+      items: nestedActions,
+      onSelectItem: (key: string) => {
+        events.push(key);
+      },
+    }),
+  );
+  await nextTick();
+  await verifyNestedActions(root, nextTick, events);
+});
 for (const dropdown of [false, true])
   it('reports the selected key for ' + (dropdown ? 'Dropdown' : 'Menu'), async () => {
     const events: string[] = [];

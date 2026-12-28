@@ -260,6 +260,15 @@ export function bindTrigger(button, panel, options) {
     else button.removeAttribute('aria-describedby');
   }
   const { tooltip, delay, onOpen } = options;
+  const isMenu = button.getAttribute('aria-haspopup') === 'menu';
+  let edge;
+  function menuTarget() {
+    if (!isMenu) return;
+    const items = panel.querySelectorAll('[data-menu-key]:not(:disabled,[aria-disabled=true])');
+    const order = edge ?? button.dataset.initialFocus;
+    edge = undefined;
+    return order === 'last' ? items[items.length - 1] : order === 'first' ? items[0] : undefined;
+  }
   let timer,
     cleanup,
     hover = false,
@@ -286,6 +295,7 @@ export function bindTrigger(button, panel, options) {
     else {
       button.setAttribute('aria-expanded', 'true');
       const target =
+        menuTarget() ??
         panel.querySelector('[role=menuitem][tabindex="0"]') ??
         panel.querySelector('button:not(:disabled),input:not(:disabled),a[href]') ??
         panel;
@@ -321,8 +331,28 @@ export function bindTrigger(button, panel, options) {
     });
   } else {
     button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-controls', panel.id);
-    listen(button, 'click', () => (cleanup ? close() : show()));
+    const menu = isMenu && panel.querySelector('[role=menu]');
+    if (menu && !menu.id) menu.id = panel.id + '-menu';
+    button.setAttribute('aria-controls', menu ? menu.id : panel.id);
+    if (isMenu)
+      listen(button, 'keydown', (event) => {
+        if (
+          event.defaultPrevented ||
+          event.isComposing ||
+          button.disabled ||
+          !['ArrowDown', 'ArrowUp'].includes(event.key)
+        )
+          return;
+        event.preventDefault();
+        edge = event.key === 'ArrowUp' ? 'last' : 'first';
+        if (cleanup) menuTarget()?.focus();
+        else show();
+      });
+    listen(button, 'click', () => {
+      edge = undefined;
+      if (cleanup) close();
+      else show();
+    });
     listen(panel, 'focusout', (e) => {
       if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== button)
         close(false);

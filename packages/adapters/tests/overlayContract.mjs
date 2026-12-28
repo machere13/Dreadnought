@@ -27,7 +27,12 @@ export async function verifyOverlays(root, flush) {
   press('Escape');
   assert.equal(doc.activeElement, trigger);
   assert.equal(trigger.getAttribute('aria-expanded'), 'false');
-  const panel = root.querySelector('[role=alert]').parentElement;
+  const panel = root.querySelector('[data-ui=popconfirm]').closest('[role=dialog]');
+  assert.equal(panel.querySelector('[role=alert]'), null);
+  assert.equal(
+    doc.getElementById(panel.getAttribute('aria-labelledby')).textContent.trim(),
+    'Remove?',
+  );
   const [cancel, confirm] = panel.querySelectorAll('button');
   panel.previousElementSibling.click();
   confirm.click();
@@ -35,7 +40,10 @@ export async function verifyOverlays(root, flush) {
   await Promise.resolve();
   await flush();
   assert.ok(!panel.hidden);
-  assert.equal(panel.querySelector('p').textContent.trim(), 'Check selection');
+  assert.equal(
+    doc.getElementById(panel.getAttribute('aria-describedby')).textContent.trim(),
+    'Check selection',
+  );
   assert.equal(panel.querySelector('[role=alert]').textContent.trim(), 'Retry now');
   assert.equal(cancel.disabled, false);
   confirm.click();
@@ -145,4 +153,37 @@ export async function verifyPending(mount) {
   await flush();
   assert.equal(panel.hidden, true);
   assert.equal(root.ownerDocument.activeElement, button);
+}
+
+export const nestedActions = [
+  ...menuOptions,
+  { value: 'more', label: 'More', children: [{ value: 'export', label: 'Export' }] },
+];
+export async function verifyNestedActions(root, flush, events) {
+  const doc = root.ownerDocument,
+    trigger = root.querySelector('button');
+  const press = async (key) => {
+    doc.activeElement.dispatchEvent(
+      new doc.defaultView.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    );
+    await flush();
+  };
+  assert.equal(trigger.getAttribute('aria-haspopup'), 'menu');
+  trigger.focus();
+  await press('ArrowUp');
+  assert.equal(doc.activeElement.dataset.menuKey, 'more');
+  await press('ArrowRight');
+  assert.equal(doc.activeElement.getAttribute('aria-expanded'), 'true');
+  await press('ArrowRight');
+  assert.equal(doc.activeElement.dataset.menuKey, 'export');
+  doc.activeElement.click();
+  await flush();
+  assert.deepEqual(events, ['export']);
+  assert.equal(doc.activeElement, trigger);
+  assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+  await press('ArrowDown');
+  assert.equal(doc.activeElement.dataset.menuKey, 'edit');
+  assert.equal(root.querySelector('[data-menu-key="export"]'), null);
+  await press('Escape');
+  assert.equal(doc.activeElement, trigger);
 }

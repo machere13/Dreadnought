@@ -14,13 +14,7 @@ import {
   computed,
   booleanAttribute,
 } from '@angular/core';
-import {
-  createPopupController,
-  menuKeys,
-  menuState,
-  type NestedMenuEntry,
-  type MenuEntry,
-} from '@dreadnought/dom';
+import { createPopupController, menuKeys, menuState, type NestedMenuEntry } from '@dreadnought/dom';
 import type { TooltipPlacement } from '@dreadnought/core';
 type Classes = Readonly<Record<string, string>>;
 let sequence = 0;
@@ -179,6 +173,7 @@ export abstract class DnPopconfirmBinding extends Popup {
   protected error = signal('');
   protected async submit() {
     if (this.pending()) return;
+    this.error.set('');
     this.pending.set(true);
     try {
       await this.confirmAction()?.();
@@ -213,33 +208,39 @@ export abstract class DnPopconfirmBinding extends Popup {
       [attr.data-popup-arrow]="arrow() ? '' : null"
       [class]="classes()['root']"
       role="dialog"
-      [attr.aria-label]="label()"
+      [attr.aria-labelledby]="panelId + '-title'"
+      [attr.aria-describedby]="description() ? panelId + '-description' : null"
     >
       @if (arrow()) {
         <span data-ui="popover-arrow" aria-hidden="true"></span>
       }
-      <strong>{{ title() }}</strong>
-      @if (description()) {
-        <p>{{ description() }}</p>
-      }
-      <div role="alert">{{ error() }}</div>
-      <div style="display:flex;gap:8px;margin-top:12px">
-        <button
-          type="button"
-          [class]="classes()['trigger']"
-          [disabled]="pending()"
-          (click)="handler?.close(); cancel.emit()"
-        >
-          {{ cancelText() }}
-        </button>
-        <button
-          type="button"
-          [class]="classes()['primary']"
-          [disabled]="pending()"
-          (click)="submit()"
-        >
-          {{ pending() ? pendingLabel() : confirmText() }}
-        </button>
+      <div data-ui="popconfirm">
+        <strong [id]="panelId + '-title'">{{ title() }}</strong>
+        @if (description()) {
+          <div [id]="panelId + '-description'">{{ description() }}</div>
+        }
+        @if (error()) {
+          <div role="alert">{{ error() }}</div>
+        }
+        <div data-slot="actions">
+          <button
+            type="button"
+            [class]="classes()['cancel']"
+            [disabled]="pending()"
+            (click)="handler?.close(); cancel.emit()"
+          >
+            {{ cancelText() }}
+          </button>
+          <button
+            type="button"
+            [class]="classes()['primary']"
+            [attr.data-loading]="pending() || null"
+            [disabled]="pending()"
+            (click)="submit()"
+          >
+            {{ pending() ? pendingLabel() : confirmText() }}
+          </button>
+        </div>
       </div>
     </div>`,
 })
@@ -267,6 +268,8 @@ export abstract class DnMenuBinding {
   selector: 'dn-menu-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
+    data-ui="menu"
+    [attr.title]="menuTitle()"
     [attr.role]="mode() === 'navigation' ? 'navigation' : 'menu'"
     [attr.aria-label]="label()"
     [class]="classes()['menu']"
@@ -341,6 +344,7 @@ export abstract class DnMenuBinding {
   </div>`,
 })
 export class DnMenuAdapter extends DnMenuBinding {
+  readonly menuTitle = input<string>();
   readonly classes = input<Classes>({});
   protected keys = menuKeys;
   private internal = signal<readonly string[] | undefined>(undefined);
@@ -363,16 +367,13 @@ export class DnMenuAdapter extends DnMenuBinding {
 export abstract class DnDropdownBinding extends ControlledPopup {
   readonly menuProps = input<{ className?: string; label?: string; title?: string }>();
   readonly initialFocus = input<'first' | 'selected'>('selected');
-  readonly items = input.required<readonly MenuEntry[]>();
+  readonly items = input.required<readonly NestedMenuEntry[]>();
   readonly value = input<string>('');
   readonly selectItem = output<string>();
-  protected keys = menuKeys;
-  protected first = computed(
-    () =>
-      (this.initialFocus() === 'selected'
-        ? this.items().find((i) => !i.disabled && i.value === this.value())
-        : undefined) ?? this.items().find((i) => !i.disabled),
-  );
+  protected expanded = signal<readonly string[]>([]);
+  protected override onVisibility(open: boolean) {
+    if (!open) this.expanded.set([]);
+  }
   protected choose(v: string) {
     this.handler?.close();
     this.selectItem.emit(v);
@@ -381,6 +382,7 @@ export abstract class DnDropdownBinding extends ControlledPopup {
 @Component({
   styles: [':host { display: contents; }'],
   selector: 'dn-dropdown-adapter',
+  imports: [DnMenuAdapter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button
       #trigger
@@ -388,7 +390,8 @@ export abstract class DnDropdownBinding extends ControlledPopup {
       type="button"
       [class]="classes()['trigger']"
       [disabled]="disabled()"
-      aria-haspopup="dialog"
+      aria-haspopup="menu"
+      [attr.data-initial-focus]="initialFocus()"
     >
       <ng-content select="[dnTrigger]">{{ label() }}</ng-content>
     </button>
@@ -399,41 +402,28 @@ export abstract class DnDropdownBinding extends ControlledPopup {
       [id]="panelId"
       [attr.data-popup-arrow]="arrow() ? '' : null"
       [class]="classes()['root']"
-      role="dialog"
+      data-ui="dropdown"
       [attr.aria-label]="label()"
     >
       @if (arrow()) {
         <span data-ui="popover-arrow" aria-hidden="true"></span>
       }
-      <div
-        role="menu"
-        [attr.aria-label]="menuProps()?.label ?? label()"
-        [attr.title]="menuProps()?.title"
-        [class]="[classes()['menu'], menuProps()?.className].join(' ')"
-        (keydown)="keys($event)"
-      >
-        @for (item of items(); track item.value) {
-          <div role="none" data-slot="menu-entry">
-            @if (item.group && item.group !== items()[$index - 1]?.group) {
-              <div [class]="classes()['groupLabel']">{{ item.group }}</div>
-            }
-            <button
-              type="button"
-              role="menuitem"
-              [class]="classes()['item']"
-              [tabIndex]="first() === item ? 0 : -1"
-              [disabled]="!!item.disabled"
-              [attr.aria-disabled]="!!item.disabled"
-              [attr.aria-current]="item.value === value() ? 'page' : null"
-              (click)="choose(item.value)"
-            >
-              {{ item.label }}
-            </button>
-          </div>
-        }
-      </div>
+      <dn-menu-adapter
+        [menuTitle]="menuProps()?.title"
+        [label]="menuProps()?.label ?? label()"
+        [items]="items()"
+        [value]="value()"
+        [classes]="menuClasses()"
+        [openKeys]="expanded()"
+        (openKeysChange)="expanded.set($event)"
+        (selectItem)="choose($event)"
+      />
     </div>`,
 })
 export class DnDropdownAdapter extends DnDropdownBinding {
+  protected menuClasses = computed(() => ({
+    ...this.classes(),
+    menu: [this.classes()['menu'], this.menuProps()?.className].join(' '),
+  }));
   readonly classes = input<Classes>({});
 }

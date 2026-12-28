@@ -9,6 +9,20 @@ const actions = {
   trigger: buttonPresentation.root + ' ' + buttonPresentation.variants.outlined,
   primary: buttonPresentation.root + ' ' + buttonPresentation.variants.primary,
 };
+const confirmationClasses = {
+  ...actions,
+  root: [popoverPresentation.root, popoverPresentation.confirmation].join(' '),
+  cancel: [
+    buttonPresentation.root,
+    buttonPresentation.variants.secondary,
+    buttonPresentation.sizes.compact,
+  ].join(' '),
+  primary: [
+    buttonPresentation.root,
+    buttonPresentation.variants.primary,
+    buttonPresentation.sizes.compact,
+  ].join(' '),
+};
 const menuClasses = { ...menuPresentation, menu: menuPresentation.root };
 import { DnTooltipBinding, DnTooltipAdapter } from '@dreadnought/angular/unstyled';
 @Component({
@@ -92,7 +106,7 @@ import { DnPopconfirmBinding, DnPopconfirmAdapter } from '@dreadnought/angular/u
   >`,
 })
 export class DnPopconfirm extends DnPopconfirmBinding {
-  protected readonly styles = { ...actions, ...popoverPresentation };
+  protected readonly styles = confirmationClasses;
 }
 import { DnMenuBinding, DnMenuAdapter } from '@dreadnought/angular/unstyled';
 @Component({

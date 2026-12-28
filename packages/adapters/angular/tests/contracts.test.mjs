@@ -921,7 +921,20 @@ test('preserves bounded history across live and controlled preview changes', asy
   await verifyEditor(fixture.nativeElement, update, events);
 });
 
-import { verifyMenuAction } from '../../tests/overlayContract.mjs';
+import {
+  verifyMenuAction,
+  verifyNestedActions,
+  nestedActions,
+} from '../../tests/overlayContract.mjs';
+test('opens dropdown at either edge and resets nested actions after selection', async (t) => {
+  const fixture = mount(t, DnDropdownAdapter),
+    events = [];
+  fixture.componentInstance.selectItem.subscribe((value) => events.push(value));
+  fixture.componentRef.setInput('label', 'Actions');
+  fixture.componentRef.setInput('items', nestedActions);
+  fixture.detectChanges();
+  await verifyNestedActions(fixture.nativeElement, () => fixture.detectChanges(), events);
+});
 for (const dropdown of [false, true])
   test('reports the selected key for ' + (dropdown ? 'Dropdown' : 'Menu'), async (t) => {
     const fixture = mount(t, dropdown ? DnDropdownAdapter : DnMenuAdapter),
