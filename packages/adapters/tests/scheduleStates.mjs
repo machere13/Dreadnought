@@ -49,6 +49,9 @@ export async function verifySchedule(root, update, time, opens, values) {
     assert.ok(seconds.querySelector('[aria-label="45"]').disabled);
     assert.ok(one('[aria-label=Минуты] [aria-label="30"]').disabled);
     seconds.querySelector('[aria-label="15"]').click();
+    assert.deepEqual(values, []);
+    assert.equal(field.value, '12:15:15');
+    one('[aria-label="Подтвердить время"]').click();
     assert.deepEqual(values, ['12:15:15']);
   } else {
     assert.equal(field.placeholder, 'От');
@@ -75,6 +78,13 @@ export async function verifySchedule(root, update, time, opens, values) {
   assert.equal(values.at(-1), '');
   await update({ readOnly: true, open: true });
   assert.ok(field.readOnly);
-  assert.ok(panel.hidden);
-  assert.ok(toggle.disabled);
+  assert.equal(panel.hidden, false);
+  assert.equal(toggle.disabled, false);
+  const option = time
+    ? one('[aria-label=Секунды] [aria-label="15"]')
+    : one('[data-slot=day]');
+  assert.ok(option.disabled);
+  const previous = values.slice();
+  option.click();
+  assert.deepEqual(values, previous);
 }

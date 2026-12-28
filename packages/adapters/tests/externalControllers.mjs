@@ -31,7 +31,11 @@ export function externalModels(doc) {
       assert.equal(field.value, 'Alice');
       field.form.reset();
       assert.equal(field.value, 'Alice');
-      assert.equal(root.querySelector('[data-slot=file]').textContent, 'note.txt');
+      assert.equal(root.querySelector('[data-slot=file] [data-slot=name]').textContent, 'note.txt');
+      assert.equal(
+        root.querySelector('[data-slot=file] [data-slot=status]').textContent,
+        'Не удалось загрузить',
+      );
       for (const b of root.querySelectorAll('li button')) b.click();
       assert.deepEqual(calls, [['name', 'Bob'], 'reset', ['retry', '1'], ['remove', '1']]);
     },
