@@ -7,6 +7,7 @@ import { DnFormAdapter, DnFormBinding } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnFormAdapter],
   template: `<dn-form-adapter
+    [form]="form()"
     [classes]="styles"
     [submitLabel]="submitLabel()"
     [validate]="validate()"

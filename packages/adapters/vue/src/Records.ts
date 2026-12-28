@@ -51,6 +51,14 @@ export type {
 } from '@dreadnought/dom';
 type Classes = Readonly<Record<string, string>>;
 export const formProps = {
+  form: Object as PropType<{
+    values: Readonly<Record<string, string>>;
+    errors?: Readonly<Record<string, string>>;
+    setValue: (key: string, value: string) => void;
+    reset: () => void;
+    validate?: (values: Record<string, string>) => Record<string, string>;
+    save?: (values: Record<string, string>, signal: AbortSignal) => Promise<void>;
+  }>,
   submitLabel: String,
   validate: Function as PropType<FormValidator>,
   save: Function as PropType<FormSave>,

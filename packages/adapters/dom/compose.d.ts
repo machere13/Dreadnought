@@ -70,6 +70,24 @@ export function mountUpload(
     disabled: boolean;
     accept?: string | undefined;
     dropzone?: boolean;
+    upload?:
+      | {
+          items: readonly {
+            id: string;
+            file: File;
+            status: 'ready' | 'uploading' | 'success' | 'canceled' | 'error';
+            progress?: number;
+            error?: string;
+          }[];
+          disabled?: boolean;
+          rejections?: readonly { file: File; reason: 'type' | 'size' | 'count' }[];
+          add: (files: readonly File[]) => void;
+          start: (id: string) => void;
+          cancel: (id: string) => void;
+          retry: (id: string) => void;
+          remove: (id: string) => void;
+        }
+      | undefined;
     multiple: boolean;
     maxSize?: number | undefined;
     maxCount?: number | undefined;

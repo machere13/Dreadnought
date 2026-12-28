@@ -1088,3 +1088,18 @@ test('opens a modal from a trigger template', async (t) => {
   fixture.detectChanges();
   assert.equal(root.querySelector('button').getAttribute('aria-expanded'), 'false');
 });
+
+import { externalModels } from '../../tests/externalControllers.mjs';
+test('delegates edits and queue actions to external models', (t) => {
+  class Host {
+    models = externalModels(document);
+  }
+  Component({
+    imports: [DnFormAdapter, DnUploadAdapter],
+    template:
+      '<dn-form-adapter [form]="models.form"><input name="name"/></dn-form-adapter><dn-upload-adapter label="Files" [upload]="models.upload"/>',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  fixture.componentInstance.models.check(fixture.nativeElement);
+});

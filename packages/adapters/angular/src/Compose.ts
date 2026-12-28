@@ -159,6 +159,22 @@ export class DnTimePickerAdapter extends DnTimePickerBinding {
 }
 @Directive()
 export abstract class DnUploadBinding {
+  readonly upload = input<{
+    items: readonly {
+      id: string;
+      file: File;
+      status: 'ready' | 'uploading' | 'success' | 'canceled' | 'error';
+      progress?: number;
+      error?: string;
+    }[];
+    disabled?: boolean;
+    rejections?: readonly { file: File; reason: 'type' | 'size' | 'count' }[];
+    add: (files: readonly File[]) => void;
+    start: (id: string) => void;
+    cancel: (id: string) => void;
+    retry: (id: string) => void;
+    remove: (id: string) => void;
+  }>();
   readonly label = input.required<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly accept = input<string>();
@@ -190,6 +206,7 @@ export class DnUploadAdapter extends DnUploadBinding {
         disabled: this.disabled(),
         accept: this.accept(),
         dropzone: this.dropzone(),
+        upload: this.upload(),
         multiple: this.multiple(),
         maxSize: this.maxSize(),
         maxCount: this.maxCount(),

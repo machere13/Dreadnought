@@ -49,6 +49,17 @@ export function mountUpload(root, change) {
       b.disabled = options.disabled;
       b.onclick = fn;
     }
+    if (options.upload) {
+      const model = options.upload;
+      if (state.status === 'uploading') action('Отменить', () => model.cancel(state.id));
+      else {
+        if (state.status === 'ready') action('Загрузить', () => model.start(state.id));
+        if (['error', 'canceled'].includes(state.status))
+          action('Повторить', () => model.retry(state.id));
+        action('Удалить', () => model.remove(state.id));
+      }
+      return;
+    }
     if (state.status === 'uploading')
       action('Отменить', () => {
         item.controller.abort();
@@ -94,6 +105,10 @@ export function mountUpload(root, change) {
   }
   function add(files) {
     if (options.disabled) return;
+    if (options.upload) {
+      options.upload.add(files);
+      return;
+    }
     const { accepted, rejected } = getUploadSelection(files, items.size, options);
     errors.replaceChildren();
     for (const { index, reason } of rejected)
@@ -126,6 +141,19 @@ export function mountUpload(root, change) {
   };
   return {
     update(opts) {
+      if (options?.upload || opts.upload) {
+        for (const item of items) item.controller?.abort();
+        items.clear();
+        list.replaceChildren();
+        errors.replaceChildren();
+      }
+      if (opts.upload) {
+        opts = { ...opts, disabled: opts.disabled || !!opts.upload.disabled };
+        for (const state of opts.upload.items)
+          items.add({ file: state.file, state, node: make(list, 'li', 'item') });
+        for (const { file, reason } of opts.upload.rejections ?? [])
+          make(errors, 'p').textContent = file.name + ' — ' + reasons[reason];
+      }
       options = opts;
       root.className = opts.classes.root ?? '';
       root.toggleAttribute('data-dropzone', opts.dropzone !== false);

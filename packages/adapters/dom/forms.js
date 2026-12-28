@@ -124,6 +124,13 @@ export function mountForm(root, emit, projected = false) {
     if (!input.name) return;
     cancel();
     clear(input);
+    if (opts.form) {
+      opts.form.setValue(
+        input.name,
+        input.type === 'checkbox' ? String(input.checked) : input.value,
+      );
+      syncExternal();
+    }
     if (body) {
       state = setFormValue(
         state,
@@ -138,7 +145,23 @@ export function mountForm(root, emit, projected = false) {
       sync();
     }
   };
-  form.onreset = () => {
+  function syncExternal() {
+    for (const el of controls()) {
+      const value = Object.hasOwn(opts.form.values, el.name) ? opts.form.values[el.name] : '';
+      if (el.type === 'checkbox') el.checked = value === 'true';
+      else if (el.type !== 'file' && el.value !== value) el.value = value;
+      const errors = opts.form.errors;
+      clear(el, errors && Object.hasOwn(errors, el.name) ? errors[el.name] : '');
+    }
+  }
+  form.onreset = (event) => {
+    if (opts.form) {
+      event.preventDefault();
+      cancel();
+      opts.form.reset();
+      syncExternal();
+      return;
+    }
     cancel();
     if (body) draw();
     else controls().forEach((input) => clear(input));
@@ -209,6 +232,14 @@ export function mountForm(root, emit, projected = false) {
     update(options) {
       const old = opts;
       opts = options;
+      if (projected && opts.form) {
+        opts = {
+          ...opts,
+          validate: opts.validate ?? opts.form.validate,
+          save: opts.save ?? opts.form.save,
+        };
+        syncExternal();
+      }
       const c = opts.classes;
       form.className = c.form ?? '';
       if (heading) {

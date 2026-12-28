@@ -37,6 +37,16 @@ type Controller<T> = {
   destroy(): void;
 };
 interface FormOptions {
+  form?:
+    | {
+        values: Readonly<Record<string, string>>;
+        errors?: Readonly<Record<string, string>>;
+        setValue: (key: string, value: string) => void;
+        reset: () => void;
+        validate?: (values: Record<string, string>) => Record<string, string>;
+        save?: (values: Record<string, string>, signal: AbortSignal) => Promise<void>;
+      }
+    | undefined;
   validate?: FormValidator | undefined;
   save?: FormSave | undefined;
   submitLabel?: string | undefined;

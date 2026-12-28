@@ -87,6 +87,7 @@ import { uploadFieldPresentation } from '@dreadnought/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnUploadAdapter],
   template: `<dn-upload-adapter
+    [upload]="upload()"
     [classes]="styles()"
     [label]="label()"
     [disabled]="disabled()"

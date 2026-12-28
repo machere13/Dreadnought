@@ -61,6 +61,14 @@ export type {
 type Classes = Readonly<Record<string, string>>;
 @Directive()
 export abstract class DnFormBinding {
+  readonly form = input<{
+    values: Readonly<Record<string, string>>;
+    errors?: Readonly<Record<string, string>>;
+    setValue: (key: string, value: string) => void;
+    reset: () => void;
+    validate?: (values: Record<string, string>) => Record<string, string>;
+    save?: (values: Record<string, string>, signal: AbortSignal) => Promise<void>;
+  }>();
   readonly submitLabel = input<string>();
   readonly validate = input<FormValidator>();
   readonly save = input<FormSave>();
@@ -85,6 +93,7 @@ export class DnFormAdapter extends DnFormBinding {
       () => ({
         classes: this.classes(),
         submitLabel: this.submitLabel(),
+        form: this.form(),
         validate: this.validate(),
         save: this.save(),
       }),

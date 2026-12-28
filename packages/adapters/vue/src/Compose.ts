@@ -98,6 +98,22 @@ export const TimePickerAdapter = defineComponent({
   },
 });
 export const uploadProps = {
+  upload: Object as PropType<{
+    items: readonly {
+      id: string;
+      file: File;
+      status: 'ready' | 'uploading' | 'success' | 'canceled' | 'error';
+      progress?: number;
+      error?: string;
+    }[];
+    disabled?: boolean;
+    rejections?: readonly { file: File; reason: 'type' | 'size' | 'count' }[];
+    add: (files: readonly File[]) => void;
+    start: (id: string) => void;
+    cancel: (id: string) => void;
+    retry: (id: string) => void;
+    remove: (id: string) => void;
+  }>,
   label: { type: String, required: true },
   disabled: Boolean,
   accept: String,

@@ -1253,3 +1253,16 @@ it('opens an uncontrolled dialog from a scoped trigger', async () => {
     restore();
   }
 });
+
+import { externalModels } from '../../tests/externalControllers.mjs';
+it('delegates edits and queue actions to external models', async () => {
+  const models = externalModels(document);
+  const root = mount(() =>
+    h('div', [
+      h(FormAdapter, { form: models.form }, { default: () => [h('input', { name: 'name' })] }),
+      h(UploadAdapter, { label: 'Files', upload: models.upload }),
+    ]),
+  );
+  await nextTick();
+  models.check(root);
+});
