@@ -177,3 +177,5 @@ export function bindPaletteShortcut(doc: Document, open: () => void): () => void
 export type ChoiceSlotProps = Partial<
   Record<'label' | 'indicator', { className?: string; title?: string; id?: string }>
 >;
+
+export function restoreRadio(control: HTMLInputElement, selected: string | undefined): void;

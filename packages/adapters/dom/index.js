@@ -477,3 +477,16 @@ export function bindPaletteShortcut(doc, open) {
   doc.addEventListener('keydown', key);
   return () => doc.removeEventListener('keydown', key);
 }
+
+export function restoreRadio(control, selected) {
+  if (selected === undefined || !control.isConnected) return;
+  control.checked = control.value === selected;
+  if (!control.name || control.checked) return;
+  const peers = control.getRootNode().querySelectorAll('input[type="radio"]');
+  for (const peer of peers) {
+    if (peer.form === control.form && peer.name === control.name && peer.value === selected) {
+      peer.checked = true;
+      return;
+    }
+  }
+}

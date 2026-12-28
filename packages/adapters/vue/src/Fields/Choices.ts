@@ -1,5 +1,5 @@
 import type { ChoiceSlotProps } from '@dreadnought/dom';
-import { mountSelect, type SelectSettings } from '@dreadnought/dom';
+import { mountSelect, restoreRadio, type SelectSettings } from '@dreadnought/dom';
 import { useField } from '../fieldHost.ts';
 import { defineComponent, h, type PropType, type SlotsType, type VNode, nextTick } from 'vue';
 import { getCheckableState, getSelectState } from '@dreadnought/core';
@@ -15,13 +15,15 @@ export const checkboxProps = {
   slotProps: Object as PropType<ChoiceSlotProps>,
   indeterminate: Boolean,
   ...common,
-  modelValue: { type: Boolean, required: true },
+  modelValue: { type: Boolean, default: undefined },
+  defaultChecked: Boolean,
   value: String,
 } as const;
 export const radioProps = {
   slotProps: Object as PropType<ChoiceSlotProps>,
   ...common,
-  modelValue: { type: String, required: true },
+  modelValue: String,
+  defaultChecked: Boolean,
   value: { type: String, required: true },
   name: { type: String, required: true },
 } as const;
@@ -92,6 +94,7 @@ function choice(
     indeterminate?: boolean;
     slotProps?: ChoiceSlotProps;
     modelValue?: boolean | string;
+    defaultChecked?: boolean;
   },
   checked: boolean,
   change: (checked: boolean) => void,
@@ -102,6 +105,7 @@ function choice(
   return h(
     'label',
     {
+      'data-ui': type,
       id: props.slotProps?.label?.id,
       title: props.slotProps?.label?.title,
       class: props.slotProps?.label?.className,
@@ -114,17 +118,21 @@ function choice(
         type,
         'data-slot': 'control',
         checked: state.checked,
+        defaultChecked: state.checked,
         indeterminate: props.indeterminate ?? false,
         'aria-checked': props.indeterminate ? 'mixed' : undefined,
         value: props.value ?? 'on',
         onChange(event: Event) {
           const el = event.target as HTMLInputElement;
           if (!state.disabled) change(el.checked);
-          if (type === 'checkbox')
-            void nextTick(() => {
-              el.checked = Boolean(props.modelValue);
+          void nextTick(() => {
+            if (type === 'radio') {
+              restoreRadio(el, props.modelValue as string | undefined);
+            } else {
+              if (props.modelValue !== undefined) el.checked = Boolean(props.modelValue);
               el.indeterminate = props.indeterminate ?? false;
-            });
+            }
+          });
         },
       }),
       h(
@@ -151,7 +159,7 @@ export const CheckboxAdapter = defineComponent({
       choice(
         'checkbox',
         props,
-        props.modelValue,
+        props.modelValue ?? props.defaultChecked,
         (v) => emit('update:modelValue', v),
         slots.default?.(),
         h(
@@ -178,7 +186,7 @@ export const RadioAdapter = defineComponent({
       choice(
         'radio',
         props,
-        props.modelValue === props.value,
+        props.modelValue === undefined ? props.defaultChecked : props.modelValue === props.value,
         () => emit('update:modelValue', props.value),
         slots.default?.(),
         h('span', { 'data-slot': 'dot' }),

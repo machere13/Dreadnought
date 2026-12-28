@@ -1135,3 +1135,22 @@ test('projects cover into Card before the body', (t) => {
   assert.equal(article.querySelector('[data-slot=cover]').textContent, 'Cover');
   assert.equal(article.querySelector('[data-slot=body]').textContent, 'Body');
 });
+
+import { checkChoiceDefaults } from '../../tests/choiceDefaults.mjs';
+test('resets local choices and restores declined radio changes in the correct form', async (t) => {
+  class Host {
+    events = [];
+  }
+  Component({
+    imports: [DnCheckboxAdapter, DnRadioAdapter],
+    template:
+      '<form><dn-checkbox-adapter defaultChecked (checkedChange)="events.push($event)"/><dn-radio-adapter name="set" value="a" selected="a" (selectedChange)="events.push($event)"/><dn-radio-adapter name="set" value="b" selected="a" (selectedChange)="events.push($event)"/></form><form><dn-radio-adapter name="set" value="a" defaultChecked /></form>',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  await checkChoiceDefaults(
+    fixture.nativeElement,
+    () => fixture.detectChanges(),
+    fixture.componentInstance.events,
+  );
+});

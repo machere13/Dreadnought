@@ -1282,3 +1282,25 @@ it('renders item-aware tab and accordion content', async () => {
     'home',
   ]);
 });
+
+import { checkChoiceDefaults } from '../../tests/choiceDefaults.mjs';
+it('resets local choices and restores declined radio changes in the correct form', async () => {
+  const events: unknown[] = [];
+  const root = mount(() =>
+    h('div', [
+      h('form', [
+        h(CheckboxAdapter, { defaultChecked: true, 'onUpdate:modelValue': (v) => events.push(v) }),
+        ...['a', 'b'].map((value) =>
+          h(RadioAdapter, {
+            name: 'set',
+            value,
+            modelValue: 'a',
+            'onUpdate:modelValue': (v) => events.push(v),
+          }),
+        ),
+      ]),
+      h('form', [h(RadioAdapter, { name: 'set', value: 'a', defaultChecked: true })]),
+    ]),
+  );
+  await checkChoiceDefaults(root, nextTick, events);
+});

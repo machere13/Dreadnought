@@ -1,5 +1,5 @@
 import type { ChoiceSlotProps } from '@dreadnought/dom';
-import { mountSelect, type SelectSettings } from '@dreadnought/dom';
+import { mountSelect, restoreRadio, type SelectSettings } from '@dreadnought/dom';
 import { bindField } from '../fieldHost';
 import { viewChild, ElementRef } from '@angular/core';
 import {
@@ -15,6 +15,7 @@ import { getCheckableState, getSelectState } from '@dreadnought/core';
 
 @Directive()
 abstract class ChoiceBinding {
+  readonly defaultChecked = input(false, { transform: booleanAttribute });
   readonly label = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
@@ -31,9 +32,11 @@ export abstract class DnCheckboxBinding extends ChoiceBinding {
   readonly type = 'checkbox';
   readonly indeterminate = input(false, { transform: booleanAttribute });
   readonly value = input('on');
-  readonly checked = input.required<boolean>();
+  readonly checked = input<boolean>();
   readonly checkedChange = output<boolean>();
-  readonly state = computed(() => getCheckableState({ ...this.flags(), checked: this.checked() }));
+  readonly state = computed(() =>
+    getCheckableState({ ...this.flags(), checked: this.checked() ?? this.defaultChecked() }),
+  );
   change(checked: boolean) {
     if (!this.disabled()) this.checkedChange.emit(checked);
   }
@@ -44,10 +47,14 @@ export abstract class DnRadioBinding extends ChoiceBinding {
   readonly type = 'radio';
   readonly name = input.required<string>();
   readonly value = input.required<string>();
-  readonly selected = input.required<string>();
+  readonly selected = input<string>();
   readonly selectedChange = output<string>();
   readonly state = computed(() =>
-    getCheckableState({ ...this.flags(), checked: this.selected() === this.value() }),
+    getCheckableState({
+      ...this.flags(),
+      checked:
+        this.selected() === undefined ? this.defaultChecked() : this.selected() === this.value(),
+    }),
   );
   change(checked: boolean) {
     if (checked && !this.disabled()) this.selectedChange.emit(this.value());
@@ -62,6 +69,7 @@ export abstract class DnRadioBinding extends ChoiceBinding {
     @let state = field.state();
     <label
       [class]="[rootClass(), field.slotProps()?.label?.className].join(' ')"
+      [attr.data-ui]="field.type"
       [attr.id]="field.slotProps()?.label?.id"
       [attr.title]="field.slotProps()?.label?.title"
       [attr.data-disabled]="state.disabled || null"
@@ -78,6 +86,7 @@ export abstract class DnRadioBinding extends ChoiceBinding {
         [disabled]="state.disabled"
         [value]="field.value()"
         [checked]="state.checked"
+        [defaultChecked]="state.checked"
         [indeterminate]="mixed()"
         [attr.aria-checked]="mixed() ? 'mixed' : null"
         (change)="toggle(control)"
@@ -117,9 +126,9 @@ export class DnCheckView {
     const field = this.model();
     field.change(control.checked);
     if (field.type === 'checkbox') {
-      control.checked = field.checked();
+      control.checked = field.checked() ?? control.checked;
       control.indeterminate = field.indeterminate();
-    }
+    } else restoreRadio(control, field.selected());
   }
   readonly model = input.required<DnCheckboxBinding | DnRadioBinding>();
   readonly rootClass = input('');
