@@ -110,7 +110,7 @@
 | Histogram | BarChart | [Готов](reports/display.md#histogram) | [Готов](reports/display.md#histogram) | Проверить границы интервалов, одинаковые значения и крайние подписи на 320 px |
 | LineChart | BarChart | [Готов](reports/display.md#linechart) | [Готов](reports/display.md#linechart) | Согласовать RangeControls, легенду, таблицу и выбранный диапазон |
 | ScatterChart | BarChart | [Готов](reports/display.md#scatterchart) | [Готов](reports/display.md#scatterchart) | Проверить совпадающие точки, масштабы осей и выбор серии |
-| PieChart | BarChart | База | База | Проверить нулевую сумму, маленькие секторы и исключение серии |
+| PieChart | BarChart | [Готов](reports/display.md#piechart) | [Готов](reports/display.md#piechart) | Проверить нулевую сумму, маленькие секторы и исключение серии |
 | RadarChart | BarChart | База | База | Проверить подписи по периметру, пересечения и скрытие серий |
 | Heatmap | BarChart | База | База | Отличить нулевое значение от пропуска, проверить шкалу и подписи ячеек |
 | BoxPlot | BarChart | База | База | Сверить ось, квартили, медиану, выбросы и таблицу |
