@@ -31,7 +31,9 @@ import { DnTooltipBinding, DnTooltipAdapter } from '@dreadnought/angular/unstyle
     [description]="description()"
     [delay]="delay()"
     (openChange)="openChange.emit($event)"
-    ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></dn-tooltip-adapter
+    ><ng-container ngProjectAs="[dnTrigger]"
+      ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></ng-container
+    ></dn-tooltip-adapter
   >`,
 })
 export class DnTooltip extends DnTooltipBinding {
@@ -53,7 +55,8 @@ import { DnPopoverBinding, DnPopoverAdapter } from '@dreadnought/angular/unstyle
     [autoAdjustOverflow]="autoAdjustOverflow()"
     [disabled]="disabled()"
     (openChange)="openChange.emit($event)"
-    ><ng-content select="[dnTrigger]">{{ label() }}</ng-content
+    ><ng-container ngProjectAs="[dnTrigger]"
+      ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></ng-container
     ><ng-content
   /></dn-popover-adapter>`,
 })
@@ -83,7 +86,9 @@ import { DnPopconfirmBinding, DnPopconfirmAdapter } from '@dreadnought/angular/u
     (openChange)="openChange.emit($event)"
     (confirm)="confirm.emit()"
     (cancel)="cancel.emit()"
-    ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></dn-popconfirm-adapter
+    ><ng-container ngProjectAs="[dnTrigger]"
+      ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></ng-container
+    ></dn-popconfirm-adapter
   >`,
 })
 export class DnPopconfirm extends DnPopconfirmBinding {
@@ -133,7 +138,9 @@ import { DnDropdownBinding, DnDropdownAdapter } from '@dreadnought/angular/unsty
     [value]="value()"
     (openChange)="openChange.emit($event)"
     (selectItem)="selectItem.emit($event)"
-    ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></dn-dropdown-adapter
+    ><ng-container ngProjectAs="[dnTrigger]"
+      ><ng-content select="[dnTrigger]">{{ label() }}</ng-content></ng-container
+    ></dn-dropdown-adapter
   >`,
 })
 export class DnDropdown extends DnDropdownBinding {

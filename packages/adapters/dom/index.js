@@ -32,20 +32,34 @@ export function anchorPopup(anchor, node, placement, close, autoAdjustOverflow =
       return;
     }
     const popup = node.getBoundingClientRect();
-    const viewport = { width: win.innerWidth, height: win.innerHeight };
+    const view = node.ownerDocument.documentElement;
+    const viewport = {
+      width: view.clientWidth || win.innerWidth,
+      height: view.clientHeight || win.innerHeight,
+    };
     const rect = anchor.getBoundingClientRect();
+    const style = win.getComputedStyle(node);
+    const arrow = node.querySelector('[data-ui="popover-arrow"],[data-ui="tooltip-arrow"]');
+    const tip = arrow ? (parseFloat(win.getComputedStyle(arrow).width) || 0) / Math.SQRT2 : 0;
+    const gap = (parseFloat(style.rowGap) || 0) + tip;
+    const arrowPadding = (parseFloat(style.borderTopLeftRadius) || 0) + tip;
+    const useBottom =
+      autoAdjustOverflow &&
+      /^(left|right)/.test(placement) &&
+      popup.width + gap > Math.max(rect.left, viewport.width - rect.right) &&
+      popup.height + gap <= Math.max(rect.top, viewport.height - rect.bottom);
     const pos = getTooltipPosition({
       anchor: rect,
       popup,
       viewport,
-      placement,
+      placement: useBottom ? 'bottom' : placement,
       autoAdjustOverflow,
-      gap: 8,
+      gap,
+      arrowPadding,
     });
     node.dataset.placement = pos.placement;
-    const gutter = Math.min(8, Math.max(0, (viewport.width - popup.width) / 2));
     const left = autoAdjustOverflow
-      ? Math.max(gutter, Math.min(pos.left, viewport.width - popup.width - gutter))
+      ? Math.max(0, Math.min(pos.left, viewport.width - popup.width))
       : pos.left;
     const top = autoAdjustOverflow
       ? Math.max(0, Math.min(pos.top, viewport.height - popup.height))
@@ -54,11 +68,9 @@ export function anchorPopup(anchor, node, placement, close, autoAdjustOverflow =
     node.style.top = top + 'px';
     if (node.hasAttribute('data-popup-arrow')) {
       const vertical = /^(top|bottom)/.test(pos.placement);
-      const center = vertical
-        ? rect.left + rect.width / 2 - left
-        : rect.top + rect.height / 2 - top;
+      const center = pos.arrow - (vertical ? left - pos.left : top - pos.top);
       const length = vertical ? popup.width : popup.height;
-      const inset = Math.min(14, length / 2);
+      const inset = Math.min(arrowPadding, length / 2);
       const offset = Math.min(length - inset, Math.max(inset, center)) + 'px';
       node.style.setProperty('--dreadnought-popover-arrow-position', offset);
       node.style.setProperty('--dreadnought-tooltip-arrow-position', offset);
