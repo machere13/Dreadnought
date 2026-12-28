@@ -1,0 +1,287 @@
+import { build, preview } from 'vite';
+import { createRequire } from 'node:module';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { prepare } from './prepareExamples.mjs';
+import { matrix, renderStates } from './matchedStates.mjs';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
+const entries = JSON.parse(readFileSync('tools/catalog/dist/catalog.json', 'utf8')).entries;
+const cases = Object.entries(matrix(entries)).map(([name, states]) => ({ name, states }));
+const output = resolve('tools/catalog/dist/states');
+mkdirSync(output, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+async function verify(page, name, states) {
+  const sections = page.locator('section[data-case]');
+  if (name === 'Mark') {
+    const data = await sections.evaluateAll((rows) =>
+      rows.map((row) => {
+        const el = row.querySelector('[data-ui=mark]');
+        return [
+          el.dataset.shape,
+          el.getAttribute('aria-hidden'),
+          getComputedStyle(el).backgroundColor,
+        ];
+      }),
+    );
+    for (const [i, [shape, hidden, color]] of data.entries()) {
+      assert.equal(shape, states[i].shape);
+      assert.equal(hidden, 'true');
+      if (states[i].color) assert.equal(color, 'rgb(208, 71, 54)');
+    }
+  }
+  if (name === 'Icon') {
+    const icons = await sections.evaluateAll((rows) =>
+      rows.map((row) => {
+        const svg = row.querySelector('svg');
+        return [
+          !!svg?.querySelector('path'),
+          svg?.getAttribute('fill'),
+          !!svg?.closest('[aria-hidden=true]'),
+          svg?.getBoundingClientRect().width,
+        ];
+      }),
+    );
+    assert.ok(
+      icons.every(([path, fill, , width]) => path && fill === 'currentColor' && width > 0),
+      JSON.stringify(icons[0]),
+    );
+    assert.ok(icons.slice(0, -1).every((row) => row[2]));
+    assert.equal(await page.getByRole('img', { name: 'Готово' }).count(), 1);
+  }
+  if (name === 'Button') {
+    await page.evaluate(() => {
+      window.clicks = [];
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('button,a');
+        if (el) {
+          e.preventDefault();
+          window.clicks.push(+el.closest('section').dataset.case);
+        }
+      });
+    });
+    for (let i = 0; i < states.length; i++) {
+      const item = sections.nth(i).locator('button,a');
+      const props = states[i];
+      if (props.href) assert.equal(await item.getAttribute('href'), props.href);
+      if (props.type) assert.equal(await item.getAttribute('type'), props.type);
+      if (props.disabled || props.loading) {
+        assert.equal(await item.isDisabled(), true);
+        await item.evaluate((el) => el.click());
+      } else await item.press('Enter');
+    }
+    assert.deepEqual(
+      await page.evaluate(() => window.clicks),
+      states.flatMap((p, i) => (p.disabled || p.loading ? [] : [i])),
+    );
+  }
+  if (name === 'Badge') {
+    assert.deepEqual(
+      await sections.allInnerTexts(),
+      states.map(() => 'Статус'),
+    );
+  }
+  if (name === 'Input' || name === 'TextArea') {
+    const clearable = sections.nth(states.findIndex((s) => s.allowClear));
+    const input = clearable.locator('input,textarea');
+    const clear = clearable.locator('[data-slot=clear]');
+    assert.equal(await clear.locator('svg').count(), 1);
+    await clear.click();
+    assert.equal(await input.inputValue(), '');
+    assert.ok(await input.evaluate((el) => document.activeElement === el));
+    if (name === 'Input') {
+      const password = sections.nth(states.findIndex((s) => s.type === 'password'));
+      const toggle = password.locator('[data-slot=visibility-toggle]');
+      await toggle.click();
+      assert.equal(await password.locator('input').getAttribute('type'), 'text');
+      await toggle.click();
+      assert.equal(await password.locator('input').getAttribute('type'), 'password');
+      const number = sections.nth(states.findIndex((s) => s.type === 'number'));
+      await number.locator('input').fill('2');
+      await number.locator('[data-slot=step-increase]').click();
+      assert.equal(await number.locator('input').inputValue(), '3');
+    } else {
+      const area = sections.nth(states.findIndex((s) => s.autoSize)).locator('textarea');
+      const measure = () =>
+        area.evaluate(async (el) => {
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          return el.offsetHeight;
+        });
+      const initial = await measure();
+      await area.fill('1\n2\n3');
+      const middle = await measure();
+      await area.fill('1\n2\n3\n4\n5');
+      const full = await measure();
+      await area.fill('1\n2\n3\n4\n5\n6');
+      assert.ok(initial < middle && middle < full, JSON.stringify({ initial, middle, full }));
+      assert.equal(await measure(), full);
+      await area.fill('');
+      assert.equal(await measure(), initial);
+    }
+  }
+  if (name === 'Skeleton')
+    assert.equal(await page.locator('section :is(button,input,a[href],[tabindex="0"])').count(), 0);
+  if (name === 'Checkbox' || name === 'Switch' || name === 'Radio') {
+    const role = name.toLowerCase();
+    for (let i = 0; i < states.length; i++) {
+      const control = sections.nth(i).getByRole(role);
+      const p = states[i];
+      if (p.loading || p.disabled) {
+        assert.ok(await control.isDisabled());
+        continue;
+      }
+      if (p.indeterminate) {
+        assert.ok(
+          await control.evaluate(
+            (el) => el.indeterminate || el.getAttribute('aria-checked') === 'mixed',
+          ),
+        );
+        continue;
+      }
+      const before = await control.isChecked();
+      await control.press('Space');
+      assert.notEqual(await control.isChecked(), before);
+    }
+  }
+}
+const errors = [];
+try {
+  for (const fw of ['react', 'vue', 'angular']) {
+    const parent = resolve('examples', fw);
+    const root = mkdtempSync(join(parent, '.catalog-state-'));
+    let server;
+    try {
+      prepare(root, fw, cases, renderStates);
+      const config = {
+        root,
+        configFile: fw === 'vue' ? join(parent, 'vite.config.ts') : false,
+        logLevel: 'error',
+        build: { minify: false },
+      };
+      await build(config);
+      server = await preview({ ...config, preview: { host: '127.0.0.1', port: 0 } });
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      page.setDefaultTimeout(5000);
+      page.setDefaultNavigationTimeout(30000);
+      const results = {};
+      let current;
+      page.on('pageerror', (e) => errors.push([fw, current, e.message]));
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push([fw, current, m.text()]);
+      });
+      for (const { name, states } of cases) {
+        current = name;
+        try {
+          await page.goto('http://127.0.0.1:' + server.httpServer.address().port + '/?' + name);
+          await page
+            .locator('section[data-case]')
+            .last()
+            .waitFor({ state: 'attached', timeout: 4500 });
+          await page.addStyleTag({
+            content:
+              'section[data-case]{padding:6px;min-height:36px} *{animation:none!important;transition:none!important}',
+          });
+          await page.evaluate(() => document.fonts.ready);
+          const rows = (results[name] = []);
+          for (const width of [320, 768, 1440]) {
+            await page.setViewportSize({ width, height: 720 });
+            for (const theme of ['dark', 'light']) {
+              const measurements = await page.evaluate(async (theme) => {
+                document.body.dataset.dreadnoughtSurface = theme;
+                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                return Array.from(document.querySelectorAll('section[data-case]'), (el) => {
+                  const node = el.querySelector('[data-ui]') ?? el.firstElementChild;
+                  return {
+                    height: el.offsetHeight,
+                    overflow: Math.max(0, el.scrollWidth - el.clientWidth),
+                    control: node?.getAttribute('data-ui'),
+                    text: el.innerText.trim(),
+                    focusable: el.querySelectorAll(
+                      'button:not(:disabled),a[href],input:not(:disabled),textarea:not(:disabled),[tabindex="0"]',
+                    ).length,
+                  };
+                });
+              }, theme);
+              assert.equal(measurements.length, states.length);
+              assert.ok(
+                measurements.every((m) => !m.overflow),
+                'overflow at ' + width,
+              );
+              const file = name + '-' + width + '-' + theme + '.png';
+              const shot = await page.screenshot({
+                fullPage: true,
+                path: join(output, fw + '-' + file),
+                animations: 'disabled',
+              });
+              let pixels = 0;
+              if (fw !== 'react')
+                pixels = await page.evaluate(
+                  async (images) => {
+                    const pair = await Promise.all(
+                      images.map(async (src) => {
+                        const img = new Image();
+                        img.src = 'data:image/png;base64,' + src;
+                        await img.decode();
+                        return img;
+                      }),
+                    );
+                    const canvas = document.createElement('canvas');
+                    canvas.width = pair[0].width;
+                    canvas.height = Math.max(...pair.map((img) => img.height));
+                    const c = canvas.getContext('2d', { willReadFrequently: true });
+                    const [a, b] = pair.map((img) => {
+                      c.clearRect(0, 0, canvas.width, canvas.height);
+                      c.drawImage(img, 0, 0);
+                      return c.getImageData(0, 0, canvas.width, canvas.height).data;
+                    });
+                    let diff = 0;
+                    for (let i = 0; i < a.length; i += 4)
+                      if (
+                        Math.max(
+                          Math.abs(a[i] - b[i]),
+                          Math.abs(a[i + 1] - b[i + 1]),
+                          Math.abs(a[i + 2] - b[i + 2]),
+                          Math.abs(a[i + 3] - b[i + 3]),
+                        ) > 8
+                      )
+                        diff++;
+                    return diff;
+                  },
+                  [readFileSync(join(output, 'react-' + file), 'base64'), shot.toString('base64')],
+                );
+              rows.push({ width, theme, measurements, pixels });
+            }
+          }
+          await verify(page, name, states);
+          for (const row of rows)
+            assert.equal(
+              row.pixels,
+              0,
+              name +
+                ' ' +
+                row.width +
+                ' ' +
+                row.theme +
+                ' differs from React by ' +
+                row.pixels +
+                ' pixels',
+            );
+          console.log(fw, name, states.length, Math.max(...rows.map((r) => r.pixels)));
+        } catch (e) {
+          errors.push([fw, name, e.message.slice(0, 320)]);
+        }
+      }
+      await page.close();
+      writeFileSync(join(output, fw + '.json'), JSON.stringify(results, null, 2));
+    } finally {
+      await server?.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+} finally {
+  await browser.close();
+}
+if (errors.length) {
+  console.error(errors);
+  process.exitCode = 1;
+}
