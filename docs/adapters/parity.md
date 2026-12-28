@@ -30,7 +30,7 @@
 | Loader | — | База | База | Проверить контраст на кнопке и отдельно, подпись, сокращённую анимацию и отсутствие сдвига |
 | Button | Icon, Loader | [Готов](reports/display.md#button) | [Готов](reports/display.md#button) | Проверить кнопку и ссылку, submit, loading, disabled, иконки и единственное событие активации |
 | Switch | Loader | [Готов](reports/display.md#switch) | [Готов](reports/display.md#switch) | Проверить Space, блокировку при загрузке, отправку формы и отклонённое изменение |
-| Input | Button, Icon | База | База | Добавить числовой режим, шаг, пароль и обрамление. Проверить IME, очистку, счётчик и сохранение каретки |
+| Input | Button, Icon | [Готов](reports/display.md#input) | [Готов](reports/display.md#input) | Добавить числовой режим, шаг, пароль и обрамление. Проверить IME, очистку, счётчик и сохранение каретки |
 | TextArea | Icon | [Готов](reports/display.md#textarea) | [Готов](reports/display.md#textarea) | Проверить изменение ширины, пределы высоты, вставку, очистку и резервный расчёт высоты без field-sizing |
 | Checkbox | Icon | [Готов](reports/display.md#checkbox) | [Готов](reports/display.md#checkbox) | Проверить Group и смешанное состояние. Проверить выбор всех с отключёнными вариантами |
 | Radio | — | [Готов](reports/display.md#radio) | [Готов](reports/display.md#radio) | Проверить в Group стрелки, единственную точку Tab, разные формы и общий name |
@@ -66,14 +66,14 @@
 | Layout | Icon | База | База | Собрать Header, Sidebar, Content и Footer. Проверить сворачивание и узкую ширину |
 | Splitter | — | База | База | Изменить размер мышью и клавиатурой, проверить минимумы панелей и повторный расчёт после resize |
 | Toolbar | Button | База | База | Проверить порядок фокуса, недоступные действия и узкий контейнер |
-| Card | — | База | База | Проверить шапку, действия, тело и нижнюю область по отдельности и вместе |
-| Breadcrumb | — | База | База | Проверить ссылки, текущую страницу, длинный путь и пользовательский рендер |
+| Card | — | [Готов](reports/display.md#card) | [Готов](reports/display.md#card) | Проверить шапку, действия, тело и нижнюю область по отдельности и вместе |
+| Breadcrumb | — | [Готов](reports/display.md#breadcrumb) | [Готов](reports/display.md#breadcrumb) | Проверить ссылки, текущую страницу, длинный путь и пользовательский рендер |
 | Accordion | Icon | [Готов](reports/display.md#accordion) | [Готов](reports/display.md#accordion) | Собрать Item, Trigger и Panel. Проверить независимые экземпляры и связь с панелью |
 | Tabs | Icon | [Готов](reports/display.md#tabs) | [Готов](reports/display.md#tabs) | Собрать List, Tab и Panel. Проверить стрелки, удаление активной вкладки и восстановление фокуса |
-| Steps | Icon | База | База | Проверить переход на доступный шаг, ошибку, завершение и перенос подписи |
+| Steps | Icon | [Готов](reports/display.md#steps) | [Готов](reports/display.md#steps) | Проверить переход на доступный шаг, ошибку, завершение и перенос подписи |
 | Tree | Checkbox, Icon | [Готов](reports/display.md#tree) | [Готов](reports/display.md#tree) | Проверить раскрытие, выбор ветки, частичное состояние, Home, End и стрелки |
-| Avatar | Button | База | База | Проверить Group, ошибку загрузки изображения, инициалы и переполнение группы |
-| Badge | — | База | База | Проверить ноль, предел счётчика, статус и наложение на дочерний элемент |
+| Avatar | Button | [Готов](reports/display.md#avatar) | [Готов](reports/display.md#avatar) | Проверить Group, ошибку загрузки изображения, инициалы и переполнение группы |
+| Badge | — | [Готов](reports/display.md#badge) | [Готов](reports/display.md#badge) | Проверить ноль, предел счётчика, статус и наложение на дочерний элемент |
 | Mark | — | [Готов](reports/display.md#mark) | [Готов](reports/display.md#mark) | Проверить повторные совпадения, пустой запрос, спецсимволы и сохранение исходного текста |
 | CodeBlock | Icon | [Готов](reports/display.md#codeblock) | [Готов](reports/display.md#codeblock) | Проверить длинные строки, копирование и отказ буфера обмена |
 | List | Empty, Skeleton | База | База | Проверить шаблон элемента, стабильность ключей, действия, загрузку и пустой список |
@@ -109,7 +109,7 @@
 | BarChart | Table, Pagination, Empty, Tooltip | База | База | Проверить столбцы по обе стороны нуля, легенду, таблицу и страницы |
 | Histogram | BarChart | [Готов](reports/display.md#histogram) | [Готов](reports/display.md#histogram) | Проверить границы интервалов, одинаковые значения и крайние подписи на 320 px |
 | LineChart | BarChart | [Готов](reports/display.md#linechart) | [Готов](reports/display.md#linechart) | Согласовать RangeControls, легенду, таблицу и выбранный диапазон |
-| ScatterChart | BarChart | База | База | Проверить совпадающие точки, масштабы осей и выбор серии |
+| ScatterChart | BarChart | [Готов](reports/display.md#scatterchart) | [Готов](reports/display.md#scatterchart) | Проверить совпадающие точки, масштабы осей и выбор серии |
 | PieChart | BarChart | База | База | Проверить нулевую сумму, маленькие секторы и исключение серии |
 | RadarChart | BarChart | База | База | Проверить подписи по периметру, пересечения и скрытие серий |
 | Heatmap | BarChart | База | База | Отличить нулевое значение от пропуска, проверить шкалу и подписи ячеек |
@@ -117,7 +117,7 @@
 | CandlestickChart | BarChart | База | База | Проверить одинаковые открытие и закрытие, экстремумы и порядок данных |
 | WaterfallChart | BarChart | База | База | Сверить накопленные значения, уменьшения и промежуточный итог |
 | FunnelChart | BarChart | База | База | Проверить нулевую ступень, подписи и порядок этапов |
-| Gauge | BarChart | База | База | Проверить пределы, положение индикатора и легенду |
+| Gauge | BarChart | [Готов](reports/display.md#gauge) | [Готов](reports/display.md#gauge) | Проверить пределы, положение индикатора и легенду |
 | Sankey | BarChart | База | База | Проверить связи, размеры узлов и соответствие табличным данным |
 | Treemap | BarChart, Breadcrumb | База | База | Проверить переход в узел, путь, Location, возврат и обновление таблицы |
 
