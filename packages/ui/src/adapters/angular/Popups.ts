@@ -4,6 +4,7 @@ import {
   popoverPresentation,
   buttonPresentation,
   menuPresentation,
+  dropdownPresentation,
 } from '@dreadnought/ui';
 const actions = {
   trigger: buttonPresentation.root + ' ' + buttonPresentation.variants.outlined,
@@ -158,5 +159,5 @@ import { DnDropdownBinding, DnDropdownAdapter } from '@dreadnought/angular/unsty
   >`,
 })
 export class DnDropdown extends DnDropdownBinding {
-  protected readonly styles = { ...actions, ...menuClasses, root: menuPresentation.popup };
+  protected readonly styles = { ...actions, ...menuClasses, ...dropdownPresentation };
 }
