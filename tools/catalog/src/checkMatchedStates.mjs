@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
 const entries = JSON.parse(readFileSync('tools/catalog/dist/catalog.json', 'utf8')).entries;
 const cases = Object.entries(matrix(entries)).map(([name, states]) => ({ name, states }));
+const subset = process.env.PARITY_CASES?.split(',');
 const output = resolve('tools/catalog/dist/states');
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
@@ -145,13 +146,21 @@ async function verify(page, name, states) {
   }
 }
 const errors = [];
+const references = new Set();
 try {
   for (const fw of ['react', 'vue', 'angular']) {
     const parent = resolve('examples', fw);
     const root = mkdtempSync(join(parent, '.catalog-state-'));
     let server;
     try {
-      prepare(root, fw, cases, renderStates);
+      const selected = subset
+        ? subset.map((name) => {
+            const c = cases.find((x) => x.name === name);
+            assert.ok(c, name);
+            return c;
+          })
+        : cases;
+      prepare(root, fw, selected, renderStates);
       const config = {
         root,
         configFile: fw === 'vue' ? join(parent, 'vite.config.ts') : false,
@@ -169,7 +178,7 @@ try {
       page.on('console', (m) => {
         if (m.type() === 'error') errors.push([fw, current, m.text()]);
       });
-      for (const { name, states } of cases) {
+      for (const { name, states } of selected) {
         current = name;
         try {
           await page.goto('http://127.0.0.1:' + server.httpServer.address().port + '/?' + name);
@@ -177,6 +186,34 @@ try {
             .locator('section[data-case]')
             .last()
             .waitFor({ state: 'attached', timeout: 4500 });
+          if (['Icon', 'Mark', 'Statistic'].includes(name)) {
+            for (const motion of ['no-preference', 'reduce']) {
+              await page.emulateMedia({ reducedMotion: motion });
+              await page.evaluate(() => document.fonts.ready);
+              const nodes = page.locator('section[data-case]');
+              assert.equal(await nodes.count(), states.length);
+              assert.equal(await nodes.locator('a,button,input,[tabindex="0"]').count(), 0);
+              if (name === 'Icon') {
+                for (const size of [14, 24, 32]) {
+                  const sizes = await nodes.evaluateAll(
+                    (els, size) =>
+                      els.map((el) => {
+                        el.style.setProperty('--dreadnought-icon-size', size + 'px');
+                        return el.querySelector('svg').getBoundingClientRect().width;
+                      }),
+                    size,
+                  );
+                  assert.ok(
+                    sizes.every((width) => width === size),
+                    JSON.stringify(sizes),
+                  );
+                }
+                await nodes.evaluateAll((els) =>
+                  els.forEach((el) => el.style.removeProperty('--dreadnought-icon-size')),
+                );
+              }
+            }
+          }
           await page.addStyleTag({
             content:
               'section[data-case]{padding:6px;min-height:36px} *{animation:none!important;transition:none!important}',
@@ -214,7 +251,9 @@ try {
                 animations: 'disabled',
               });
               let pixels = 0;
-              if (fw !== 'react')
+              if (fw === 'react') references.add(file);
+              else {
+                assert.ok(references.has(file), 'Missing current React reference ' + file);
                 pixels = await page.evaluate(
                   async (images) => {
                     const pair = await Promise.all(
@@ -249,6 +288,7 @@ try {
                   },
                   [readFileSync(join(output, 'react-' + file), 'base64'), shot.toString('base64')],
                 );
+              }
               rows.push({ width, theme, measurements, pixels });
             }
           }
@@ -268,11 +308,15 @@ try {
             );
           console.log(fw, name, states.length, Math.max(...rows.map((r) => r.pixels)));
         } catch (e) {
+          console.error(fw, name, e.message.slice(0, 320));
           errors.push([fw, name, e.message.slice(0, 320)]);
         }
       }
       await page.close();
-      writeFileSync(join(output, fw + '.json'), JSON.stringify(results, null, 2));
+      writeFileSync(
+        join(output, fw + (subset ? '-subset' : '') + '.json'),
+        JSON.stringify(results, null, 2),
+      );
     } finally {
       await server?.close();
       rmSync(root, { recursive: true, force: true });

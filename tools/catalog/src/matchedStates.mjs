@@ -1,3 +1,4 @@
+import { charts } from './chartStates.mjs';
 const each = (key, values, common = {}) => values.map((v) => ({ ...common, [key]: v }));
 const pairs = (left, right) => left.flatMap((a) => right.map((b) => ({ ...a, ...b })));
 const input = [
@@ -23,6 +24,7 @@ export function matrix(entries) {
     .bindings.find((x) => x.id === 'react-ui')
     .contracts[0].variants[0].properties.find((p) => p.name === 'name').values;
   return {
+    ...Object.fromEntries(Object.entries(charts).map(([name, props]) => [name, [props]])),
     Icon: [...each('name', icons), { name: 'check', label: 'Готово' }],
     Mark: pairs(each('shape', ['circle', 'square']), [{}, { color: '#d04736' }]),
     Button: [
@@ -67,12 +69,20 @@ export function matrix(entries) {
       loading: true,
       delay: 0,
     }),
-    Statistic: each('value', [-45, 0, 1000], {
-      label: 'Задачи',
-      unit: 'шт.',
-      locale: 'ru-RU',
-      variant: 'plain',
-    }),
+    Statistic: pairs(
+      each('variant', ['plain', 'outlined'], { label: 'Задачи', unit: 'шт.', locale: 'ru-RU' }),
+      [
+        ...each('value', [-45, 0, 1000]),
+        { value: null, emptyText: 'Пусто' },
+        { value: 0.25, formatOptions: { style: 'percent' } },
+        ...each(
+          'change',
+          [-2, 0, 2].map((value) => ({ value, label: 'за месяц' })),
+          { value: 12 },
+        ),
+        { value: 12, change: { value: -2, tone: 'positive' } },
+      ],
+    ),
   };
 }
 export function renderStates({ name, states }, fw) {
@@ -97,7 +107,13 @@ export function renderStates({ name, states }, fw) {
           prop = 'aria-label';
         if (react) attr.push(prop + '={' + JSON.stringify(value) + '}');
         else if (typeof value === 'string') attr.push(prop + '="' + value + '"');
-        else attr.push((vue ? ':' + prop : '[' + prop + ']') + '="' + value + '"');
+        else
+          attr.push(
+            (vue ? ':' + prop : '[' + prop + ']') +
+              '="' +
+              (typeof value === 'object' ? 'cases[' + i + '].' + key : value) +
+              '"',
+          );
       }
       const text = slot[name] ?? '';
       return (
@@ -118,13 +134,23 @@ export function renderStates({ name, states }, fw) {
   const start = 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
   if (react) return start + 'export default function Sample(){return <>' + markup + '</>}';
   if (vue)
-    return '<script setup lang="ts">' + start + '</script><template>' + markup + '</template>';
+    return (
+      '<script setup lang="ts">' +
+      start +
+      'const cases=' +
+      JSON.stringify(states) +
+      ';</script><template>' +
+      markup +
+      '</template>'
+    );
   return (
     start +
     "import { Component } from '@angular/core'; @Component({selector:'app-example',standalone:true,imports:[" +
     symbol +
     '],template:' +
     JSON.stringify(markup) +
-    '})export class ExampleComponent {}'
+    '})export class ExampleComponent {readonly cases=' +
+    JSON.stringify(states) +
+    ';}'
   );
 }
