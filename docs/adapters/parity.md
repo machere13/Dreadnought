@@ -63,7 +63,7 @@
 
 | Компонент | Зависит от | Vue | Angular | Проверка перед приёмкой |
 | --- | --- | --- | --- | --- |
-| Layout | Icon | База | База | Собрать Header, Sidebar, Content и Footer. Проверить сворачивание и узкую ширину |
+| Layout | Icon | [Готов](reports/display.md#layout) | [Готов](reports/display.md#layout) | Собрать Header, Sidebar, Content и Footer. Проверить сворачивание и узкую ширину |
 | Splitter | — | База | База | Изменить размер мышью и клавиатурой, проверить минимумы панелей и повторный расчёт после resize |
 | Toolbar | Button | [Готов](reports/display.md#toolbar) | [Готов](reports/display.md#toolbar) | Проверить порядок фокуса, недоступные действия и узкий контейнер |
 | Card | — | [Готов](reports/display.md#card) | [Готов](reports/display.md#card) | Проверить шапку, действия, тело и нижнюю область по отдельности и вместе |
@@ -76,7 +76,7 @@
 | Badge | — | [Готов](reports/display.md#badge) | [Готов](reports/display.md#badge) | Проверить ноль, предел счётчика, статус и наложение на дочерний элемент |
 | Mark | — | [Готов](reports/display.md#mark) | [Готов](reports/display.md#mark) | Проверить повторные совпадения, пустой запрос, спецсимволы и сохранение исходного текста |
 | CodeBlock | Icon | [Готов](reports/display.md#codeblock) | [Готов](reports/display.md#codeblock) | Проверить длинные строки, копирование и отказ буфера обмена |
-| List | Empty, Skeleton | База | База | Проверить шаблон элемента, стабильность ключей, действия, загрузку и пустой список |
+| List | Empty, Skeleton | [Готов](reports/display.md#list) | [Готов](reports/display.md#list) | Проверить шаблон элемента, стабильность ключей, действия, загрузку и пустой список |
 | Descriptions | — | [Готов](reports/display.md#descriptions) | [Готов](reports/display.md#descriptions) | Проверить раскладку пар, длинные значения, объединение ячеек и смену ширины |
 | Timeline | — | [Готов](reports/display.md#timeline) | [Готов](reports/display.md#timeline) | Проверить порядок событий, пользовательские маркеры и длинное содержимое |
 | Statistic | — | [Готов](reports/display.md#statistic) | [Готов](reports/display.md#statistic) | Проверить формат чисел, отрицательные значения, единицы и обновление данных |
