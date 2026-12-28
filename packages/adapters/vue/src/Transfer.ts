@@ -48,8 +48,8 @@ export const TransferAdapter = defineComponent({
           : (p.labels?.targetTitle ?? p.targetTitle),
         disabled = p.disabled || !list.selectedKeys.length;
       return h('section', { 'data-slot': 'panel', 'aria-label': title }, [
-        h('strong', { 'data-slot': 'title' }, title),
-        h('span', { 'data-slot': 'count', 'aria-live': 'polite' }, transferCaption(list, p.labels)),
+        h('div', { 'data-slot': 'title' }, title),
+        h('div', { 'data-slot': 'count', role: 'status' }, transferCaption(list, p.labels)),
         h('div', { 'data-ui': 'input', class: c.input }, [
           h('input', {
             type: 'search',
@@ -57,7 +57,7 @@ export const TransferAdapter = defineComponent({
             title: p.controls?.Search?.title,
             'data-slot': 'control',
             placeholder: p.labels?.search ?? 'Поиск',
-            'aria-label': (p.labels?.search ?? 'Поиск') + ': ' + title,
+            'aria-label': (p.labels?.search ?? 'Поиск') + ' — ' + title,
             value: query.value[side],
             disabled: p.disabled,
             onInput: (e: Event) => (query.value[side] = (e.target as HTMLInputElement).value),
@@ -70,7 +70,7 @@ export const TransferAdapter = defineComponent({
           list.items.length
             ? h(
                 'ul',
-                { 'data-slot': 'list' },
+                { 'data-slot': 'list', role: 'list' },
                 list.items.map((item) =>
                   h('li', { key: item.id, 'data-slot': 'entry' }, [
                     h(

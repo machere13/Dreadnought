@@ -43,8 +43,8 @@ export abstract class DnTransferBinding {
           add ? (labels()?.sourceTitle ?? sourceTitle()) : (labels()?.targetTitle ?? targetTitle());
         @let inactive = disabled() || !list.selectedKeys.length;
         <section data-slot="panel" [attr.aria-label]="title">
-          <strong data-slot="title">{{ title }}</strong>
-          <span data-slot="count" aria-live="polite">{{ caption(list, labels()) }}</span>
+          <div data-slot="title">{{ title }}</div>
+          <div data-slot="count" role="status">{{ caption(list, labels()) }}</div>
           <div data-ui="input" [class]="classes().input">
             <input
               #search
@@ -53,7 +53,7 @@ export abstract class DnTransferBinding {
               [attr.title]="controls()?.Search?.title"
               data-slot="control"
               [placeholder]="labels()?.search ?? 'Поиск'"
-              [attr.aria-label]="(labels()?.search ?? 'Поиск') + ': ' + title"
+              [attr.aria-label]="(labels()?.search ?? 'Поиск') + ' — ' + title"
               [disabled]="disabled()"
               [value]="query()[side]"
               (input)="filter(side, search.value)"
@@ -62,7 +62,7 @@ export abstract class DnTransferBinding {
           </div>
           <div data-slot="entries">
             @if (list.items.length) {
-              <ul data-slot="list">
+              <ul data-slot="list" role="list">
                 @for (item of list.items; track item.id) {
                   <li data-slot="entry">
                     <label

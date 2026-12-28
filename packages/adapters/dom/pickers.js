@@ -117,6 +117,6 @@ export function transferCaption(list, labels) {
   const selected = list.selectedKeys.length;
   return (
     labels?.formatCount?.({ selected, visible: list.items.length, total: list.total }) ??
-    selected + ' из ' + list.total
+    'Отмечено ' + selected + ', показано ' + list.items.length + ' из ' + list.total
   );
 }
