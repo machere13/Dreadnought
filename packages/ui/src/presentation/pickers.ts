@@ -1,3 +1,4 @@
+import selection from './Selection.module.css';
 import { selectPresentation } from './Fields/Select/selectPresentation.ts';
 import { treePresentation } from './Navigation/Tree/treePresentation.ts';
 import { popoverPresentation } from './Overlays/Popover/popoverPresentation.ts';
@@ -13,7 +14,8 @@ const trigger = [
 ].join(' ');
 export const pickerInput = [inputPresentation.root, inputPresentation.sizes.compact].join(' ');
 export const cascadeFieldPresentation = {
-  root: trigger,
+  root: [selectPresentation.root, selectPresentation.variants.filled, cascade.root].join(' '),
+  mark: selection.mark,
   popup: [popoverPresentation.root, cascade.popup, styles.panel].join(' '),
 };
 export const treeFieldPresentation = {

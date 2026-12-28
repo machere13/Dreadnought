@@ -11,6 +11,7 @@ import {
   nextTick,
   useId,
   type PropType,
+  type Slots,
 } from 'vue';
 import { bindTrigger, treePicker, cascadePicker, pickerKeys, focusColumn } from '@dreadnought/dom';
 import type { CascaderOption, TooltipPlacement } from '@dreadnought/core';
@@ -49,7 +50,7 @@ export const treeSelectProps = {
   multiple: Boolean,
 } as const;
 export const cascaderProps = {
-  emptyContent: { type: String, default: 'Нет данных' },
+  emptyContent: { type: String, default: 'Нет вариантов' },
   nextIndicator: String,
   indicator: String,
   labelledBy: String,
@@ -92,6 +93,7 @@ function usePicker(
     (event: 'openChange', value: boolean): void;
   },
   reset: () => void,
+  slots?: Slots,
 ) {
   const id = useId(),
     local = ref(p.defaultValue ?? []),
@@ -148,7 +150,12 @@ function usePicker(
       return [
         h(
           'div',
-          { class: c.field ?? c.root, 'data-ui': name, 'data-disabled': p.disabled || undefined },
+          {
+            class: c.field ?? c.root,
+            'data-ui': name,
+            'data-invalid': p.invalid || undefined,
+            'data-disabled': p.disabled || undefined,
+          },
           [
             h(
               'button',
@@ -177,7 +184,11 @@ function usePicker(
                   { 'data-slot': 'value', 'data-empty': !title || undefined },
                   title || p.placeholder,
                 ),
-                h('span', { 'aria-hidden': true, 'data-slot': 'indicator' }, p.indicator ?? '⌄'),
+                h(
+                  'span',
+                  { 'aria-hidden': true, 'data-slot': 'indicator' },
+                  p.indicator ?? slots?.indicator?.() ?? '⌄',
+                ),
               ],
             ),
             ...(p.name
@@ -202,7 +213,7 @@ function usePicker(
                     'aria-label': p.clearLabel ?? 'Очистить ' + p.label,
                     onClick: () => set([]),
                   },
-                  p.clearContent ?? '×',
+                  p.clearContent ?? slots?.clear?.() ?? '×',
                 )
               : null,
           ],
@@ -291,9 +302,9 @@ export const TreeSelectAdapter = defineComponent({
 export const CascaderAdapter = defineComponent({
   props: { ...cascaderProps, classes: Object as PropType<Classes> },
   emits: pickerEmits,
-  setup(p, { emit }) {
+  setup(p, { emit, slots }) {
     const path = ref<string[]>();
-    const picker = usePicker(p, emit, () => (path.value = undefined));
+    const picker = usePicker(p, emit, () => (path.value = undefined), slots);
     const model = computed(() =>
       cascadePicker(p.options, picker.value.value, path.value, p.displayRender),
     );
@@ -317,7 +328,11 @@ export const CascaderAdapter = defineComponent({
             : model.value.columns.map((column, depth) =>
                 h(
                   'div',
-                  { role: 'listbox', 'aria-label': 'Уровень ' + (depth + 1), key: depth },
+                  {
+                    role: 'listbox',
+                    'aria-label': model.value.path[depth - 1]?.label ?? 'Первый уровень',
+                    key: depth,
+                  },
                   column.map((item) =>
                     h(
                       'button',
@@ -326,6 +341,7 @@ export const CascaderAdapter = defineComponent({
                         type: 'button',
                         role: 'option',
                         disabled: item.disabled,
+                        'aria-label': item.label,
                         'aria-selected': model.value.path[depth]?.value === item.value,
                         'data-parent': item.children?.length || undefined,
                         onClick: () => choose(depth, item),
@@ -338,12 +354,16 @@ export const CascaderAdapter = defineComponent({
                               { 'aria-hidden': true, 'data-slot': 'mark' },
                               p.renderSelectionMark(item),
                             )
-                          : null,
+                          : !item.children?.length
+                            ? slots.mark?.({
+                                selected: model.value.path[depth]?.value === item.value,
+                              })
+                            : null,
                         item.children?.length
                           ? h(
                               'span',
                               { 'data-slot': 'next', 'aria-hidden': true },
-                              p.nextIndicator ?? '›',
+                              p.nextIndicator ?? slots.next?.() ?? '›',
                             )
                           : null,
                       ],

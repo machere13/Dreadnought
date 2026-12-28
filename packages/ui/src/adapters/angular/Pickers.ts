@@ -1,3 +1,4 @@
+import { DnIcon } from './Icon';
 import { ElementRef, inject } from '@angular/core';
 import { mergeSlotClasses } from '@dreadnought/ui';
 import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
@@ -67,38 +68,43 @@ import { DnCascaderAdapter, DnCascaderBinding } from '@dreadnought/angular/unsty
 @Component({
   selector: 'dn-cascader',
   styles: [':host{display:contents}'],
-  imports: [DnCascaderAdapter],
+  imports: [DnCascaderAdapter, DnIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<dn-cascader-adapter
-    [classes]="styles"
-    [label]="label()"
-    [value]="value()"
-    [defaultValue]="defaultValue()"
-    [disabled]="disabled()"
-    [open]="open()"
-    [defaultOpen]="defaultOpen()"
-    [allowClear]="allowClear()"
-    [clearLabel]="clearLabel()"
-    [name]="name()"
-    [form]="form()"
-    [triggerId]="triggerId()"
-    [popupClassName]="popupClassName()"
-    [clearContent]="clearContent()"
-    [placement]="placement()"
-    [autoAdjustOverflow]="autoAdjustOverflow()"
-    [invalid]="invalid()"
-    (openChange)="openChange.emit($event)"
-    [options]="options()"
-    [emptyContent]="emptyContent()"
-    [nextIndicator]="nextIndicator()"
-    [renderSelectionMark]="renderSelectionMark()"
-    [optionRender]="optionRender()"
-    [displayRender]="displayRender()"
-    [labelledBy]="labelledBy()"
-    [indicator]="indicator()"
-    [placeholder]="placeholder()"
-    (valueChange)="valueChange.emit($event)"
-  />`,
+  template: `<ng-template #next><dn-icon name="right" /></ng-template
+    ><ng-template #check><dn-icon name="check" /></ng-template
+    ><dn-cascader-adapter
+      [nextGlyph]="next"
+      [checkGlyph]="check"
+      [classes]="styles"
+      [label]="label()"
+      [value]="value()"
+      [defaultValue]="defaultValue()"
+      [disabled]="disabled()"
+      [open]="open()"
+      [defaultOpen]="defaultOpen()"
+      [allowClear]="allowClear()"
+      [clearLabel]="clearLabel()"
+      [name]="name()"
+      [form]="form()"
+      [triggerId]="triggerId()"
+      [popupClassName]="popupClassName()"
+      [clearContent]="clearContent()"
+      [placement]="placement()"
+      [autoAdjustOverflow]="autoAdjustOverflow()"
+      [invalid]="invalid()"
+      (openChange)="openChange.emit($event)"
+      [options]="options()"
+      [emptyContent]="emptyContent()"
+      [nextIndicator]="nextIndicator()"
+      [renderSelectionMark]="renderSelectionMark()"
+      [optionRender]="optionRender()"
+      [displayRender]="displayRender()"
+      [labelledBy]="labelledBy()"
+      [indicator]="indicator()"
+      [placeholder]="placeholder()"
+      (valueChange)="valueChange.emit($event)"
+      ><dn-icon dnIndicator name="down" /><dn-icon dnClear name="close"
+    /></dn-cascader-adapter>`,
 })
 export class DnCascader extends DnCascaderBinding {
   protected styles = cascadeFieldPresentation;

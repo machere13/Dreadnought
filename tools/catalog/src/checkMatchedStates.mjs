@@ -57,6 +57,34 @@ async function verify(page, name, states) {
       }
     }
   }
+  if (name === 'Cascader') {
+    const trigger = sections.first().locator('[data-slot=trigger]');
+    const option = (name) => page.getByRole('option', { name, exact: true });
+    await trigger.press('ArrowDown');
+    await option('Россия').waitFor({ timeout: 2000 });
+    assert.ok(await option('Недоступно').isDisabled());
+    await option('Россия').press('ArrowRight');
+    await option('Пермь').waitFor({ timeout: 2000 });
+    assert.ok(await option('Москва').isDisabled());
+    await option('Пермь').press('ArrowLeft');
+    assert.ok(await option('Россия').evaluate((el) => el === document.activeElement));
+    await option('Россия').press('ArrowDown');
+    assert.ok(await option('Казахстан').evaluate((el) => el === document.activeElement));
+    await page.keyboard.press('Enter');
+    await option('Алматы').click();
+    await page.getByRole('listbox').first().waitFor({ state: 'hidden', timeout: 2000 });
+    assert.match(await trigger.innerText(), /Казахстан \/ Алматы/);
+    await trigger.click();
+    await option('Россия').click();
+    await option('Пермь').press('Escape');
+    await page.getByRole('listbox').first().waitFor({ state: 'hidden', timeout: 2000 });
+    assert.match(await trigger.innerText(), /Казахстан \/ Алматы/);
+    await sections.first().locator('[data-slot=clear]').click();
+    assert.match(await trigger.innerText(), /Выберите значение/);
+    await sections.last().locator('[data-slot=trigger]').click();
+    await page.getByText('Нет вариантов', { exact: true }).waitFor({ timeout: 1800 });
+    await page.keyboard.press('Escape');
+  }
   if (name === 'Heatmap') {
     const grid = sections.nth(1),
       marks = grid.locator('[data-ui=heatmap-cell]');

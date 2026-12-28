@@ -1,6 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { type TreeSource } from '@dreadnought/dom';
 import {
   Component,
+  TemplateRef,
   Directive,
   input,
   output,
@@ -74,7 +76,7 @@ export abstract class DnTreeSelectBinding extends Picker {
 @Directive()
 export abstract class DnCascaderBinding extends Picker {
   readonly options = input.required<readonly CascaderOption[]>();
-  readonly emptyContent = input('Нет данных');
+  readonly emptyContent = input('Нет вариантов');
   readonly nextIndicator = input<string>();
   readonly indicator = input<string>();
   readonly labelledBy = input<string>();
@@ -150,6 +152,7 @@ abstract class PopupPicker extends Picker {
   template: `<div
       [class]="c().field ?? c().root"
       [attr.data-ui]="kind"
+      [attr.data-invalid]="invalid() || null"
       [attr.data-disabled]="disabled() || null"
     >
       <button
@@ -282,11 +285,13 @@ export class DnTreeSelectAdapter extends PopupPicker {
 }
 @Component({
   selector: 'dn-cascader-adapter',
+  imports: [NgTemplateOutlet],
   styles: [':host{display:contents}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
       [class]="c().field ?? c().root"
       [attr.data-ui]="kind"
+      [attr.data-invalid]="invalid() || null"
       [attr.data-disabled]="disabled() || null"
     >
       <button
@@ -306,7 +311,13 @@ export class DnTreeSelectAdapter extends PopupPicker {
         <span data-slot="value" [attr.data-empty]="!model().title || null">{{
           model().title || placeholder()
         }}</span
-        ><span aria-hidden="true" data-slot="indicator">{{ indicator() ?? '⌄' }}</span>
+        ><span aria-hidden="true" data-slot="indicator">
+          @if (indicator() !== undefined) {
+            {{ indicator() }}
+          } @else {
+            <ng-content select="[dnIndicator]">⌄</ng-content>
+          }
+        </span>
       </button>
       @if (name()) {
         @for (item of current(); track $index) {
@@ -327,7 +338,11 @@ export class DnTreeSelectAdapter extends PopupPicker {
           [attr.aria-label]="clearLabel() ?? 'Очистить ' + label()"
           (click)="set([])"
         >
-          {{ clearContent() ?? '×' }}
+          @if (clearContent() !== undefined) {
+            {{ clearContent() }}
+          } @else {
+            <ng-content select="[dnClear]">×</ng-content>
+          }
         </button>
       }
     </div>
@@ -346,13 +361,17 @@ export class DnTreeSelectAdapter extends PopupPicker {
           <div role="status">{{ emptyContent() }}</div>
         }
         @for (column of model().columns; track $index; let depth = $index) {
-          <div role="listbox" [attr.aria-label]="'Уровень ' + (depth + 1)">
+          <div
+            role="listbox"
+            [attr.aria-label]="model().path[depth - 1]?.label ?? 'Первый уровень'"
+          >
             @for (item of column; track item.value) {
               <button
                 role="option"
                 type="button"
                 [disabled]="item.disabled"
                 [attr.aria-selected]="model().path[depth]?.value === item.value"
+                [attr.aria-label]="item.label"
                 [attr.data-parent]="item.children?.length || null"
                 (click)="choose(depth, item)"
               >
@@ -362,8 +381,21 @@ export class DnTreeSelectAdapter extends PopupPicker {
                     renderSelectionMark()?.(item)
                   }}</span>
                 }
+                @if (!item.children?.length && checkGlyph() && !renderSelectionMark()) {
+                  <span aria-hidden="true" data-slot="option-check" [class]="c().mark">
+                    @if (model().path[depth]?.value === item.value) {
+                      <ng-container [ngTemplateOutlet]="checkGlyph()!" />
+                    }
+                  </span>
+                }
                 @if (item.children?.length) {
-                  <span data-slot="next" aria-hidden="true">{{ nextIndicator() ?? '›' }}</span>
+                  <span data-slot="next" aria-hidden="true">
+                    @if (nextIndicator() !== undefined || !nextGlyph()) {
+                      {{ nextIndicator() ?? '›' }}
+                    } @else {
+                      <ng-container [ngTemplateOutlet]="nextGlyph()!" />
+                    }
+                  </span>
                 }
               </button>
             }
@@ -373,8 +405,10 @@ export class DnTreeSelectAdapter extends PopupPicker {
     </div>`,
 })
 export class DnCascaderAdapter extends PopupPicker {
+  readonly nextGlyph = input<TemplateRef<unknown>>();
+  readonly checkGlyph = input<TemplateRef<unknown>>();
   readonly options = input.required<readonly CascaderOption[]>();
-  readonly emptyContent = input('Нет данных');
+  readonly emptyContent = input('Нет вариантов');
   readonly nextIndicator = input<string>();
   readonly indicator = input<string>();
   readonly labelledBy = input<string>();

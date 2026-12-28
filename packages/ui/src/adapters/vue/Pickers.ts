@@ -1,3 +1,4 @@
+import { DnIcon } from './Icon.ts';
 import { mergeSlotClasses } from '@dreadnought/ui';
 import { pickerEmits, treePickerEmits } from '@dreadnought/vue/unstyled';
 import { type PropType, defineComponent, h } from 'vue';
@@ -37,11 +38,29 @@ export const DnCascader = defineComponent({
   emits: pickerEmits,
   setup(props, { emit }) {
     return () =>
-      h(CascaderAdapter, {
-        ...props,
-        classes: cascadeFieldPresentation,
-        onOpenChange: (v: boolean) => emit('openChange', v),
-        'onUpdate:modelValue': (v: string[]) => emit('update:modelValue', v),
-      });
+      h(
+        CascaderAdapter,
+        {
+          ...props,
+          classes: cascadeFieldPresentation,
+          onOpenChange: (v: boolean) => emit('openChange', v),
+          'onUpdate:modelValue': (v: string[]) => emit('update:modelValue', v),
+        },
+        {
+          indicator: () => h(DnIcon, { name: 'down' }),
+          clear: () => h(DnIcon, { name: 'close' }),
+          next: () => h(DnIcon, { name: 'right' }),
+          mark: ({ selected }: { selected: boolean }) =>
+            h(
+              'span',
+              {
+                'aria-hidden': true,
+                'data-slot': 'option-check',
+                class: cascadeFieldPresentation.mark,
+              },
+              selected ? [h(DnIcon, { name: 'check' })] : [],
+            ),
+        },
+      );
   },
 });

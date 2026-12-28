@@ -1,3 +1,4 @@
+import { fields } from './fieldStates.mjs';
 import { windows, renderWindow } from './windowStates.mjs';
 import { navigation, reactNavigation } from './navigationStates.mjs';
 import { charts } from './chartStates.mjs';
@@ -107,6 +108,7 @@ export function matrix(entries) {
         data: charts.Heatmap.data.map((cell) => ({ ...cell, value: 1 })),
       },
     ],
+    ...fields,
     PieChart: [
       charts.PieChart,
       ...[0, 0.001].map((value) => ({
@@ -472,9 +474,16 @@ export function renderStates({ name, states }, fw) {
         if (
           key === 'label' &&
           ((react &&
-            ['Progress', 'Input', 'TextArea', 'Icon', 'Breadcrumb', 'Menu', 'Slider'].includes(
-              name,
-            )) ||
+            [
+              'Progress',
+              'Input',
+              'TextArea',
+              'Icon',
+              'Breadcrumb',
+              'Menu',
+              'Slider',
+              'Cascader',
+            ].includes(name)) ||
             (vue && ['Input', 'TextArea'].includes(name)))
         )
           prop = 'aria-label';
