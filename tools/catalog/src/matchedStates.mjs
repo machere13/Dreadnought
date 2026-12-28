@@ -17,6 +17,7 @@ const slot = {
   Switch: 'Включить',
   Radio: 'Вариант',
   Badge: 'Статус',
+  Card: 'Содержимое',
 };
 export function matrix(entries) {
   const icons = entries
@@ -52,6 +53,41 @@ export function matrix(entries) {
       placeholder: 'Заметка',
       label: 'Заметка',
     })),
+    Card: pairs(
+      each('variant', ['outlined', 'borderless']),
+      each('size', ['default', 'compact'], { title: 'Проект' }),
+    ),
+    CodeBlock: [
+      { code: 'const n = 1', language: 'ts' },
+      { code: 'x'.repeat(140), copyable: false },
+    ],
+    Descriptions: pairs(
+      each('layout', ['horizontal', 'vertical']),
+      each('bordered', [true, false], {
+        columns: 2,
+        items: [
+          { id: 'a', label: 'Номер', value: 0 },
+          { id: 'b', label: 'Дата', value: null },
+          {
+            id: 'c',
+            label: 'Комментарий',
+            value: 'Подробное описание проекта '.repeat(5),
+            span: 'full',
+          },
+        ],
+      }),
+    ),
+    Timeline: each('reverse', [true, false], {
+      items: [
+        {
+          id: 'a',
+          title: 'Создано',
+          marker: '1',
+          timestamp: { dateTime: '2026-01-01', label: 'Январь' },
+        },
+        { id: 'b', title: 'Принято', description: 'Проверка выполнена '.repeat(6) },
+      ],
+    }),
     Avatar: pairs(
       each('shape', ['circle', 'square']),
       each('size', ['default', 'compact', 'large'], { name: 'Анна Орлова' }),

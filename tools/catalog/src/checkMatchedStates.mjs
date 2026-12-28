@@ -92,6 +92,55 @@ async function verify(page, name, states) {
       if (max === 1000) assert.equal(await el.innerText(), p.value === 1 ? '<1%' : '>99%');
     }
   }
+  if (name === 'CodeBlock') {
+    const sample = sections.first();
+    assert.equal(await sample.locator('code').textContent(), states[0].code);
+    assert.equal(await sample.locator('[data-token=keyword]').textContent(), 'const');
+    assert.equal(await sections.last().locator('button').count(), 0);
+    const copy = sample.getByRole('button');
+    await page.evaluate(() => {
+      window.writes = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async (text) => {
+            window.writes.push(text);
+            if (window.writes.length > 1) throw new Error('denied');
+          },
+        },
+      });
+    });
+    for (const label of ['Copy', 'Copied', 'Copy failed']) {
+      if (label !== 'Copy') await copy.press('Enter');
+      await sample.getByRole('button', { name: label, exact: true }).waitFor({ timeout: 2000 });
+      assert.equal(await copy.locator('svg').count(), 1);
+    }
+    assert.deepEqual(await page.evaluate(() => window.writes), [states[0].code, states[0].code]);
+  }
+  if (name === 'Timeline') {
+    for (let i = 0; i < states.length; i++) {
+      const row = sections.nth(i);
+      assert.deepEqual(
+        await row.locator('[data-slot=title]').allTextContents(),
+        states[i].reverse ? ['Принято', 'Создано'] : ['Создано', 'Принято'],
+      );
+      assert.equal(
+        (await row.locator('[data-slot=marker]').allTextContents()).join('').trim(),
+        '1',
+      );
+      assert.equal(await row.locator('time').getAttribute('datetime'), '2026-01-01');
+    }
+  }
+  if (name === 'Descriptions') {
+    for (let i = 0; i < states.length; i++) {
+      const row = sections.nth(i);
+      assert.equal(await row.locator('dd').first().textContent(), '0');
+      assert.equal(
+        await row.locator('[data-span=full] dd').textContent(),
+        states[i].items[2].value,
+      );
+    }
+  }
   if (name === 'Badge') {
     assert.deepEqual(
       await sections.allInnerTexts(),
@@ -99,10 +148,28 @@ async function verify(page, name, states) {
     );
   }
   if (name === 'Input' || name === 'TextArea') {
+    const field = sections.first().locator('input,textarea');
+    await field.fill('ab');
+    await field.press('ArrowLeft');
+    const session = await page.context().newCDPSession(page);
+    try {
+      await session.send('Input.imeSetComposition', {
+        text: 'に',
+        selectionStart: 1,
+        selectionEnd: 1,
+      });
+      assert.equal(await field.inputValue(), 'aにb');
+      await session.send('Input.insertText', { text: '日' });
+      assert.equal(await field.inputValue(), 'a日b');
+      assert.deepEqual(await field.evaluate((el) => [el.selectionStart, el.selectionEnd]), [2, 2]);
+    } finally {
+      await session.detach();
+    }
     const clearable = sections.nth(states.findIndex((s) => s.allowClear));
     const input = clearable.locator('input,textarea');
     const clear = clearable.locator('[data-slot=clear]');
     assert.equal(await clear.locator('svg').count(), 1);
+    assert.match(await clearable.innerText(), /5\s*\/\s*12/);
     await clear.click();
     assert.equal(await input.inputValue(), '');
     assert.ok(await input.evaluate((el) => document.activeElement === el));
@@ -134,6 +201,23 @@ async function verify(page, name, states) {
       assert.equal(await measure(), full);
       await area.fill('');
       assert.equal(await measure(), initial);
+      await area.evaluate((el) => {
+        const host = el.closest('[data-ui="textarea"]') ?? el.parentElement;
+        host.style.width = '100%';
+        el.style.width = '100%';
+      });
+      const note = 'Новая заметка '.repeat(6);
+      await area.focus();
+      await page.keyboard.insertText(note);
+      await page.waitForFunction((text) => document.activeElement?.value === text, note, {
+        timeout: 2000,
+      });
+      const wide = await measure();
+      await page.setViewportSize({ width: 320, height: 720 });
+      const narrow = await measure();
+      assert.ok(narrow > wide && narrow <= full, JSON.stringify({ wide, narrow, full }));
+      await page.setViewportSize({ width: 1440, height: 720 });
+      assert.equal(await measure(), wide);
     }
   }
   if (name === 'Skeleton')
