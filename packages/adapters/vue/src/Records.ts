@@ -252,6 +252,12 @@ export const crudViewProps = {
     CancelButton?: (button: HTMLButtonElement) => void;
   }>,
   grid: Object as PropType<{
+    filterBar?: {
+      placeholder?: string;
+      searchLabel?: string;
+      resetLabel?: string;
+      disabled?: boolean;
+    };
     filters?: readonly RecordField[];
     searchBy?: readonly string[];
     pagination?: false | RecordPagination;

@@ -401,6 +401,12 @@ export abstract class DnCrudViewBinding extends DnRecordOptions {
     CancelButton?: (button: HTMLButtonElement) => void;
   }>();
   readonly grid = input<{
+    filterBar?: {
+      placeholder?: string;
+      searchLabel?: string;
+      resetLabel?: string;
+      disabled?: boolean;
+    };
     filters?: readonly RecordField[];
     searchBy?: readonly string[];
     pagination?: false | RecordPagination;

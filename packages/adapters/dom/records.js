@@ -467,8 +467,9 @@ export function mountRecords(root, events, mode) {
         action(actions, 'Изменить', c.button, () => edit(row)).dataset.focus = 'edit-' + id(row);
         action(actions, 'Удалить', c.danger, () => edit(row, true)).dataset.focus =
           'remove-' + id(row);
-        actions.firstElementChild.setAttribute('aria-label', 'Изменить ' + title);
-        actions.lastElementChild.setAttribute('aria-label', 'Удалить ' + title);
+        const label = opts.getLabel?.(row) ?? row[opts.fields?.[0]?.key] ?? title;
+        actions.firstElementChild.setAttribute('aria-label', 'Изменить ' + label);
+        actions.lastElementChild.setAttribute('aria-label', 'Удалить ' + label);
         opts.controls?.RowButton?.(actions.firstElementChild);
         opts.controls?.DeleteAction?.(actions.lastElementChild);
       }
@@ -594,6 +595,7 @@ export function mountRecords(root, events, mode) {
       const old = opts;
       options = {
         ...options,
+        filterBar: options.grid?.filterBar ?? options.filterBar,
         filters: options.grid?.filters ?? options.filters ?? options.filterBar?.filters,
         scroll: options.grid?.scroll ?? options.scroll,
         searchBy: options.grid?.searchBy ?? options.searchBy,

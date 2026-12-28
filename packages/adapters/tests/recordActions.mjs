@@ -102,6 +102,7 @@ export async function checkCrud(root, log, update) {
     await flush();
     await update({
       title: 'Projects',
+      grid: { filterBar: { placeholder: 'Search projects' } },
       headingLevel: 3,
       fields: [{ key: 'name', label: 'Edit title' }],
       load: async () => dataSource.slice(0, 1),
@@ -118,6 +119,11 @@ export async function checkCrud(root, log, update) {
     assert.ok(aborted.aborted);
     assert.equal(root.querySelectorAll('tbody tr').length, 1);
     assert.equal(root.querySelector('h3').textContent, 'Projects');
+    assert.equal(root.querySelector('[name=query]').placeholder, 'Search projects');
+    assert.equal(
+      root.querySelector('[data-focus=edit-1]').getAttribute('aria-label'),
+      'Изменить Remove ' + dataSource[0].name,
+    );
     click('edit-1');
     assert.equal(root.querySelector('dialog').title, 'Editor');
     assert.equal(root.querySelector('table').title, 'Grid');
