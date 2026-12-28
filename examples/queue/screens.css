@@ -1,0 +1,83 @@
+.scenario {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scenario > * {
+  min-width: 0;
+}
+.scenario :is(nav, .tools, li) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.scenario nav a {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+.scenario ul {
+  padding: 0;
+  list-style: none;
+}
+.scenario li {
+  padding-block: 8px;
+  justify-content: space-between;
+}
+.scenario :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.scenario fieldset {
+  display: grid;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.scenario label {
+  display: block;
+  min-width: 0;
+}
+.scenario label :is(input:not([type='checkbox']), select) {
+  display: block;
+  font: inherit;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  background: var(--dreadnought-color-surface-canvas);
+  color: inherit;
+  border-radius: 8px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+.scenario .columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+  gap: 16px;
+}
+.scenario .columns section,
+.scenario .task {
+  padding: 14px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  border-radius: 12px;
+  min-width: 0;
+}
+.scenario .task {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.scenario summary {
+  cursor: pointer;
+}
+.scenario .task button {
+  margin-top: 6px;
+}
+
+.scenario .history {
+  display: grid;
+  gap: 12px;
+  max-height: 50vh;
+  overflow: auto;
+}
