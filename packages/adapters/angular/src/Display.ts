@@ -7,9 +7,11 @@ import {
   signal,
   booleanAttribute,
   ChangeDetectionStrategy,
+  TemplateRef,
   DestroyRef,
   inject,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { getAvatarState, getAvatarGroupState } from '@dreadnought/core';
 import { type AvatarMember, markParts, badgeText, copyCode } from '@dreadnought/dom';
 type Classes = Readonly<Record<string, string>>;
@@ -202,7 +204,7 @@ export abstract class DnCodeBlockBinding {
   selector: 'dn-code-block-adapter',
   styles: [':host{display:contents}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [],
+  imports: [NgTemplateOutlet],
   template: `<div [class]="classes()?.root" data-ui="code-block">
     @if (language() || copyable()) {
       <div [class]="classes()?.header">
@@ -211,6 +213,9 @@ export abstract class DnCodeBlockBinding {
           <button
             type="button"
             aria-live="polite"
+            [disabled]="pending()"
+            [attr.aria-busy]="pending() || null"
+            [attr.aria-label]="hasIcon() ? label() : null"
             [class]="
               (classes()?.copyButton ?? '') +
               ' ' +
@@ -218,28 +223,46 @@ export abstract class DnCodeBlockBinding {
             "
             (click)="copy()"
           >
-            @if (copyIcons(); as icons) {
-              <span aria-hidden="true" data-slot="copy-icon">{{
-                icons[result() === null ? 'copy' : result() ? 'copied' : 'error']
-              }}</span>
+            @if (hasIcon()) {
+              <span aria-hidden="true" data-slot="copy-icon">
+                @if (copyIcons()?.[status()] != null) {
+                  {{ copyIcons()?.[status()] }}
+                } @else {
+                  <ng-container
+                    [ngTemplateOutlet]="iconTemplate() ?? null"
+                    [ngTemplateOutletContext]="{ $implicit: status() }"
+                  />
+                }
+              </span>
+            } @else {
+              {{ label() }}
             }
-            {{
-              result() === null
-                ? (copyLabels()?.copy ?? 'Копировать')
-                : result()
-                  ? (copyLabels()?.copied ?? 'Скопировано')
-                  : (copyLabels()?.error ?? 'Не удалось скопировать')
-            }}
           </button>
         }
       </div>
     }
-    <pre [class]="classes()?.pre"><code [class]="classes()?.code">{{code()}}</code></pre>
+    <pre
+      [class]="classes()?.pre"
+    ><code [class]="classes()?.code">@if(codeTemplate();as tpl){<ng-container [ngTemplateOutlet]="tpl"/>}@else {<ng-container>{{code()}}</ng-container>}</code></pre>
   </div>`,
 })
 export class DnCodeBlockAdapter extends DnCodeBlockBinding {
   readonly classes = input<Classes>();
+  readonly codeTemplate = input<TemplateRef<unknown>>();
+  readonly iconTemplate = input<TemplateRef<{ $implicit: string }>>();
+  readonly status = computed(() =>
+    this.result() === null ? 'copy' : this.result() ? 'copied' : 'error',
+  );
+  readonly hasIcon = computed(
+    () => this.copyIcons()?.[this.status()] != null || !!this.iconTemplate(),
+  );
+  readonly label = computed(
+    () =>
+      this.copyLabels()?.[this.status()] ??
+      { copy: 'Copy', copied: 'Copied', error: 'Copy failed' }[this.status()],
+  );
   readonly result = signal<boolean | null>(null);
+  readonly pending = signal(false);
   private cancel?: () => void;
   constructor() {
     super();
@@ -248,11 +271,16 @@ export class DnCodeBlockAdapter extends DnCodeBlockBinding {
   ngOnChanges() {
     this.cancel?.();
     this.result.set(null);
+    this.pending.set(false);
   }
   copy() {
+    if (this.pending()) return;
+    this.pending.set(true);
+    this.result.set(null);
     this.cancel?.();
     const code = this.code();
     this.cancel = copyCode(code, (ok, error) => {
+      this.pending.set(false);
       this.result.set(ok);
       if (ok === null) return;
       if (ok) this.copied.emit(code);

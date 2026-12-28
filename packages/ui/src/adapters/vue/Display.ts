@@ -1,4 +1,5 @@
-import { mergeSlotClasses } from '@dreadnought/ui';
+import { DnIcon } from './Icon.ts';
+import { tokenizeCode, mergeSlotClasses } from '@dreadnought/ui';
 import { type PropType, defineComponent, h, type SlotsType, type VNode } from 'vue';
 import {
   avatarPresentation,
@@ -70,7 +71,17 @@ export const DnCodeBlock = defineComponent({
           onCopyError: (error: unknown) => emit('copyError', error),
           onCopyResult: (ok: boolean) => emit('copyResult', ok),
         },
-        slots,
+        {
+          copyIcon: ({ status }: { status: string }) =>
+            h(DnIcon, {
+              name: status === 'copy' ? 'copy' : status === 'copied' ? 'check' : 'warning',
+            }),
+          code: () =>
+            tokenizeCode(props.code, props.language).map(({ text, token }) =>
+              token ? h('span', { 'data-token': token }, text) : text,
+            ),
+          ...slots,
+        },
       );
     };
   },

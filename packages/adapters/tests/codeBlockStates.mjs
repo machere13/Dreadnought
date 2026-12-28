@@ -37,7 +37,12 @@ export async function verifyCopy(root, update, events) {
     assert.equal(events[2], failure);
     assert.equal(events[3], false);
     await click();
+    assert.ok(button.disabled);
+    assert.equal(button.getAttribute('aria-busy'), 'true');
+    await click();
+    assert.equal(writes.length, 3);
     await update('x = 2');
+    assert.equal(button.disabled, false);
     release();
     await new Promise((r) => setTimeout(r, 0));
     await update();

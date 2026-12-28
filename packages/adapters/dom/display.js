@@ -14,7 +14,7 @@ export function copyCode(code, notify) {
 
   const finish = (ok, error) => {
     if (!active) return;
-    timer = setTimeout(() => notify(null), 1800);
+    timer = setTimeout(() => notify(null), 2000);
     notify(ok, error);
   };
   Promise.resolve()

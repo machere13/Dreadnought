@@ -1,3 +1,5 @@
+import { DnIcon } from './Icon.ts';
+export { DnIcon };
 import { mergeSlotClasses } from '@dreadnought/ui';
 import { defineComponent, h, type PropType, type VNode, type SlotsType } from 'vue';
 import {
@@ -6,9 +8,6 @@ import {
   progressPresentation,
   alertPresentation,
   toastPresentation,
-  iconGeometry,
-  iconPresentation,
-  type IconName,
   checkboxPresentation,
   radioPresentation,
   selectPresentation,
@@ -21,7 +20,6 @@ import {
 } from '@dreadnought/ui';
 import type { PaginationChange } from '@dreadnought/vue/logic';
 import {
-  IconAdapter,
   LoaderAdapter,
   loaderProps,
   CheckboxGroupAdapter,
@@ -295,33 +293,6 @@ export const DnSelect = defineComponent({
   },
 });
 
-export const DnIcon = defineComponent({
-  name: 'DnIcon',
-  props: { name: { type: String as PropType<IconName>, required: true }, label: String },
-  setup(props) {
-    return () => {
-      const icon = iconGeometry(props.name);
-      return h(
-        IconAdapter,
-        { label: props.label, class: iconPresentation.root },
-        {
-          default: () => [
-            h(
-              'svg',
-              {
-                viewBox: icon.viewBox,
-                fill: 'currentColor',
-                focusable: 'false',
-                'aria-hidden': true,
-              },
-              icon.paths.map((d) => h('path', { d })),
-            ),
-          ],
-        },
-      );
-    };
-  },
-});
 export const DnLoader = defineComponent({
   name: 'DnLoader',
   props: {

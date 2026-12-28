@@ -1,4 +1,5 @@
-import { mergeSlotClasses } from '@dreadnought/ui';
+import { DnIcon } from './Icon';
+import { tokenizeCode, mergeSlotClasses } from '@dreadnought/ui';
 import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
 import {
   avatarPresentation,
@@ -90,20 +91,35 @@ import { DnCodeBlockBinding, DnCodeBlockAdapter } from '@dreadnought/angular/uns
   selector: 'dn-code-block',
   styles: [':host{display:contents}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DnCodeBlockAdapter],
-  template: `<dn-code-block-adapter
-    [classes]="styles()"
-    [code]="code()"
-    [language]="language()"
-    [copyable]="copyable()"
-    [copyLabels]="copyLabels()"
-    [copyIcons]="copyIcons()"
-    (copied)="copied.emit($event)"
-    (copyError)="copyError.emit($event)"
-    (copyResult)="copyResult.emit($event)"
-  ></dn-code-block-adapter>`,
+  imports: [DnCodeBlockAdapter, DnIcon],
+  template: `<ng-template #glyph let-state
+      ><dn-icon [name]="state === 'copy' ? 'copy' : state === 'copied' ? 'check' : 'warning'"
+    /></ng-template>
+    <ng-template #snippet>
+      @for (part of tokens(); track $index) {
+        @if (part.token) {
+          <span [attr.data-token]="part.token">{{ part.text }}</span>
+        } @else {
+          <ng-container>{{ part.text }}</ng-container>
+        }
+      }
+    </ng-template>
+    <dn-code-block-adapter
+      [iconTemplate]="glyph"
+      [codeTemplate]="snippet"
+      [classes]="styles()"
+      [code]="code()"
+      [language]="language()"
+      [copyable]="copyable()"
+      [copyLabels]="copyLabels()"
+      [copyIcons]="copyIcons()"
+      (copied)="copied.emit($event)"
+      (copyError)="copyError.emit($event)"
+      (copyResult)="copyResult.emit($event)"
+    ></dn-code-block-adapter>`,
 })
 export class DnCodeBlock extends DnCodeBlockBinding {
+  protected readonly tokens = computed(() => tokenizeCode(this.code(), this.language()));
   readonly slotClassNames = input<Partial<Record<keyof typeof codeBlockPresentation, string>>>();
   protected readonly styles = computed(() =>
     mergeSlotClasses(codeBlockPresentation, this.slotClassNames()),

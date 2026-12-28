@@ -168,19 +168,24 @@ export const CodeBlockAdapter = defineComponent({
     copyError: (_error: unknown) => true,
     copyResult: (_ok: boolean) => true,
   },
-  setup(p, { emit }) {
+  setup(p, { emit, slots }) {
     const result = ref<boolean | null>(null);
+    const pending = ref(false);
     let cancel: (() => void) | undefined;
     function reset() {
       cancel?.();
+      pending.value = false;
       result.value = null;
     }
     watch(() => p.code, reset);
     onUnmounted(reset);
     function copy() {
+      if (pending.value) return;
       reset();
+      pending.value = true;
       const code = p.code;
       cancel = copyCode(code, (ok, error) => {
+        pending.value = false;
         result.value = ok;
         if (ok === null) return;
         if (ok) emit('copied', code);
@@ -190,6 +195,10 @@ export const CodeBlockAdapter = defineComponent({
     }
     return () => {
       const c = p.classes;
+      const status = result.value === null ? 'copy' : result.value ? 'copied' : 'error';
+      const label =
+        p.copyLabels?.[status] ?? { copy: 'Copy', copied: 'Copied', error: 'Copy failed' }[status];
+      const icon = p.copyIcons?.[status] ?? slots.copyIcon?.({ status });
       return h('div', { class: c?.root, 'data-ui': 'code-block' }, [
         p.language || p.copyable
           ? h('div', { class: c?.header }, [
@@ -208,28 +217,19 @@ export const CodeBlockAdapter = defineComponent({
                       ],
                       type: 'button',
                       'aria-live': 'polite',
+                      disabled: pending.value,
+                      'aria-busy': pending.value || undefined,
+                      'aria-label': icon != null ? label : undefined,
                       onClick: copy,
                     },
-                    [
-                      p.copyIcons &&
-                        h(
-                          'span',
-                          { 'aria-hidden': true, 'data-slot': 'copy-icon' },
-                          p.copyIcons[
-                            result.value === null ? 'copy' : result.value ? 'copied' : 'error'
-                          ],
-                        ),
-                      result.value === null
-                        ? (p.copyLabels?.copy ?? 'Копировать')
-                        : result.value
-                          ? (p.copyLabels?.copied ?? 'Скопировано')
-                          : (p.copyLabels?.error ?? 'Не удалось скопировать'),
-                    ],
+                    icon != null
+                      ? [h('span', { 'aria-hidden': true, 'data-slot': 'copy-icon' }, icon)]
+                      : label,
                   )
                 : null,
             ])
           : null,
-        h('pre', { class: c?.pre }, [h('code', { class: c?.code }, p.code)]),
+        h('pre', { class: c?.pre }, [h('code', { class: c?.code }, slots.code?.() ?? p.code)]),
       ]);
     };
   },
