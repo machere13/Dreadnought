@@ -48,7 +48,7 @@
 | --- | --- | --- | --- | --- |
 | Tooltip | — | [Готов](reports/display.md#tooltip) | [Готов](reports/display.md#tooltip) | Наведение, фокус, задержка, Escape и связь с описанием. Проверить края окна |
 | Popover | — | [Готов](reports/display.md#popover) | [Готов](reports/display.md#popover) | Открыть по клику, переместить якорь, нажать внутри и снаружи, проверить возврат фокуса |
-| Select | Popover, Input, Checkbox | База | База | Перенести combobox, поиск, группы, множественный выбор, лимит, очистку и виртуализацию. Проверить IME, aria-activedescendant и пропуск недоступных вариантов |
+| Select | Popover, Input, Checkbox | [Готов](reports/display.md#select) | [Готов](reports/display.md#select) | Перенести combobox, поиск, группы, множественный выбор, лимит, очистку и виртуализацию. Проверить IME, aria-activedescendant и пропуск недоступных вариантов |
 | Pagination | Select, Input | [Готов](reports/display.md#pagination) | [Готов](reports/display.md#pagination) | Добавить выбор размера и быстрый переход. Сверить пустую, последнюю страницу и уменьшение total |
 | Menu | Icon | [Готов](reports/display.md#menu) | [Готов](reports/display.md#menu) | Проверить вложенные группы, поиск по буквам, выбранный пункт и пропуск disabled |
 | Dropdown | Popover, Menu | [Готов](reports/display.md#dropdown) | [Готов](reports/display.md#dropdown) | Проверить открытие мышью и клавиатурой, выбор пункта, закрытие вложенного меню и фокус |
@@ -96,7 +96,7 @@
 | Form | Input, Checkbox, Select | База | База | Реализовать FormField и контекст формы. Проверить регистрацию и удаление полей, ошибки, reset, submit и фокус первой ошибки |
 | FormView | Form, Button | База | База | Собрать форму по описанию, сменить зависимое поле, проверить сброс скрытого значения и повторную отправку |
 | FilterBar | Input, Select, Button | База | База | Проверить поиск, снятие одного фильтра, общий сброс и перенос активных условий |
-| Table | Checkbox, Radio, Input, Button, Pagination | База | База | Собрать Head, Body, Row, HeaderCell и Cell. Проверить сортировку, выбор, ширины при пустой выдаче и горизонтальную прокрутку |
+| Table | Checkbox, Radio, Input, Button, Pagination | [Готов](reports/display.md#table) | [Готов](reports/display.md#table) | Собрать Head, Body, Row, HeaderCell и Cell. Проверить сортировку, выбор, ширины при пустой выдаче и горизонтальную прокрутку |
 | DataGrid | Table, FilterBar | База | База | Проверить единое состояние фильтров, сортировки и страниц. При смене запроса не показывать устаревший ответ |
 | CrudView | DataGrid, Dropdown, Card, Modal, Form | База | База | Создать, изменить и удалить запись. Проверить ошибку сохранения, отмену и удаление последней строки страницы |
 
