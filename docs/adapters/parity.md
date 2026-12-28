@@ -27,7 +27,7 @@
 | Компонент | Зависит от | Vue | Angular | Проверка перед приёмкой |
 | --- | --- | --- | --- | --- |
 | Icon | — | [Готов](reports/display.md#icon) | [Готов](reports/display.md#icon) | Сравнить набор имён, размеры, currentColor и доступное имя. Декоративная иконка скрыта от скринридера |
-| Loader | — | База | База | Проверить контраст на кнопке и отдельно, подпись, сокращённую анимацию и отсутствие сдвига |
+| Loader | — | [Готов](reports/display.md#loader) | [Готов](reports/display.md#loader) | Проверить контраст на кнопке и отдельно, подпись, сокращённую анимацию и отсутствие сдвига |
 | Button | Icon, Loader | [Готов](reports/display.md#button) | [Готов](reports/display.md#button) | Проверить кнопку и ссылку, submit, loading, disabled, иконки и единственное событие активации |
 | Switch | Loader | [Готов](reports/display.md#switch) | [Готов](reports/display.md#switch) | Проверить Space, блокировку при загрузке, отправку формы и отклонённое изменение |
 | Input | Button, Icon | [Готов](reports/display.md#input) | [Готов](reports/display.md#input) | Добавить числовой режим, шаг, пароль и обрамление. Проверить IME, очистку, счётчик и сохранение каретки |
@@ -65,7 +65,7 @@
 | --- | --- | --- | --- | --- |
 | Layout | Icon | База | База | Собрать Header, Sidebar, Content и Footer. Проверить сворачивание и узкую ширину |
 | Splitter | — | База | База | Изменить размер мышью и клавиатурой, проверить минимумы панелей и повторный расчёт после resize |
-| Toolbar | Button | База | База | Проверить порядок фокуса, недоступные действия и узкий контейнер |
+| Toolbar | Button | [Готов](reports/display.md#toolbar) | [Готов](reports/display.md#toolbar) | Проверить порядок фокуса, недоступные действия и узкий контейнер |
 | Card | — | [Готов](reports/display.md#card) | [Готов](reports/display.md#card) | Проверить шапку, действия, тело и нижнюю область по отдельности и вместе |
 | Breadcrumb | — | [Готов](reports/display.md#breadcrumb) | [Готов](reports/display.md#breadcrumb) | Проверить ссылки, текущую страницу, длинный путь и пользовательский рендер |
 | Accordion | Icon | [Готов](reports/display.md#accordion) | [Готов](reports/display.md#accordion) | Собрать Item, Trigger и Panel. Проверить независимые экземпляры и связь с панелью |
@@ -106,7 +106,7 @@
 
 | Компонент | Зависит от | Vue | Angular | Проверка перед приёмкой |
 | --- | --- | --- | --- | --- |
-| BarChart | Table, Pagination, Empty, Tooltip | База | База | Проверить столбцы по обе стороны нуля, легенду, таблицу и страницы |
+| BarChart | Table, Pagination, Empty, Tooltip | [Готов](reports/display.md#barchart) | [Готов](reports/display.md#barchart) | Проверить столбцы по обе стороны нуля, легенду, таблицу и страницы |
 | Histogram | BarChart | [Готов](reports/display.md#histogram) | [Готов](reports/display.md#histogram) | Проверить границы интервалов, одинаковые значения и крайние подписи на 320 px |
 | LineChart | BarChart | [Готов](reports/display.md#linechart) | [Готов](reports/display.md#linechart) | Согласовать RangeControls, легенду, таблицу и выбранный диапазон |
 | ScatterChart | BarChart | [Готов](reports/display.md#scatterchart) | [Готов](reports/display.md#scatterchart) | Проверить совпадающие точки, масштабы осей и выбор серии |
@@ -116,7 +116,7 @@
 | BoxPlot | BarChart | База | База | Сверить ось, квартили, медиану, выбросы и таблицу |
 | CandlestickChart | BarChart | База | База | Проверить одинаковые открытие и закрытие, экстремумы и порядок данных |
 | WaterfallChart | BarChart | База | База | Сверить накопленные значения, уменьшения и промежуточный итог |
-| FunnelChart | BarChart | База | База | Проверить нулевую ступень, подписи и порядок этапов |
+| FunnelChart | BarChart | [Готов](reports/display.md#funnelchart) | [Готов](reports/display.md#funnelchart) | Проверить нулевую ступень, подписи и порядок этапов |
 | Gauge | BarChart | [Готов](reports/display.md#gauge) | [Готов](reports/display.md#gauge) | Проверить пределы, положение индикатора и легенду |
 | Sankey | BarChart | База | База | Проверить связи, размеры узлов и соответствие табличным данным |
 | Treemap | BarChart, Breadcrumb | База | База | Проверить переход в узел, путь, Location, возврат и обновление таблицы |
