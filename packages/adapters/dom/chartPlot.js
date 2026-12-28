@@ -28,61 +28,65 @@ function histogram(opts) {
   };
 }
 
-function pie(parent, items, size, opts, style) {
-  const radius = size / 2;
-  const layout = buildPieLayout({ data: items, radius, innerRadius: opts.innerRadius });
-  const root = svg(parent, 'svg', {
-    width: size,
-    height: size,
-    viewBox: [-radius, -radius, size, size].join(' '),
-    role: 'img',
-    'aria-label': opts.label,
-    class: opts.classes.pie,
-  });
-  const point = (r, a) => [r * Math.cos(a), r * Math.sin(a)].join(' ');
-  for (const slice of layout.slices) {
-    const { startAngle: a, endAngle: b, share } = slice;
-    const arc = (r, from, to, sweep) =>
-      'A ' +
-      r +
-      ' ' +
-      r +
-      ' 0 0 ' +
-      sweep +
-      ' ' +
-      point(r, (from + to) / 2) +
-      ' A ' +
-      r +
-      ' ' +
-      r +
-      ' 0 0 ' +
-      sweep +
-      ' ' +
-      point(r, to);
-    const inner = layout.innerRadius;
-    const d =
-      'M ' +
-      point(radius, a) +
-      ' ' +
-      arc(radius, a, b, 1) +
-      (inner ? ' L ' + point(inner, b) + ' ' + arc(inner, b, a, 0) : ' L 0 0') +
-      ' Z';
-    const mark = svg(root, 'path', { d, ...style(slice.id) });
-    hint(mark, slice.label + ' — ' + number(slice.value) + ' (' + number(share * 100) + '%)');
+function getPiePath(slice, radius, innerRadius) {
+  const { startAngle, endAngle, share } = slice;
+  const point = (r, angle) => `${r * Math.cos(angle)} ${r * Math.sin(angle)}`;
+  const arc = (r, angle, large, sweep) => `A ${r} ${r} 0 ${large} ${sweep} ${point(r, angle)}`;
+  if (share === 1) {
+    const middle = startAngle + Math.PI;
+    const outer = `M ${point(radius, startAngle)} ${arc(radius, middle, 0, 1)} ${arc(radius, endAngle, 0, 1)} Z`;
+    return innerRadius === 0
+      ? outer
+      : `${outer} M ${point(innerRadius, startAngle)} ${arc(innerRadius, middle, 0, 0)} ${arc(innerRadius, endAngle, 0, 0)} Z`;
   }
-  if (!layout.total) root.remove();
+  const large = Number(share > 0.5);
+  const outer = `M ${point(radius, startAngle)} ${arc(radius, endAngle, large, 1)}`;
+  return innerRadius === 0
+    ? `${outer} L 0 0 Z`
+    : `${outer} L ${point(innerRadius, endAngle)} ${arc(innerRadius, startAngle, large, 0)} Z`;
+}
+
+function pie(parent, items, width, opts, colors) {
+  const layout = buildPieLayout({ data: items, radius: 100, innerRadius: opts.innerRadius });
+  const c = opts.classes;
+  if (layout.slices.length) {
+    const root = svg(parent, 'svg', {
+      width,
+      height: opts.width ? opts.height : width * 0.8,
+      viewBox: '-106 -106 212 212',
+      class: c.piePlot,
+      'data-ui': 'pie-plot',
+    });
+    for (const slice of layout.slices) {
+      const mark = svg(root, 'path', {
+        d: getPiePath(slice, layout.radius, layout.innerRadius),
+        class: [c.pieSlice, colors.get(slice.id)].join(' '),
+        role: 'img',
+        'data-ui': 'pie-slice',
+      });
+      hint(
+        mark,
+        (slice.label || slice.id) +
+          ': ' +
+          slice.value +
+          ' (' +
+          Number((slice.share * 100).toFixed(2)) +
+          '%)',
+      );
+    }
+  }
   return {
-    head: ['Категория', opts.valueLabel ?? 'Значение', 'Доля'],
-    rows: items.map((item) => [
-      item.label,
-      number(item.value),
-      layout.total ? number((100 * item.value) / layout.total) + '%' : '—',
-    ]),
-    empty: !layout.total,
+    head: [
+      opts.labels?.category ?? 'Категория',
+      opts.labels?.value ?? opts.valueLabel ?? 'Значение',
+    ],
+    rows: opts.data.map((item) => [item.label || item.id, String(item.value)]),
+    empty: !layout.slices.length,
+    shares: new Map(layout.slices.map((s) => [s.id, s.share])),
   };
 }
 
-export function plot(parent, kind, opts, hidden, range, available) {
+export function plot(parent, kind, opts, hidden, range, available, colors) {
   const line = kind === 'LineChart';
   const c = opts.classes;
   const items = opts.series ?? (kind === 'PieChart' ? opts.data : []);
@@ -92,8 +96,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
   if (kind === 'Heatmap') return heatmap(parent, opts, available);
   if (['BoxPlot', 'CandlestickChart', 'WaterfallChart'].includes(kind))
     return distributionPlot(parent, kind, opts, available);
-  if (kind === 'PieChart')
-    return pie(parent, series, Math.min(opts.height, available), opts, style);
+  if (kind === 'PieChart') return pie(parent, series, available, opts, colors);
   const bar = kind === 'BarChart' || kind === 'Histogram';
   const hist = kind === 'Histogram' ? histogram(opts) : null;
   if (hist) series = hist.series;

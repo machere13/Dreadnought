@@ -90,6 +90,16 @@ export function matrix(entries) {
       { items: records, label: 'Задачи' },
     ],
     ...Object.fromEntries(Object.entries(charts).map(([name, props]) => [name, [props]])),
+    PieChart: [
+      charts.PieChart,
+      ...[0, 0.001].map((value) => ({
+        ...charts.PieChart,
+        data: [
+          { id: 'a', label: 'Поиск', value },
+          { id: 'b', label: 'Сеть', value: value ? 100 : 0 },
+        ],
+      })),
+    ],
     FunnelChart: [
       charts.FunnelChart,
       {

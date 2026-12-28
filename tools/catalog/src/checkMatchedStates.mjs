@@ -57,6 +57,26 @@ async function verify(page, name, states) {
       }
     }
   }
+  if (name === 'PieChart') {
+    const chart = sections.first(),
+      buttons = chart.locator('[aria-pressed]'),
+      marks = chart.locator('svg path');
+    assert.equal(await marks.count(), 2);
+    assert.equal(await sections.nth(1).locator('svg').count(), 0);
+    assert.equal(await sections.last().locator('svg path').count(), 2);
+    await marks.first().press('ArrowRight');
+    assert.ok(await marks.last().evaluate((el) => el === document.activeElement));
+    await marks.last().press('ArrowRight');
+    assert.ok(await marks.first().evaluate((el) => el === document.activeElement));
+    await buttons.first().click();
+    assert.equal(await marks.count(), 1);
+    assert.match(await buttons.last().innerText(), /100%/);
+    await buttons.last().click();
+    assert.equal(await marks.count(), 0);
+    assert.equal(await chart.locator('tbody tr').count(), 2);
+    await buttons.first().click();
+    assert.equal(await marks.count(), 1);
+  }
   if (name === 'ScatterChart') {
     const chart = sections.first(),
       rows = chart.locator('tbody tr');

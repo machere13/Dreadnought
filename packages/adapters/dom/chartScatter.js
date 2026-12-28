@@ -1,13 +1,13 @@
 import { buildScatterLayout } from '@dreadnought/core';
 import { getChartSeriesIndex, svg, hint } from './chartSvg.js';
-export function scatterColors(series, classes) {
+export function scatterColors(series, classes, prefix = 'scatter') {
   const used = new Set(),
     colors = new Map();
   for (const id of [...new Set(series.map((s) => s.id))].sort()) {
     let i = getChartSeriesIndex(id, 6);
     while (used.size < 6 && used.has(i)) i = (i + 1) % 6;
     used.add(i);
-    colors.set(id, classes['scatter' + i]);
+    colors.set(id, classes[prefix + i]);
   }
   return colors;
 }

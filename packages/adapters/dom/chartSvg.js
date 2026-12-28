@@ -117,7 +117,7 @@ export function enableChartKeys(viewport, restoreIndex = -1) {
       mark.setAttribute('tabindex', '0');
       show();
     };
-    if (mark.dataset.ui === 'funnel-stage') {
+    if (['funnel-stage', 'pie-slice'].includes(mark.dataset.ui)) {
       mark.onpointerenter = show;
       mark.onpointerleave = () => {
         if (mark !== mark.ownerDocument.activeElement) tip.hidden = true;
@@ -144,8 +144,13 @@ export function enableChartKeys(viewport, restoreIndex = -1) {
         ArrowUp: index - 1,
       };
       if (!Object.hasOwn(next, e.key)) return;
+      if (e.isComposing) return;
       e.preventDefault();
-      marks[Math.min(marks.length - 1, Math.max(0, next[e.key]))].focus();
+      const target =
+        mark.dataset.ui === 'pie-slice'
+          ? (next[e.key] + marks.length) % marks.length
+          : Math.min(marks.length - 1, Math.max(0, next[e.key]));
+      marks[target].focus();
     };
   }
   if (restoreIndex >= 0) marks[current].focus({ preventScroll: true });

@@ -2,7 +2,7 @@ import { scatterColors, scatter } from './chartScatter.js';
 import { getSelectionValue, paginateTableRows } from '@dreadnought/core';
 import { node, action } from './forms.js';
 import { formatter, enableChartKeys, getChartSeriesIndex } from './chartSvg.js';
-import { plot, number } from './chartPlot.js';
+import { plot } from './chartPlot.js';
 import { gauge, funnel, sankey, treemap } from './chartFlow.js';
 export function mountChart(root, kind, events) {
   let internal;
@@ -21,6 +21,7 @@ export function mountChart(root, kind, events) {
   observer?.observe(root);
   function update(opts) {
     const line = kind === 'LineChart';
+    const circular = kind === 'PieChart';
     const dots = kind === 'ScatterChart';
     const stages = kind === 'FunnelChart';
     const meter = kind === 'Gauge';
@@ -59,7 +60,7 @@ export function mountChart(root, kind, events) {
       }
     }
     const items = opts.series ?? (kind === 'PieChart' ? opts.data : []);
-    const colors = dots ? scatterColors(items, c) : null;
+    const colors = dots || circular ? scatterColors(items, c, circular ? 'pie' : 'scatter') : null;
     const ids = items.map((s) => s.id);
     const controlled = opts.visibleSeries ?? opts.visibleItems;
     internal ??= [...(opts.defaultVisibleSeries ?? opts.defaultVisibleItems ?? ids)];
@@ -72,17 +73,19 @@ export function mountChart(root, kind, events) {
       node(
         root,
         'figure',
-        stages
-          ? c.funnelRoot
-          : meter
-            ? c.gaugeRoot
-            : kind === 'Histogram'
-              ? c.histogramRoot
-              : dots
-                ? c.scatterRoot
-                : line
-                  ? c.lineRoot
-                  : c.root,
+        circular
+          ? c.pieRoot
+          : stages
+            ? c.funnelRoot
+            : meter
+              ? c.gaugeRoot
+              : kind === 'Histogram'
+                ? c.histogramRoot
+                : dots
+                  ? c.scatterRoot
+                  : line
+                    ? c.lineRoot
+                    : c.root,
       ),
     );
     slot('caption', node(figure, 'figcaption', null, opts.label));
@@ -91,17 +94,21 @@ export function mountChart(root, kind, events) {
     if (items.length) {
       const legend = section(
         'legend',
-        node(figure, 'div', dots ? c.scatterLegend : line ? c.lineLegend : c.legend),
+        node(
+          figure,
+          'div',
+          circular ? c.pieLegend : dots ? c.scatterLegend : line ? c.lineLegend : c.legend,
+        ),
       );
       legend.setAttribute('role', 'group');
-      legend.setAttribute('aria-label', labels.legend ?? 'Серии');
-      items.forEach(({ label, id, value }) => {
+      legend.setAttribute('aria-label', labels.legend ?? (circular ? 'Категории' : 'Серии'));
+      items.forEach(({ label, id }) => {
         const b = action(
           legend,
-          kind === 'PieChart' ? label + ' ' + number(value) : label,
+          label || id,
           [
-            dots ? c.scatterButton : line ? c.lineButton : c.legendButton,
-            dots ? colors.get(id) : c[(line ? 'line' : 'series') + getChartSeriesIndex(id, 6)],
+            circular ? c.pieButton : dots ? c.scatterButton : line ? c.lineButton : c.legendButton,
+            colors ? colors.get(id) : c[(line ? 'line' : 'series') + getChartSeriesIndex(id, 6)],
           ].join(' '),
           () => {
             const next = [...getSelectionValue(visible(), { type: 'toggle', value: id })];
@@ -166,15 +173,17 @@ export function mountChart(root, kind, events) {
       node(
         figure,
         'div',
-        stages
-          ? c.funnelPlot
-          : bars
-            ? c.plotContainer
-            : dots
-              ? c.scatterContainer
-              : line
-                ? c.lineContainer
-                : c.scroll,
+        circular
+          ? c.pieContainer
+          : stages
+            ? c.funnelPlot
+            : bars
+              ? c.plotContainer
+              : dots
+                ? c.scatterContainer
+                : line
+                  ? c.lineContainer
+                  : c.scroll,
       ),
     );
     const focusedIndex = () =>
@@ -214,9 +223,17 @@ export function mountChart(root, kind, events) {
       }
       events.rootChange?.(id);
     }
-    const inline = (bars || line || dots || stages) && !opts.parts && !opts.renderParts;
+    const inline = (bars || line || dots || stages || circular) && !opts.parts && !opts.renderParts;
     const details = section('table', node(figure, inline ? 'div' : 'details', c.details));
     arrange();
+    if (circular && inline) {
+      figure.dataset.ui = 'pie-chart';
+      const breakdown = node(figure, 'div');
+      breakdown.dataset.ui = 'pie-breakdown';
+      details.before(breakdown);
+      breakdown.append(viewport);
+      if (sections.has('legend')) breakdown.append(sections.get('legend'));
+    }
     const title = dots
       ? opts.label + ': ' + (labels.dataTable ?? 'Все исходные данные')
       : (labels.dataTable ?? opts.label + ': Данные');
@@ -231,22 +248,27 @@ export function mountChart(root, kind, events) {
       ? node(
           details,
           'table',
-          stages
-            ? c.funnelTable
-            : kind === 'Histogram'
-              ? c.histogramTable
-              : dots
-                ? c.scatterTable
-                : line
-                  ? c.lineTable
-                  : c.barTable,
+          circular
+            ? c.pieTable
+            : stages
+              ? c.funnelTable
+              : kind === 'Histogram'
+                ? c.histogramTable
+                : dots
+                  ? c.scatterTable
+                  : line
+                    ? c.lineTable
+                    : c.barTable,
         )
       : node(node(details, 'div', c.scroll), 'table', c.table);
     if (inline) {
       table.dataset.ui = 'table';
       if (stages) details.className = c.funnelContainer ?? '';
       else details.style.display = 'contents';
-      if (dots || line || stages)
+      if (circular) {
+        table.dataset.ui = 'pie-table';
+        node(table, 'caption').append(opts.label, ' — ', labels.dataTable ?? 'Все исходные данные');
+      } else if (dots || line || stages)
         node(table, 'caption').append(
           opts.label,
           ': ',
@@ -285,7 +307,10 @@ export function mountChart(root, kind, events) {
     let rows = [],
       groups;
     function renderPage() {
-      const size = Math.max(1, Math.trunc(opts.pageSize) || (bars ? 50 : 5));
+      const size = Math.max(
+        1,
+        Math.trunc(opts.pageSize) || (circular ? rows.length : bars ? 50 : 5),
+      );
       const count = Math.ceil(rows.length / size);
       page = Math.max(1, Math.min(count, page));
       body.replaceChildren();
@@ -311,7 +336,9 @@ export function mountChart(root, kind, events) {
       input.max = String(Math.max(1, count));
       status.textContent = '/ ' + count;
     }
+    let emptyNotice;
     draw = () => {
+      emptyNotice?.remove();
       width = root.clientWidth;
       const restoreIndex = focusedIndex();
       viewport.replaceChildren();
@@ -321,11 +348,39 @@ export function mountChart(root, kind, events) {
       else if (kind === 'Sankey') result = sankey(viewport, opts, available());
       else if (stages) result = funnel(viewport, opts, page);
       else if (dots) result = scatter(viewport, opts, hidden, available());
-      else result = plot(viewport, kind, opts, hidden, range, available());
+      else result = plot(viewport, kind, opts, hidden, range, available(), colors);
       groups = result.groups;
+      if (circular) {
+        sections
+          .get('legend')
+          ?.querySelectorAll('button')
+          .forEach((button, index) => {
+            button.querySelector('[data-slot=share]')?.remove();
+            const share = result.shares.get(items[index].id);
+            if (share !== undefined) {
+              const text = node(button, 'span', null, Number((share * 100).toFixed(2)) + '%');
+              text.dataset.slot = 'share';
+              text.setAttribute('aria-hidden', 'true');
+            }
+          });
+      }
       if (result.empty) {
         viewport.replaceChildren();
-        slot('empty', node(viewport, 'p', null, labels.empty ?? 'Нет данных'));
+        const empty = slot(
+          'empty',
+          node(
+            viewport,
+            'p',
+            null,
+            labels.empty ??
+              (circular && c.pieRoot ? 'Нет положительных значений для отображения' : 'Нет данных'),
+          ),
+        );
+        empty.setAttribute('role', 'status');
+        if (circular && inline) {
+          viewport.after(empty);
+          emptyNotice = empty;
+        }
       }
       enableChartKeys(viewport, restoreIndex);
       details.hidden = !result.rows.length;

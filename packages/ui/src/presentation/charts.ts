@@ -1,3 +1,4 @@
+import { pieChartPresentation as pie } from './Visualization/PieChart/pieChartPresentation.ts';
 import { buttonPresentation as btn } from './Controls/Button/buttonPresentation.ts';
 import { funnelChartPresentation as funnel } from './Visualization/FunnelChart/index.ts';
 import { gaugePresentation as gauge } from './Visualization/Gauge/index.ts';
@@ -74,7 +75,19 @@ export const chartsPresentation = {
   cell: r.cell,
   pages: r.pages,
   details: css.details,
-  pie: css.pie,
+  pieRoot: pie.root,
+  piePlot: pie.plot,
+  pieSlice: pie.slice,
+  pieContainer: pie.plotContainer,
+  pieLegend: pie.legend,
+  pieButton: pie.legendButton,
+  pieTable: ['dreadnought-text-table', r.table, pie.table].join(' '),
+  pie0: pie.color1,
+  pie1: pie.color2,
+  pie2: pie.color3,
+  pie3: pie.color4,
+  pie4: pie.color5,
+  pie5: pie.color6,
   select: css.select,
   series0: bar.seriesStyles[0],
   series1: bar.seriesStyles[1],
