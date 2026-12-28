@@ -9,6 +9,10 @@ export async function verifyDisplay(root, update) {
   assert.equal(text('[data-ui=badge]'), '99+');
   assert.equal(root.querySelectorAll('mark').length, 2);
   assert.equal(text('mark'), 'a+b');
+  assert.equal(text('[data-matches]'), 'a+b A+B');
+  assert.equal(text('[data-empty-query]'), 'a+b A+B');
+  assert.equal(find('[data-empty-query] mark'), null);
+  assert.equal(root.querySelectorAll('mark')[1].textContent, 'A+B');
   assert.equal(text('[data-ui=timeline] [data-slot=title]'), 'Last');
   assert.equal(text('[data-ui=descriptions] [data-span=full] dd'), '0');
   assert.equal(text('[data-ui=statistic] [data-slot=number]'), '-23');

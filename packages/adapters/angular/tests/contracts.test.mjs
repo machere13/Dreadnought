@@ -438,7 +438,8 @@ test('preserves keyed list rows and handles display edge cases', async (t) => {
     template: `
 <dn-avatar-adapter name="Анна Орлова" src="broken.jpg"/>
 <dn-badge-adapter [count]="100"/>
-<dn-mark-adapter text="a+b A+B" query="a+b"/>
+<div data-matches><dn-mark-adapter text="a+b A+B" query="a+b"/></div>
+<div data-empty-query><dn-mark-adapter text="a+b A+B" query=""/></div>
 <dn-descriptions-adapter [items]="records"/>
 <dn-timeline-adapter [items]="records" reverse/>
 <dn-statistic-adapter label="Value" [value]="step?0:-23"/>

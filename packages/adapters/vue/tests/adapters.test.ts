@@ -468,7 +468,8 @@ it('preserves keyed list rows and handles display edge cases', async () => {
     h('section', [
       h(AvatarAdapter, { name: 'Анна Орлова', src: 'broken.jpg' }),
       h(BadgeAdapter, { count: 100 }),
-      h(MarkAdapter, { text: 'a+b A+B', query: 'a+b' }),
+      h('div', { 'data-matches': '' }, [h(MarkAdapter, { text: 'a+b A+B', query: 'a+b' })]),
+      h('div', { 'data-empty-query': '' }, [h(MarkAdapter, { text: 'a+b A+B', query: '' })]),
       h(DescriptionsAdapter, { items: records }),
       h(TimelineAdapter, { items: records, reverse: true }),
       h(StatisticAdapter, { label: 'Value', value: step.value ? 0 : -23 }),
