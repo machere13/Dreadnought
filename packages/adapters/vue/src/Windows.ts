@@ -80,7 +80,7 @@ function windowView(
   });
   const slots = useSlots();
   const open = () => {
-    if (!props.disabled && !active.value) request(true);
+    if (!props.disabled && (floating || !active.value)) request(!active.value);
   };
   const view = () => {
     if (
@@ -98,23 +98,32 @@ function windowView(
         ref: panel,
         'data-ui': floating ? 'floating-panel' : 'modal',
         'aria-label': props.title,
-        class: [c.root, side && c[side], props.rootClassName, props.className],
-        style: floating
-          ? {
-              position: 'fixed',
-              top: '20vh',
-              left: '10vw',
-              width: 'min(360px,100vw)',
-              maxWidth: '100vw',
-              maxHeight: '100dvh',
-              overflow: 'auto',
-              resize: 'both',
-              zIndex: 999,
-              ...props.rootStyle,
-            }
-          : side
-            ? drawerSize(side, props.size)
-            : undefined,
+        role: floating ? 'region' : undefined,
+        class: [
+          floating && c.panel ? c.panel : c.root,
+          side && c[side],
+          !floating && props.rootClassName,
+          props.className,
+        ],
+        style:
+          floating && c.panel
+            ? {}
+            : floating
+              ? {
+                  position: 'fixed',
+                  top: '20vh',
+                  left: '10vw',
+                  width: 'min(360px,100vw)',
+                  maxWidth: '100vw',
+                  maxHeight: '100dvh',
+                  overflow: 'auto',
+                  resize: 'both',
+                  zIndex: 999,
+                  ...props.rootStyle,
+                }
+              : side
+                ? drawerSize(side, props.size)
+                : undefined,
       },
       palette
         ? content(close)
@@ -150,7 +159,19 @@ function windowView(
                       h(
                         'span',
                         { 'data-slot': side ? 'label' : 'icon' },
-                        props.closeIcon ?? slots.closeIcon?.() ?? '×',
+                        props.closeIcon ??
+                          slots.closeIcon?.() ??
+                          (floating && c.icon
+                            ? h(
+                                'span',
+                                { class: c.icon, 'data-ui': 'icon', 'aria-hidden': true },
+                                h(
+                                  'svg',
+                                  { viewBox: c.closeBox, fill: 'currentColor' },
+                                  h('path', { d: c.closePath }),
+                                ),
+                              )
+                            : '×'),
                       ),
                     ),
               ],
@@ -164,10 +185,21 @@ function windowView(
           ],
     );
   };
-  return () =>
-    slots.trigger
-      ? [slots.trigger({ open, expanded: active.value, disabled: !!props.disabled }), view()]
-      : view();
+  return () => {
+    const trigger = slots.trigger?.({ open, expanded: active.value, disabled: !!props.disabled });
+    const c = props.classes;
+    if (floating && c?.panel)
+      return h(
+        'div',
+        {
+          'data-ui': 'floating-panel-root',
+          class: [c.root, c[props.placement ?? 'bottom-right'], props.rootClassName],
+          style: props.rootStyle,
+        },
+        [view(), trigger ?? h('span', { hidden: true })],
+      );
+    return trigger ? [trigger, view()] : view();
+  };
 }
 export const modalProps = {
   content: String,

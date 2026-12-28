@@ -422,6 +422,21 @@ export function drawerSize(side, size) {
 export function floatPanel(panel, handle, close, placement) {
   const win = panel.ownerDocument.defaultView;
   const previous = panel.ownerDocument.activeElement;
+  const docked = panel.parentElement?.dataset.ui === 'floating-panel-root';
+  let detached = !docked;
+  function detach() {
+    if (detached) return;
+    const rect = panel.getBoundingClientRect();
+    Object.assign(panel.style, {
+      position: 'fixed',
+      width: rect.width + 'px',
+      left: rect.left + 'px',
+      top: rect.top + 'px',
+      maxWidth: '100vw',
+      maxHeight: '100dvh',
+    });
+    detached = true;
+  }
   const events = new win.AbortController();
   const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: events.signal });
   const remove = register(panel, close);
@@ -431,21 +446,29 @@ export function floatPanel(panel, handle, close, placement) {
     panel.style.top = clamp(y, win.innerHeight - panel.offsetHeight) + 'px';
   }
   function fit() {
+    if (!detached) return;
     move(panel.offsetLeft, panel.offsetTop);
   }
   let origin;
   listen(handle, 'pointerdown', (e) => {
     if (e.button !== 0) return;
-    origin = [panel.offsetLeft - e.clientX, panel.offsetTop - e.clientY];
+    if (origin) return;
+    detach();
+    origin = [panel.offsetLeft - e.clientX, panel.offsetTop - e.clientY, e.pointerId];
     handle.setPointerCapture(e.pointerId);
   });
   listen(handle, 'pointermove', (e) => {
-    if (origin && handle.hasPointerCapture(e.pointerId))
+    if (origin && origin[2] === e.pointerId && handle.hasPointerCapture(e.pointerId))
       move(e.clientX + origin[0], e.clientY + origin[1]);
   });
-  listen(handle, 'lostpointercapture', () => {
+  function release(e) {
+    if (!origin || (e && e.pointerId !== origin[2])) return;
+    const pointer = origin[2];
     origin = null;
-  });
+    if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
+  }
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    listen(handle, name, release);
   listen(handle, 'keydown', (e) => {
     const delta = {
       ArrowDown: [0, 12],
@@ -455,6 +478,7 @@ export function floatPanel(panel, handle, close, placement) {
     }[e.key];
     if (!delta) return;
     e.preventDefault();
+    detach();
     if (e.shiftKey) {
       panel.style.width = Math.max(160, panel.offsetWidth + delta[0]) + 'px';
       panel.style.height = Math.max(90, panel.offsetHeight + delta[1]) + 'px';
@@ -464,14 +488,16 @@ export function floatPanel(panel, handle, close, placement) {
   listen(win, 'resize', fit);
   const observer = win.ResizeObserver && new win.ResizeObserver(fit);
   observer?.observe(panel);
-  if (placement)
+  if (!docked && placement)
     move(
       placement.endsWith('right') ? win.innerWidth - panel.offsetWidth - 16 : 16,
       placement.startsWith('bottom') ? win.innerHeight - panel.offsetHeight - 16 : 16,
     );
   else fit();
-  handle.focus({ preventScroll: true });
+  panel.tabIndex = -1;
+  panel.focus({ preventScroll: true });
   return () => {
+    release();
     events.abort();
     observer?.disconnect();
     remove();

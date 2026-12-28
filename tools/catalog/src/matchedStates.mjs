@@ -408,6 +408,16 @@ export function renderStates({ name, states }, fw) {
   const tag = name.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
   const markup = states
     .map((props, i) => {
+      if (name === 'FloatingPanel') {
+        const trigger = react
+          ? '<FloatingPanel {...' +
+            JSON.stringify(props) +
+            '}>{button=><button {...button}>Открыть</button>}</FloatingPanel>'
+          : vue
+            ? '<DnFloatingPanel v-bind="cases[0]"><template #trigger="{open,expanded}"><button type="button" :aria-expanded="expanded" @click="open">Открыть</button></template></DnFloatingPanel>'
+            : '<ng-template #opener let-open="open" let-expanded="expanded"><button type="button" [attr.aria-expanded]="expanded" (click)="open()">Открыть</button></ng-template><dn-floating-panel [trigger]="opener" [defaultOpen]="true" title="План" closeLabel="Закрыть" footer="Сегодня" placement="bottom-right" content="Уточнить сроки"/>';
+        return '<section data-case="0">' + trigger + '</section>';
+      }
       if (react && name === 'Upload')
         return (
           '<section data-case="' +

@@ -12,7 +12,7 @@ const subset = process.env.PARITY_CASES?.split(',');
 const output = resolve('tools/catalog/dist/states');
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
-async function verify(page, name, states) {
+async function verify(page, name, states, fw) {
   async function tap(target) {
     await target.scrollIntoViewIfNeeded();
     const { x, y, width, height } = await target.boundingBox();
@@ -213,6 +213,42 @@ async function verify(page, name, states) {
     await rows.first().getByRole('button').click();
     assert.equal(await location.innerText(), 'Медиа: 24');
     assert.match(await sections.last().innerText(), /Нет положительных значений/);
+  }
+  if (name === 'FloatingPanel') {
+    const panel = page.locator('[data-ui=floating-panel]'),
+      toggle = page.getByRole('button', { name: 'Открыть' });
+    assert.match(await panel.innerText(), /Уточнить сроки/);
+    await panel.getByRole('button', { name: 'Закрыть' }).click();
+    await settle();
+    assert.ok(await panel.isHidden());
+    await toggle.press('Enter');
+    await settle();
+    assert.ok(await panel.isVisible());
+    await page.keyboard.press('Escape');
+    await settle();
+    assert.ok(await toggle.evaluate((el) => document.activeElement === el), 'focus return');
+    await toggle.click();
+    await settle();
+    const handle = panel.locator('h2');
+    if (fw !== 'react') {
+      const orig = await panel.boundingBox();
+      await handle.press('ArrowLeft');
+      await settle();
+      const moved = await panel.boundingBox();
+      assert.ok(Math.abs(orig.x - moved.x - 12) < 1);
+      await handle.press('Shift+ArrowLeft');
+      assert.ok((await panel.boundingBox()).width < moved.width);
+      const h = await handle.boundingBox();
+      await page.mouse.move(h.x + 10, h.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(0, 0, { steps: 5 });
+      await page.mouse.up();
+      await settle();
+      const rect = await panel.boundingBox();
+      assert.equal(rect.x, 0);
+      assert.equal(rect.y, 0);
+      assert.ok(await handle.evaluate((el) => !el.hasPointerCapture(1)));
+    }
   }
   if (name === 'MarkdownEditor') {
     const sample = sections.first(),
@@ -1665,7 +1701,7 @@ try {
               rows.push({ width, theme, measurements, pixels });
             }
           }
-          await verify(page, name, states);
+          await verify(page, name, states, fw);
           for (const row of rows)
             assert.equal(
               row.pixels,

@@ -429,19 +429,30 @@ export abstract class DnFloatingPanelBinding extends WindowBinding {
   selector: 'dn-floating-panel-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet],
-  template: `@if (trigger(); as opener) {
-      <ng-container
-        [ngTemplateOutlet]="opener"
-        [ngTemplateOutletContext]="{ open: show, expanded: windowOpen(), disabled: disabled() }"
-      />
-    }
+  template: `<div
+    [attr.data-ui]="classes().panel ? 'floating-panel-root' : null"
+    [style.display]="classes().panel ? null : 'contents'"
+    [class]="
+      (classes().root || '') +
+      ' ' +
+      (classes()[placement() ?? 'bottom-right'] || '') +
+      ' ' +
+      (rootClassName() ?? '')
+    "
+    [style]="rootStyle()"
+  >
     @if (windowOpen()) {
       <section
         #panel
         [attr.aria-label]="title()"
-        [class]="(classes()['root'] ?? '') + ' ' + (rootClassName() ?? '')"
-        [style]="rootStyle()"
-        style="position:fixed;top:20vh;left:10vw;width:min(360px,100vw);max-width:100vw;max-height:100dvh;overflow:auto;resize:both;z-index:999"
+        data-ui="floating-panel"
+        role="region"
+        [class]="classes().panel"
+        [style]="
+          classes().panel
+            ? null
+            : 'position:fixed;top:20vh;left:10vw;width:min(360px,100vw);max-width:100vw;max-height:100dvh;overflow:auto;resize:both;z-index:999'
+        "
       >
         <header
           [class]="classes()['header']"
@@ -463,7 +474,16 @@ export abstract class DnFloatingPanelBinding extends WindowBinding {
               [class]="classes()['close']"
               (click)="close()"
             >
-              {{ closeIcon() ?? '×' }}
+              <span data-slot="icon">
+                @if (classes().icon && closeIcon() === undefined) {
+                  <span data-ui="icon" aria-hidden="true" [class]="classes().icon"
+                    ><svg [attr.viewBox]="classes().closeBox" fill="currentColor">
+                      <path [attr.d]="classes().closePath" /></svg
+                  ></span>
+                } @else {
+                  {{ closeIcon() ?? '×' }}
+                }
+              </span>
             </button>
           }
         </header>
@@ -474,9 +494,21 @@ export abstract class DnFloatingPanelBinding extends WindowBinding {
           <ng-content select="[dnFooter]">{{ footer() }}</ng-content>
         </footer>
       </section>
-    }`,
+    }
+    @if (trigger(); as opener) {
+      <ng-container
+        [ngTemplateOutlet]="opener"
+        [ngTemplateOutletContext]="{ open: toggle, expanded: windowOpen(), disabled: disabled() }"
+      />
+    } @else {
+      <span hidden></span>
+    }
+  </div>`,
 })
 export class DnFloatingPanelAdapter extends DnFloatingPanelBinding {
+  protected readonly toggle = () => {
+    if (!this.disabled()) this.request(!this.windowOpen());
+  };
   readonly classes = input<Classes>({});
   private panel = viewChild<ElementRef<HTMLDialogElement>>('panel');
   private handle = viewChild<ElementRef<HTMLElement>>('handle');

@@ -145,14 +145,15 @@ import { DnFloatingPanelBinding, DnFloatingPanelAdapter } from '@dreadnought/ang
     [title]="title()"
     [trigger]="trigger()"
     (openChange)="openChange.emit($event)"
-    ><ng-content select="[dnFooter]" /><ng-content
-  /></dn-floating-panel-adapter>`,
+    ><ng-content select="[dnFooter]" /><ng-content>{{
+      content()
+    }}</ng-content></dn-floating-panel-adapter
+  >`,
 })
 export class DnFloatingPanel extends DnFloatingPanelBinding {
   protected readonly styles = {
     ...floatingPanelPresentation,
-    close: closeButton,
-    root: floatingPanelPresentation.panel,
+    close: closeButton + ' ' + floatingPanelPresentation.close,
   };
 }
 import { DnSliderBinding, DnSliderAdapter } from '@dreadnought/angular/unstyled';

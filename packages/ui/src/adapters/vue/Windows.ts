@@ -119,8 +119,7 @@ export const DnFloatingPanel = defineComponent({
           ...props,
           classes: {
             ...floatingPanelPresentation,
-            close: closeButton,
-            root: floatingPanelPresentation.panel,
+            close: closeButton + ' ' + floatingPanelPresentation.close,
           },
           onOpenChange: (v: boolean) => emit('openChange', v),
         },

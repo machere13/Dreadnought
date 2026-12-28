@@ -21,6 +21,16 @@ const cities = [
   { label: 'Омск', value: 'o' },
 ];
 export const fields = {
+  FloatingPanel: [
+    {
+      title: 'План',
+      content: 'Уточнить сроки',
+      footer: 'Сегодня',
+      placement: 'bottom-right',
+      defaultOpen: true,
+      closeLabel: 'Закрыть',
+    },
+  ],
   MarkdownEditor: [
     {},
     { defaultPreview: 'live' },

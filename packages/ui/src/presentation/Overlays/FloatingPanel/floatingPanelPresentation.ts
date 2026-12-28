@@ -1,6 +1,11 @@
+import { iconGeometry, iconPresentation } from '../../DataDisplay/Icon/index.ts';
+const close = iconGeometry('close');
 import styles from './FloatingPanel.module.css';
 export const floatingPanelPresentation = {
   root: styles.root,
+  icon: iconPresentation.root,
+  closeBox: close.viewBox,
+  closePath: close.paths.join(' '),
   panel: styles.panel,
   header: styles.header,
   title: styles.title,
