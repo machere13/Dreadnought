@@ -112,7 +112,7 @@
 | ScatterChart | BarChart | [Готов](reports/display.md#scatterchart) | [Готов](reports/display.md#scatterchart) | Проверить совпадающие точки, масштабы осей и выбор серии |
 | PieChart | BarChart | [Готов](reports/display.md#piechart) | [Готов](reports/display.md#piechart) | Проверить нулевую сумму, маленькие секторы и исключение серии |
 | RadarChart | BarChart | База | База | Проверить подписи по периметру, пересечения и скрытие серий |
-| Heatmap | BarChart | База | База | Отличить нулевое значение от пропуска, проверить шкалу и подписи ячеек |
+| Heatmap | BarChart | [Готов](reports/display.md#heatmap) | [Готов](reports/display.md#heatmap) | Отличить нулевое значение от пропуска, проверить шкалу и подписи ячеек |
 | BoxPlot | BarChart | База | База | Сверить ось, квартили, медиану, выбросы и таблицу |
 | CandlestickChart | BarChart | База | База | Проверить одинаковые открытие и закрытие, экстремумы и порядок данных |
 | WaterfallChart | BarChart | База | База | Сверить накопленные значения, уменьшения и промежуточный итог |
