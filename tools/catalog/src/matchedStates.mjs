@@ -37,7 +37,11 @@ export function matrix(entries) {
       { type: 'submit' },
       { href: '#test' },
     ],
-    Switch: [...toggle, { loading: true }, { defaultChecked: true }],
+    Switch: [...toggle, { loading: true }, { defaultChecked: true }].map((p) => ({
+      ...p,
+      name: 'alerts',
+      value: 'enabled',
+    })),
     Checkbox: [...toggle, { indeterminate: true }],
     Radio: toggle.map((p) => ({ ...p, name: 'choice', value: 'a' })),
     Input: [...input, ...each('type', ['number', 'password', 'search', 'email', 'url', 'tel'])].map(
@@ -58,9 +62,17 @@ export function matrix(entries) {
       each('variant', ['filled', 'outlined']),
       each('type', ['success', 'error', 'warning', 'info'], { title: 'Проверка', showIcon: true }),
     ),
-    Skeleton: each('variant', ['text', 'block', 'circle'], { label: 'Загрузка', count: 2 }),
+    Skeleton: [
+      ...each('variant', ['text', 'block', 'circle'], { label: 'Загрузка', count: 2 }),
+      { variant: 'block', width: 180, height: 44 },
+      { variant: 'text', count: 0, width: '75%', height: '1rem' },
+      { variant: 'circle', width: 40, height: 40 },
+    ],
     Progress: [
       ...each('value', [-1, 0, 45, 100, 120]),
+      { value: 1, max: 1000 },
+      { value: 999, max: 1000 },
+      { value: 2, max: 3, showPercent: false },
       ...each('status', ['success', 'error', 'normal'], { showPercent: true, value: 45 }),
     ].map((p) => ({ ...p, label: 'Импорт' })),
     Loader: each('size', ['small', 'default', 'large'], {
@@ -115,20 +127,10 @@ export function renderStates({ name, states }, fw) {
               '"',
           );
       }
-      const text = slot[name] ?? '';
-      return (
-        '<section data-case="' +
-        i +
-        '"><' +
-        component +
-        ' ' +
-        attr.join(' ') +
-        '>' +
-        text +
-        '</' +
-        component +
-        '></section>'
-      );
+      const element =
+        '<' + component + ' ' + attr.join(' ') + '>' + (slot[name] ?? '') + '</' + component + '>';
+      const content = name === 'Switch' ? '<form>' + element + '</form>' : element;
+      return '<section data-case="' + i + '">' + content + '</section>';
     })
     .join('');
   const start = 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";

@@ -76,6 +76,22 @@ async function verify(page, name, states) {
       states.flatMap((p, i) => (p.disabled || p.loading ? [] : [i])),
     );
   }
+  if (name === 'Progress') {
+    const bars = page.getByRole('progressbar', { name: 'Импорт' });
+    assert.equal(await bars.count(), states.length);
+    for (const [i, p] of states.entries()) {
+      const max = p.max ?? 100,
+        el = bars.nth(i);
+      assert.equal(
+        await el.getAttribute('aria-valuenow'),
+        String(Math.min(max, Math.max(0, p.value))),
+      );
+      assert.equal(await el.getAttribute('aria-valuemin'), '0');
+      assert.equal(await el.getAttribute('aria-valuemax'), String(max));
+      if (p.showPercent === false) assert.equal(await el.locator('[data-slot=label]').count(), 0);
+      if (max === 1000) assert.equal(await el.innerText(), p.value === 1 ? '<1%' : '>99%');
+    }
+  }
   if (name === 'Badge') {
     assert.deepEqual(
       await sections.allInnerTexts(),
@@ -140,6 +156,18 @@ async function verify(page, name, states) {
         continue;
       }
       const before = await control.isChecked();
+      if (name === 'Switch') {
+        const submitted = () =>
+          sections
+            .nth(i)
+            .locator('form')
+            .evaluate((el) => new FormData(el).get('alerts'));
+        assert.equal(await submitted(), before ? 'enabled' : null);
+        await control.press('Space');
+        assert.equal(await submitted(), before ? null : 'enabled');
+        await control.press('Space');
+        assert.equal(await control.isChecked(), before);
+      }
       await control.press('Space');
       assert.notEqual(await control.isChecked(), before);
     }
@@ -186,6 +214,58 @@ try {
             .locator('section[data-case]')
             .last()
             .waitFor({ state: 'attached', timeout: 4500 });
+          if (name === 'Loader') {
+            for (const motion of ['no-preference', 'reduce']) {
+              await page.emulateMedia({ reducedMotion: motion });
+              const active = await page.locator('section[data-case]').evaluateAll(async (rows) => {
+                await new Promise((resolve) =>
+                  requestAnimationFrame(() => requestAnimationFrame(resolve)),
+                );
+                return rows.map((el) =>
+                  el.getAnimations({ subtree: true }).some((a) => a.playState === 'running'),
+                );
+              });
+              assert.ok(
+                active.every((a) => a === (motion === 'no-preference')),
+                JSON.stringify(active),
+              );
+            }
+          }
+          if (name === 'Skeleton') {
+            for (const motion of ['no-preference', 'reduce']) {
+              await page.emulateMedia({ reducedMotion: motion });
+              const measurements = await page
+                .locator('section[data-case]')
+                .evaluateAll(async (rows) => {
+                  await new Promise((resolve) =>
+                    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+                  );
+                  return rows.map((el) => {
+                    const shapes = el.querySelectorAll('[data-slot=shape]');
+                    const first = shapes[0];
+                    return {
+                      count: shapes.length,
+                      hidden: Array.from(shapes).every(
+                        (s) => s.getAttribute('aria-hidden') === 'true',
+                      ),
+                      width: first.offsetWidth,
+                      height: first.offsetHeight,
+                      animated: first.getAnimations().length > 0,
+                      labels: el.querySelectorAll('[role=status]').length,
+                    };
+                  });
+                });
+              for (const [i, m] of measurements.entries()) {
+                const props = states[i];
+                assert.equal(m.count, Math.max(1, props.count ?? 1));
+                assert.equal(m.hidden, true);
+                assert.equal(m.labels, props.label ? 1 : 0);
+                assert.equal(m.animated, motion === 'no-preference');
+                if (typeof props.width === 'number') assert.equal(m.width, props.width);
+                if (typeof props.height === 'number') assert.equal(m.height, props.height);
+              }
+            }
+          }
           if (['Icon', 'Mark', 'Statistic'].includes(name)) {
             for (const motion of ['no-preference', 'reduce']) {
               await page.emulateMedia({ reducedMotion: motion });
