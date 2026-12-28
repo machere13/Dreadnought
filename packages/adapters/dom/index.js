@@ -1,3 +1,4 @@
+import { cycleDialogFocus } from './dialogFocus.js';
 import { getVisibleMenuRows, getTooltipPosition } from '@dreadnought/core';
 
 const stacks = new WeakMap();
@@ -164,12 +165,14 @@ export function enterDialog(node, close, options = {}) {
     e.preventDefault();
     escape();
   };
+  node.addEventListener('keydown', cycleDialogFocus);
   node.addEventListener('cancel', cancel);
   return () => {
     remove();
     node.removeEventListener('pointerdown', down);
     doc.removeEventListener('pointerup', up, true);
     doc.removeEventListener('pointercancel', reset, true);
+    node.removeEventListener('keydown', cycleDialogFocus);
     node.removeEventListener('cancel', cancel);
     node.close();
     if (!--lock.count) {

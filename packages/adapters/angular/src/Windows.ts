@@ -80,7 +80,7 @@ export abstract class DnModalBinding extends DialogBinding {
   readonly mountPolicy = input<'eager' | 'lazy' | 'unmount'>();
 }
 @Component({
-  styles: [':host { display: contents; }'],
+  styles: [':host { display: contents; } footer:empty {display:none}'],
   selector: 'dn-modal-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet],
@@ -105,10 +105,16 @@ export abstract class DnModalBinding extends DialogBinding {
             <button
               type="button"
               [attr.aria-label]="closeLabel()"
-              [class]="classes()['close']"
+              [class]="classes()['close'] + ' ' + (classes()['modalClose'] ?? '')"
               (click)="close()"
             >
-              {{ closeIcon() ?? '×' }}
+              <span data-slot="icon">
+                @if (closeIcon() !== undefined) {
+                  {{ closeIcon() }}
+                } @else {
+                  <ng-content select="[dnModalClose]">×</ng-content>
+                }
+              </span>
             </button>
           }
         </header>

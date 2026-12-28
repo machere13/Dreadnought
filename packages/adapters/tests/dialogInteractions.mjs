@@ -41,6 +41,24 @@ export async function verifyDialog(root, events, update) {
     closeOnBackdrop: true,
   });
   assert.equal(root.querySelector('dialog'), node);
+  const targets = doc.createElement('div');
+  targets.innerHTML =
+    '<button tabindex="1">Start</button><button disabled>Disabled</button><input type="radio" name="choice" checked/><input type="radio" name="choice"/><span hidden><button>Hidden</button></span>';
+  node.append(targets);
+  const first = targets.querySelector('button'),
+    last = targets.querySelector(':checked');
+  const tab = (props) =>
+    doc.activeElement.dispatchEvent(
+      new win.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true, ...props }),
+    );
+  last.focus();
+  assert.equal(tab({ ctrlKey: true }), true);
+  assert.equal(tab({ isComposing: true }), true);
+  assert.equal(tab({}), false);
+  assert.equal(doc.activeElement, first);
+  assert.equal(tab({ shiftKey: true }), false);
+  assert.equal(doc.activeElement, last);
+  targets.remove();
   gesture(20, 2);
   gesture(2, 20);
   assert.deepEqual(events, []);

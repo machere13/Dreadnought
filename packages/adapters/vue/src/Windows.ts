@@ -138,11 +138,15 @@ function windowView(
                   'button',
                   {
                     type: 'button',
-                    class: c.close,
+                    class: [c.close, !side && c.modalClose],
                     'aria-label': props.closeLabel,
                     onClick: close,
                   },
-                  props.closeIcon ?? '×',
+                  h(
+                    'span',
+                    { 'data-slot': side ? 'label' : 'icon' },
+                    props.closeIcon ?? slots.closeIcon?.() ?? '×',
+                  ),
                 ),
           ],
         ),
@@ -176,6 +180,7 @@ export const ModalAdapter = defineComponent({
   slots: Object as SlotsType<{
     trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
     default: () => VNode[];
+    closeIcon?: () => VNode[];
     footer?: () => VNode[];
   }>,
   emits: modalEmits,

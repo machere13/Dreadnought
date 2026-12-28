@@ -1,3 +1,4 @@
+import { DnIcon } from './Icon';
 import { ElementRef, inject } from '@angular/core';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {
@@ -14,13 +15,17 @@ const closeButton = [
   buttonPresentation.variants.ghosted,
   buttonPresentation.sizes.compact,
 ].join(' ');
-const windowStyles = { ...modalPresentation, close: closeButton };
+const windowStyles = {
+  ...modalPresentation,
+  close: closeButton,
+  modalClose: modalPresentation.close,
+};
 import { DnModalBinding, DnModalAdapter } from '@dreadnought/angular/unstyled';
 @Component({
   styles: [':host { display: contents; }'],
   selector: 'dn-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DnModalAdapter],
+  imports: [DnModalAdapter, DnIcon],
   template: `<dn-modal-adapter
     [content]="content()"
     [footer]="footer()"
@@ -37,7 +42,9 @@ import { DnModalBinding, DnModalAdapter } from '@dreadnought/angular/unstyled';
     [title]="title()"
     [trigger]="trigger()"
     (openChange)="openChange.emit($event)"
-    ><ng-content select="[dnFooter]" /><ng-content
+    ><dn-icon dnModalClose name="close" /><ng-content
+      ngProjectAs="[dnFooter]"
+      select="[dnFooter]" /><ng-content
   /></dn-modal-adapter>`,
 })
 export class DnModal extends DnModalBinding {

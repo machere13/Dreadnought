@@ -1,3 +1,4 @@
+import { DnIcon } from './Icon.ts';
 import { defineComponent, h, type VNode, type SlotsType } from 'vue';
 import {
   modalPresentation,
@@ -13,7 +14,11 @@ const closeButton = [
   buttonPresentation.variants.ghosted,
   buttonPresentation.sizes.compact,
 ].join(' ');
-const windowStyles = { ...modalPresentation, close: closeButton };
+const windowStyles = {
+  ...modalPresentation,
+  close: closeButton,
+  modalClose: modalPresentation.close,
+};
 import { ModalAdapter, modalProps, modalEmits } from '@dreadnought/vue/unstyled';
 export const DnModal = defineComponent({
   props: modalProps,
@@ -32,7 +37,7 @@ export const DnModal = defineComponent({
           classes: windowStyles,
           onOpenChange: (v: boolean) => emit('openChange', v),
         },
-        slots,
+        { ...slots, closeIcon: () => h(DnIcon, { name: 'close' }) },
       );
   },
 });
