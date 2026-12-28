@@ -36,6 +36,11 @@ export function matrix(entries) {
     .contracts[0].variants[0].properties.find((p) => p.name === 'name').values;
   return {
     ...Object.fromEntries(Object.entries(charts).map(([name, props]) => [name, [props]])),
+    Gauge: [
+      charts.Gauge,
+      ...[0, 100, null].map((value) => ({ ...charts.Gauge, value })),
+      { label: 'Квота', value: 25, variant: 'circle' },
+    ],
     Icon: [...each('name', icons), { name: 'check', label: 'Готово' }],
     Mark: pairs(each('shape', ['circle', 'square']), [{}, { color: '#d04736' }]),
     Button: [
@@ -65,19 +70,34 @@ export function matrix(entries) {
     ],
     Checkbox: [...toggle, { indeterminate: true }],
     Radio: toggle.map((p) => ({ ...p, name: 'choice', value: 'a' })),
-    Input: [...input, ...each('type', ['number', 'password', 'search', 'email', 'url', 'tel'])].map(
-      (p) => ({ ...p, placeholder: 'Название', label: 'Название' }),
-    ),
+    Input: [
+      ...input,
+      { prefix: '₽', suffix: 'в месяц', defaultValue: '300' },
+      ...each('type', ['number', 'password', 'search', 'email', 'url', 'tel']),
+    ].map((p) => ({ ...p, placeholder: 'Название', label: 'Название' })),
     TextArea: [...input, { autoSize: true, minRows: 2, maxRows: 4 }].map((p) => ({
       ...p,
       placeholder: 'Заметка',
       label: 'Заметка',
     })),
     ...navigation,
-    Card: pairs(
-      each('variant', ['outlined', 'borderless']),
-      each('size', ['default', 'compact'], { title: 'Проект' }),
-    ),
+    Card: [
+      {},
+      { extra: 'Черновик' },
+      { footer: 'Сегодня' },
+      { actions: ['Изменить', 'Удалить'] },
+      {
+        cover: 'Обложка',
+        title: 'Проект',
+        extra: 'Черновик',
+        footer: 'Сегодня',
+        actions: ['Изменить', 'Удалить'],
+      },
+      ...pairs(
+        each('variant', ['outlined', 'borderless']),
+        each('size', ['default', 'compact'], { title: 'Проект' }),
+      ),
+    ],
     CodeBlock: [
       { code: 'const n = 1', language: 'ts' },
       { code: 'x'.repeat(140), copyable: false },
@@ -109,11 +129,32 @@ export function matrix(entries) {
         { id: 'b', title: 'Принято', description: 'Проверка выполнена '.repeat(6) },
       ],
     }),
-    Avatar: pairs(
-      each('shape', ['circle', 'square']),
-      each('size', ['default', 'compact', 'large'], { name: 'Анна Орлова' }),
-    ),
-    Badge: each('appearance', ['outline', 'ghosted', 'solid']),
+    AvatarGroup: [
+      {
+        items: [
+          { id: 'a', name: 'Анна Орлова' },
+          { id: 'b', name: 'Борис Петров' },
+          { id: 'c', name: 'Дарья Васина' },
+        ],
+        label: 'Участники',
+        maxCount: 2,
+      },
+    ],
+    Avatar: [
+      { name: 'Анна Орлова', src: 'data:image/png;base64,AA==' },
+      ...pairs(
+        each('shape', ['circle', 'square']),
+        each('size', ['default', 'compact', 'large'], { name: 'Анна Орлова' }),
+      ),
+    ],
+    Badge: [
+      ...each('appearance', ['outline', 'ghosted', 'solid']),
+      { overlay: true, count: 0 },
+      { overlay: true, count: 0, showZero: true },
+      { overlay: true, count: 100 },
+      { overlay: true, count: 9, max: 5 },
+      { icon: '!', iconPosition: 'end' },
+    ],
     Empty: [
       ...each('reason', ['empty', 'no-results'], { description: 'Нет записей' }),
       {
@@ -170,7 +211,7 @@ export function matrix(entries) {
 export function renderStates({ name, states }, fw) {
   const react = fw === 'react',
     vue = fw === 'vue';
-  const group = name === 'CheckboxGroup' || name === 'RadioGroup';
+  const group = name === 'AvatarGroup' || name === 'CheckboxGroup' || name === 'RadioGroup';
   const symbol = react && group ? name.slice(0, -5) : (react ? '' : 'Dn') + name;
   const tag = name.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
   const markup = states
@@ -188,10 +229,39 @@ export function renderStates({ name, states }, fw) {
                 : 'button'
               : 'dn' + tag;
       const attr = [];
+      let contentSlots = '';
+      if (name === 'Badge' && props.overlay && react) {
+        const { count, max = 99, showZero } = props;
+        const value = count > max ? max + '+' : String(count);
+        if (!count && !showZero)
+          return '<section data-case="' + i + '"><span>Статус</span></section>';
+        return (
+          '<section data-case="' +
+          i +
+          '"><Badge target={<span>Статус</span>}>' +
+          value +
+          '</Badge></section>'
+        );
+      }
       if (name === 'Steps' && !react)
         attr.push(vue ? '@current-change="recordStep"' : '(currentChange)="recordStep($event)"');
       if (button && !react && !vue) attr.push('dnButton');
       for (const [key, value] of Object.entries(props)) {
+        if (name === 'Card' && !react && ['cover', 'footer', 'extra', 'actions'].includes(key)) {
+          const html = [value]
+            .flat()
+            .map(
+              (x) =>
+                '<span' +
+                (vue ? '' : ' dn' + key[0].toUpperCase() + key.slice(1)) +
+                '>' +
+                x +
+                '</span>',
+            )
+            .join('');
+          contentSlots += vue ? '<template #' + key + '>' + html + '</template>' : html;
+          continue;
+        }
         let prop = key;
         if (
           key === 'label' &&
@@ -220,7 +290,7 @@ export function renderStates({ name, states }, fw) {
           ? vue
             ? '<template #action>' + buttonMarkup + '</template>'
             : buttonMarkup
-          : (slot[name] ?? '');
+          : (slot[name] ?? '') + contentSlots;
       const element =
         (react && reactNavigation(name, props)) ||
         '<' + component + ' ' + attr.join(' ') + '>' + children + '</' + component + '>';

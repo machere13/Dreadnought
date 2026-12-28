@@ -38,6 +38,41 @@ async function verify(page, name, states) {
     }
   }
   const sections = page.locator('section[data-case]');
+  if (name === 'Gauge') {
+    for (const [index, state] of states.entries()) {
+      const gauge = sections.nth(index);
+      const pointer = gauge.locator('[data-ui=gauge-needle] line');
+      assert.equal(await pointer.count(), state.value === null ? 0 : 1);
+      const meter = gauge.getByRole('img').first();
+      assert.equal(await meter.evaluate((el) => el.tabIndex), state.value === null ? -1 : 0);
+      if (state.value === 0 || state.value === 100) {
+        assert.equal(
+          Math.sign(Number(await pointer.getAttribute('x2'))),
+          state.value === 0 ? -1 : 1,
+        );
+        assert.match(
+          await gauge.locator('[aria-current=true]').innerText(),
+          state.value === 0 ? /Норма/ : /Пик/,
+        );
+      }
+    }
+  }
+  if (name === 'ScatterChart') {
+    const chart = sections.first(),
+      rows = chart.locator('tbody tr');
+    const before = await rows.allTextContents();
+    assert.equal(before.length, 2);
+    const legend = chart.getByRole('button', { name: 'Реклама' });
+    await legend.press('Enter');
+    await settle();
+    assert.equal(await legend.getAttribute('aria-pressed'), 'false');
+    assert.equal(await chart.locator('svg circle').count(), 0);
+    assert.deepEqual(await rows.allTextContents(), before);
+    await legend.press('Enter');
+    await settle();
+    assert.equal(await legend.getAttribute('aria-pressed'), 'true');
+    assert.ok((await chart.locator('svg circle').count()) >= 2);
+  }
   if (name === 'LineChart') {
     const chart = sections.first();
     const start = chart.getByRole('slider', { name: 'Начало диапазона' });
@@ -180,6 +215,11 @@ async function verify(page, name, states) {
       'Данные проекта',
     );
     await buttons.last().press('Space');
+    await sections
+      .first()
+      .locator('[aria-expanded=true]')
+      .filter({ hasText: 'Файлы' })
+      .waitFor({ timeout: 1800 });
     await settle();
     assert.equal(await buttons.first().getAttribute('aria-expanded'), 'false');
     assert.equal(await buttons.last().getAttribute('aria-expanded'), 'true');
@@ -368,11 +408,35 @@ async function verify(page, name, states) {
       );
     }
   }
+  if (name === 'Avatar') {
+    assert.equal(await sections.first().innerText(), 'АО');
+  }
+  if (name === 'AvatarGroup') {
+    const toggle = sections.first().getByRole('button');
+    await toggle.press('Enter');
+    const panel = page.getByRole('dialog', { name: 'Участники' });
+    await panel.waitFor({ state: 'visible', timeout: 1800 });
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    assert.match(await panel.innerText(), /Дарья Васина/);
+    await page.keyboard.press('Escape');
+    await panel.waitFor({ state: 'hidden', timeout: 1800 });
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.ok(await toggle.evaluate((el) => document.activeElement === el));
+  }
   if (name === 'Badge') {
-    assert.deepEqual(
-      await sections.allInnerTexts(),
-      states.map(() => 'Статус'),
-    );
+    for (const [i, s] of states.entries()) {
+      const section = sections.nth(i);
+      if (!s.overlay) assert.match(await section.innerText(), /Статус/);
+      else {
+        const value =
+          s.count === 0 && !s.showZero
+            ? ''
+            : s.count > (s.max ?? 99)
+              ? (s.max ?? 99) + '+'
+              : String(s.count);
+        assert.equal(await section.textContent(), 'Статус' + value);
+      }
+    }
   }
   if (name === 'Input' || name === 'TextArea') {
     const field = sections.first().locator('input,textarea');
@@ -404,9 +468,9 @@ async function verify(page, name, states) {
       const password = sections.nth(states.findIndex((s) => s.type === 'password'));
       const toggle = password.locator('[data-slot=visibility-toggle]');
       await toggle.click();
-      assert.equal(await password.locator('input').getAttribute('type'), 'text');
+      await password.locator('input[type=text]').waitFor({ state: 'visible' });
       await toggle.click();
-      assert.equal(await password.locator('input').getAttribute('type'), 'password');
+      await password.locator('input[type=password]').waitFor({ state: 'visible' });
       const number = sections.nth(states.findIndex((s) => s.type === 'number'));
       await number.locator('input').fill('2');
       await number.locator('[data-slot=step-increase]').click();
@@ -485,7 +549,7 @@ async function verify(page, name, states) {
   }
 }
 const errors = [];
-const references = new Set();
+const references = new Map();
 try {
   for (const fw of ['react', 'vue', 'angular']) {
     const parent = resolve('examples', fw);
@@ -642,7 +706,7 @@ try {
                 animations: 'disabled',
               });
               let pixels = 0;
-              if (fw === 'react') references.add(file);
+              if (fw === 'react') references.set(file, shot);
               else {
                 assert.ok(references.has(file), 'Missing current React reference ' + file);
                 pixels = await page.evaluate(
@@ -677,7 +741,7 @@ try {
                         diff++;
                     return diff;
                   },
-                  [readFileSync(join(output, 'react-' + file), 'base64'), shot.toString('base64')],
+                  [references.get(file).toString('base64'), shot.toString('base64')],
                 );
               }
               rows.push({ width, theme, measurements, pixels });
