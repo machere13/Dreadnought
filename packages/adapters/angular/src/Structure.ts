@@ -43,7 +43,6 @@ export abstract class DnLayoutBinding {
     data-ui="layout"
     [attr.data-direction]="direction() ?? 'vertical'"
   >
-    <div data-optional data-slot="cover" [class]="c.cover"><ng-content select="[dnCover]" /></div>
     <header [class]="c.header" data-optional><ng-content select="[dnHeader]" /></header>
     <div [class]="c.root" data-direction="horizontal">
       @if (sidebar()) {
@@ -237,6 +236,7 @@ export abstract class DnCardBinding {
     [attr.data-size]="size() ?? (compact() ? 'compact' : 'default')"
     data-has-sections="true"
   >
+    <div data-optional data-slot="cover" [class]="c.cover"><ng-content select="[dnCover]" /></div>
     <header [class]="c.header" data-optional>
       @if (title()) {
         <div [class]="c.title">{{ title() }}</div>

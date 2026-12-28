@@ -49,6 +49,7 @@ import {
   DnMarkdownPreviewAdapter,
   DnMarkdownEditorAdapter,
   DnTransferAdapter,
+  DnCardAdapter,
   DnSplitterAdapter,
   DnToolbarAdapter,
   DnSliderAdapter,
@@ -1120,4 +1121,17 @@ test('renders item-aware tab and accordion content', (t) => {
     Array.from(fixture.nativeElement.querySelectorAll('strong'), (n) => n.textContent),
     ['home', 'home'],
   );
+});
+
+test('projects cover into Card before the body', (t) => {
+  class Host {}
+  Component({
+    imports: [DnCardAdapter],
+    template: '<dn-card-adapter title="Card"><span dnCover>Cover</span>Body</dn-card-adapter>',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  const article = fixture.nativeElement.querySelector('article');
+  assert.equal(article.querySelector('[data-slot=cover]').textContent, 'Cover');
+  assert.equal(article.querySelector('[data-slot=body]').textContent, 'Body');
 });
