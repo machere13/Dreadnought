@@ -1,3 +1,4 @@
+import { paginateTableRows } from '@dreadnought/core';
 import { node } from './forms.js';
 import {
   buildRadarLayout,
@@ -6,7 +7,18 @@ import {
   buildCandlestickLayout,
   buildWaterfallLayout,
 } from '@dreadnought/core';
-import { formatter, number, svg, hint, paint, canvas, text, line, caption } from './chartSvg.js';
+import {
+  getChartSeriesIndex,
+  formatter,
+  number,
+  svg,
+  hint,
+  paint,
+  canvas,
+  text,
+  line,
+  caption,
+} from './chartSvg.js';
 
 export function radar(parent, opts, series, style, available) {
   const { metrics } = opts;
@@ -348,4 +360,330 @@ export function distributionPlot(parent, kind, opts, available) {
     return row;
   });
   return { head, rows, empty: box ? !items.some((t) => t.summary) : !items.length };
+}
+
+const candleLabels = {
+  period: 'Период',
+  open: 'Открытие',
+  high: 'Максимум',
+  low: 'Минимум',
+  close: 'Закрытие',
+  trend: 'Движение',
+  up: 'Рост',
+  down: 'Падение',
+  flat: 'Без изменений',
+  empty: 'Нет данных',
+  dataTable: 'Данные',
+};
+const waterfallLabels = {
+  step: 'Шаг',
+  kind: 'Тип',
+  start: 'Начало',
+  change: 'Изменение',
+  total: 'Итог',
+  value: 'Значение',
+  before: 'До шага',
+  after: 'После шага',
+  empty: 'Нет данных',
+  dataTable: 'Данные',
+};
+export function stepPlot(parent, kind, opts, page) {
+  const candle = kind === 'CandlestickChart',
+    prefix = candle ? 'candlestick' : 'waterfall';
+  const { formatValue: format = String, classes: c, height = 240 } = opts;
+  const labels = { ...(candle ? candleLabels : waterfallLabels), ...opts.labels };
+  const layout = (candle ? buildCandlestickLayout : buildWaterfallLayout)({
+    data: opts.data,
+    domain: opts.domain,
+  });
+  const items = candle ? layout.candles : layout.steps;
+  const fields = ['open', 'high', 'low', 'close'];
+  const head = (
+    candle ? ['period', ...fields, 'trend'] : ['step', 'kind', 'value', 'before', 'after']
+  ).map((key) => labels[key]);
+  const amount = (s) =>
+    s.kind !== 'change' || s.value === 0
+      ? format(s.value)
+      : (s.value > 0 ? '+' : '−') + format(Math.abs(s.value));
+  const rows = items.map((s) =>
+    candle
+      ? [s.label, ...fields.map((key) => format(s[key])), labels[s.trend]]
+      : [s.label, labels[s.kind], amount(s), format(s.before), format(s.after)],
+  );
+  if (!items.length) return { head, rows, empty: true };
+  parent.dataset.ui = prefix + '-plot';
+  const axis = node(parent, 'div');
+  axis.dataset.ui = prefix + '-axis';
+  axis.setAttribute('aria-hidden', 'true');
+  axis.style.height = height + 'px';
+  for (const t of layout.ticks)
+    node(axis, 'span', null, format(t.value)).style.top = ((t.position + 2) / 104) * 100 + '%';
+  const scroll = node(parent, 'div');
+  scroll.dataset.ui = prefix + '-scroll';
+  const grid = node(scroll, 'div');
+  const size = Math.max(1, Math.trunc(opts.pageSize) || 12);
+  const visible = paginateTableRows(items, Math.min(page, Math.ceil(items.length / size)), size);
+  grid.style.display = 'grid';
+  grid.style.gridTemplateColumns =
+    'repeat(' + visible.length + ',minmax(' + (candle ? 5 : 6) + 'rem, 1fr))';
+  for (const [index, s] of visible.entries()) {
+    const value = candle ? format(s.close) : amount(s);
+    const mark = node(grid, 'span', candle ? c.candleMark : c.waterfallMark);
+    mark.dataset.ui = candle ? 'candlestick-candle' : 'waterfall-step';
+    if (candle) mark.dataset.trend = s.trend;
+    else mark.dataset.tone = s.tone;
+    mark.setAttribute(
+      'aria-label',
+      s.label +
+        ': ' +
+        (candle
+          ? [labels[s.trend], ...fields.map((k) => labels[k] + ' ' + format(s[k]))].join('; ')
+          : value),
+    );
+    const root = svg(mark, 'svg', {
+      width: '100%',
+      height,
+      viewBox: '0 -2 100 104',
+      preserveAspectRatio: 'none',
+      'aria-hidden': true,
+      style: 'display:block;overflow:visible',
+    });
+    const stroke = {
+      stroke: 'currentColor',
+      'vector-effect': 'non-scaling-stroke',
+      'stroke-width': candle ? 1.5 : 1,
+    };
+    if (candle) {
+      svg(root, 'line', { x1: 50, x2: 50, y1: s.highY, y2: s.y, ...stroke });
+      svg(root, 'line', { x1: 50, x2: 50, y1: s.y + s.height, y2: s.lowY, ...stroke });
+    } else
+      svg(root, 'line', {
+        x1: 0,
+        x2: 100,
+        y1: layout.baseline,
+        y2: layout.baseline,
+        ...stroke,
+        'stroke-opacity': 0.4,
+        'data-ui': 'waterfall-baseline',
+      });
+    svg(root, 'rect', {
+      x: 20,
+      width: 60,
+      y: s.y,
+      height: s.height,
+      fill: candle && s.trend === 'up' ? 'none' : 'currentColor',
+      ...(candle ? stroke : {}),
+      'data-ui': candle ? 'candlestick-body' : 'waterfall-bar',
+    });
+    if (s.height === 0)
+      svg(root, 'line', {
+        x1: 20,
+        x2: 80,
+        y1: s.y,
+        y2: s.y,
+        ...stroke,
+        'data-ui': candle ? 'candlestick-doji' : null,
+      });
+    if (!candle && index < visible.length - 1)
+      svg(root, 'line', {
+        x1: 80,
+        x2: 120,
+        y1: s.endY,
+        y2: s.endY,
+        ...stroke,
+        'stroke-dasharray': '3 3',
+        'data-ui': 'waterfall-connector',
+      });
+    const title = node(mark, 'span', null, s.label);
+    title.dataset.ui = mark.dataset.ui + '-label';
+    node(title, 'span', null, value);
+  }
+  return { head, rows };
+}
+
+const boxLabels = {
+  group: 'Группа',
+  count: 'Наблюдения',
+  min: 'Минимум',
+  q1: 'Q1',
+  median: 'Медиана',
+  q3: 'Q3',
+  max: 'Максимум',
+  lowerWhisker: 'Нижний ус',
+  upperWhisker: 'Верхний ус',
+  outliers: 'Выбросы',
+  empty: 'Нет данных',
+  dataTable: 'Статистика',
+};
+export function boxGroups(parent, opts, page) {
+  const { classes: c, formatValue: format = String } = opts;
+  const labels = { ...boxLabels, ...opts.labels };
+  const layout = buildBoxPlotLayout(opts);
+  const keys = ['min', 'lowerWhisker', 'q1', 'median', 'q3', 'upperWhisker', 'max'];
+  const head = ['group', 'count', ...keys, 'outliers'].map((key) => labels[key]);
+  const rows = layout.groups.map((g) =>
+    g.summary
+      ? [
+          g.label,
+          String(g.count),
+          ...keys.map((k) => format(g.summary[k])),
+          g.outliers
+            .map((o) => format(o.value) + (o.count > 1 ? ' × ' + o.count : ''))
+            .join('; ') || '—',
+        ]
+      : [g.label, labels.empty],
+  );
+  const groups = node(parent, 'div', c.boxPlot);
+  groups.dataset.ui = 'box-plot-groups';
+  const x = (n) => 2 + n * 96 + '%';
+  const size = Math.max(1, Math.trunc(opts.pageSize) || 20);
+  for (const group of paginateTableRows(
+    layout.groups,
+    Math.max(1, Math.min(page, Math.ceil(rows.length / size))),
+    size,
+  )) {
+    const row = node(groups, 'div');
+    node(row, 'span', null, group.label);
+    if (!group.summary) {
+      node(row, 'p', null, labels.empty);
+      continue;
+    }
+    const mark = node(row, 'span', c.boxMark);
+    mark.dataset.ui = 'box-plot-group';
+    mark.setAttribute(
+      'aria-label',
+      group.label +
+        ': ' +
+        ['median', 'q1', 'q3'].map((k) => labels[k] + ' ' + format(group.summary[k])).join(', '),
+    );
+    const root = svg(mark, 'svg', { width: '100%', height: 64, 'aria-hidden': true });
+    const p = group.positions,
+      lo = x(p.lowerWhisker),
+      hi = x(p.upperWhisker);
+    const whisker = svg(root, 'g', { fill: 'none', stroke: 'currentColor' });
+    line(whisker, lo, 32, hi, 32);
+    for (const end of [lo, hi]) line(whisker, end, 20, end, 44);
+    const style = { stroke: 'currentColor', 'vector-effect': 'non-scaling-stroke' };
+    svg(root, 'rect', {
+      x: x(p.q1),
+      y: 16,
+      width: (p.q3 - p.q1) * 96 + '%',
+      height: 32,
+      fill: 'currentColor',
+      'fill-opacity': 0.2,
+      ...style,
+    });
+    line(root, x(p.median), 16, x(p.median), 48, { ...style, 'stroke-width': 3 });
+    for (const o of group.outliers)
+      svg(root, 'circle', { cx: x(o.position), cy: 32, r: 4, fill: 'none', ...style });
+  }
+  if (layout.domain) {
+    const axis = node(parent, 'div', c.boxAxis);
+    axis.dataset.ui = 'box-plot-axis';
+    node(axis, 'span', null, opts.valueLabel ?? 'Значение');
+    const root = svg(axis, 'svg', { width: '100%', height: 28, 'aria-hidden': true });
+    layout.ticks.forEach((tick, index) =>
+      svg(
+        root,
+        'text',
+        {
+          x: x(tick.position),
+          y: 20,
+          'text-anchor': index === 0 ? 'start' : index === 4 ? 'end' : 'middle',
+          fill: 'currentColor',
+        },
+        format(tick.value),
+      ),
+    );
+  }
+  return { rows, head, empty: !rows.length };
+}
+
+const radarLabels = {
+  legend: 'Серии',
+  dataTable: 'Данные',
+  metric: 'Показатель',
+  domain: 'Диапазон',
+  direction: 'Шкала',
+  increasing: 'Больше — дальше от центра',
+  decreasing: 'Меньше — дальше от центра',
+};
+export function radarGrid(parent, opts, hidden, available) {
+  const { metrics, series, classes: c } = opts;
+  const { axes, seriesPoints } = buildRadarLayout({ metrics, series, radius: 100 });
+  const compact = opts.width === undefined && available < 400;
+  const height = opts.width === undefined ? available * (compact ? 1 : 0.8) : opts.height;
+  parent.dataset.ui = 'radar-plot-container';
+  const root = svg(parent, 'svg', {
+    class: c.radarPlot,
+    width: available,
+    height,
+    viewBox: '-140 -140 280 280',
+    preserveAspectRatio: 'xMidYMid meet',
+    'data-ui': 'radar-plot',
+    'data-compact': compact || undefined,
+  });
+  const grid = svg(root, 'g', { class: c.radarGrid, 'data-ui': 'radar-grid' });
+  const coords = (points, ratio = 1) =>
+    points.map((p) => p.x * ratio + ',' + p.y * ratio).join(' ');
+  for (const r of [0.25, 0.5, 0.75, 1]) svg(grid, 'polygon', { points: coords(axes, r) });
+  const name = (item) => item.label || item.id;
+  const offset = compact ? 1.17 : 1.12;
+  axes.forEach(({ x, y }, i) => {
+    const axis = svg(root, 'g', {});
+    svg(axis, 'line', { x1: 0, y1: 0, x2: x, y2: y, class: c.radarAxis, 'data-ui': 'radar-axis' });
+    svg(
+      axis,
+      'text',
+      {
+        x: x * offset,
+        y: y * offset,
+        'dominant-baseline': compact ? 'central' : null,
+        'text-anchor': compact || Math.abs(x) < 1e-8 ? 'middle' : x > 0 ? 'start' : 'end',
+        class: c.radarLabel,
+        'data-ui': 'radar-axis-label',
+      },
+      compact ? i + 1 : name(metrics[i]),
+    );
+  });
+  const visible = seriesPoints.filter((s) => !hidden.has(s.id));
+  const color = (id) => c['radar' + getChartSeriesIndex(id, 6)];
+  for (const s of visible)
+    svg(root, 'polygon', {
+      class: c.radarSeries + ' ' + color(s.id),
+      points: coords(s.points),
+      'data-ui': 'radar-series',
+      'data-series-id': s.id,
+    });
+  for (const s of visible) {
+    const current = series.find((item) => item.id === s.id);
+    s.points.forEach((p, i) => {
+      const metric = metrics[i];
+      svg(root, 'circle', {
+        class: c.radarPoint + ' ' + color(s.id),
+        cx: p.x,
+        cy: p.y,
+        r: 2,
+        'data-ui': 'radar-point',
+        'data-series-id': s.id,
+        'data-metric-id': metric.id,
+        'aria-label': name(current) + ', ' + name(metric) + ': ' + current.values[metric.id],
+      });
+    });
+  }
+  if (compact) {
+    const key = node(parent, 'ol');
+    key.dataset.ui = 'radar-axis-key';
+    metrics.forEach((m) => node(key, 'li', null, name(m)));
+  }
+  const labels = { ...radarLabels, ...opts.labels };
+  return {
+    head: [labels.metric, labels.domain, labels.direction, ...series.map(name)],
+    rows: metrics.map((m) => [
+      name(m),
+      m.domain.join(' — '),
+      m.reverse ? labels.decreasing : labels.increasing,
+      ...series.map((s) => s.values[m.id]),
+    ]),
+  };
 }

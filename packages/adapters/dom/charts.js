@@ -1,10 +1,10 @@
-import { heatmapGrid } from './chartAnalysis.js';
+import { radarGrid, boxGroups, heatmapGrid, stepPlot } from './chartAnalysis.js';
 import { scatterColors, scatter } from './chartScatter.js';
 import { getSelectionValue, paginateTableRows } from '@dreadnought/core';
 import { node, action } from './forms.js';
 import { formatter, enableChartKeys, getChartSeriesIndex } from './chartSvg.js';
 import { plot } from './chartPlot.js';
-import { gauge, funnel, sankey, treemap } from './chartFlow.js';
+import { gauge, funnel, sankeyItems, sankey, treemapTiles, treemap } from './chartFlow.js';
 export function mountChart(root, kind, events) {
   let internal;
   let selectedRoot,
@@ -27,6 +27,19 @@ export function mountChart(root, kind, events) {
     const stages = kind === 'FunnelChart';
     const meter = kind === 'Gauge';
     const c = opts.classes;
+    const steps =
+      kind === 'Treemap' && c.treemapRoot
+        ? 'treemap'
+        : kind === 'Sankey' && c.sankeyRoot
+          ? 'sankey'
+          : kind === 'BoxPlot' && c.boxRoot
+            ? 'box'
+            : kind === 'WaterfallChart' && c.waterfallRoot
+              ? 'waterfall'
+              : kind === 'CandlestickChart' && c.candleRoot
+                ? 'candle'
+                : null;
+    const polar = kind === 'RadarChart' && c.radarRoot;
     const thermal = kind === 'Heatmap' && opts.cellStyle;
     const sections = new Map();
     function slot(name, element) {
@@ -75,39 +88,65 @@ export function mountChart(root, kind, events) {
       node(
         root,
         'figure',
-        thermal
-          ? c.heatRoot
-          : circular
-            ? c.pieRoot
-            : stages
-              ? c.funnelRoot
-              : meter
-                ? c.gaugeRoot
-                : kind === 'Histogram'
-                  ? c.histogramRoot
-                  : dots
-                    ? c.scatterRoot
-                    : line
-                      ? c.lineRoot
-                      : c.root,
+        polar
+          ? c.radarRoot
+          : steps
+            ? c[steps + 'Root']
+            : thermal
+              ? c.heatRoot
+              : circular
+                ? c.pieRoot
+                : stages
+                  ? c.funnelRoot
+                  : meter
+                    ? c.gaugeRoot
+                    : kind === 'Histogram'
+                      ? c.histogramRoot
+                      : dots
+                        ? c.scatterRoot
+                        : line
+                          ? c.lineRoot
+                          : c.root,
       ),
     );
     slot('caption', node(figure, 'figcaption', null, opts.label));
-    if (kind === 'BoxPlot' && opts.valueLabel) node(figure, 'span', null, opts.valueLabel);
+    if (!steps && kind === 'BoxPlot' && opts.valueLabel)
+      node(figure, 'span', null, opts.valueLabel);
     if (opts.description) slot('description', node(figure, 'p', null, opts.description));
+    if (steps)
+      figure.dataset.ui =
+        steps === 'treemap'
+          ? 'treemap'
+          : steps === 'sankey'
+            ? 'sankey'
+            : steps === 'box'
+              ? 'box-plot'
+              : steps === 'candle'
+                ? 'candlestick-chart'
+                : 'waterfall-chart';
     if (thermal) {
       figure.dataset.ui = 'heatmap';
       figure.dataset.colorScale = opts.colorScale ?? 'sequential';
     }
+    if (polar) figure.dataset.ui = 'radar-chart';
     if (items.length) {
       const legend = section(
         'legend',
         node(
           figure,
           'div',
-          circular ? c.pieLegend : dots ? c.scatterLegend : line ? c.lineLegend : c.legend,
+          polar
+            ? c.radarLegend
+            : circular
+              ? c.pieLegend
+              : dots
+                ? c.scatterLegend
+                : line
+                  ? c.lineLegend
+                  : c.legend,
         ),
       );
+      if (polar) legend.dataset.ui = 'radar-legend';
       legend.setAttribute('role', 'group');
       legend.setAttribute('aria-label', labels.legend ?? (circular ? 'Категории' : 'Серии'));
       items.forEach(({ label, id }) => {
@@ -115,8 +154,18 @@ export function mountChart(root, kind, events) {
           legend,
           label || id,
           [
-            circular ? c.pieButton : dots ? c.scatterButton : line ? c.lineButton : c.legendButton,
-            colors ? colors.get(id) : c[(line ? 'line' : 'series') + getChartSeriesIndex(id, 6)],
+            polar
+              ? c.radarButton
+              : circular
+                ? c.pieButton
+                : dots
+                  ? c.scatterButton
+                  : line
+                    ? c.lineButton
+                    : c.legendButton,
+            colors
+              ? colors.get(id)
+              : c[(polar ? 'radar' : line ? 'line' : 'series') + getChartSeriesIndex(id, 6)],
           ].join(' '),
           () => {
             const next = [...getSelectionValue(visible(), { type: 'toggle', value: id })];
@@ -132,6 +181,10 @@ export function mountChart(root, kind, events) {
           },
         );
         b.setAttribute('aria-pressed', String(!hidden.has(id)));
+        if (polar) {
+          b.dataset.ui = 'radar-legend-button';
+          b.dataset.seriesId = id;
+        }
         slot('legendButton', b);
       });
     }
@@ -181,19 +234,25 @@ export function mountChart(root, kind, events) {
       node(
         figure,
         'div',
-        thermal
-          ? c.heatViewport
-          : circular
-            ? c.pieContainer
-            : stages
-              ? c.funnelPlot
-              : bars
-                ? c.plotContainer
-                : dots
-                  ? c.scatterContainer
-                  : line
-                    ? c.lineContainer
-                    : c.scroll,
+        polar
+          ? c.radarContainer
+          : steps
+            ? steps === 'treemap' || steps === 'box'
+              ? null
+              : c[steps + 'Plot']
+            : thermal
+              ? c.heatViewport
+              : circular
+                ? c.pieContainer
+                : stages
+                  ? c.funnelPlot
+                  : bars
+                    ? c.plotContainer
+                    : dots
+                      ? c.scatterContainer
+                      : line
+                        ? c.lineContainer
+                        : c.scroll,
       ),
     );
     const focusedIndex = () =>
@@ -224,18 +283,24 @@ export function mountChart(root, kind, events) {
       }
       page = 1;
     }
-    function navigate(id) {
+    function navigate(id, preferred) {
       if (opts.rootId === undefined) {
         selectedRoot = id;
         page = 1;
         draw();
-        viewport.querySelector('[aria-current="location"]')?.focus({ preventScroll: true });
+        if (steps === 'treemap') {
+          const tiles = Array.from(viewport.querySelectorAll('[data-ui=treemap-tile]'));
+          const target = preferred ? tiles.find((t) => t.dataset.itemId === preferred) : tiles[0];
+          (target ?? viewport.querySelector('[data-ui=treemap-location]'))?.focus();
+        } else viewport.querySelector('[aria-current="location"]')?.focus({ preventScroll: true });
       }
       events.rootChange?.(id);
     }
     const heatLegend = thermal ? section('legend', node(figure, 'div', c.heatLegend)) : null;
     const inline =
-      (thermal || bars || line || dots || stages || circular) && !opts.parts && !opts.renderParts;
+      (polar || steps || thermal || bars || line || dots || stages || circular) &&
+      !opts.parts &&
+      !opts.renderParts;
     const details = section('table', node(figure, inline ? 'div' : 'details', c.details));
     arrange();
     if (circular && inline) {
@@ -260,24 +325,29 @@ export function mountChart(root, kind, events) {
       ? node(
           details,
           'table',
-          thermal
-            ? c.heatTable
-            : circular
-              ? c.pieTable
-              : stages
-                ? c.funnelTable
-                : kind === 'Histogram'
-                  ? c.histogramTable
-                  : dots
-                    ? c.scatterTable
-                    : line
-                      ? c.lineTable
-                      : c.barTable,
+          polar
+            ? c.radarTable
+            : steps
+              ? c[steps + 'Table']
+              : thermal
+                ? c.heatTable
+                : circular
+                  ? c.pieTable
+                  : stages
+                    ? c.funnelTable
+                    : kind === 'Histogram'
+                      ? c.histogramTable
+                      : dots
+                        ? c.scatterTable
+                        : line
+                          ? c.lineTable
+                          : c.barTable,
         )
       : node(node(details, 'div', c.scroll), 'table', c.table);
     if (inline) {
       table.dataset.ui = 'table';
-      if (thermal) details.className = c.heatTableContainer;
+      if (steps) details.className = c[steps + 'Container'];
+      else if (thermal) details.className = c.heatTableContainer;
       else if (stages) details.className = c.funnelContainer ?? '';
       else details.style.display = 'contents';
       if (thermal) {
@@ -286,7 +356,9 @@ export function mountChart(root, kind, events) {
       } else if (circular) {
         table.dataset.ui = 'pie-table';
         node(table, 'caption').append(opts.label, ' — ', labels.dataTable ?? 'Все исходные данные');
-      } else if (dots || line || stages)
+      } else if (steps === 'box')
+        node(table, 'caption', null, opts.label + ': ' + (labels.dataTable ?? 'Статистика'));
+      else if (polar || dots || line || stages || steps)
         node(table, 'caption').append(
           opts.label,
           ': ',
@@ -298,7 +370,11 @@ export function mountChart(root, kind, events) {
     const body = node(table, 'tbody');
     const pages = slot(
       'pagination',
-      node(details, 'nav', stages ? c.funnelPagination : c.pagination),
+      node(
+        steps && inline ? figure : details,
+        'nav',
+        steps ? c[steps + 'Pagination'] : stages ? c.funnelPagination : c.pagination,
+      ),
     );
     pages.setAttribute('aria-label', 'Страницы данных');
     pages.dataset.ui = 'chart-pagination';
@@ -308,12 +384,16 @@ export function mountChart(root, kind, events) {
         return;
       }
       page = value;
-      if (stages) draw();
+      if (steps || stages) draw();
       else renderPage();
     };
     const prev = action(pages, 'Назад', c.paginationButton, () => changePage(page - 1));
     prev.setAttribute('aria-label', 'Предыдущая страница данных');
-    const input = node(pages, 'input', stages ? c.funnelPageInput : c.pageInput);
+    const input = node(
+      pages,
+      'input',
+      steps ? c[steps + 'PageInput'] : stages ? c.funnelPageInput : c.pageInput,
+    );
     input.type = 'number';
     input.min = '1';
     input.setAttribute('aria-label', 'Страница данных');
@@ -327,7 +407,7 @@ export function mountChart(root, kind, events) {
     function renderPage() {
       const size = Math.max(
         1,
-        Math.trunc(opts.pageSize) || (circular ? rows.length : bars ? 50 : 5),
+        polar ? rows.length : Math.trunc(opts.pageSize) || (circular ? rows.length : bars ? 50 : 5),
       );
       const count = Math.ceil(rows.length / size);
       page = Math.max(1, Math.min(count, page));
@@ -341,8 +421,13 @@ export function mountChart(root, kind, events) {
             inline && j === (dots ? 1 : 0) ? 'th' : 'td',
             inline ? null : c.cell,
           );
+          if (polar && j > 0) cell.dataset.label = head.cells[j].textContent;
           if (inline && j === (dots ? 1 : 0)) cell.scope = 'row';
-          if (j === 0 && item?.group) action(cell, value, c.button, () => navigate(item.id));
+          if (steps === 'box' && j === 1 && row.length === 2) cell.colSpan = 9;
+          if (j === 0 && item?.group)
+            action(cell, value, steps === 'treemap' ? c.treemapButton : c.button, () =>
+              navigate(item.id),
+            );
           else cell.textContent = value;
         });
       }
@@ -361,10 +446,24 @@ export function mountChart(root, kind, events) {
       const restoreIndex = focusedIndex();
       viewport.replaceChildren();
       let result;
-      if (kind === 'Treemap')
+      if (steps === 'treemap') {
+        result = treemapTiles(viewport, opts, opts.rootId ?? selectedRoot, navigate);
+        if (inline) {
+          table.dataset.ui = 'treemap-table';
+          table.caption.textContent = result.caption;
+        }
+      } else if (kind === 'Treemap')
         result = treemap(viewport, opts, available(), opts.rootId ?? selectedRoot, navigate);
-      else if (kind === 'Sankey') result = sankey(viewport, opts, available());
-      else if (thermal) result = heatmapGrid(viewport, heatLegend, opts);
+      else if (steps === 'sankey') {
+        result = sankeyItems(viewport, opts);
+        viewport.style.display = result.empty ? 'none' : '';
+      } else if (kind === 'Sankey') result = sankey(viewport, opts, available());
+      else if (polar) result = radarGrid(viewport, opts, hidden, available());
+      else if (steps) {
+        result =
+          steps === 'box' ? boxGroups(viewport, opts, page) : stepPlot(viewport, kind, opts, page);
+        viewport.style.display = steps === 'box' ? 'contents' : result.empty ? 'none' : '';
+      } else if (thermal) result = heatmapGrid(viewport, heatLegend, opts);
       else if (stages) result = funnel(viewport, opts, page);
       else if (dots) result = scatter(viewport, opts, hidden, available());
       else result = plot(viewport, kind, opts, hidden, range, available(), colors);
@@ -384,7 +483,7 @@ export function mountChart(root, kind, events) {
           });
       }
       if (result.empty) {
-        if (!thermal) viewport.replaceChildren();
+        if (!thermal && steps !== 'box') viewport.replaceChildren();
         const empty = slot(
           'empty',
           node(
@@ -400,13 +499,14 @@ export function mountChart(root, kind, events) {
           ),
         );
         empty.setAttribute('role', 'status');
-        if (thermal || (circular && inline)) {
-          viewport.after(empty);
+        if (steps || thermal || (circular && inline)) {
+          if (steps === 'box') viewport.before(empty);
+          else viewport.after(empty);
           emptyNotice = empty;
         }
       }
-      enableChartKeys(viewport, restoreIndex);
-      details.hidden = !thermal && !result.rows.length;
+      enableChartKeys(viewport, restoreIndex, result.activate);
+      details.hidden = !steps && !thermal && !result.rows.length;
       head.replaceChildren();
       for (const [index, name] of result.head.entries()) {
         const th = node(head, 'th', inline ? null : c.headerCell);

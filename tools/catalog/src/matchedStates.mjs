@@ -109,6 +109,63 @@ export function matrix(entries) {
       },
     ],
     ...fields,
+    Treemap: [
+      charts.Treemap,
+      {
+        ...charts.Treemap,
+        data: { id: 'root', label: 'Архив', children: [{ id: 'one', label: 'Пусто', value: 0 }] },
+      },
+    ],
+    Sankey: [
+      charts.Sankey,
+      {
+        ...charts.Sankey,
+        nodes: [...charts.Sankey.nodes, { id: 'c', label: 'Заказ' }],
+        links: [...charts.Sankey.links, { id: 'bc', source: 'b', target: 'c', value: 21 }],
+      },
+      { ...charts.Sankey, nodes: [], links: [] },
+    ],
+    RadarChart: [
+      charts.RadarChart,
+      {
+        ...charts.RadarChart,
+        series: [
+          ...charts.RadarChart.series,
+          { id: 'db', label: 'БД', values: { a: 45, b: 10, c: 90 } },
+        ],
+        metrics: charts.RadarChart.metrics.map((m, i) => ({ ...m, reverse: i === 1 })),
+      },
+    ],
+    BoxPlot: [
+      charts.BoxPlot,
+      {
+        ...charts.BoxPlot,
+        data: [
+          ...charts.BoxPlot.data,
+          { id: 'db', label: 'БД', values: [3, 3, 3] },
+          { id: 'empty', label: 'Очередь', values: [] },
+        ],
+      },
+      { ...charts.BoxPlot, data: [] },
+    ],
+    CandlestickChart: [
+      charts.CandlestickChart,
+      {
+        ...charts.CandlestickChart,
+        pageSize: 2,
+        data: [
+          ...charts.CandlestickChart.data,
+          { id: 'b', label: 'Вт', open: 99, high: 140, low: 80, close: 99 },
+          { id: 'c', label: 'Ср', open: 120, high: 125, low: 92, close: 100 },
+        ],
+      },
+      { ...charts.CandlestickChart, data: [] },
+    ],
+    WaterfallChart: [
+      charts.WaterfallChart,
+      { ...charts.WaterfallChart, pageSize: 2 },
+      { ...charts.WaterfallChart, data: [] },
+    ],
     PieChart: [
       charts.PieChart,
       ...[0, 0.001].map((value) => ({

@@ -85,6 +85,135 @@ async function verify(page, name, states) {
     await page.getByText('Нет вариантов', { exact: true }).waitFor({ timeout: 1800 });
     await page.keyboard.press('Escape');
   }
+  if (name === 'CandlestickChart' || name === 'WaterfallChart') {
+    const candle = name === 'CandlestickChart',
+      sample = sections.nth(1);
+    const marks = sample.locator(
+      candle ? '[data-ui=candlestick-candle]' : '[data-ui=waterfall-step]',
+    );
+    const row = sample.locator('tbody tr');
+    assert.equal(await marks.count(), 2);
+    assert.equal(await row.count(), 2);
+    if (candle) {
+      assert.equal(await sample.locator('[data-ui=candlestick-doji]').count(), 1);
+      assert.deepEqual(await row.last().locator('td').allTextContents(), [
+        '99',
+        '140',
+        '80',
+        '99',
+        'Без изменений',
+      ]);
+    } else {
+      assert.equal(await sample.locator('[data-ui=waterfall-connector]').count(), 1);
+      assert.deepEqual(await row.last().locator('td').allTextContents(), [
+        'Изменение',
+        '−25',
+        '100',
+        '75',
+      ]);
+    }
+    await marks.first().press('ArrowRight');
+    assert.ok(await marks.last().evaluate((el) => el === document.activeElement));
+    await marks.last().press('Home');
+    assert.ok(await marks.first().evaluate((el) => el === document.activeElement));
+    await page.keyboard.press('Escape');
+    await sample.getByRole('button', { name: 'Следующая страница данных' }).click();
+    assert.equal(await marks.count(), 1);
+    assert.equal(await row.count(), 1);
+    assert.equal(await row.first().locator('th').innerText(), candle ? 'Ср' : 'Итог');
+    if (!candle) assert.equal(await row.first().locator('td').last().innerText(), '75');
+    await sample.getByRole('button', { name: 'Предыдущая страница данных' }).click();
+    assert.equal(await marks.count(), 2);
+    assert.match(await sections.last().innerText(), /Нет данных/);
+  }
+  if (name === 'BoxPlot') {
+    const sample = sections.nth(1);
+    const marks = sample.locator('[data-ui=box-plot-group]');
+    assert.equal(await marks.count(), 2);
+    assert.equal(await sample.locator('tbody tr').count(), 3);
+    assert.equal(await marks.first().locator('circle').count(), 1);
+    assert.equal(await sample.locator('tbody tr').first().locator('td').last().innerText(), '30');
+    assert.equal(await sample.locator('tbody tr').first().locator('td').nth(4).innerText(), '4.5');
+    assert.equal(
+      await sample.locator('tbody tr').last().locator('td').getAttribute('colspan'),
+      '9',
+    );
+    await marks.first().press('ArrowDown');
+    assert.ok(await marks.last().evaluate((el) => el === document.activeElement));
+    await marks.last().press('ArrowUp');
+    assert.ok(await marks.first().evaluate((el) => el === document.activeElement));
+    await page.keyboard.press('Escape');
+  }
+  if (name === 'RadarChart') {
+    const sample = sections.last(),
+      buttons = sample.getByRole('button'),
+      points = sample.locator('[data-ui=radar-point]');
+    assert.equal(await points.count(), 6);
+    assert.equal(await points.last().getAttribute('aria-label'), 'БД, Резерв: 90');
+    await buttons.first().click();
+    assert.equal(await points.count(), 3);
+    assert.equal(await buttons.first().getAttribute('aria-pressed'), 'false');
+    assert.equal(await sample.locator('tbody tr').count(), 3);
+    await buttons.last().click();
+    assert.equal(await points.count(), 0);
+    await buttons.last().click();
+    await buttons.first().click();
+    await page.setViewportSize({ width: 320, height: 720 });
+    await sample.locator('[data-ui=radar-axis-key]').waitFor({ timeout: 2000 });
+    assert.equal(await sample.locator('li').count(), 3);
+    const boxes = await sample
+      .locator('[data-ui=radar-axis-label]')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    assert.equal(boxes.length, 3);
+    for (const [i, a] of boxes.entries())
+      for (const b of boxes.slice(i + 1))
+        assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+    await page.setViewportSize({ width: 1440, height: 720 });
+    await sample.locator('[data-ui=radar-axis-key]').waitFor({ state: 'hidden', timeout: 2000 });
+  }
+  if (name === 'Sankey') {
+    const sample = sections.nth(1);
+    const marks = sample.locator('[data-ui=sankey-item]');
+    assert.equal(await marks.count(), 5);
+    assert.equal(await marks.last().getAttribute('aria-label'), 'Сайт → Заказ: 21');
+    const sizes = await marks.evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect().height),
+    );
+    assert.ok(sizes[0] > sizes[2] && sizes[2] > 0);
+    assert.deepEqual(await sample.locator('tbody tr').last().locator('td').allTextContents(), [
+      'Заказ',
+      '21',
+    ]);
+    await marks.first().press('ArrowRight');
+    assert.ok(await marks.nth(1).evaluate((el) => el === document.activeElement));
+    await sample.locator('[data-connected=true]').first().waitFor({ timeout: 1800 });
+    assert.equal(await sample.locator('[data-connected=true]').count(), 5);
+    await page.keyboard.press('Escape');
+    await sample
+      .locator('[data-connected=true]')
+      .first()
+      .waitFor({ state: 'hidden', timeout: 1800 });
+    assert.match(await sections.last().innerText(), /Нет данных/);
+  }
+  if (name === 'Treemap') {
+    const sample = sections.first(),
+      location = sample.locator('[data-ui=treemap-location]'),
+      rows = sample.locator('table:has(caption) tbody tr'),
+      group = sample.locator('[data-ui=treemap-plot] button[data-group=true]');
+    assert.equal(await location.innerText(), 'Все файлы: 28');
+    assert.equal(await rows.count(), 2);
+    assert.equal(await rows.first().locator('td').nth(1).innerText(), '85.7%');
+    await group.press('Enter');
+    assert.equal(await location.innerText(), 'Медиа: 24');
+    assert.equal(await rows.count(), 1);
+    assert.equal(await rows.first().locator('th').innerText(), 'Музыка');
+    assert.equal(await rows.first().locator('td').nth(1).innerText(), '100%');
+    await sample.getByRole('button', { name: 'Все файлы' }).click();
+    assert.ok(await group.evaluate((el) => el === document.activeElement));
+    await rows.first().getByRole('button').click();
+    assert.equal(await location.innerText(), 'Медиа: 24');
+    assert.match(await sections.last().innerText(), /Нет положительных значений/);
+  }
   if (name === 'Heatmap') {
     const grid = sections.nth(1),
       marks = grid.locator('[data-ui=heatmap-cell]');

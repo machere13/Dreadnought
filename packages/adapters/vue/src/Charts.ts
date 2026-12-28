@@ -191,7 +191,16 @@ export const PieChartAdapter = defineComponent({
 export const radarChartProps = {
   ...chartOptions,
   description: String,
-  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  labels: Object as PropType<{
+    legend?: string;
+    dataTable?: string;
+    metric?: string;
+    domain?: string;
+    direction?: string;
+    increasing?: string;
+    decreasing?: string;
+    empty?: string;
+  }>,
   visibleSeries: Array as unknown as PropType<readonly string[]>,
   defaultVisibleSeries: Array as unknown as PropType<readonly string[]>,
   width: Number,
@@ -255,13 +264,27 @@ export const boxPlotProps = {
   ...chartOptions,
   valueLabel: String,
   description: String,
-  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  labels: Object as PropType<{
+    group?: string;
+    count?: string;
+    min?: string;
+    q1?: string;
+    median?: string;
+    q3?: string;
+    max?: string;
+    lowerWhisker?: string;
+    upperWhisker?: string;
+    outliers?: string;
+    empty?: string;
+    dataTable?: string;
+    legend?: string;
+  }>,
   formatValue: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly BoxPlotDatum[]>, required: true },
   domain: Array as unknown as PropType<readonly [number, number]>,
   height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  pageSize: { type: Number, default: 20 },
 } as const;
 export const BoxPlotAdapter = defineComponent({
   props: { ...boxPlotProps, classes: Object as PropType<ChartClasses> },
@@ -275,13 +298,26 @@ export const BoxPlotAdapter = defineComponent({
 export const candlestickChartProps = {
   ...chartOptions,
   description: String,
-  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  labels: Object as PropType<{
+    period?: string;
+    open?: string;
+    high?: string;
+    low?: string;
+    close?: string;
+    trend?: string;
+    up?: string;
+    down?: string;
+    flat?: string;
+    empty?: string;
+    dataTable?: string;
+    legend?: string;
+  }>,
   formatValue: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly CandlestickDatum[]>, required: true },
   domain: Array as unknown as PropType<readonly [number, number]>,
-  height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  height: { type: Number, default: 240 },
+  pageSize: { type: Number, default: 12 },
 } as const;
 export const CandlestickChartAdapter = defineComponent({
   props: { ...candlestickChartProps, classes: Object as PropType<ChartClasses> },
@@ -295,13 +331,25 @@ export const CandlestickChartAdapter = defineComponent({
 export const waterfallChartProps = {
   ...chartOptions,
   description: String,
-  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  labels: Object as PropType<{
+    step?: string;
+    kind?: string;
+    start?: string;
+    change?: string;
+    total?: string;
+    value?: string;
+    before?: string;
+    after?: string;
+    empty?: string;
+    dataTable?: string;
+    legend?: string;
+  }>,
   formatValue: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly WaterfallDatum[]>, required: true },
   domain: Array as unknown as PropType<readonly [number, number]>,
-  height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  height: { type: Number, default: 240 },
+  pageSize: { type: Number, default: 12 },
 } as const;
 export const WaterfallChartAdapter = defineComponent({
   props: { ...waterfallChartProps, classes: Object as PropType<ChartClasses> },
@@ -357,14 +405,23 @@ export const GaugeAdapter = defineComponent({
 export const sankeyProps = {
   ...chartOptions,
   description: String,
-  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  labels: Object as PropType<{
+    source?: string;
+    target?: string;
+    value?: string;
+    incoming?: string;
+    outgoing?: string;
+    empty?: string;
+    dataTable?: string;
+    legend?: string;
+  }>,
   formatValue: Function as PropType<(value: number) => string>,
   nodeGap: Number,
   label: { type: String, required: true },
   nodes: { type: Array as unknown as PropType<readonly SankeyNode[]>, required: true },
   links: { type: Array as unknown as PropType<readonly SankeyLink[]>, required: true },
   height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  pageSize: { type: Number, default: 20 },
 } as const;
 export const SankeyAdapter = defineComponent({
   props: { ...sankeyProps, classes: Object as PropType<ChartClasses> },
@@ -378,14 +435,22 @@ export const SankeyAdapter = defineComponent({
 export const treemapProps = {
   ...chartOptions,
   description: String,
-  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  labels: Object as PropType<{
+    breadcrumb?: string;
+    value?: string;
+    share?: string;
+    totalShare?: string;
+    name?: string;
+    empty?: string;
+    legend?: string;
+  }>,
   formatValue: Function as PropType<(value: number) => string>,
   formatPercent: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Object as PropType<TreemapGroup>, required: true },
   rootId: String,
   height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  pageSize: { type: Number, default: 20 },
 } as const;
 export const treemapPropsEmits = { rootChange: (_v: string) => true };
 export const TreemapAdapter = defineComponent({

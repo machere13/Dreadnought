@@ -65,7 +65,28 @@ export function instrument(name, code, vue) {
 }
 export async function verifyContract(page, name, vue) {
   if (charts.includes(name)) {
-    await page.locator('[data-composed] svg').first().waitFor({ timeout: 4000 });
+    const mark =
+      {
+        Heatmap: '[data-ui=heatmap-grid] [data-ui=heatmap-cell][role=img]',
+        Treemap: '[data-ui=treemap-plot] [data-ui=treemap-tile]',
+        BoxPlot: '[data-ui=box-plot-group] svg',
+        Sankey: '[data-ui=sankey-item][data-kind=link] svg',
+        CandlestickChart: '[data-ui=candlestick-candle] svg',
+        WaterfallChart: '[data-ui=waterfall-step] svg',
+        RadarChart: '[data-ui=radar-plot] [data-ui=radar-point]',
+      }[name] ?? 'svg';
+    const composed = page.locator('[data-composed]');
+    await composed.locator(mark).first().waitFor({ timeout: 4000 });
+    if (name === 'Sankey')
+      assert.ok(
+        await composed
+          .locator(mark + ' path')
+          .first()
+          .evaluate(
+            (path) => path.getTotalLength() > 0 && Number(path.getAttribute('stroke-width')) > 0,
+          ),
+      );
+    assert.equal(await composed.locator('table').count(), 0);
     return;
   }
   await page.locator('[data-check]').click({ timeout: 4000 });

@@ -344,7 +344,16 @@ export class DnPieChartAdapter extends DnPieChartBinding {
 export abstract class DnRadarChartBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
-  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly labels = input<{
+    legend?: string;
+    dataTable?: string;
+    metric?: string;
+    domain?: string;
+    direction?: string;
+    increasing?: string;
+    decreasing?: string;
+    empty?: string;
+  }>();
   readonly visibleSeries = input<readonly string[]>();
   readonly defaultVisibleSeries = input<readonly string[]>();
   readonly width = input<number>();
@@ -454,12 +463,26 @@ export abstract class DnBoxPlotBinding extends ChartBinding {
   readonly valueLabel = input<string>();
   readonly label = input.required<string>();
   readonly description = input<string>();
-  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly labels = input<{
+    group?: string;
+    count?: string;
+    min?: string;
+    q1?: string;
+    median?: string;
+    q3?: string;
+    max?: string;
+    lowerWhisker?: string;
+    upperWhisker?: string;
+    outliers?: string;
+    empty?: string;
+    dataTable?: string;
+    legend?: string;
+  }>();
   readonly formatValue = input<(value: number) => string>();
   readonly data = input.required<readonly BoxPlotDatum[]>();
   readonly domain = input<readonly [number, number]>();
   readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly pageSize = input(20);
 }
 @Component({
   selector: 'dn-box-plot-adapter',
@@ -497,12 +520,25 @@ export class DnBoxPlotAdapter extends DnBoxPlotBinding {
 export abstract class DnCandlestickChartBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
-  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly labels = input<{
+    period?: string;
+    open?: string;
+    high?: string;
+    low?: string;
+    close?: string;
+    trend?: string;
+    up?: string;
+    down?: string;
+    flat?: string;
+    empty?: string;
+    dataTable?: string;
+    legend?: string;
+  }>();
   readonly formatValue = input<(value: number) => string>();
   readonly data = input.required<readonly CandlestickDatum[]>();
   readonly domain = input<readonly [number, number]>();
-  readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly height = input(240);
+  readonly pageSize = input(12);
 }
 @Component({
   selector: 'dn-candlestick-chart-adapter',
@@ -539,12 +575,24 @@ export class DnCandlestickChartAdapter extends DnCandlestickChartBinding {
 export abstract class DnWaterfallChartBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
-  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly labels = input<{
+    step?: string;
+    kind?: string;
+    start?: string;
+    change?: string;
+    total?: string;
+    value?: string;
+    before?: string;
+    after?: string;
+    empty?: string;
+    dataTable?: string;
+    legend?: string;
+  }>();
   readonly formatValue = input<(value: number) => string>();
   readonly data = input.required<readonly WaterfallDatum[]>();
   readonly domain = input<readonly [number, number]>();
-  readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly height = input(240);
+  readonly pageSize = input(12);
 }
 @Component({
   selector: 'dn-waterfall-chart-adapter',
@@ -669,13 +717,22 @@ export class DnGaugeAdapter extends DnGaugeBinding {
 export abstract class DnSankeyBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
-  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly labels = input<{
+    source?: string;
+    target?: string;
+    value?: string;
+    incoming?: string;
+    outgoing?: string;
+    empty?: string;
+    dataTable?: string;
+    legend?: string;
+  }>();
   readonly formatValue = input<(value: number) => string>();
   readonly nodeGap = input<number>();
   readonly nodes = input.required<readonly SankeyNode[]>();
   readonly links = input.required<readonly SankeyLink[]>();
   readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly pageSize = input(20);
 }
 @Component({
   selector: 'dn-sankey-adapter',
@@ -713,13 +770,21 @@ export class DnSankeyAdapter extends DnSankeyBinding {
 export abstract class DnTreemapBinding extends ChartBinding {
   readonly label = input.required<string>();
   readonly description = input<string>();
-  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly labels = input<{
+    breadcrumb?: string;
+    value?: string;
+    share?: string;
+    totalShare?: string;
+    name?: string;
+    empty?: string;
+    legend?: string;
+  }>();
   readonly formatValue = input<(value: number) => string>();
   readonly formatPercent = input<(value: number) => string>();
   readonly data = input.required<TreemapGroup>();
   readonly rootId = input<string>();
   readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly pageSize = input(20);
   readonly rootChange = output<string>();
 }
 @Component({

@@ -55,22 +55,34 @@ export function formatter(format) {
   return (value) => (value == null || !format ? number(value) : format(value));
 }
 
-export function enableChartKeys(viewport, restoreIndex = -1) {
+export function enableChartKeys(viewport, restoreIndex = -1, activate) {
   viewport.onscroll = null;
   const marks = [
     ...viewport.querySelectorAll(
-      'svg [aria-label]:not(text):not(svg), [data-ui=funnel-stage], [data-ui=heatmap-cell]',
+      'svg [aria-label]:not(text):not(svg), [data-ui=funnel-stage], [data-ui=heatmap-cell], [data-ui=candlestick-candle], [data-ui=waterfall-step], [data-ui=box-plot-group], [data-ui=sankey-item], [data-ui=treemap-tile]',
     ),
   ].filter(
     (mark) =>
       !mark.closest('[aria-hidden=true]') &&
-      (mark.dataset.ui === 'heatmap-cell' ||
+      ([
+        'radar-point',
+        'box-plot-group',
+        'treemap-tile',
+        'sankey-item',
+        'candlestick-candle',
+        'waterfall-step',
+        'heatmap-cell',
+      ].includes(mark.dataset.ui) ||
         mark.dataset.ui === 'funnel-stage' ||
         mark.querySelector(':scope > title')),
   );
   if (!marks.length) return;
   const tip = viewport.ownerDocument.createElement('span');
-  tip.hidden = true;
+  const hide = () => {
+    activate?.(null);
+    tip.hidden = true;
+  };
+  hide();
   tip.setAttribute('aria-hidden', 'true');
   Object.assign(tip.style, {
     position: 'fixed',
@@ -87,16 +99,20 @@ export function enableChartKeys(viewport, restoreIndex = -1) {
   });
   viewport.append(tip);
   viewport.onscroll = () => {
-    tip.hidden = true;
+    hide();
   };
   let current = Math.max(0, Math.min(restoreIndex, marks.length - 1));
   for (const [index, mark] of marks.entries()) {
     mark.ownerSVGElement?.setAttribute('role', 'group');
-    mark.setAttribute('role', 'img');
-    mark.setAttribute('tabindex', index === current ? '0' : '-1');
+    if (mark.tagName !== 'BUTTON') mark.setAttribute('role', 'img');
+    mark.setAttribute(
+      'tabindex',
+      mark.dataset.ui === 'radar-point' || index === current ? '0' : '-1',
+    );
     mark.dataset.chartIndex = String(index);
     const show = () => {
       tip.textContent = mark.dataset.tooltip ?? mark.getAttribute('aria-label');
+      activate?.(mark);
       tip.hidden = false;
       const rect = mark.getBoundingClientRect();
       const win = viewport.ownerDocument.defaultView;
@@ -116,29 +132,42 @@ export function enableChartKeys(viewport, restoreIndex = -1) {
         ) + 'px';
     };
     mark.onfocus = () => {
-      marks[current].setAttribute('tabindex', '-1');
+      if (mark.dataset.ui !== 'radar-point') marks[current].setAttribute('tabindex', '-1');
       current = index;
       mark.setAttribute('tabindex', '0');
       show();
     };
-    if (['heatmap-cell', 'funnel-stage', 'pie-slice'].includes(mark.dataset.ui)) {
+    if (
+      [
+        'treemap-tile',
+        'sankey-item',
+        'candlestick-candle',
+        'waterfall-step',
+        'radar-point',
+        'box-plot-group',
+        'heatmap-cell',
+        'funnel-stage',
+        'pie-slice',
+      ].includes(mark.dataset.ui)
+    ) {
       mark.onpointerenter = show;
       mark.onpointerleave = () => {
-        if (mark !== mark.ownerDocument.activeElement) tip.hidden = true;
+        if (mark !== mark.ownerDocument.activeElement) hide();
       };
-      mark.onclick = () => mark.focus();
+      if (!mark.onclick) mark.onclick = () => mark.focus();
     }
     mark.onblur = () => {
-      tip.hidden = true;
+      hide();
     };
 
     mark.onkeydown = (e) => {
       if (e.key === 'Escape' && !tip.hidden) {
         e.stopPropagation();
         e.preventDefault();
-        tip.hidden = true;
+        hide();
         return;
       }
+      if (mark.dataset.ui === 'radar-point') return;
       const next = {
         Home: 0,
         End: marks.length - 1,
@@ -160,6 +189,13 @@ export function enableChartKeys(viewport, restoreIndex = -1) {
           ArrowUp: index >= width ? index - width : index,
         });
       }
+      if (
+        ['sankey-item', 'candlestick-candle', 'waterfall-step'].includes(mark.dataset.ui) &&
+        ['ArrowDown', 'ArrowUp'].includes(e.key)
+      )
+        return;
+      if (mark.dataset.ui === 'box-plot-group' && ['ArrowRight', 'ArrowLeft'].includes(e.key))
+        return;
       if (!Object.hasOwn(next, e.key)) return;
       if (e.isComposing) return;
       e.preventDefault();

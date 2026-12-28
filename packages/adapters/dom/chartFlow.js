@@ -327,3 +327,238 @@ export function treemap(parent, opts, width, rootId, go) {
     empty: false,
   };
 }
+
+const sankeyLabels = {
+  source: 'Откуда',
+  target: 'Куда',
+  value: 'Значение',
+  incoming: 'Входящие',
+  outgoing: 'Исходящие',
+  empty: 'Нет данных',
+  dataTable: 'Данные',
+};
+function connectedPath(layout, key) {
+  const path = new Set();
+  if (!key) return path;
+  const link = layout.links.find((edge) => 'link:' + edge.id === key);
+  const node = layout.nodes.find((entry) => 'node:' + entry.id === key);
+  if (!link && !node) return path;
+  path.add(key);
+  for (const forward of [true, false]) {
+    const start = node ? node.id : forward ? link.target : link.source;
+    const adjacent = new Map();
+    for (const edge of layout.links) {
+      const id = forward ? edge.source : edge.target;
+      const edges = adjacent.get(id) ?? [];
+      edges.push(edge);
+      adjacent.set(id, edges);
+    }
+    const queue = new Set([start]);
+    for (const id of queue) {
+      path.add('node:' + id);
+      for (const edge of adjacent.get(id) ?? []) {
+        path.add('link:' + edge.id);
+        queue.add(forward ? edge.target : edge.source);
+      }
+    }
+  }
+  return path;
+}
+
+export function sankeyItems(parent, opts) {
+  const { nodes, links, nodeGap, classes: c, formatValue: format = String } = opts;
+  const layout = buildSankeyLayout({ nodes, links, nodeGap });
+  const labels = { ...sankeyLabels, ...opts.labels };
+  parent.dataset.ui = 'sankey-scroll';
+  const scene = node(parent, 'div');
+  Object.assign(scene.style, {
+    position: 'relative',
+    width: layout.width + 'px',
+    height: layout.height + 'px',
+    margin: '8px auto',
+  });
+  const marks = new Map();
+  for (const item of [...layout.nodes, ...layout.links]) {
+    const isNode = item.kind === 'node';
+    const left = isNode ? item.x : item.sourceX;
+    const top = isNode ? item.y : Math.min(item.sourceY, item.targetY) - item.width / 2;
+    const w = isNode ? item.width : item.targetX - item.sourceX;
+    const h = isNode
+      ? Math.max(2, item.height)
+      : Math.abs(item.targetY - item.sourceY) + item.width;
+    const mark = node(scene, 'span', c.sankeyMark);
+    marks.set(mark, item.kind + ':' + item.id);
+    Object.assign(mark.dataset, {
+      ui: 'sankey-item',
+      kind: item.kind,
+      color: (isNode ? item.index : item.sourceIndex) % 6,
+    });
+    mark.setAttribute(
+      'aria-label',
+      (isNode ? item.label : item.sourceLabel + ' → ' + item.targetLabel) +
+        ': ' +
+        format(item.value),
+    );
+    Object.assign(mark.style, {
+      position: 'absolute',
+      left: left + 'px',
+      top: top + 'px',
+      width: w + 'px',
+      height: h + 'px',
+      zIndex: isNode ? 1 : 0,
+      pointerEvents: 'none',
+    });
+    const root = svg(mark, 'svg', {
+      width: '100%',
+      height: '100%',
+      'aria-hidden': true,
+      style: 'display:block;overflow:visible',
+    });
+    if (isNode) {
+      svg(root, 'rect', { width: w, height: h, fill: 'currentColor', style: 'pointer-events:all' });
+      const label = node(mark, 'span');
+      label.dataset.ui = 'sankey-node-label';
+      label.dataset.side = item.x > layout.width - 200 ? 'left' : 'right';
+      Object.assign(label.style, {
+        position: 'absolute',
+        top: '50%',
+        transform: 'translateY(-50%)',
+        width: '124px',
+        pointerEvents: 'auto',
+        [label.dataset.side === 'left' ? 'right' : 'left']: 'calc(100% + 8px)',
+      });
+      node(label, 'span', null, item.label);
+      label.append(' ');
+      node(label, 'strong', null, format(item.value));
+    } else {
+      const a = item.sourceY - top,
+        b = item.targetY - top;
+      svg(root, 'path', {
+        d: 'M0,' + a + ' C' + w / 2 + ',' + a + ' ' + w / 2 + ',' + b + ' ' + w + ',' + b,
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': item.width,
+        style: 'pointer-events:stroke',
+      });
+    }
+  }
+  const activate = (active) => {
+    const path = connectedPath(layout, marks.get(active));
+    for (const [mark, key] of marks) {
+      if (path.has(key)) mark.dataset.connected = 'true';
+      else delete mark.dataset.connected;
+    }
+  };
+  return {
+    head: [labels.source, labels.target, labels.value],
+    rows: layout.links.map((l) => [l.sourceLabel, l.targetLabel, format(l.value)]),
+    empty: !layout.nodes.length,
+    activate,
+  };
+}
+
+const treemapLabels = {
+  breadcrumb: 'Путь в Treemap',
+  value: 'Значение',
+  share: 'Доля в группе',
+  totalShare: 'Доля от всего',
+  name: 'Название',
+  empty: 'Нет положительных значений',
+};
+function positionTile(el, rect, width, height) {
+  Object.assign(el.style, {
+    position: 'absolute',
+    left: (rect.x / width) * 100 + '%',
+    top: (rect.y / height) * 100 + '%',
+    width: (rect.width / width) * 100 + '%',
+    height: (rect.height / height) * 100 + '%',
+  });
+}
+export function treemapTiles(parent, opts, rootId, go) {
+  const {
+    classes: c,
+    formatValue: format = String,
+    formatPercent: percent = (r) => Number((r * 100).toFixed(1)) + '%',
+  } = opts;
+  const labels = { ...treemapLabels, ...opts.labels };
+  const { path, root, items, width, height } = buildTreemapLayout({ data: opts.data, rootId });
+  parent.style.display = 'contents';
+  const nav = node(parent, 'nav', c.crumbRoot);
+  nav.dataset.ui = 'breadcrumb';
+  nav.setAttribute('aria-label', labels.breadcrumb);
+  const list = node(nav, 'ol', c.crumbList);
+  path.forEach((part, i) => {
+    const current = i === path.length - 1;
+    const label = node(node(list, 'li', c.crumbItem), 'span', current ? c.crumbCurrent : null);
+    if (current) {
+      label.setAttribute('aria-current', 'page');
+      label.textContent = part.label;
+    } else action(label, part.label, c.treemapButton, () => go(part.id, path[i + 1].id));
+  });
+  const location = node(parent, 'p', null, root.label + ': ' + format(root.value));
+  location.tabIndex = -1;
+  location.dataset.ui = 'treemap-location';
+  location.style.margin = '0';
+  location.style.color = 'var(--dreadnought-treemap-muted)';
+  location.style.overflowWrap = 'anywhere';
+  location.setAttribute('aria-live', 'polite');
+  if (!root.value)
+    Object.assign(node(parent, 'p', null, labels.empty).style, {
+      margin: 0,
+      color: 'var(--dreadnought-treemap-muted)',
+      overflowWrap: 'anywhere',
+    });
+  else {
+    const plot = node(parent, 'div', c.treemapPlot);
+    plot.dataset.ui = 'treemap-plot';
+    Object.assign(plot.style, {
+      position: 'relative',
+      width: '100%',
+      aspectRatio: width + ' / ' + height,
+    });
+    for (const item of items) {
+      const rect = item.rect;
+      if (!rect || rect.width <= 0 || rect.height <= 0) continue;
+      const tile = node(plot, item.group ? 'button' : 'span', c.treemapTile);
+      tile.dataset.ui = 'treemap-tile';
+      tile.style.setProperty(
+        '--dreadnought-treemap-active',
+        'var(--dreadnought-treemap-color-' + ((item.categoryIndex % 6) + 1) + ')',
+      );
+      tile.dataset.itemId = item.id;
+      tile.setAttribute('aria-label', item.label + ': ' + format(item.value));
+      if (item.group) {
+        tile.dataset.group = 'true';
+        tile.type = 'button';
+        tile.onclick = () => go(item.id);
+      }
+      positionTile(tile, rect, width, height);
+      const title = node(tile, 'span', null, item.label);
+      title.dataset.ui = 'treemap-tile-label';
+      node(title, 'span', null, format(item.value));
+      if (item.group) {
+        const preview = node(tile, 'span');
+        preview.setAttribute('aria-hidden', 'true');
+        preview.dataset.ui = 'treemap-preview';
+        for (const child of item.children) {
+          if (!child.rect) continue;
+          const block = node(preview, 'span');
+          positionTile(block, child.rect, rect.width, rect.height);
+          node(block, 'span', null, child.label);
+        }
+      }
+    }
+  }
+  const keys = ['value', 'share', 'totalShare'];
+  return {
+    caption: opts.label + ': ' + root.label,
+    head: [labels.name, ...keys.map((k) => labels[k])],
+    groups: items,
+    rows: items.map((item) => [
+      item.label,
+      ...keys.map((k) =>
+        item[k] === null ? '—' : k === 'value' ? format(item[k]) : percent(item[k]),
+      ),
+    ]),
+  };
+}
