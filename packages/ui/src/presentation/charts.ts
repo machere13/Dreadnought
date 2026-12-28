@@ -1,3 +1,4 @@
+import { heatmapPresentation as heat } from './Visualization/Heatmap/index.ts';
 import { pieChartPresentation as pie } from './Visualization/PieChart/pieChartPresentation.ts';
 import { buttonPresentation as btn } from './Controls/Button/buttonPresentation.ts';
 import { funnelChartPresentation as funnel } from './Visualization/FunnelChart/index.ts';
@@ -75,6 +76,15 @@ export const chartsPresentation = {
   cell: r.cell,
   pages: r.pages,
   details: css.details,
+  heatRoot: heat.root,
+  heatViewport: heat.viewport,
+  heatGrid: heat.grid,
+  heatAxis: heat.axisLabel,
+  heatCell: heat.cell,
+  heatLegend: heat.legend,
+  heatScale: heat.scale,
+  heatTable: ['dreadnought-text-table', r.table, heat.table].join(' '),
+  heatTableContainer: heat.tableContainer,
   pieRoot: pie.root,
   piePlot: pie.plot,
   pieSlice: pie.slice,

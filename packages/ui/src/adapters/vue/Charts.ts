@@ -1,5 +1,5 @@
 import { defineComponent, h } from 'vue';
-import { chartsPresentation } from '@dreadnought/ui';
+import { chartsPresentation, getHeatmapCellStyle } from '@dreadnought/ui';
 import { BarChartAdapter, barChartProps, barChartPropsEmits } from '@dreadnought/vue/unstyled';
 export const DnBarChart = defineComponent({
   props: barChartProps,
@@ -85,7 +85,8 @@ import { HeatmapAdapter, heatmapProps } from '@dreadnought/vue/unstyled';
 export const DnHeatmap = defineComponent({
   props: heatmapProps,
   setup(p) {
-    return () => h(HeatmapAdapter, { ...p, classes: chartsPresentation });
+    return () =>
+      h(HeatmapAdapter, { cellStyle: getHeatmapCellStyle, ...p, classes: chartsPresentation });
   },
 });
 import { BoxPlotAdapter, boxPlotProps } from '@dreadnought/vue/unstyled';

@@ -57,6 +57,32 @@ async function verify(page, name, states) {
       }
     }
   }
+  if (name === 'Heatmap') {
+    const grid = sections.nth(1),
+      marks = grid.locator('[data-ui=heatmap-cell]');
+    assert.equal(await marks.count(), 4);
+    assert.equal(await marks.first().innerText(), '0');
+    assert.equal(await marks.nth(2).getAttribute('aria-label'), 'БД, Пн: Пропуск');
+    assert.equal(await marks.nth(2).innerText(), '—');
+    assert.equal(await grid.locator('tbody tr').count(), 4);
+    assert.equal(await grid.locator('tbody tr').nth(2).locator('td').last().innerText(), 'Пропуск');
+    assert.equal(await sections.last().locator('[data-constant=true]').count(), 1);
+    assert.equal(await sections.last().locator('[data-ui=heatmap-cell]').first().innerText(), '');
+    assert.match(await sections.nth(2).innerText(), /Нет значений для отображения/);
+    await marks.first().focus();
+    for (const [key, index] of [
+      ['ArrowDown', 2],
+      ['ArrowLeft', 2],
+      ['End', 3],
+      ['ArrowUp', 1],
+      ['ArrowRight', 1],
+      ['Home', 0],
+    ]) {
+      await page.keyboard.press(key);
+      assert.ok(await marks.nth(index).evaluate((el) => el === document.activeElement), key);
+    }
+    await page.keyboard.press('Escape');
+  }
   if (name === 'PieChart') {
     const chart = sections.first(),
       buttons = chart.locator('[aria-pressed]'),

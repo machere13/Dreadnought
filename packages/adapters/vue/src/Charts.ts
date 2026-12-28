@@ -217,7 +217,15 @@ export const heatmapProps = {
   ...chartOptions,
   colorScale: String as PropType<'sequential' | 'diverging'>,
   description: String,
-  labels: Object as PropType<{ empty?: string; legend?: string; dataTable?: string }>,
+  labels: Object as PropType<{
+    row?: string;
+    column?: string;
+    value?: string;
+    missing?: string;
+    empty?: string;
+    legend?: string;
+    dataTable?: string;
+  }>,
   formatValue: Function as PropType<(value: number) => string>,
   showValues: { type: Boolean, default: true },
   label: { type: String, required: true },
@@ -226,10 +234,16 @@ export const heatmapProps = {
   data: { type: Array as unknown as PropType<readonly HeatmapDatum[]>, required: true },
   domain: Array as unknown as PropType<readonly [number, number]>,
   height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  pageSize: { type: Number, default: 50 },
 } as const;
 export const HeatmapAdapter = defineComponent({
-  props: { ...heatmapProps, classes: Object as PropType<ChartClasses> },
+  props: {
+    ...heatmapProps,
+    cellStyle: Function as PropType<
+      (level: number | null, scale: 'sequential' | 'diverging') => Record<string, string>
+    >,
+    classes: Object as PropType<ChartClasses>,
+  },
   setup(p) {
     return useField(
       (root) => mountChart(root, 'Heatmap', {}),

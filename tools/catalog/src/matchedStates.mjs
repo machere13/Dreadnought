@@ -91,6 +91,22 @@ export function matrix(entries) {
       { items: records, label: 'Задачи' },
     ],
     ...Object.fromEntries(Object.entries(charts).map(([name, props]) => [name, [props]])),
+    Heatmap: [
+      charts.Heatmap,
+      {
+        ...charts.Heatmap,
+        rows: [...charts.Heatmap.rows, { id: 'db', label: 'БД' }],
+        colorScale: 'diverging',
+        data: [...charts.Heatmap.data, { column: 'tue', row: 'db', value: -8 }],
+        labels: { missing: 'Пропуск' },
+      },
+      { ...charts.Heatmap, data: [] },
+      {
+        ...charts.Heatmap,
+        showValues: false,
+        data: charts.Heatmap.data.map((cell) => ({ ...cell, value: 1 })),
+      },
+    ],
     PieChart: [
       charts.PieChart,
       ...[0, 0.001].map((value) => ({

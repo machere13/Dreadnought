@@ -58,11 +58,15 @@ export function formatter(format) {
 export function enableChartKeys(viewport, restoreIndex = -1) {
   viewport.onscroll = null;
   const marks = [
-    ...viewport.querySelectorAll('svg [aria-label]:not(text):not(svg), [data-ui=funnel-stage]'),
+    ...viewport.querySelectorAll(
+      'svg [aria-label]:not(text):not(svg), [data-ui=funnel-stage], [data-ui=heatmap-cell]',
+    ),
   ].filter(
     (mark) =>
       !mark.closest('[aria-hidden=true]') &&
-      (mark.dataset.ui === 'funnel-stage' || mark.querySelector(':scope > title')),
+      (mark.dataset.ui === 'heatmap-cell' ||
+        mark.dataset.ui === 'funnel-stage' ||
+        mark.querySelector(':scope > title')),
   );
   if (!marks.length) return;
   const tip = viewport.ownerDocument.createElement('span');
@@ -117,7 +121,7 @@ export function enableChartKeys(viewport, restoreIndex = -1) {
       mark.setAttribute('tabindex', '0');
       show();
     };
-    if (['funnel-stage', 'pie-slice'].includes(mark.dataset.ui)) {
+    if (['heatmap-cell', 'funnel-stage', 'pie-slice'].includes(mark.dataset.ui)) {
       mark.onpointerenter = show;
       mark.onpointerleave = () => {
         if (mark !== mark.ownerDocument.activeElement) tip.hidden = true;
@@ -143,6 +147,19 @@ export function enableChartKeys(viewport, restoreIndex = -1) {
         ArrowLeft: index - 1,
         ArrowUp: index - 1,
       };
+      if (mark.dataset.ui === 'heatmap-cell') {
+        const width = Number(mark.dataset.columns);
+        const first = index - (index % width),
+          last = first + width - 1;
+        Object.assign(next, {
+          Home: first,
+          End: last,
+          ArrowRight: Math.min(last, index + 1),
+          ArrowLeft: Math.max(first, index - 1),
+          ArrowDown: index + width < marks.length ? index + width : index,
+          ArrowUp: index >= width ? index - width : index,
+        });
+      }
       if (!Object.hasOwn(next, e.key)) return;
       if (e.isComposing) return;
       e.preventDefault();

@@ -1,3 +1,4 @@
+import { heatmapGrid } from './chartAnalysis.js';
 import { scatterColors, scatter } from './chartScatter.js';
 import { getSelectionValue, paginateTableRows } from '@dreadnought/core';
 import { node, action } from './forms.js';
@@ -26,6 +27,7 @@ export function mountChart(root, kind, events) {
     const stages = kind === 'FunnelChart';
     const meter = kind === 'Gauge';
     const c = opts.classes;
+    const thermal = kind === 'Heatmap' && opts.cellStyle;
     const sections = new Map();
     function slot(name, element) {
       const props = opts.slotProps?.[name];
@@ -73,24 +75,30 @@ export function mountChart(root, kind, events) {
       node(
         root,
         'figure',
-        circular
-          ? c.pieRoot
-          : stages
-            ? c.funnelRoot
-            : meter
-              ? c.gaugeRoot
-              : kind === 'Histogram'
-                ? c.histogramRoot
-                : dots
-                  ? c.scatterRoot
-                  : line
-                    ? c.lineRoot
-                    : c.root,
+        thermal
+          ? c.heatRoot
+          : circular
+            ? c.pieRoot
+            : stages
+              ? c.funnelRoot
+              : meter
+                ? c.gaugeRoot
+                : kind === 'Histogram'
+                  ? c.histogramRoot
+                  : dots
+                    ? c.scatterRoot
+                    : line
+                      ? c.lineRoot
+                      : c.root,
       ),
     );
     slot('caption', node(figure, 'figcaption', null, opts.label));
     if (kind === 'BoxPlot' && opts.valueLabel) node(figure, 'span', null, opts.valueLabel);
     if (opts.description) slot('description', node(figure, 'p', null, opts.description));
+    if (thermal) {
+      figure.dataset.ui = 'heatmap';
+      figure.dataset.colorScale = opts.colorScale ?? 'sequential';
+    }
     if (items.length) {
       const legend = section(
         'legend',
@@ -173,17 +181,19 @@ export function mountChart(root, kind, events) {
       node(
         figure,
         'div',
-        circular
-          ? c.pieContainer
-          : stages
-            ? c.funnelPlot
-            : bars
-              ? c.plotContainer
-              : dots
-                ? c.scatterContainer
-                : line
-                  ? c.lineContainer
-                  : c.scroll,
+        thermal
+          ? c.heatViewport
+          : circular
+            ? c.pieContainer
+            : stages
+              ? c.funnelPlot
+              : bars
+                ? c.plotContainer
+                : dots
+                  ? c.scatterContainer
+                  : line
+                    ? c.lineContainer
+                    : c.scroll,
       ),
     );
     const focusedIndex = () =>
@@ -223,7 +233,9 @@ export function mountChart(root, kind, events) {
       }
       events.rootChange?.(id);
     }
-    const inline = (bars || line || dots || stages || circular) && !opts.parts && !opts.renderParts;
+    const heatLegend = thermal ? section('legend', node(figure, 'div', c.heatLegend)) : null;
+    const inline =
+      (thermal || bars || line || dots || stages || circular) && !opts.parts && !opts.renderParts;
     const details = section('table', node(figure, inline ? 'div' : 'details', c.details));
     arrange();
     if (circular && inline) {
@@ -248,24 +260,30 @@ export function mountChart(root, kind, events) {
       ? node(
           details,
           'table',
-          circular
-            ? c.pieTable
-            : stages
-              ? c.funnelTable
-              : kind === 'Histogram'
-                ? c.histogramTable
-                : dots
-                  ? c.scatterTable
-                  : line
-                    ? c.lineTable
-                    : c.barTable,
+          thermal
+            ? c.heatTable
+            : circular
+              ? c.pieTable
+              : stages
+                ? c.funnelTable
+                : kind === 'Histogram'
+                  ? c.histogramTable
+                  : dots
+                    ? c.scatterTable
+                    : line
+                      ? c.lineTable
+                      : c.barTable,
         )
       : node(node(details, 'div', c.scroll), 'table', c.table);
     if (inline) {
       table.dataset.ui = 'table';
-      if (stages) details.className = c.funnelContainer ?? '';
+      if (thermal) details.className = c.heatTableContainer;
+      else if (stages) details.className = c.funnelContainer ?? '';
       else details.style.display = 'contents';
-      if (circular) {
+      if (thermal) {
+        table.dataset.ui = 'heatmap-table';
+        node(table, 'caption', null, opts.label + ': ' + (labels.dataTable ?? 'Все данные'));
+      } else if (circular) {
         table.dataset.ui = 'pie-table';
         node(table, 'caption').append(opts.label, ' — ', labels.dataTable ?? 'Все исходные данные');
       } else if (dots || line || stages)
@@ -346,6 +364,7 @@ export function mountChart(root, kind, events) {
       if (kind === 'Treemap')
         result = treemap(viewport, opts, available(), opts.rootId ?? selectedRoot, navigate);
       else if (kind === 'Sankey') result = sankey(viewport, opts, available());
+      else if (thermal) result = heatmapGrid(viewport, heatLegend, opts);
       else if (stages) result = funnel(viewport, opts, page);
       else if (dots) result = scatter(viewport, opts, hidden, available());
       else result = plot(viewport, kind, opts, hidden, range, available(), colors);
@@ -365,7 +384,7 @@ export function mountChart(root, kind, events) {
           });
       }
       if (result.empty) {
-        viewport.replaceChildren();
+        if (!thermal) viewport.replaceChildren();
         const empty = slot(
           'empty',
           node(
@@ -373,17 +392,21 @@ export function mountChart(root, kind, events) {
             'p',
             null,
             labels.empty ??
-              (circular && c.pieRoot ? 'Нет положительных значений для отображения' : 'Нет данных'),
+              (thermal
+                ? 'Нет значений для отображения'
+                : circular && c.pieRoot
+                  ? 'Нет положительных значений для отображения'
+                  : 'Нет данных'),
           ),
         );
         empty.setAttribute('role', 'status');
-        if (circular && inline) {
+        if (thermal || (circular && inline)) {
           viewport.after(empty);
           emptyNotice = empty;
         }
       }
       enableChartKeys(viewport, restoreIndex);
-      details.hidden = !result.rows.length;
+      details.hidden = !thermal && !result.rows.length;
       head.replaceChildren();
       for (const [index, name] of result.head.entries()) {
         const th = node(head, 'th', inline ? null : c.headerCell);

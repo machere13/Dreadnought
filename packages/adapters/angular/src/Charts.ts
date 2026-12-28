@@ -393,7 +393,15 @@ export abstract class DnHeatmapBinding extends ChartBinding {
   readonly colorScale = input<'sequential' | 'diverging'>();
   readonly label = input.required<string>();
   readonly description = input<string>();
-  readonly labels = input<{ empty?: string; legend?: string; dataTable?: string }>();
+  readonly labels = input<{
+    row?: string;
+    column?: string;
+    value?: string;
+    missing?: string;
+    empty?: string;
+    legend?: string;
+    dataTable?: string;
+  }>();
   readonly formatValue = input<(value: number) => string>();
   readonly showValues = input(true, { transform: booleanAttribute });
   readonly columns = input.required<readonly HeatmapCategory[]>();
@@ -401,7 +409,7 @@ export abstract class DnHeatmapBinding extends ChartBinding {
   readonly data = input.required<readonly HeatmapDatum[]>();
   readonly domain = input<readonly [number, number]>();
   readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly pageSize = input(50);
 }
 @Component({
   selector: 'dn-heatmap-adapter',
@@ -410,6 +418,8 @@ export abstract class DnHeatmapBinding extends ChartBinding {
   template: '<div #host></div>',
 })
 export class DnHeatmapAdapter extends DnHeatmapBinding {
+  readonly cellStyle =
+    input<(level: number | null, scale: 'sequential' | 'diverging') => Record<string, string>>();
   readonly classes = input<ChartClasses>({});
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   constructor() {
@@ -418,6 +428,7 @@ export class DnHeatmapAdapter extends DnHeatmapBinding {
       this.host,
       (root) => mountChart(root, 'Heatmap', {}),
       () => ({
+        cellStyle: this.cellStyle(),
         colorScale: this.colorScale(),
         classes: this.classes(),
         parts: this.parts(),

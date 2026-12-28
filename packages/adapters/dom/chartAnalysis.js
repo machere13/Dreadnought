@@ -1,3 +1,4 @@
+import { node } from './forms.js';
 import {
   buildRadarLayout,
   buildHeatmapLayout,
@@ -82,6 +83,63 @@ export function radar(parent, opts, series, style, available) {
     head: ['Метрика', ...series.map((s) => s.label)],
     rows: axes.map((a, i) => [a.label, ...seriesPoints.map((s) => number(s.points[i].value))]),
     empty: false,
+  };
+}
+
+export function heatmapGrid(parent, legend, opts) {
+  const { columns, rows, cells, domain } = buildHeatmapLayout(opts);
+  const { classes: c, labels = {}, formatValue: format = String, colorScale = 'sequential' } = opts;
+  const head = [labels.row ?? 'Строка', labels.column ?? 'Столбец', labels.value ?? 'Значение'];
+  const text = (cell) =>
+    cell.value === null ? (labels.missing ?? 'Нет данных') : format(cell.value);
+  const name = (item) => item.label || item.id;
+  legend.replaceChildren();
+  legend.style.display = domain && cells.some((cell) => cell.value !== null) ? '' : 'none';
+  legend.hidden = !domain || !cells.some((cell) => cell.value !== null);
+  if (!legend.hidden) {
+    legend.dataset.ui = 'heatmap-legend';
+    legend.setAttribute('aria-label', labels.legend ?? 'Цветовая шкала');
+    node(legend, 'span', null, head[2]);
+    node(legend, 'span', null, format(domain[0]));
+    const scale = node(legend, 'span', c.heatScale);
+    scale.setAttribute('aria-hidden', 'true');
+    scale.dataset.ui = 'heatmap-scale';
+    if (domain[0] === domain[1]) scale.dataset.constant = 'true';
+    else node(legend, 'span', null, format(domain[1]));
+  }
+  parent.dataset.ui = 'heatmap-viewport';
+  const grid = node(parent, 'div', c.heatGrid);
+  grid.dataset.ui = 'heatmap-grid';
+  grid.setAttribute('role', 'group');
+  grid.setAttribute('aria-label', opts.label);
+  grid.style.display = 'grid';
+  grid.style.gridTemplateColumns =
+    'minmax(6rem, max-content) repeat(' +
+    columns.length +
+    ', minmax(var(--dreadnought-heatmap-cell-min-width, 44px), 1fr))';
+  node(grid, 'span', c.heatAxis, head[0] + ' / ' + head[1]);
+  columns.forEach((col) => node(grid, 'span', c.heatAxis, name(col)));
+  rows.forEach((row, i) =>
+    Object.assign(node(grid, 'span', c.heatAxis, name(row)).style, {
+      gridColumn: 1,
+      gridRow: i + 2,
+    }),
+  );
+  for (const cell of cells) {
+    const missing = cell.value === null;
+    const mark = node(grid, 'span', c.heatCell, missing ? '—' : opts.showValues ? text(cell) : '');
+    mark.dataset.ui = 'heatmap-cell';
+    mark.dataset.columns = String(columns.length);
+    if (missing) mark.dataset.missing = 'true';
+    mark.setAttribute('aria-label', name(cell.row) + ', ' + name(cell.column) + ': ' + text(cell));
+    Object.assign(mark.style, { gridColumn: cell.columnIndex + 2, gridRow: cell.rowIndex + 2 });
+    for (const [key, value] of Object.entries(opts.cellStyle(cell.intensity, colorScale)))
+      mark.style.setProperty(key, value);
+  }
+  return {
+    head,
+    rows: cells.map((cell) => [name(cell.row), name(cell.column), text(cell)]),
+    empty: legend.hidden,
   };
 }
 

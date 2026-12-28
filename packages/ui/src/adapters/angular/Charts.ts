@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { chartsPresentation } from '@dreadnought/ui';
+import { chartsPresentation, getHeatmapCellStyle } from '@dreadnought/ui';
 import { DnBarChartAdapter, DnBarChartBinding } from '@dreadnought/angular/unstyled';
 @Component({
   selector: 'dn-bar-chart',
@@ -196,6 +196,7 @@ import { DnHeatmapAdapter, DnHeatmapBinding } from '@dreadnought/angular/unstyle
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnHeatmapAdapter],
   template: `<dn-heatmap-adapter
+    [cellStyle]="cellStyle"
     [colorScale]="colorScale()"
     [classes]="styles"
     [parts]="parts()"
@@ -215,6 +216,7 @@ import { DnHeatmapAdapter, DnHeatmapBinding } from '@dreadnought/angular/unstyle
   />`,
 })
 export class DnHeatmap extends DnHeatmapBinding {
+  protected cellStyle = getHeatmapCellStyle;
   protected styles = chartsPresentation;
 }
 import { DnBoxPlotAdapter, DnBoxPlotBinding } from '@dreadnought/angular/unstyled';
