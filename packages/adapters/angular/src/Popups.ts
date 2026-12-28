@@ -298,7 +298,7 @@ export abstract class DnMenuBinding {
               [attr.data-menu-key]="item.value"
               [attr.data-menu-parent]="item.parent"
               (click)="choose(item)"
-              >{{ item.label }}
+              ><span data-slot="menu-label">{{ item.label }}</span>
               @if (slotProps()?.renderSelectionMark) {
                 <span aria-hidden="true">{{
                   slotProps()?.renderSelectionMark?.(value() === item.value)
@@ -322,7 +322,7 @@ export abstract class DnMenuBinding {
               [attr.data-menu-parent]="item.parent"
               (click)="choose(item)"
             >
-              {{ item.label }}
+              <span data-slot="menu-label">{{ item.label }}</span>
               @if (slotProps()?.renderSelectionMark) {
                 <span aria-hidden="true">{{
                   slotProps()?.renderSelectionMark?.(value() === item.value)

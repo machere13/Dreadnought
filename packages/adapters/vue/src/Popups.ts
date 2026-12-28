@@ -360,7 +360,7 @@ export const MenuAdapter = defineComponent({
                   },
                 },
                 [
-                  item.label,
+                  h('span', { 'data-slot': 'menu-label' }, item.label),
                   props.slotProps?.renderSelectionMark
                     ? h(
                         'span',
