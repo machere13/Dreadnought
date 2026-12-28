@@ -1,0 +1,64 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2.4fr);
+  gap: 24px;
+  margin-block: 20px;
+}
+.settings,
+.samples,
+.changes {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.settings {
+  align-content: center;
+  font-size: 14px;
+}
+.settings label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.settings input {
+  accent-color: var(--dreadnought-color-text-primary);
+  cursor: pointer;
+}
+.settings input[type='range'] {
+  width: 100%;
+  margin: 0;
+}
+.settings input[type='color'] {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 44px;
+  height: 32px;
+}
+.samples > div {
+  display: flex;
+  align-items: center;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 20px;
+  background: var(--dreadnought-color-surface-panel);
+  border-radius: 12px;
+  overflow: auto;
+}
+.changes {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-block: 16px;
+}
+.grid ~ details summary {
+  cursor: pointer;
+  padding-block: 10px;
+}
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

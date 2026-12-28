@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ThemeGenerator } from './ThemeGenerator.tsx';
 import { DocsShell } from '../../app/DocsShell.tsx';
 import { Avatar, Badge, Breadcrumb, Button, Card, CodeBlock, Icon, Input, Table } from '@dreadnought/ui/react';
 import styles from '../../shared/Documentation.module.css';
@@ -89,6 +90,7 @@ export function ThemingGuide() {
       <p className={styles.lead}>Настраивайте внешний вид на нужном уровне: общая роль дизайн-системы, токен компонента или один экземпляр.</p>
     </div>
 
+    <ThemeGenerator />
     <GraphiteDemo />
 
     <section data-knowledge className={styles.section} aria-labelledby="library-settings">
