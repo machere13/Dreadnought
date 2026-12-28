@@ -16,9 +16,13 @@ if (!subset) {
     .map((e) => e.name);
   assert.deepEqual(missing, [], 'Missing component samples: ' + missing.join(', '));
 }
-const output = resolve('tools/catalog/dist/states');
+const browserDefaults = process.argv.includes('--browser-defaults');
+const output = resolve('tools/catalog/dist/states', browserDefaults ? 'default-renderer' : '.');
 mkdirSync(output, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH,
+  args: browserDefaults ? [] : ['--disable-gpu-rasterization', '--disable-partial-raster'],
+});
 function afterPaint(page) {
   return page.evaluate(
     () =>
