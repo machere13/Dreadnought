@@ -69,6 +69,14 @@ export function mountFilterBar(
   placeholder?: string | undefined;
   searchLabel?: string | undefined;
   resetLabel?: string | undefined;
+  renderSearch?: ((field: HTMLInputElement) => Node) | undefined;
+  renderFilter?:
+    | ((
+        field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+        filter: RecordField,
+      ) => Node)
+    | undefined;
+  renderAction?: ((button: HTMLButtonElement) => Node) | undefined;
   filters?: readonly RecordField[] | undefined;
   value?: FilterValue | undefined;
 }>;
@@ -129,6 +137,7 @@ export type SaveRecord = (
 export type DeleteRecord = (record: DataRow, signal: AbortSignal) => void | Promise<void>;
 export type LoadRecords = (signal: AbortSignal) => Promise<readonly DataRow[]>;
 export interface TableOptions {
+  slotProps?: Partial<Record<string, { className?: string; title?: string }>> | undefined;
   dataSource?: readonly DataRow[] | undefined;
   scroll?: { x?: number | string; y?: number | string } | undefined;
   sticky?: (boolean | { offsetHeader?: number }) | undefined;
@@ -161,6 +170,46 @@ export function mountRecords(
   mode: 'Table' | 'DataGrid' | 'CrudView',
 ): Controller<
   TableOptions & {
+    renderFilters?: ((panel: HTMLElement) => Node) | undefined;
+    renderTable?: ((table: HTMLTableElement) => Node) | undefined;
+    actions?:
+      | (
+          | ((context: { refresh: () => void; selectedKeys: readonly RecordKey[] }) => Node)
+          | ((context: {
+              refresh: () => void;
+              selectedKeys: readonly RecordKey[];
+              create: () => void;
+            }) => Node)
+        )
+      | undefined;
+    filterBar?:
+      | {
+          placeholder?: string;
+          searchLabel?: string;
+          resetLabel?: string;
+          disabled?: boolean;
+          filters?: readonly RecordField[];
+        }
+      | undefined;
+    grid?:
+      | {
+          filters?: readonly RecordField[];
+          searchBy?: readonly string[];
+          pagination?: false | RecordPagination;
+          scroll?: { x?: number | string; y?: number | string };
+        }
+      | undefined;
+    controls?:
+      | {
+          Button?: (button: HTMLButtonElement) => void;
+          RowButton?: (button: HTMLButtonElement) => void;
+          DeleteAction?: (button: HTMLButtonElement) => void;
+          CancelButton?: (button: HTMLButtonElement) => void;
+        }
+      | undefined;
+    renderFields?: ((form: HTMLElement) => Node) | undefined;
+    renderGrid?: ((table: HTMLTableElement) => Node) | undefined;
+    renderDialog?: ((dialog: HTMLDialogElement, close: () => void) => void) | undefined;
     label: string;
     rows?: readonly DataRow[] | undefined;
     columns?: readonly RecordField[] | undefined;

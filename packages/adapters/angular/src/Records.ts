@@ -158,6 +158,15 @@ export class DnFormViewAdapter extends DnFormViewBinding {
 }
 @Directive()
 export abstract class DnFilterBarBinding {
+  readonly renderAction = input<(button: HTMLButtonElement) => Node>();
+  readonly renderFilter =
+    input<
+      (
+        field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+        filter: RecordField,
+      ) => Node
+    >();
+  readonly renderSearch = input<(field: HTMLInputElement) => Node>();
   readonly disabled = input<boolean>();
   readonly defaultValue = input<FilterValue>();
   readonly placeholder = input<string>();
@@ -188,6 +197,9 @@ export class DnFilterBarAdapter extends DnFilterBarBinding {
         placeholder: this.placeholder(),
         searchLabel: this.searchLabel(),
         resetLabel: this.resetLabel(),
+        renderAction: this.renderAction(),
+        renderFilter: this.renderFilter(),
+        renderSearch: this.renderSearch(),
         filters: this.filters(),
         value: this.value(),
       }),
@@ -196,6 +208,7 @@ export class DnFilterBarAdapter extends DnFilterBarBinding {
 }
 @Directive()
 export abstract class DnRecordOptions {
+  readonly slotProps = input<Partial<Record<string, { className?: string; title?: string }>>>();
   readonly dataSource = input<readonly DataRow[]>();
   readonly scroll = input<{ x?: number | string; y?: number | string }>();
   readonly sticky = input<boolean | { offsetHeader?: number }>();
@@ -270,6 +283,7 @@ export class DnTableAdapter extends DnTableBinding {
         locale: this.locale(),
         dataSource: this.dataSource(),
         scroll: this.scroll(),
+        slotProps: this.slotProps(),
         sticky: this.sticky(),
         processing: this.processing(),
         pagination: this.pagination(),
@@ -284,6 +298,17 @@ export class DnTableAdapter extends DnTableBinding {
 }
 @Directive()
 export abstract class DnDataGridBinding extends DnRecordOptions {
+  readonly filterBar = input<{
+    placeholder?: string;
+    searchLabel?: string;
+    resetLabel?: string;
+    disabled?: boolean;
+    filters?: readonly RecordField[];
+  }>();
+  readonly actions =
+    input<(context: { refresh: () => void; selectedKeys: readonly RecordKey[] }) => Node>();
+  readonly renderTable = input<(table: HTMLTableElement) => Node>();
+  readonly renderFilters = input<(panel: HTMLElement) => Node>();
   readonly searchBy = input<readonly string[] | ((row: DataRow) => string)>();
   readonly rowKey = input<string | ((row: DataRow) => RecordKey)>();
   readonly label = input.required<string>();
@@ -336,6 +361,7 @@ export class DnDataGridAdapter extends DnDataGridBinding {
         locale: this.locale(),
         dataSource: this.dataSource(),
         scroll: this.scroll(),
+        slotProps: this.slotProps(),
         sticky: this.sticky(),
         processing: this.processing(),
         pagination: this.pagination(),
@@ -346,12 +372,39 @@ export class DnDataGridAdapter extends DnDataGridBinding {
         rowKey: this.rowKey(),
         filters: this.filters(),
         load: this.load(),
+        filterBar: this.filterBar(),
+        actions: this.actions(),
+        renderTable: this.renderTable(),
+        renderFilters: this.renderFilters(),
       }),
     );
   }
 }
 @Directive()
 export abstract class DnCrudViewBinding extends DnRecordOptions {
+  readonly renderDialog = input<(dialog: HTMLDialogElement, close: () => void) => void>();
+  readonly renderGrid = input<(table: HTMLTableElement) => Node>();
+  readonly renderFields = input<(form: HTMLElement) => Node>();
+  readonly controls = input<{
+    Button?: (button: HTMLButtonElement) => void;
+    RowButton?: (button: HTMLButtonElement) => void;
+    DeleteAction?: (button: HTMLButtonElement) => void;
+    CancelButton?: (button: HTMLButtonElement) => void;
+  }>();
+  readonly grid = input<{
+    filters?: readonly RecordField[];
+    searchBy?: readonly string[];
+    pagination?: false | RecordPagination;
+    scroll?: { x?: number | string; y?: number | string };
+  }>();
+  readonly actions =
+    input<
+      (context: {
+        refresh: () => void;
+        selectedKeys: readonly RecordKey[];
+        create: () => void;
+      }) => Node
+    >();
   readonly headingLevel = input<2 | 3>();
   readonly title = input<string>();
   readonly fields = input<readonly RecordField[]>();
@@ -415,6 +468,7 @@ export class DnCrudViewAdapter extends DnCrudViewBinding {
         locale: this.locale(),
         dataSource: this.dataSource(),
         scroll: this.scroll(),
+        slotProps: this.slotProps(),
         sticky: this.sticky(),
         processing: this.processing(),
         pagination: this.pagination(),
@@ -429,6 +483,12 @@ export class DnCrudViewAdapter extends DnCrudViewBinding {
         saveRecord: this.saveRecord(),
         deleteRecord: this.deleteRecord(),
         load: this.load(),
+        renderDialog: this.renderDialog(),
+        renderGrid: this.renderGrid(),
+        renderFields: this.renderFields(),
+        controls: this.controls(),
+        grid: this.grid(),
+        actions: this.actions(),
         save: this.save(),
       }),
     );

@@ -59,6 +59,9 @@ import { DnFilterBarAdapter, DnFilterBarBinding } from '@dreadnought/angular/uns
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnFilterBarAdapter],
   template: `<dn-filter-bar-adapter
+    [renderAction]="renderAction()"
+    [renderFilter]="renderFilter()"
+    [renderSearch]="renderSearch()"
     [classes]="styles"
     [filters]="filters()"
     [disabled]="disabled()"
@@ -95,6 +98,7 @@ import { DnTableAdapter, DnTableBinding } from '@dreadnought/angular/unstyled';
     [locale]="locale()"
     [dataSource]="dataSource()"
     [scroll]="scroll()"
+    [slotProps]="slotProps()"
     [sticky]="sticky()"
     [processing]="processing()"
     [pagination]="pagination()"
@@ -118,6 +122,10 @@ import { DnDataGridAdapter, DnDataGridBinding } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnDataGridAdapter],
   template: `<dn-data-grid-adapter
+    [filterBar]="filterBar()"
+    [actions]="actions()"
+    [renderTable]="renderTable()"
+    [renderFilters]="renderFilters()"
     [searchBy]="searchBy()"
     [classes]="styles"
     [label]="label()"
@@ -134,6 +142,7 @@ import { DnDataGridAdapter, DnDataGridBinding } from '@dreadnought/angular/unsty
     [locale]="locale()"
     [dataSource]="dataSource()"
     [scroll]="scroll()"
+    [slotProps]="slotProps()"
     [sticky]="sticky()"
     [processing]="processing()"
     [pagination]="pagination()"
@@ -158,6 +167,12 @@ import { DnCrudViewAdapter, DnCrudViewBinding } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnCrudViewAdapter],
   template: `<dn-crud-view-adapter
+    [renderDialog]="renderDialog()"
+    [renderGrid]="renderGrid()"
+    [renderFields]="renderFields()"
+    [controls]="controls()"
+    [grid]="grid()"
+    [actions]="actions()"
     [headingLevel]="headingLevel()"
     [title]="title()"
     [fields]="fields()"
@@ -181,6 +196,7 @@ import { DnCrudViewAdapter, DnCrudViewBinding } from '@dreadnought/angular/unsty
     [locale]="locale()"
     [dataSource]="dataSource()"
     [scroll]="scroll()"
+    [slotProps]="slotProps()"
     [sticky]="sticky()"
     [processing]="processing()"
     [pagination]="pagination()"

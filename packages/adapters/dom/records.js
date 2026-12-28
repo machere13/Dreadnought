@@ -1,3 +1,12 @@
+import { applySlot } from './slots.js';
+function present(element, render, ...args) {
+  if (!render) return;
+  const marker = element.ownerDocument.createComment('');
+  element.before(marker);
+  const result = render(element, ...args);
+  if (!result.contains(element)) element.remove();
+  marker.replaceWith(result);
+}
 import {
   getFilterBarItems,
   getFilterBarValue,
@@ -11,6 +20,7 @@ const empty = () => ({ query: '', filters: {} });
 export function mountFilterBar(root, emit) {
   let opts = {},
     value = empty(),
+    reset,
     search,
     fields;
   const bar = node(root, 'div'),
@@ -20,7 +30,7 @@ export function mountFilterBar(root, emit) {
     search.disabled = !!opts.disabled;
     search.placeholder = opts.placeholder ?? 'Поиск';
     search.setAttribute('aria-label', opts.searchLabel ?? 'Поиск');
-    bar.lastChild.textContent = opts.resetLabel ?? 'Сбросить';
+    reset.textContent = opts.resetLabel ?? 'Сбросить';
     chips.replaceChildren();
     for (const [key, field] of fields) {
       const selected = value.filters[key] ?? '';
@@ -39,7 +49,7 @@ export function mountFilterBar(root, emit) {
     }
     chips.hidden = !chips.childElementCount;
     for (const chip of chips.children) chip.disabled = !!opts.disabled;
-    bar.lastChild.disabled = !!opts.disabled || (!value.query && chips.hidden);
+    reset.disabled = !!opts.disabled || (!value.query && chips.hidden);
   }
   function change(event) {
     if (opts.disabled) return sync();
@@ -67,6 +77,9 @@ export function mountFilterBar(root, emit) {
       if (
         !search ||
         old.classes !== c ||
+        old.renderSearch !== opts.renderSearch ||
+        old.renderFilter !== opts.renderFilter ||
+        old.renderAction !== opts.renderAction ||
         JSON.stringify(old.filters) !== JSON.stringify(opts.filters)
       ) {
         bar.className = c.filters ?? '';
@@ -75,13 +88,16 @@ export function mountFilterBar(root, emit) {
         search = control(bar, { key: 'query', label: 'Поиск' }, c);
         search.placeholder = 'Поиск';
         search.oninput = () => change({ type: 'search', query: search.value });
+        present(search, opts.renderSearch);
         fields = new Map();
         for (const f of opts.filters ?? []) {
           const field = control(bar, f, c);
           fields.set(f.key, field);
+          present(field, opts.renderFilter, f);
           field.onchange = () => change({ type: 'filter', key: f.key, value: field.value || null });
         }
-        action(bar, 'Сбросить', c.button, () => change({ type: 'reset' }));
+        reset = action(bar, 'Сбросить', c.button, () => change({ type: 'reset' }));
+        present(reset, opts.renderAction);
       }
       sync();
     },
@@ -112,14 +128,16 @@ export function mountRecords(root, events, mode) {
     crud = mode === 'CrudView';
   let heading;
   const toolbar = node(root, 'div'),
+    panel = grid ? node(toolbar, 'div') : null,
     filters = grid
-      ? mountFilterBar(node(toolbar, 'div'), (value) => {
+      ? mountFilterBar(panel, (value) => {
           filter = value;
           page = 1;
           refresh('filter');
         })
       : null;
   const add = crud ? action(toolbar, 'Добавить', null, () => edit()) : null;
+  let extra;
   const status = node(root, 'div');
   status.setAttribute('role', 'status');
   const scroll = node(root, 'div'),
@@ -448,6 +466,8 @@ export function mountRecords(root, events, mode) {
         action(actions, 'Изменить', c.button, () => edit(row)).dataset.focus = 'edit-' + id(row);
         action(actions, 'Удалить', c.danger, () => edit(row, true)).dataset.focus =
           'remove-' + id(row);
+        opts.controls?.RowButton?.(actions.firstElementChild);
+        opts.controls?.DeleteAction?.(actions.lastElementChild);
       }
     }
     if (!items.length && !opts.loading)
@@ -471,6 +491,17 @@ export function mountRecords(root, events, mode) {
       next.disabled = page === last;
       next.dataset.focus = 'next';
     }
+    applySlot(table, opts.slotProps?.table);
+    applySlot(head.parentElement, opts.slotProps?.header);
+    applySlot(body, opts.slotProps?.body);
+    present(table, crud ? opts.renderGrid : opts.renderTable);
+    extra?.remove();
+    extra = opts.actions?.({
+      refresh: () => refresh(),
+      selectedKeys: [...selection()],
+      ...(crud ? { create: () => edit() } : {}),
+    });
+    if (extra) toolbar.append(extra);
     if (restore) {
       const target = Array.from(root.querySelectorAll('[data-focus]')).find(
         (el) => el.dataset.focus === restore && !el.disabled,
@@ -486,7 +517,8 @@ export function mountRecords(root, events, mode) {
     dialog.setAttribute('aria-label', title);
     node(dialog, 'h2', null, title);
     if (remove) node(dialog, 'p', null, opts.getLabel?.(row) ?? String(row[opts.columns[0].key]));
-    const editor = mountFormView(node(dialog, 'div'), (record) => {
+    const form = node(dialog, 'div');
+    const editor = mountFormView(form, (record) => {
       const next = remove
         ? rows.filter((r) => id(r) !== id(row))
         : row
@@ -543,6 +575,8 @@ export function mountRecords(root, events, mode) {
     reset.textContent = 'Отмена';
     reset.onclick = () => close();
     if (remove) reset.autofocus = true;
+    opts.controls?.CancelButton?.(reset);
+    if (!remove) present(form, opts.renderFields);
     const leave = enterDialog(dialog, () => close());
     close = () => {
       editor.destroy();
@@ -550,10 +584,18 @@ export function mountRecords(root, events, mode) {
       dialog.remove();
       close = null;
     };
+    opts.renderDialog?.(dialog, close);
   }
   return {
     update(options) {
       const old = opts;
+      options = {
+        ...options,
+        filters: options.grid?.filters ?? options.filters ?? options.filterBar?.filters,
+        scroll: options.grid?.scroll ?? options.scroll,
+        searchBy: options.grid?.searchBy ?? options.searchBy,
+        pagination: options.grid?.pagination ?? options.pagination,
+      };
       options = {
         ...options,
         rows: options.rows ?? options.dataSource,
@@ -604,7 +646,16 @@ export function mountRecords(root, events, mode) {
           add.disabled = false;
         }
       }
-      filters?.update({ filters: opts.filters, classes: c });
+      filters?.update({ ...opts.filterBar, filters: opts.filters, classes: c });
+      if (panel && old.renderFilters !== opts.renderFilters) {
+        while (toolbar.firstChild && toolbar.firstChild !== add && toolbar.firstChild !== extra)
+          toolbar.firstChild.remove();
+        toolbar.prepend(panel);
+        present(panel, opts.renderFilters);
+      }
+      if (add && old.controls !== opts.controls) opts.controls?.Button?.(add);
+      for (const [key, element] of Object.entries({ root, scroll, toolbar, pages, status }))
+        applySlot(element, opts.slotProps?.[key]);
       if (!old.columns) {
         selected = new Set(opts.rowSelection?.defaultSelectedRowKeys);
         expanded = new Set(opts.expandable?.defaultExpandedRowKeys);

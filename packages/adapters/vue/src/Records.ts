@@ -105,6 +105,11 @@ export const FormViewAdapter = defineComponent({
   },
 });
 export const filterBarProps = {
+  renderAction: Function as PropType<(button: HTMLButtonElement) => Node>,
+  renderFilter: Function as PropType<
+    (field: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, filter: RecordField) => Node
+  >,
+  renderSearch: Function as PropType<(field: HTMLInputElement) => Node>,
   disabled: Boolean,
   defaultValue: Object as PropType<FilterValue>,
   placeholder: String,
@@ -125,6 +130,7 @@ export const FilterBarAdapter = defineComponent({
   },
 });
 const viewProps = {
+  slotProps: Object as PropType<Partial<Record<string, { className?: string; title?: string }>>>,
   dataSource: Array as PropType<readonly DataRow[]>,
   scroll: Object as PropType<{ x?: number | string; y?: number | string }>,
   sticky: {
@@ -183,6 +189,18 @@ export const TableAdapter = defineComponent({
   },
 });
 export const dataGridProps = {
+  filterBar: Object as PropType<{
+    placeholder?: string;
+    searchLabel?: string;
+    resetLabel?: string;
+    disabled?: boolean;
+    filters?: readonly RecordField[];
+  }>,
+  actions: Function as PropType<
+    (context: { refresh: () => void; selectedKeys: readonly RecordKey[] }) => Node
+  >,
+  renderTable: Function as PropType<(table: HTMLTableElement) => Node>,
+  renderFilters: Function as PropType<(panel: HTMLElement) => Node>,
   searchBy: [Array, Function] as PropType<readonly string[] | ((row: DataRow) => string)>,
   label: { type: String, required: true },
   columns: { type: Array as PropType<readonly RecordField[]>, required: true },
@@ -216,6 +234,28 @@ export const DataGridAdapter = defineComponent({
   },
 });
 export const crudViewProps = {
+  renderDialog: Function as PropType<(dialog: HTMLDialogElement, close: () => void) => void>,
+  renderGrid: Function as PropType<(table: HTMLTableElement) => Node>,
+  renderFields: Function as PropType<(form: HTMLElement) => Node>,
+  controls: Object as PropType<{
+    Button?: (button: HTMLButtonElement) => void;
+    RowButton?: (button: HTMLButtonElement) => void;
+    DeleteAction?: (button: HTMLButtonElement) => void;
+    CancelButton?: (button: HTMLButtonElement) => void;
+  }>,
+  grid: Object as PropType<{
+    filters?: readonly RecordField[];
+    searchBy?: readonly string[];
+    pagination?: false | RecordPagination;
+    scroll?: { x?: number | string; y?: number | string };
+  }>,
+  actions: Function as PropType<
+    (context: {
+      refresh: () => void;
+      selectedKeys: readonly RecordKey[];
+      create: () => void;
+    }) => Node
+  >,
   fields: Array as PropType<readonly RecordField[]>,
   title: String,
   headingLevel: Number as PropType<2 | 3>,

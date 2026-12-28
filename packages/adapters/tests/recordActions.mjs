@@ -12,6 +12,7 @@ export function recordActions() {
     props: {
       label: 'Names',
       columns,
+      slotProps: { table: { className: 'test-table' }, body: { title: 'rows' } },
       dataSource,
       pagination: { pageSize: 1, current: 1, onChange: (p) => log.push(p) },
       sticky: { offsetHeader: 4 },
@@ -24,6 +25,7 @@ export function recordActions() {
   };
 }
 export async function checkRows(root, log, update) {
+  assert.equal(root.querySelector('.test-table tbody').title, 'rows');
   const row = () => root.querySelector('tbody tr');
   assert.equal(root.querySelector('thead').style.top, '4px');
   assert.equal(root.querySelector('thead tr').title, 'Name');
@@ -46,6 +48,11 @@ export async function checkRows(root, log, update) {
   assert.equal(row().dataset.id, '1');
 }
 export const filtersCase = {
+  renderAction: (b) => {
+    const span = b.ownerDocument.createElement('span');
+    span.append(b);
+    return span;
+  },
   searchLabel: 'Find',
   resetLabel: 'Clear',
   placeholder: 'Name',
@@ -60,6 +67,7 @@ export async function checkFilter(root, log, update) {
   assert.ok(input().disabled);
   const clear = () => root.querySelector('button');
   assert.equal(clear().textContent, 'Clear');
+  assert.equal(clear().parentElement.localName, 'span');
   clear().click();
   assert.deepEqual(log, []);
   await update({ disabled: false });
@@ -67,6 +75,12 @@ export async function checkFilter(root, log, update) {
   assert.deepEqual(log, [{ query: '', filters: {} }]);
 }
 export const crudCase = {
+  controls: { RowButton: (b) => (b.title = 'Edit') },
+  renderDialog: (d) => (d.title = 'Editor'),
+  renderGrid: (table) => {
+    table.title = 'Grid';
+    return table;
+  },
   label: 'Names',
   columns,
   defaultRows: dataSource,
@@ -104,6 +118,9 @@ export async function checkCrud(root, log, update) {
     assert.equal(root.querySelectorAll('tbody tr').length, 1);
     assert.equal(root.querySelector('h3').textContent, 'Projects');
     click('edit-1');
+    assert.equal(root.querySelector('dialog').title, 'Editor');
+    assert.equal(root.querySelector('table').title, 'Grid');
+    assert.equal(root.querySelector('[data-focus=edit-1]').title, 'Edit');
     assert.match(root.querySelector('dialog').textContent, /Edit title/);
     const send = () => root.querySelector('dialog [type=submit]').click();
     root.querySelector('dialog input').value = 'Saved';
