@@ -214,6 +214,50 @@ async function verify(page, name, states) {
     assert.equal(await location.innerText(), 'Медиа: 24');
     assert.match(await sections.last().innerText(), /Нет положительных значений/);
   }
+  if (name === 'Select') {
+    const box = (i) => sections.nth(i).getByRole('combobox');
+    const active = (field) =>
+      field.evaluate(
+        (el) => document.getElementById(el.getAttribute('aria-activedescendant'))?.textContent,
+      );
+    const input = box(0);
+    await input.press('ArrowDown');
+    assert.match(await active(input), /Пермь/);
+    await input.press('ArrowDown');
+    assert.match(await active(input), /Омск/);
+    await input.fill('Пер');
+    assert.equal(await page.getByRole('option').count(), 1);
+    await input.evaluate((el) =>
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }),
+      ),
+    );
+    assert.equal(await input.getAttribute('aria-expanded'), 'true');
+    await input.press('Enter');
+    assert.equal(await input.inputValue(), 'Пермь');
+    await sections.first().getByRole('button', { name: 'Очистить выбор' }).click();
+    assert.equal(await input.inputValue(), '');
+    await input.press('Escape');
+    await sections.nth(1).getByRole('button', { name: 'Удалить Пермь' }).click();
+    assert.match(await sections.nth(1).innerText(), /Омск/);
+    await box(1).press('Backspace');
+    assert.doesNotMatch(await sections.nth(1).innerText(), /Омск/);
+    assert.ok(await box(2).isDisabled());
+    for (const [i, text] of [
+      [3, 'Нет вариантов'],
+      [4, 'Загрузка…'],
+    ]) {
+      await box(i).press('ArrowDown');
+      assert.equal(await page.getByRole('status').first().innerText(), text);
+      await box(i).press('Escape');
+    }
+    await box(5).press('ArrowDown');
+    await box(5).press('End');
+    assert.match(await active(box(5)), /Город 79/);
+    assert.ok((await page.getByRole('option').count()) < 80);
+    await box(5).press('Enter');
+    assert.equal(await box(5).inputValue(), 'Город 79');
+  }
   if (name === 'Table') {
     const sample = sections.first(),
       rows = sample.locator('tbody tr');

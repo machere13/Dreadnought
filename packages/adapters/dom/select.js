@@ -167,7 +167,7 @@ export function mountSelect(root, events) {
   function render() {
     const value = props.value === undefined ? localValue : props.value;
     state = getSelectState({ ...props, value: value === '' ? null : value, query });
-    clear.setAttribute('aria-label', props.clearLabel ?? 'Очистить');
+    clear.setAttribute('aria-label', props.clearLabel ?? 'Очистить выбор');
     if (form !== field.form) {
       form?.removeEventListener('reset', resetForm);
       form = field.form;
@@ -250,15 +250,15 @@ export function mountSelect(root, events) {
     list.setAttribute('aria-label', field.getAttribute('aria-label'));
     if (props.loading || !state.filteredOptions.length) {
       active = undefined;
-      list.append(
-        make(
-          'div',
-          'empty',
-          props.loading
-            ? (props.loadingContent ?? 'Загрузка')
-            : (props.emptyContent ?? 'Нет вариантов'),
-        ),
+      const status = make(
+        'div',
+        props.loading ? 'loading' : 'empty',
+        props.loading
+          ? (props.loadingContent ?? 'Загрузка…')
+          : (props.emptyContent ?? 'Нет вариантов'),
       );
+      status.setAttribute('role', 'status');
+      list.append(status);
       place();
       return;
     }

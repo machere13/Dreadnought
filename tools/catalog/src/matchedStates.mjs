@@ -565,6 +565,7 @@ export function renderStates({ name, states }, fw) {
               'Menu',
               'Slider',
               'Cascader',
+              'Select',
             ].includes(name)) ||
             (vue && ['Input', 'TextArea'].includes(name)))
         )

@@ -10,7 +10,28 @@ const options = [
   { value: 'kz', label: 'Казахстан', children: [{ value: 'almaty', label: 'Алматы' }] },
   { value: 'off', label: 'Недоступно', disabled: true },
 ];
+const cities = [
+  {
+    label: 'Урал',
+    options: [
+      { label: 'Пермь', value: 'p' },
+      { label: 'Курган', value: 'k', disabled: true },
+    ],
+  },
+  { label: 'Омск', value: 'o' },
+];
 export const fields = {
+  Select: [
+    { showSearch: true, allowClear: true },
+    { multiple: true, defaultValue: ['p', 'o'], maxCount: 2, maxTagCount: 1, allowClear: true },
+    { disabled: true, defaultValue: 'o' },
+    { invalid: true, showSearch: true, options: [] },
+    { loading: true },
+    {
+      virtual: { height: 144, itemHeight: 36 },
+      options: Array.from({ length: 80 }, (_, i) => ({ label: 'Город ' + i, value: String(i) })),
+    },
+  ].map((props) => ({ label: 'Город', placeholder: 'Выберите город', options: cities, ...props })),
   Cascader: [
     {},
     { defaultValue: ['ru', 'perm'] },
