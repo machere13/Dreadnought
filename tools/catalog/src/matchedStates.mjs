@@ -172,6 +172,18 @@ export function matrix(entries) {
       },
       { source: '' },
     ],
+    Transfer: [
+      {
+        label: 'Доступ',
+        items: [
+          { id: 'one', label: 'Анна', description: 'Дизайн' },
+          { id: 'two', label: 'Марк', disabled: true },
+          { id: 'three', label: 'Саша', disabled: true },
+        ],
+        defaultValue: ['three'],
+      },
+      { label: 'Пусто', items: [], defaultValue: [] },
+    ],
     ...windows,
     ...navigation,
     Card: [
@@ -319,6 +331,14 @@ export function renderStates({ name, states }, fw) {
   const tag = name.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
   const markup = states
     .map((props, i) => {
+      if (react && name === 'Transfer')
+        return (
+          '<section data-case="' +
+          i +
+          '"><TransferSample {...' +
+          JSON.stringify(props) +
+          '}/></section>'
+        );
       const button = name === 'Button',
         anchor = button && props.href;
       const component =
@@ -481,20 +501,24 @@ export function renderStates({ name, states }, fw) {
     })
     .join('');
   const helper =
-    react && name === 'Toolbar'
-      ? "import {useToolbarItem} from '@dreadnought/react/logic';import {Button} from '@dreadnought/ui/react';function Command({value,label,disabled=false}){const {itemProps}=useToolbarItem({value,disabled});return <Button {...itemProps} disabled={disabled} variant='ghosted' size='compact'>{label}</Button>}"
-      : '';
+    react && name === 'Transfer'
+      ? "import {useState} from 'react';function TransferSample({items,defaultValue,label}){const [value,setValue]=useState(defaultValue);return <Transfer aria-label={label} items={items} value={value} onValueChange={setValue}/>;}"
+      : react && name === 'Toolbar'
+        ? "import {useToolbarItem} from '@dreadnought/react/logic';import {Button} from '@dreadnought/ui/react';function Command({value,label,disabled=false}){const {itemProps}=useToolbarItem({value,disabled});return <Button {...itemProps} disabled={disabled} variant='ghosted' size='compact'>{label}</Button>}"
+        : '';
   const popupImport =
     react && ['Drawer', 'Tooltip', 'Popover', 'Popconfirm', 'Dropdown'].includes(name)
       ? "import {Button} from '@dreadnought/ui/react';"
       : '';
   const start = popupImport + helper + 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
   const record =
-    name === 'Popconfirm'
-      ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);if(count===1)return Promise.reject(new Error('retry'));document.querySelector('[data-record=draft]')?.remove();return Promise.resolve()}"
-      : name === 'Steps'
-        ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
-        : '';
+    name === 'CommandPalette'
+      ? 'function recordCommand(value:string){document.body.dataset.command=value}'
+      : name === 'Popconfirm'
+        ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);if(count===1)return Promise.reject(new Error('retry'));document.querySelector('[data-record=draft]')?.remove();return Promise.resolve()}"
+        : name === 'Steps'
+          ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
+          : '';
   if (react) return start + record + 'export default function Sample(){return <>' + markup + '</>}';
   if (vue)
     return (

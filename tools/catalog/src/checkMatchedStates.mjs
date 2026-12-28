@@ -281,6 +281,57 @@ async function verify(page, name, states) {
     await panel.waitFor({ state: 'visible', timeout: 2000 });
     await page.keyboard.press('Escape');
     await panel.waitFor({ state: 'hidden', timeout: 2000 });
+    if (name === 'Modal') {
+      const first = sections.first().locator('dialog[open]');
+      const second = sections.last().locator('dialog[open]');
+      await sections.first().getByRole('button', { name: 'Открыть 1' }).click();
+      await first.waitFor({ state: 'visible' });
+      await first.getByRole('textbox').fill('Новый проект');
+      await sections
+        .last()
+        .locator('button')
+        .first()
+        .evaluate((button) => button.click());
+      await second.waitFor({ state: 'visible' });
+      assert.equal(await page.locator('dialog[open]').count(), 2);
+      await page.keyboard.press('Escape');
+      await second.waitFor({ state: 'hidden' });
+      assert.equal(await first.getByRole('textbox').inputValue(), 'Новый проект');
+      const save = first.getByRole('button', { name: 'Сохранить' });
+      await save.evaluate((button) => {
+        button.addEventListener(
+          'click',
+          async () => {
+            button.disabled = true;
+            const root = button.closest('dialog');
+            root.setAttribute('aria-busy', 'true');
+            try {
+              await new Promise((_, reject) => {
+                window.rejectSave = reject;
+              });
+            } catch {
+              const error = document.createElement('p');
+              error.role = 'alert';
+              error.textContent = 'Не удалось сохранить';
+              button.after(error);
+            } finally {
+              root.removeAttribute('aria-busy');
+              button.disabled = false;
+            }
+          },
+          { once: true },
+        );
+      });
+      await save.click();
+      assert.equal(await first.getAttribute('aria-busy'), 'true');
+      assert.ok(await save.isDisabled());
+      await page.evaluate(() => window.rejectSave(new Error('save')));
+      await first.getByRole('alert').waitFor({ state: 'visible' });
+      assert.equal(await first.getByRole('textbox').inputValue(), 'Новый проект');
+      assert.ok(await save.isEnabled());
+      await page.keyboard.press('Escape');
+      await first.waitFor({ state: 'hidden' });
+    }
     for (const [index, state] of states.entries()) {
       const trigger = sections.nth(index).getByRole('button', { name: 'Открыть ' + (index + 1) });
       await trigger.click();
@@ -339,6 +390,64 @@ async function verify(page, name, states) {
     assert.equal(await html.locator('a[href],script,b').count(), 0);
     assert.doesNotMatch(await html.textContent(), /alert|<b>/);
     assert.equal(await sections.last().innerText(), '');
+  }
+  if (name === 'Transfer') {
+    const panels = sections.first().locator('[data-slot=panel]');
+    const left = panels.first(),
+      right = panels.last();
+    const search = left.getByRole('searchbox');
+    assert.equal(await panels.count(), 2);
+    assert.ok(await right.getByRole('checkbox').isDisabled());
+    await search.fill('Никто');
+    assert.equal(await left.locator('[data-slot=empty]').innerText(), 'Ничего не найдено');
+    await search.fill('Анна');
+    assert.equal(await left.getByRole('status').innerText(), 'Отмечено 0, показано 1 из 2');
+    await left.getByRole('checkbox').press('Space');
+    await left.getByRole('button').click();
+    assert.ok(await search.evaluate((el) => el === document.activeElement));
+    assert.equal(await right.getByRole('checkbox').count(), 2);
+    await right.getByRole('checkbox', { name: /Анна/ }).press('Space');
+    await right.getByRole('button').click();
+    await search.fill('');
+    assert.equal(await left.getByRole('checkbox').count(), 2);
+    assert.ok(await left.getByRole('checkbox', { name: 'Марк' }).isDisabled());
+    assert.ok(await right.getByRole('checkbox', { name: 'Саша' }).isDisabled());
+    assert.equal(await sections.last().locator('[data-slot=empty]').count(), 2);
+  }
+  if (name === 'CommandPalette') {
+    const search = page.getByRole('combobox'),
+      list = page.getByRole('listbox'),
+      options = list.getByRole('option');
+    const active = async () =>
+      search.evaluate(
+        (el) =>
+          el.ownerDocument
+            .getElementById(el.getAttribute('aria-activedescendant'))
+            ?.querySelector('[data-slot=label]')?.textContent,
+      );
+    assert.ok(await search.evaluate((el) => el === document.activeElement));
+    assert.equal(await list.getAttribute('id'), await search.getAttribute('aria-controls'));
+    assert.equal(await list.getByRole('group').count(), 2);
+    assert.equal(await options.count(), 3);
+    assert.equal(await active(), 'Создать');
+    await search.press('ArrowDown');
+    assert.equal(await active(), 'Команда');
+    await search.fill('нет совпадений');
+    await page.getByText('Ничего не найдено').waitFor({ timeout: 1800 });
+    assert.equal(await search.getAttribute('aria-expanded'), 'false');
+    await search.fill('люди');
+    assert.equal(await options.count(), 1);
+    await search.press('Escape');
+    await search.waitFor({ state: 'hidden', timeout: 1800 });
+    const trigger = sections.first().getByRole('button', { name: 'Открыть 1' });
+    await trigger.focus();
+    await page.keyboard.press('Control+k');
+    await search.waitFor({ state: 'visible', timeout: 1800 });
+    await search.fill('люди');
+    await search.press('Enter');
+    await search.waitFor({ state: 'hidden', timeout: 1800 });
+    assert.equal(await page.evaluate(() => document.body.dataset.command), 'team');
+    assert.ok(await trigger.evaluate((el) => el === document.activeElement));
   }
   if (name === 'Dropdown') {
     const button = sections.first().getByRole('button', { name: 'Действия' });
