@@ -66,3 +66,14 @@ for (const [component, props] of [
     assert.match(html, /<input[^>]*data-slot="control"/);
   });
 }
+
+it('renders a decorative Mark with an explicit token color', async () => {
+  const html = await renderToString(
+    createSSRApp({
+      render: () => h(components.DnMark, { shape: 'square', color: 'var(--accent)' }),
+    }),
+  );
+  assert.match(html, /--dreadnought-mark-color:var\(--accent\)/);
+  assert.match(html, /aria-hidden="true"/);
+  assert.match(html, /data-shape="square"/);
+});

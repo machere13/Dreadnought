@@ -70,6 +70,7 @@ export class DnBadge extends DnBadgeBinding {
 import { DnMarkBinding, DnMarkAdapter } from '@dreadnought/angular/unstyled';
 @Component({
   selector: 'dn-mark',
+  host: { '[style.--dreadnought-mark-color]': 'color() || null' },
   styles: [':host{display:contents}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnMarkAdapter],
@@ -81,6 +82,7 @@ import { DnMarkBinding, DnMarkAdapter } from '@dreadnought/angular/unstyled';
   ></dn-mark-adapter>`,
 })
 export class DnMark extends DnMarkBinding {
+  readonly color = input<string>();
   protected readonly styles = markPresentation;
 }
 import { DnCodeBlockBinding, DnCodeBlockAdapter } from '@dreadnought/angular/unstyled';

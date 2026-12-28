@@ -30,9 +30,20 @@ export const DnBadge = defineComponent({
 });
 import { MarkAdapter, markProps } from '@dreadnought/vue/unstyled';
 export const DnMark = defineComponent({
-  props: markProps,
+  props: { ...markProps, color: String },
   setup(props, { slots }) {
-    return () => h(MarkAdapter, { ...props, classes: markPresentation }, slots);
+    return () => {
+      const { color, ...mark } = props;
+      return h(
+        MarkAdapter,
+        {
+          ...mark,
+          classes: markPresentation,
+          style: color ? { '--dreadnought-mark-color': color } : undefined,
+        },
+        slots,
+      );
+    };
   },
 });
 import { CodeBlockAdapter, codeBlockProps } from '@dreadnought/vue/unstyled';

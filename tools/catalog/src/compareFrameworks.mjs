@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { controls, charts } from './adapterContracts.mjs';
 const catalog = JSON.parse(readFileSync(new URL('../dist/catalog.json', import.meta.url), 'utf8'));
 const native = {
+  Mark: ['color'],
   Button: ['onClick', 'type', 'name', 'value', 'href', 'target', 'tabIndex'],
   Switch: [
     'checked',
