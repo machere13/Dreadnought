@@ -434,6 +434,55 @@ export function renderStates({ name, states }, fw) {
               '].resetOnChange" [submitAction]="recordValues"/>';
         return '<section data-case="' + i + '">' + body + '</section>';
       }
+      if (react && name === 'DataGrid') {
+        const { label, rows, columns, filters, pageSize, ...rest } = props;
+        const config = {
+          ...rest,
+          pagination: { pageSize },
+          dataSource: rows,
+          filters: filters.map((f) => ({
+            ...f,
+            options: f.options.map((value) => ({ value, label: value })),
+          })),
+          columns: columns.map(({ key, label, width, sortable }) => ({
+            key,
+            dataIndex: key,
+            title: label,
+            width,
+            sorter: sortable !== false,
+          })),
+        };
+        return (
+          '<section data-case="' +
+          i +
+          '"><DataGrid aria-label="Города" rowKey="id" {...' +
+          JSON.stringify(config) +
+          '} columns={' +
+          JSON.stringify(config.columns) +
+          '.map(c=>({...c,sorter:c.sorter?(a,b)=>a.name.localeCompare(b.name,"ru"):undefined}))}/></section>'
+        );
+      }
+      if (name === 'CrudView') {
+        const { title, fields, columns, grid, defaultRows } = props;
+        const body = react
+          ? '<CrudView {...' +
+            JSON.stringify({ title, fields, grid, defaultRows }) +
+            '} columns={' +
+            JSON.stringify(columns) +
+            '.map(c=>({key:c.key,title:c.label,dataIndex:c.key,sorter:(a,b)=>a[c.key].localeCompare(b[c.key],"ru")}))} rowKey={r=>r.id} onSave={saveRow}/>'
+          : vue
+            ? '<DnCrudView v-bind="cases[' + i + ']" :save-record="saveRow"/>'
+            : '<dn-crud-view title="Города" label="Города" [fields]="cases[' +
+              i +
+              '].fields" [columns]="cases[' +
+              i +
+              '].columns" [defaultRows]="cases[' +
+              i +
+              '].defaultRows" [grid]="cases[' +
+              i +
+              '].grid" [saveRecord]="saveRow"/>';
+        return '<section data-case="' + i + '">' + body + '</section>';
+      }
       if (react && name === 'FilterBar')
         return (
           '<section data-case="' +
@@ -708,17 +757,19 @@ export function renderStates({ name, states }, fw) {
   const start =
     popupImport + helper + 'import {' + symbol + extra + "} from '@dreadnought/ui/" + fw + "';";
   const record =
-    name === 'FormView' || name === 'Form'
-      ? 'function recordValues(values:unknown){document.body.dataset.values=JSON.stringify(values);return Promise.resolve(values)}'
-      : name === 'Upload'
-        ? "function request(file:File,signal:AbortSignal,progress:(value:number)=>void){const d=document.body.dataset;const run=Number(d.attempt||0)+1;d.attempt=String(run);progress(25);if(run===2)return Promise.reject(new Error('Offline'));if(run===3)return Promise.resolve();return new Promise<void>((_,reject)=>signal.addEventListener('abort',()=>{d.aborted=String(run);reject(new Error('aborted'))},{once:true}));}"
-        : name === 'CommandPalette'
-          ? 'function recordCommand(value:string){document.body.dataset.command=value}'
-          : name === 'Popconfirm'
-            ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);if(count===1)return Promise.reject(new Error('retry'));document.querySelector('[data-record=draft]')?.remove();return Promise.resolve()}"
-            : name === 'Steps'
-              ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
-              : '';
+    name === 'CrudView'
+      ? "function saveRow(draft:any,row:any){if(draft.name==='Ошибка')throw Error('Не удалось сохранить');return {...draft,id:row?.id??'new'}}"
+      : name === 'FormView' || name === 'Form'
+        ? 'function recordValues(values:unknown){document.body.dataset.values=JSON.stringify(values);return Promise.resolve(values)}'
+        : name === 'Upload'
+          ? "function request(file:File,signal:AbortSignal,progress:(value:number)=>void){const d=document.body.dataset;const run=Number(d.attempt||0)+1;d.attempt=String(run);progress(25);if(run===2)return Promise.reject(new Error('Offline'));if(run===3)return Promise.resolve();return new Promise<void>((_,reject)=>signal.addEventListener('abort',()=>{d.aborted=String(run);reject(new Error('aborted'))},{once:true}));}"
+          : name === 'CommandPalette'
+            ? 'function recordCommand(value:string){document.body.dataset.command=value}'
+            : name === 'Popconfirm'
+              ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);if(count===1)return Promise.reject(new Error('retry'));document.querySelector('[data-record=draft]')?.remove();return Promise.resolve()}"
+              : name === 'Steps'
+                ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
+                : '';
   if (react) return start + record + 'export default function Sample(){return <>' + markup + '</>}';
   if (vue)
     return (

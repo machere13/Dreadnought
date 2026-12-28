@@ -509,6 +509,67 @@ async function verify(page, name, states, fw) {
     assert.equal(await sections.nth(1).getByRole('searchbox').inputValue(), '');
     assert.ok(await sections.last().getByRole('searchbox').isDisabled());
   }
+  if (name === 'DataGrid') {
+    const sample = sections.first(),
+      rows = sample.locator('tbody tr'),
+      search = sample.getByRole('searchbox');
+    assert.equal(await rows.count(), 2);
+    await sample.getByRole('button', { name: 'Следующая страница' }).click();
+    await settle();
+    assert.match(await rows.first().innerText(), /Казань/);
+    await search.fill('Москва');
+    await settle();
+    assert.match(await rows.first().innerText(), /Москва/);
+    await search.fill('');
+    await sample.getByRole('button', { name: 'Сортировать Город' }).click();
+    await settle();
+    assert.match(await rows.first().innerText(), /Казань/);
+    const combo = sample.getByRole('combobox');
+    await combo.press('ArrowDown');
+    await combo.press('Enter');
+    await settle();
+    assert.equal(await rows.count(), 2);
+    assert.doesNotMatch(await sample.locator('tbody').innerText(), /Москва/);
+    await sample.getByText('Сбросить').click();
+    await settle();
+    assert.match(await rows.first().innerText(), /Казань/);
+  }
+  if (name === 'CrudView') {
+    const sample = sections.first(),
+      dialog = page.getByRole('dialog'),
+      add = sample.getByRole('button', { name: 'Добавить' });
+    const submit = dialog.locator('[type=submit]'),
+      field = dialog.locator('[name=name]');
+    await add.click();
+    await field.fill('Ошибка');
+    await submit.click();
+    await settle();
+    assert.match(await dialog.getByRole('alert').innerText(), /Не удалось сохранить/);
+    await field.fill('Казань');
+    await dialog.locator('[name=kind]').fill('A');
+    await submit.click();
+    await settle();
+    await sample.getByRole('button', { name: 'Следующая страница' }).click();
+    await settle();
+    const edit = sample.getByRole('button', { name: 'Изменить Казань' });
+    await edit.click();
+    await field.fill('Черновик');
+    await dialog.getByText('Отмена').click();
+    await settle();
+    await edit.click();
+    assert.equal(await field.inputValue(), 'Казань');
+    await field.fill('Уфа');
+    await submit.click();
+    await settle();
+    const trigger = sample.getByRole('button', { name: 'Действия: Уфа' });
+    await trigger.click();
+    await page.getByRole('menuitem', { name: 'Удалить' }).click();
+    await submit.click();
+    await settle();
+    assert.equal(await sample.locator('tbody tr').count(), 2);
+    assert.ok(await trigger.isHidden());
+    assert.match(await sample.locator('tbody').innerText(), /Пермь/);
+  }
   if (name === 'Table') {
     const sample = sections.first(),
       rows = sample.locator('tbody tr');

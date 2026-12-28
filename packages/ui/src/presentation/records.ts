@@ -8,12 +8,19 @@ import { inputPresentation } from './Fields/Input/inputPresentation.ts';
 import { buttonPresentation as btn } from './Controls/Button/buttonPresentation.ts';
 import filterBar from './Fields/FilterBar/FilterBar.module.css';
 import { selectPresentation as select } from './Fields/Select/selectPresentation.ts';
+import { paginationPresentation as pages } from './Navigation/Pagination/paginationPresentation.ts';
+import { cardPresentation as card } from './Surfaces/Card/cardPresentation.ts';
 import grid from './DataDisplay/DataGrid/DataGrid.module.css';
 import crud from './DataDisplay/CrudView/CrudView.module.css';
 import view from './Fields/Form/FormView.module.css';
 import css from './Records.module.css';
 const button = [btn.root, btn.sizes.compact, btn.variants.ghosted].join(' ');
 export const recordsPresentation = {
+  card: card.root,
+  ellipsisPath: iconGeometry('ellipsis').paths.join(' '),
+  pageRoot: pages.root,
+  pageButton: pages.button,
+  pageSummary: pages.summary,
   grid: grid.root,
   crud: crud.root,
   selectClasses: {

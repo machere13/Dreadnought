@@ -143,6 +143,7 @@ export function mountFilterBar(root, emit) {
           return box;
         };
         if (c.filterBar) {
+          root.dataset.ui = 'filter-bar';
           root.classList.add(c.filterBar);
           bar.dataset.slot = 'controls';
           chips.dataset.slot = 'active';
@@ -226,7 +227,32 @@ const cssSize = (value) => (typeof value === 'number' ? value + 'px' : (value ??
 export function mountRecords(root, events, mode) {
   const grid = mode !== 'Table',
     crud = mode === 'CrudView';
-  let heading;
+  let heading, gridRoot, gridBody, container, closeMenu;
+  function styleRecords() {
+    if (!grid || !c.grid) return;
+    if (!gridRoot) {
+      if (crud) {
+        root.dataset.size = 'compact';
+        const content = node(root, 'section');
+        content.dataset.ui = 'crud-view';
+        gridRoot = node(content, 'div');
+        add.dataset.variant = 'primary';
+      } else gridRoot = root;
+      gridBody = node(gridRoot, 'div');
+      gridBody.dataset.ui = 'data-grid';
+      toolbar.dataset.slot = 'toolbar';
+      gridBody.append(toolbar, status);
+      container = node(gridBody, 'div');
+      container.dataset.slot = 'table-container';
+      container.append(scroll, pages);
+    }
+    if (crud) {
+      root.className = c.card + ' ' + c.crud;
+      gridRoot.parentElement.setAttribute('aria-label', opts.title ?? opts.label);
+    }
+    gridRoot.className = c.grid;
+    toolbar.className = '';
+  }
   const toolbar = node(root, 'div'),
     panel = grid ? node(toolbar, 'div') : null,
     filters = grid
@@ -241,7 +267,7 @@ export function mountRecords(root, events, mode) {
   const status = node(root, 'div');
   status.setAttribute('role', 'status');
   const scroll = node(root, 'div'),
-    pages = node(root, 'div');
+    pages = node(root, 'nav');
   let selected = new Set(),
     expanded = new Set(),
     loaded;
@@ -278,8 +304,7 @@ export function mountRecords(root, events, mode) {
     status.hidden = false;
     status.textContent = 'Загрузка…';
     scroll.setAttribute('aria-busy', 'true');
-    scroll.replaceChildren();
-    pages.replaceChildren();
+    resetTable();
     add.disabled = true;
     Promise.resolve()
       .then(() => load(signal))
@@ -327,8 +352,7 @@ export function mountRecords(root, events, mode) {
     status.hidden = false;
     status.textContent = 'Загрузка…';
     scroll.setAttribute('aria-busy', 'true');
-    scroll.replaceChildren();
-    pages.replaceChildren();
+    resetTable();
     Promise.resolve()
       .then(() => load(state, signal))
       .then((result) => {
@@ -349,14 +373,19 @@ export function mountRecords(root, events, mode) {
         action(status, 'Повторить', c.button, () => refresh(reason));
       });
   }
+  function resetTable() {
+    closeMenu?.();
+    scroll.replaceChildren();
+    pages.replaceChildren();
+    pages.style.display = 'none';
+  }
   function render(remote, total, reason) {
     const focus = scroll.ownerDocument.activeElement;
     const restore = root.contains(focus) ? focus.dataset.focus : null;
     status.hidden = !opts.loading;
     status.textContent = opts.loading ? 'Загрузка…' : '';
     scroll.setAttribute('aria-busy', String(!!opts.loading));
-    scroll.replaceChildren();
-    pages.replaceChildren();
+    resetTable();
     const columns = opts.columns;
     let items = remote;
     let sourceRows = remote ?? rows;
@@ -421,7 +450,7 @@ export function mountRecords(root, events, mode) {
     const disabled = new Set(
       selectable ? items.filter((r) => choice?.getCheckboxProps?.(r)?.disabled).map(id) : [],
     );
-    if (grid || !c.table) table.style.tableLayout = 'fixed';
+    if (!c.table) table.style.tableLayout = 'fixed';
     table.style.width = '100%';
     const widths = [
       ...(selectable ? [48] : []),
@@ -429,7 +458,7 @@ export function mountRecords(root, events, mode) {
       ...columns.map((f) => Math.max(80, f.width ?? 168)),
       ...(crud ? [212] : []),
     ];
-    if (grid || !c.table) {
+    if (!c.table) {
       table.style.minWidth = widths.reduce((a, b) => a + b, 0) + 'px';
       const group = node(table, 'colgroup');
       for (const w of widths) node(group, 'col').style.width = w + 'px';
@@ -437,7 +466,7 @@ export function mountRecords(root, events, mode) {
       table.style.minWidth = cssSize(opts.scroll.x);
     }
     function sizeColumn(cell, column) {
-      if (!grid && c.table && column.width) {
+      if (c.table && column.width) {
         cell.style.width = cell.style.minWidth = cssSize(column.width);
       }
     }
@@ -448,7 +477,7 @@ export function mountRecords(root, events, mode) {
       head.parentNode.style.top = cssSize(opts.sticky.offsetHeader ?? 0);
       head.parentNode.style.zIndex = '1';
     }
-    if ((grid || !c.table) && opts.scroll?.x != null) table.style.width = cssSize(opts.scroll.x);
+    if (!c.table && opts.scroll?.x != null) table.style.width = cssSize(opts.scroll.x);
     function th(text) {
       const cell = node(head, 'th', c.headerCell, text);
       cell.scope = 'col';
@@ -646,6 +675,11 @@ export function mountRecords(root, events, mode) {
         const label = opts.getLabel?.(row) ?? row[opts.fields?.[0]?.key] ?? title;
         actions.firstElementChild.setAttribute('aria-label', 'Изменить ' + label);
         actions.lastElementChild.setAttribute('aria-label', 'Удалить ' + label);
+        if (c.crud) {
+          actions.dataset.slot = 'commands';
+          if (!opts.controls?.DeleteAction && !opts.controls?.RowButton && !opts.controls?.Button)
+            deleteMenu(actions.lastElementChild, row, label);
+        }
         opts.controls?.RowButton?.(actions.firstElementChild);
         opts.controls?.DeleteAction?.(actions.lastElementChild);
       }
@@ -654,26 +688,53 @@ export function mountRecords(root, events, mode) {
       const emptyCell = node(node(body, 'tr'), 'td');
       emptyCell.colSpan = widths.length;
       emptyCell.dataset.slot = 'empty';
-      node(emptyCell, 'div', null, opts.locale?.emptyText ?? 'Нет данных').dataset.slot =
-        'empty-content';
+      node(
+        emptyCell,
+        'div',
+        null,
+        opts.locale?.emptyText ??
+          (crud
+            ? 'Нет записей'
+            : grid && rows.length
+              ? 'По этим фильтрам ничего не найдено'
+              : 'Нет данных'),
+      ).dataset.slot = 'empty-content';
     }
     if (opts.summary)
       node(node(node(table, 'tfoot'), 'tr'), 'td', c.cell, opts.summary([...items])).colSpan =
         widths.length;
     const last = Math.max(1, Math.ceil(total / opts.pageSize));
     if (last > 1 && opts.pagination !== false) {
+      pages.style.display = '';
       const go = (delta) => {
         page += delta;
         opts.pagination?.onChange?.(page, opts.pageSize);
         refresh('paginate');
       };
-      const prev = action(pages, 'Назад', c.button, () => go(-1));
-      prev.disabled = page === 1;
-      prev.dataset.focus = 'prev';
-      node(pages, 'span', null, page + ' из ' + last);
-      const next = action(pages, 'Далее', c.button, () => go(1));
-      next.disabled = page === last;
-      next.dataset.focus = 'next';
+      if (c.pageRoot) {
+        const nav = pages;
+        nav.className = c.pageRoot;
+        nav.dataset.slot = 'pagination';
+        nav.setAttribute('aria-label', 'Страницы таблицы');
+        const step = (delta, label, symbol) => {
+          const b = action(nav, symbol, c.pageButton, () => go(delta));
+          delete b.dataset.ui;
+          b.setAttribute('aria-label', label);
+          b.disabled = delta < 0 ? page === 1 : page === last;
+          b.dataset.focus = delta < 0 ? 'prev' : 'next';
+        };
+        step(-1, 'Предыдущая страница', '‹');
+        node(nav, 'span', c.pageSummary, page + ' / ' + last);
+        step(1, 'Следующая страница', '›');
+      } else {
+        const prev = action(pages, 'Назад', c.button, () => go(-1));
+        prev.disabled = page === 1;
+        prev.dataset.focus = 'prev';
+        node(pages, 'span', null, page + ' из ' + last);
+        const next = action(pages, 'Далее', c.button, () => go(1));
+        next.disabled = page === last;
+        next.dataset.focus = 'next';
+      }
     }
     applySlot(table, opts.slotProps?.table);
     applySlot(head.parentElement, opts.slotProps?.header);
@@ -695,6 +756,80 @@ export function mountRecords(root, events, mode) {
       (target ?? fallback)?.focus({ preventScroll: true });
     }
   }
+  function deleteMenu(trigger, row, label) {
+    trigger.className = c.button;
+    trigger.replaceChildren();
+    trigger.setAttribute('aria-label', 'Действия: ' + label);
+    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-expanded', 'false');
+    const caption = node(trigger, 'span');
+    caption.dataset.slot = 'label';
+    const icon = node(caption, 'span', c.icon);
+    icon.dataset.ui = 'icon';
+
+    icon.setAttribute('aria-hidden', 'true');
+    svg(svg(icon, 'svg', { viewBox: c.checkBox, fill: 'currentColor' }), 'path', {
+      d: c.ellipsisPath,
+    });
+    trigger.onclick = () => {
+      if (trigger.getAttribute('aria-expanded') === 'true') {
+        closeMenu?.();
+        return;
+      }
+      closeMenu?.();
+      const doc = root.ownerDocument;
+      const menu = node(doc.body, 'div', c.card);
+      menu.setAttribute('role', 'menu');
+      menu.setAttribute('aria-label', label);
+      menu.dataset.size = 'compact';
+      Object.assign(menu.style, { position: 'fixed', zIndex: '999' });
+      const item = action(menu, 'Удалить', c.danger, () => {
+        closeMenu();
+        trigger.focus();
+        edit(row, true);
+      });
+      item.setAttribute('role', 'menuitem');
+      const rect = trigger.getBoundingClientRect();
+      menu.style.left = Math.max(0, rect.right - menu.offsetWidth) + 'px';
+      menu.style.top =
+        (rect.bottom + menu.offsetHeight > doc.documentElement.clientHeight
+          ? rect.top - menu.offsetHeight
+          : rect.bottom) + 'px';
+      trigger.setAttribute('aria-expanded', 'true');
+      function outside(e) {
+        if (!menu.contains(e.target) && !trigger.contains(e.target)) closeMenu?.();
+      }
+      function dismiss() {
+        closeMenu?.();
+      }
+      closeMenu = () => {
+        doc.removeEventListener('pointerdown', outside, true);
+        doc.removeEventListener('focusin', outside, true);
+        doc.removeEventListener('scroll', dismiss, true);
+        doc.defaultView.removeEventListener('resize', dismiss);
+        trigger.setAttribute('aria-expanded', 'false');
+        menu.remove();
+        closeMenu = null;
+      };
+      menu.onkeydown = (e) => {
+        if (e.key === 'Escape' || e.key === 'Tab') {
+          closeMenu();
+          trigger.focus();
+        }
+      };
+      doc.addEventListener('pointerdown', outside, true);
+      doc.addEventListener('focusin', outside, true);
+      doc.addEventListener('scroll', dismiss, true);
+      doc.defaultView.addEventListener('resize', dismiss);
+      item.focus({ preventScroll: true });
+    };
+    trigger.onkeydown = (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        trigger.click();
+      }
+    };
+  }
   function edit(row, remove = false) {
     const dialog = node(root, 'dialog', c.dialog);
     const title = remove ? 'Удалить запись?' : row ? 'Изменить запись' : 'Новая запись';
@@ -707,13 +842,13 @@ export function mountRecords(root, events, mode) {
         ? rows.filter((r) => id(r) !== id(row))
         : row
           ? rows.map((r) => (id(r) === id(row) ? record : r))
-          : [record, ...rows];
+          : [...rows, record];
       if (remove) {
         const keys = new Set(selection());
         if (keys.delete(id(row))) changeSelection(keys, next);
         expanded.delete(id(row));
       }
-      if (!row) page = 1;
+
       close();
       rows = next;
       refresh();
@@ -810,6 +945,7 @@ export function mountRecords(root, events, mode) {
       scroll.style.overflow = opts.scroll ? 'auto' : '';
       pages.className = c.pages ?? '';
       toolbar.className = c.toolbar ?? '';
+      styleRecords();
       if (crud) {
         const tag = opts.headingLevel === 3 ? 'h3' : 'h2';
         if (!opts.title || heading?.localName !== tag) {
@@ -819,7 +955,7 @@ export function mountRecords(root, events, mode) {
         if (opts.title) {
           if (!heading) {
             heading = root.ownerDocument.createElement(tag);
-            root.prepend(heading);
+            (gridRoot?.parentElement ?? root).prepend(heading);
           }
           heading.textContent = opts.title;
         }
@@ -876,6 +1012,7 @@ export function mountRecords(root, events, mode) {
       request?.abort();
       initialRequest?.abort();
       close?.();
+      closeMenu?.();
       filters?.destroy();
       root.replaceChildren();
     },
