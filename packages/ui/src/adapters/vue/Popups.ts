@@ -14,6 +14,7 @@ import { TooltipAdapter, tooltipProps, tooltipEmits } from '@dreadnought/vue/uns
 export const DnTooltip = defineComponent({
   props: tooltipProps,
   emits: tooltipEmits,
+  slots: Object as SlotsType<{ trigger?: () => VNode[] }>,
   setup(props, { emit, slots }) {
     return () =>
       h(
@@ -30,7 +31,7 @@ export const DnTooltip = defineComponent({
 import { PopoverAdapter, popoverProps, popoverEmits } from '@dreadnought/vue/unstyled';
 export const DnPopover = defineComponent({
   props: popoverProps,
-  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  slots: Object as SlotsType<{ default: () => VNode[]; trigger?: () => VNode[] }>,
   emits: popoverEmits,
   setup(props, { emit, slots }) {
     return () =>
@@ -49,6 +50,7 @@ import { PopconfirmAdapter, popconfirmProps, popconfirmEmits } from '@dreadnough
 export const DnPopconfirm = defineComponent({
   props: popconfirmProps,
   emits: popconfirmEmits,
+  slots: Object as SlotsType<{ trigger?: () => VNode[] }>,
   setup(props, { emit, slots }) {
     return () =>
       h(
@@ -86,6 +88,7 @@ import { DropdownAdapter, dropdownProps, dropdownEmits } from '@dreadnought/vue/
 export const DnDropdown = defineComponent({
   props: dropdownProps,
   emits: dropdownEmits,
+  slots: Object as SlotsType<{ trigger?: () => VNode[] }>,
   setup(props, { emit, slots }) {
     return () =>
       h(

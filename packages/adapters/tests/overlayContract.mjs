@@ -10,6 +10,10 @@ export async function verifyOverlays(root, flush) {
   trigger.click();
   await flush();
   assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+  assert.equal(trigger.textContent.trim(), 'Open actions');
+  assert.equal(root.querySelector('[role=menu]').getAttribute('aria-label'), 'Choices');
+  assert.ok(root.querySelector('[data-ui=popover-arrow]'));
+  assert.equal(trigger.nextElementSibling.style.overflow, 'visible');
   assert.equal(doc.activeElement.textContent.trim(), 'Edit');
   const press = (key) =>
     doc.activeElement.dispatchEvent(

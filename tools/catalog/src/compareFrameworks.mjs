@@ -78,17 +78,27 @@ const names = {
     onAction: both('selectItem'),
   },
   Dropdown: {
+    children: ['trigger', '[dnTrigger]'],
     selectedValue: both('value'),
     onAction: both('selectItem'),
     onOpenChange: both('openChange'),
   },
   Popconfirm: {
+    children: ['trigger', '[dnTrigger]'],
     onConfirm: both('confirmAction'),
     confirmLabel: both('confirmText'),
     cancelLabel: both('cancelText'),
   },
-  Popover: { content: both('default'), onOpenChange: both('openChange') },
-  Tooltip: { content: both('description'), onOpenChange: both('openChange') },
+  Popover: {
+    children: ['trigger', '[dnTrigger]'],
+    content: both('default'),
+    onOpenChange: both('openChange'),
+  },
+  Tooltip: {
+    children: ['trigger', '[dnTrigger]'],
+    content: both('description'),
+    onOpenChange: both('openChange'),
+  },
   Toast: {
     action: ['action', 'default'],
     icon: ['icon', '[dnNoticeIcon]'],

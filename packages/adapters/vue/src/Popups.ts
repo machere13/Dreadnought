@@ -5,6 +5,7 @@ import {
   watchEffect,
   onBeforeUnmount,
   useId,
+  useSlots,
   type PropType,
   type VNode,
   type SlotsType,
@@ -26,6 +27,7 @@ function menu(
   c: Classes,
   choose: (key: string) => void,
   initialFocus: 'first' | 'selected',
+  menuProps?: { className?: string; label?: string; title?: string },
 ) {
   const first =
     (initialFocus === 'selected'
@@ -33,7 +35,13 @@ function menu(
       : undefined) ?? items.find((i) => !i.disabled);
   return h(
     'div',
-    { role: 'menu', 'aria-label': label, class: c.menu, onKeydown: menuKeys },
+    {
+      role: 'menu',
+      'aria-label': menuProps?.label ?? label,
+      class: [c.menu, menuProps?.className],
+      title: menuProps?.title,
+      onKeydown: menuKeys,
+    },
     items.map((item, index) =>
       h('div', { 'data-slot': 'menu-entry', key: item.value, role: 'none' }, [
         item.group && item.group !== items[index - 1]?.group
@@ -61,6 +69,7 @@ function usePopup(
   props: {
     label: string;
     placement: TooltipPlacement;
+    arrow?: boolean;
     autoAdjustOverflow: boolean;
     disabled: boolean;
     delay?: number;
@@ -75,6 +84,7 @@ function usePopup(
   change: (v: boolean) => void,
   visible: (v: boolean) => void = () => {},
 ) {
+  const slots = useSlots();
   const button = ref<HTMLButtonElement>(),
     panel = ref<HTMLElement>(),
     id = useId();
@@ -110,12 +120,13 @@ function usePopup(
           disabled: props.disabled,
           'aria-haspopup': tooltip ? undefined : 'dialog',
         },
-        props.label,
+        slots.trigger?.() ?? props.label,
       ),
       h(
         'div',
         {
           ref: panel,
+          'data-popup-arrow': props.arrow ? '' : undefined,
           id,
           hidden: true,
           class: props.classes?.root,
@@ -123,7 +134,15 @@ function usePopup(
           tabindex: -1,
           'aria-label': tooltip ? undefined : props.label,
         },
-        content(),
+        [
+          content(),
+          props.arrow
+            ? h('span', {
+                'aria-hidden': 'true',
+                'data-ui': tooltip ? 'tooltip-arrow' : 'popover-arrow',
+              })
+            : null,
+        ],
       ),
     ],
   };
@@ -133,6 +152,7 @@ const visibilityProps = {
   defaultOpen: Boolean,
 } as const;
 export const tooltipProps = {
+  arrow: Boolean,
   describedBy: String,
   ...visibilityProps,
   openDelay: Number,
@@ -148,12 +168,14 @@ export const tooltipEmits = { openChange: (_value: boolean) => true };
 export const TooltipAdapter = defineComponent({
   props: { ...tooltipProps, classes: Object as PropType<Classes> },
   emits: tooltipEmits,
+  slots: Object as SlotsType<{ trigger?: () => VNode[] }>,
   setup(props, { emit }) {
     const popup = usePopup(props, true, (v) => emit('openChange', v));
     return () => popup.render(() => props.description);
   },
 });
 export const popoverProps = {
+  arrow: Boolean,
   ...visibilityProps,
   label: { type: String, required: true },
   placement: { type: String as PropType<TooltipPlacement>, default: 'bottom' },
@@ -163,7 +185,7 @@ export const popoverProps = {
 export const popoverEmits = { openChange: (_value: boolean) => true };
 export const PopoverAdapter = defineComponent({
   props: { ...popoverProps, classes: Object as PropType<Classes> },
-  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  slots: Object as SlotsType<{ default: () => VNode[]; trigger?: () => VNode[] }>,
   emits: popoverEmits,
   setup(props, { slots, emit }) {
     const popup = usePopup(props, false, (v) => emit('openChange', v));
@@ -171,6 +193,7 @@ export const PopoverAdapter = defineComponent({
   },
 });
 export const popconfirmProps = {
+  arrow: Boolean,
   description: String,
   pendingLabel: { type: String, default: 'Выполняется…' },
   errorMessage: { type: String, default: 'Не удалось выполнить действие. Повторите попытку' },
@@ -191,6 +214,7 @@ export const popconfirmEmits = {
 export const PopconfirmAdapter = defineComponent({
   props: { ...popconfirmProps, classes: Object as PropType<Classes> },
   emits: popconfirmEmits,
+  slots: Object as SlotsType<{ trigger?: () => VNode[] }>,
   setup(props, { emit }) {
     const pending = ref(false),
       error = ref('');
@@ -250,6 +274,11 @@ export const PopconfirmAdapter = defineComponent({
 });
 export interface MenuNode extends NestedMenuEntry {}
 export const menuProps = {
+  renderIndicator: Function as PropType<(expanded: boolean, key: string) => string>,
+  slotProps: Object as PropType<{
+    item?: { className?: string; title?: string };
+    renderSelectionMark?: (selected: boolean) => string;
+  }>,
   mode: String as PropType<'actions' | 'navigation'>,
   openKeys: Array as PropType<readonly string[]>,
   defaultOpenKeys: Array as PropType<readonly string[]>,
@@ -311,7 +340,8 @@ export const MenuAdapter = defineComponent({
                         rel: item.rel,
                       }
                     : { type: 'button', disabled: item.disabled }),
-                  class: c.item,
+                  class: [c.item, props.slotProps?.item?.className],
+                  title: props.slotProps?.item?.title,
                   role: item.role,
                   tabindex: item.tabIndex,
                   'aria-label': item.ariaLabel,
@@ -330,11 +360,19 @@ export const MenuAdapter = defineComponent({
                 },
                 [
                   item.label,
+                  props.slotProps?.renderSelectionMark
+                    ? h(
+                        'span',
+                        { 'aria-hidden': 'true' },
+                        props.slotProps.renderSelectionMark(props.value === item.value),
+                      )
+                    : null,
                   item.nextKeys
                     ? h(
                         'span',
                         { 'aria-hidden': 'true', 'data-slot': 'menu-indicator' },
-                        item.expanded ? '▾' : '▸',
+                        props.renderIndicator?.(!!item.expanded, item.value) ??
+                          (item.expanded ? '▾' : '▸'),
                       )
                     : null,
                 ],
@@ -347,6 +385,8 @@ export const MenuAdapter = defineComponent({
   },
 });
 export const dropdownProps = {
+  menuProps: Object as PropType<{ className?: string; label?: string; title?: string }>,
+  arrow: Boolean,
   initialFocus: { type: String as PropType<'first' | 'selected'>, default: 'selected' },
   ...visibilityProps,
   label: { type: String, required: true },
@@ -363,6 +403,7 @@ export const dropdownEmits = {
 export const DropdownAdapter = defineComponent({
   props: { ...dropdownProps, classes: Object as PropType<Classes> },
   emits: dropdownEmits,
+  slots: Object as SlotsType<{ trigger?: () => VNode[] }>,
   setup(props, { emit }) {
     const popup = usePopup(props, false, (v) => emit('openChange', v));
     return () =>
@@ -377,6 +418,7 @@ export const DropdownAdapter = defineComponent({
             emit('selectItem', v);
           },
           props.initialFocus,
+          props.menuProps,
         ),
       ]);
   },

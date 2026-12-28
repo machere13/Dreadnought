@@ -17,6 +17,7 @@ import { DnTooltipBinding, DnTooltipAdapter } from '@dreadnought/angular/unstyle
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnTooltipAdapter],
   template: `<dn-tooltip-adapter
+    [arrow]="arrow()"
     [describedBy]="describedBy()"
     [open]="open()"
     [defaultOpen]="defaultOpen()"
@@ -30,7 +31,8 @@ import { DnTooltipBinding, DnTooltipAdapter } from '@dreadnought/angular/unstyle
     [description]="description()"
     [delay]="delay()"
     (openChange)="openChange.emit($event)"
-  ></dn-tooltip-adapter>`,
+    ><ng-content select="[dnTrigger]"
+  /></dn-tooltip-adapter>`,
 })
 export class DnTooltip extends DnTooltipBinding {
   protected readonly styles = { ...actions, ...tooltipPresentation };
@@ -42,6 +44,7 @@ import { DnPopoverBinding, DnPopoverAdapter } from '@dreadnought/angular/unstyle
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnPopoverAdapter],
   template: `<dn-popover-adapter
+    [arrow]="arrow()"
     [open]="open()"
     [defaultOpen]="defaultOpen()"
     [classes]="styles"
@@ -50,7 +53,7 @@ import { DnPopoverBinding, DnPopoverAdapter } from '@dreadnought/angular/unstyle
     [autoAdjustOverflow]="autoAdjustOverflow()"
     [disabled]="disabled()"
     (openChange)="openChange.emit($event)"
-    ><ng-content
+    ><ng-content select="[dnTrigger]" /><ng-content
   /></dn-popover-adapter>`,
 })
 export class DnPopover extends DnPopoverBinding {
@@ -63,6 +66,7 @@ import { DnPopconfirmBinding, DnPopconfirmAdapter } from '@dreadnought/angular/u
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnPopconfirmAdapter],
   template: `<dn-popconfirm-adapter
+    [arrow]="arrow()"
     [description]="description()"
     [pendingLabel]="pendingLabel()"
     [errorMessage]="errorMessage()"
@@ -78,7 +82,8 @@ import { DnPopconfirmBinding, DnPopconfirmAdapter } from '@dreadnought/angular/u
     (openChange)="openChange.emit($event)"
     (confirm)="confirm.emit()"
     (cancel)="cancel.emit()"
-  ></dn-popconfirm-adapter>`,
+    ><ng-content select="[dnTrigger]"
+  /></dn-popconfirm-adapter>`,
 })
 export class DnPopconfirm extends DnPopconfirmBinding {
   protected readonly styles = { ...actions, ...popoverPresentation };
@@ -90,6 +95,8 @@ import { DnMenuBinding, DnMenuAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnMenuAdapter],
   template: `<dn-menu-adapter
+    [slotProps]="slotProps()"
+    [renderIndicator]="renderIndicator()"
     [mode]="mode()"
     [openKeys]="openKeys()"
     [defaultOpenKeys]="defaultOpenKeys()"
@@ -111,6 +118,8 @@ import { DnDropdownBinding, DnDropdownAdapter } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnDropdownAdapter],
   template: `<dn-dropdown-adapter
+    [menuProps]="menuProps()"
+    [arrow]="arrow()"
     [initialFocus]="initialFocus()"
     [open]="open()"
     [defaultOpen]="defaultOpen()"
@@ -123,7 +132,8 @@ import { DnDropdownBinding, DnDropdownAdapter } from '@dreadnought/angular/unsty
     [value]="value()"
     (openChange)="openChange.emit($event)"
     (selectItem)="selectItem.emit($event)"
-  ></dn-dropdown-adapter>`,
+    ><ng-content select="[dnTrigger]"
+  /></dn-dropdown-adapter>`,
 })
 export class DnDropdown extends DnDropdownBinding {
   protected readonly styles = { ...actions, ...menuClasses, root: menuPresentation.popup };

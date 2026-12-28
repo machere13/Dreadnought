@@ -113,4 +113,42 @@
     background: transparent;
     max-width: 100vw;
   }
+  .popup > [data-ui='popover-arrow'] {
+    position: absolute;
+    width: var(--dreadnought-popover-arrow-size);
+    height: var(--dreadnought-popover-arrow-size);
+    background: var(--dreadnought-menu-bg);
+    border: var(--dreadnought-menu-border-width) solid var(--dreadnought-menu-border);
+    border-radius: var(--dreadnought-popover-arrow-radius);
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+  .popup[data-placement^='top'] > [data-ui='popover-arrow'] {
+    left: var(--dreadnought-popover-arrow-position);
+    top: 100%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-top: 0;
+    border-left: 0;
+  }
+  .popup[data-placement^='bottom'] > [data-ui='popover-arrow'] {
+    left: var(--dreadnought-popover-arrow-position);
+    bottom: 100%;
+    transform: translate(-50%, 50%) rotate(45deg);
+    border-bottom: 0;
+    border-right: 0;
+  }
+  .popup[data-placement^='left'] > [data-ui='popover-arrow'] {
+    top: var(--dreadnought-popover-arrow-position);
+    left: 100%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-bottom: 0;
+    border-left: 0;
+  }
+  .popup[data-placement^='right'] > [data-ui='popover-arrow'] {
+    top: var(--dreadnought-popover-arrow-position);
+    right: 100%;
+    transform: translate(50%, -50%) rotate(45deg);
+    border-top: 0;
+    border-right: 0;
+  }
 }

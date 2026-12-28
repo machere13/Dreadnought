@@ -33,8 +33,9 @@ export function anchorPopup(anchor, node, placement, close, autoAdjustOverflow =
     }
     const popup = node.getBoundingClientRect();
     const viewport = { width: win.innerWidth, height: win.innerHeight };
+    const rect = anchor.getBoundingClientRect();
     const pos = getTooltipPosition({
-      anchor: anchor.getBoundingClientRect(),
+      anchor: rect,
       popup,
       viewport,
       placement,
@@ -42,15 +43,27 @@ export function anchorPopup(anchor, node, placement, close, autoAdjustOverflow =
       gap: 8,
     });
     node.dataset.placement = pos.placement;
-    if (!autoAdjustOverflow) {
-      node.style.left = pos.left + 'px';
-      node.style.top = pos.top + 'px';
-      return;
-    }
     const gutter = Math.min(8, Math.max(0, (viewport.width - popup.width) / 2));
-    node.style.left =
-      Math.max(gutter, Math.min(pos.left, viewport.width - popup.width - gutter)) + 'px';
-    node.style.top = Math.max(0, Math.min(pos.top, viewport.height - popup.height)) + 'px';
+    const left = autoAdjustOverflow
+      ? Math.max(gutter, Math.min(pos.left, viewport.width - popup.width - gutter))
+      : pos.left;
+    const top = autoAdjustOverflow
+      ? Math.max(0, Math.min(pos.top, viewport.height - popup.height))
+      : pos.top;
+    node.style.left = left + 'px';
+    node.style.top = top + 'px';
+    if (node.hasAttribute('data-popup-arrow')) {
+      const vertical = /^(top|bottom)/.test(pos.placement);
+      const center = vertical
+        ? rect.left + rect.width / 2 - left
+        : rect.top + rect.height / 2 - top;
+      const length = vertical ? popup.width : popup.height;
+      const inset = Math.min(14, length / 2);
+      const offset = Math.min(length - inset, Math.max(inset, center)) + 'px';
+      node.style.setProperty('--dreadnought-popover-arrow-position', offset);
+      node.style.setProperty('--dreadnought-tooltip-arrow-position', offset);
+      node.style.overflow = popup.height >= viewport.height ? 'auto' : 'visible';
+    } else node.style.overflow = 'auto';
   };
   node.setAttribute('popover', 'manual');
   Object.assign(node.style, {
@@ -66,6 +79,8 @@ export function anchorPopup(anchor, node, placement, close, autoAdjustOverflow =
   const observer = win.ResizeObserver && new win.ResizeObserver(reposition);
   observer?.observe(node);
   observer?.observe(anchor);
+  const arrowObserver = win.MutationObserver && new win.MutationObserver(reposition);
+  arrowObserver?.observe(node, { attributes: true, attributeFilter: ['data-popup-arrow'] });
   win.addEventListener('resize', reposition);
   win.addEventListener('scroll', reposition, true);
   const remove = register(node, close, anchor);
@@ -73,6 +88,7 @@ export function anchorPopup(anchor, node, placement, close, autoAdjustOverflow =
     () => {
       remove();
       observer?.disconnect();
+      arrowObserver?.disconnect();
       win.removeEventListener('resize', reposition);
       win.removeEventListener('scroll', reposition, true);
       if (node.isConnected) node.hidePopover?.();

@@ -26,6 +26,7 @@ type Classes = Readonly<Record<string, string>>;
 let sequence = 0;
 @Directive()
 abstract class Popup {
+  readonly arrow = input(false, { transform: booleanAttribute });
   readonly label = input.required<string>();
   readonly placement = input<TooltipPlacement>('bottom');
   readonly autoAdjustOverflow = input(true, { transform: booleanAttribute });
@@ -98,9 +99,20 @@ export abstract class DnTooltipBinding extends ControlledPopup {
   selector: 'dn-tooltip-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button #trigger type="button" [class]="classes()['trigger']" [disabled]="disabled()">
-      {{ label() }}
+      <ng-content select="[dnTrigger]">{{ label() }}</ng-content>
     </button>
-    <div #panel hidden tabindex="-1" [id]="panelId" [class]="classes()['root']" role="tooltip">
+    <div
+      #panel
+      hidden
+      tabindex="-1"
+      [id]="panelId"
+      [attr.data-popup-arrow]="arrow() ? '' : null"
+      [class]="classes()['root']"
+      role="tooltip"
+    >
+      @if (arrow()) {
+        <span data-ui="tooltip-arrow" aria-hidden="true"></span>
+      }
       {{ description() }}
     </div>`,
 })
@@ -120,17 +132,21 @@ export abstract class DnPopoverBinding extends ControlledPopup {}
       [disabled]="disabled()"
       aria-haspopup="dialog"
     >
-      {{ label() }}
+      <ng-content select="[dnTrigger]">{{ label() }}</ng-content>
     </button>
     <div
       #panel
       hidden
       tabindex="-1"
       [id]="panelId"
+      [attr.data-popup-arrow]="arrow() ? '' : null"
       [class]="classes()['root']"
       role="dialog"
       [attr.aria-label]="label()"
     >
+      @if (arrow()) {
+        <span data-ui="popover-arrow" aria-hidden="true"></span>
+      }
       <ng-content />
     </div>`,
 })
@@ -179,17 +195,21 @@ export abstract class DnPopconfirmBinding extends Popup {
       [disabled]="disabled()"
       aria-haspopup="dialog"
     >
-      {{ label() }}
+      <ng-content select="[dnTrigger]">{{ label() }}</ng-content>
     </button>
     <div
       #panel
       hidden
       tabindex="-1"
       [id]="panelId"
+      [attr.data-popup-arrow]="arrow() ? '' : null"
       [class]="classes()['root']"
       role="dialog"
       [attr.aria-label]="label()"
     >
+      @if (arrow()) {
+        <span data-ui="popover-arrow" aria-hidden="true"></span>
+      }
       <strong>{{ title() }}</strong>
       @if (description()) {
         <p>{{ description() }}</p>
@@ -220,6 +240,11 @@ export class DnPopconfirmAdapter extends DnPopconfirmBinding {
 }
 @Directive()
 export abstract class DnMenuBinding {
+  readonly renderIndicator = input<(expanded: boolean, key: string) => string>();
+  readonly slotProps = input<{
+    item?: { className?: string; title?: string };
+    renderSelectionMark?: (selected: boolean) => string;
+  }>();
   readonly label = input.required<string>();
   readonly items = input.required<readonly NestedMenuEntry[]>();
   readonly value = input<string>('');
@@ -254,7 +279,8 @@ export abstract class DnMenuBinding {
               [attr.href]="item.disabled ? null : item.href"
               [attr.target]="item.target"
               [attr.rel]="item.rel"
-              [class]="classes()['item']"
+              [class]="[classes()['item'], slotProps()?.item?.className].join(' ')"
+              [attr.title]="slotProps()?.item?.title"
               [attr.role]="item.role"
               [tabIndex]="item.tabIndex"
               [attr.aria-label]="item.ariaLabel"
@@ -264,14 +290,20 @@ export abstract class DnMenuBinding {
               [attr.data-menu-key]="item.value"
               [attr.data-menu-parent]="item.parent"
               (click)="choose(item)"
-              >{{ item.label }}</a
-            >
+              >{{ item.label }}
+              @if (slotProps()?.renderSelectionMark) {
+                <span aria-hidden="true">{{
+                  slotProps()?.renderSelectionMark?.(value() === item.value)
+                }}</span>
+              }
+            </a>
           } @else {
             <button
               type="button"
               [disabled]="!!item.disabled"
               [attr.aria-expanded]="item.expanded"
-              [class]="classes()['item']"
+              [class]="[classes()['item'], slotProps()?.item?.className].join(' ')"
+              [attr.title]="slotProps()?.item?.title"
               [attr.role]="item.role"
               [tabIndex]="item.tabIndex"
               [attr.aria-label]="item.ariaLabel"
@@ -283,9 +315,14 @@ export abstract class DnMenuBinding {
               (click)="choose(item)"
             >
               {{ item.label }}
+              @if (slotProps()?.renderSelectionMark) {
+                <span aria-hidden="true">{{
+                  slotProps()?.renderSelectionMark?.(value() === item.value)
+                }}</span>
+              }
               @if (item.nextKeys) {
                 <span aria-hidden="true" data-slot="menu-indicator">{{
-                  item.expanded ? '▾' : '▸'
+                  renderIndicator()?.(!!item.expanded, item.value) ?? (item.expanded ? '▾' : '▸')
                 }}</span>
               }
             </button>
@@ -316,6 +353,7 @@ export class DnMenuAdapter extends DnMenuBinding {
 }
 @Directive()
 export abstract class DnDropdownBinding extends ControlledPopup {
+  readonly menuProps = input<{ className?: string; label?: string; title?: string }>();
   readonly initialFocus = input<'first' | 'selected'>('selected');
   readonly items = input.required<readonly MenuEntry[]>();
   readonly value = input<string>('');
@@ -343,21 +381,26 @@ export abstract class DnDropdownBinding extends ControlledPopup {
       [disabled]="disabled()"
       aria-haspopup="dialog"
     >
-      {{ label() }}
+      <ng-content select="[dnTrigger]">{{ label() }}</ng-content>
     </button>
     <div
       #panel
       hidden
       tabindex="-1"
       [id]="panelId"
+      [attr.data-popup-arrow]="arrow() ? '' : null"
       [class]="classes()['root']"
       role="dialog"
       [attr.aria-label]="label()"
     >
+      @if (arrow()) {
+        <span data-ui="popover-arrow" aria-hidden="true"></span>
+      }
       <div
         role="menu"
-        [attr.aria-label]="label()"
-        [class]="classes()['menu']"
+        [attr.aria-label]="menuProps()?.label ?? label()"
+        [attr.title]="menuProps()?.title"
+        [class]="[classes()['menu'], menuProps()?.className].join(' ')"
         (keydown)="keys($event)"
       >
         @for (item of items(); track item.value) {
