@@ -93,9 +93,9 @@
 | Upload | Button, Loader, Progress | [Готов](reports/display.md#upload) | [Готов](reports/display.md#upload) | Проверить выбор и перетаскивание файлов, отмену, ошибку, повтор и освобождение ресурсов |
 | MarkdownPreview | CodeBlock | [Готов](reports/display.md#markdownpreview) | [Готов](reports/display.md#markdownpreview) | Сравнить заголовки, ссылки, списки и код. Проверить экранирование разметки |
 | MarkdownEditor | MarkdownPreview, Toolbar, Alert, Tooltip, TextArea | [Готов](reports/display.md#markdowneditor) | [Готов](reports/display.md#markdowneditor) | Проверить выделение, вставку, отмену, горячие клавиши и переход к предпросмотру |
-| Form | Input, Checkbox, Select | База | База | Реализовать FormField и контекст формы. Проверить регистрацию и удаление полей, ошибки, reset, submit и фокус первой ошибки |
-| FormView | Form, Button | База | База | Собрать форму по описанию, сменить зависимое поле, проверить сброс скрытого значения и повторную отправку |
-| FilterBar | Input, Select, Button | База | База | Проверить поиск, снятие одного фильтра, общий сброс и перенос активных условий |
+| Form | Input, Checkbox, Select | [Готов](reports/display.md#form) | [Готов](reports/display.md#form) | Реализовать FormField и контекст формы. Проверить регистрацию и удаление полей, ошибки, reset, submit и фокус первой ошибки |
+| FormView | Form, Button | [Готов](reports/display.md#formview) | [Готов](reports/display.md#formview) | Собрать форму по описанию, сменить зависимое поле, проверить сброс скрытого значения и повторную отправку |
+| FilterBar | Input, Select, Button | [Готов](reports/display.md#filterbar) | [Готов](reports/display.md#filterbar) | Проверить поиск, снятие одного фильтра, общий сброс и перенос активных условий |
 | Table | Checkbox, Radio, Input, Button, Pagination | [Готов](reports/display.md#table) | [Готов](reports/display.md#table) | Собрать Head, Body, Row, HeaderCell и Cell. Проверить сортировку, выбор, ширины при пустой выдаче и горизонтальную прокрутку |
 | DataGrid | Table, FilterBar | База | База | Проверить единое состояние фильтров, сортировки и страниц. При смене запроса не показывать устаревший ответ |
 | CrudView | DataGrid, Dropdown, Card, Modal, Form | База | База | Создать, изменить и удалить запись. Проверить ошибку сохранения, отмену и удаление последней строки страницы |
