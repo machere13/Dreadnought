@@ -52,11 +52,11 @@
 | Pagination | Select, Input | [Готов](reports/display.md#pagination) | [Готов](reports/display.md#pagination) | Добавить выбор размера и быстрый переход. Сверить пустую, последнюю страницу и уменьшение total |
 | Menu | Icon | [Готов](reports/display.md#menu) | [Готов](reports/display.md#menu) | Проверить вложенные группы, поиск по буквам, выбранный пункт и пропуск disabled |
 | Dropdown | Popover, Menu | [Готов](reports/display.md#dropdown) | [Готов](reports/display.md#dropdown) | Проверить открытие мышью и клавиатурой, выбор пункта, закрытие вложенного меню и фокус |
-| Modal | Button, Icon | База | База | Проверить цикл Tab, два окна, отмену, ожидание сохранения и ошибку без закрытия |
+| Modal | Button, Icon | [Готов](reports/display.md#modal) | [Готов](reports/display.md#modal) | Проверить цикл Tab, два окна, отмену, ожидание сохранения и ошибку без закрытия |
 | Drawer | Modal | [Готов](reports/display.md#drawer) | [Готов](reports/display.md#drawer) | Переиспользовать управление фокусом. Проверить направления, прокрутку содержимого и возврат на исходную строку |
 | Popconfirm | Popover, Button | [Готов](reports/display.md#popconfirm) | [Готов](reports/display.md#popconfirm) | Проверить отмену и повтор после ошибки. Удаление выполняется один раз, фокус остаётся в таблице |
 | FloatingPanel | Button, Icon | База | База | Проверить перенос и изменение размеров у границ, клавиатуру и снятие pointer capture |
-| CommandPalette | Modal, Input | База | База | Проверить горячую клавишу, группы результатов, пустую выдачу, Enter, Escape и возврат фокуса |
+| CommandPalette | Modal, Input | [Готов](reports/display.md#commandpalette) | [Готов](reports/display.md#commandpalette) | Проверить горячую клавишу, группы результатов, пустую выдачу, Enter, Escape и возврат фокуса |
 | Slider | Tooltip | [Готов](reports/display.md#slider) | [Готов](reports/display.md#slider) | Проверить шаг, границы, указатель, клавиатуру и обновление подсказки |
 
 ## 3. Навигация, компоновка и содержимое
@@ -87,7 +87,7 @@
 | --- | --- | --- | --- | --- |
 | TreeSelect | Tree, Select | База | База | Проверить поиск в дереве, выбор нескольких узлов и сохранение раскрытых веток |
 | Cascader | Popover, Icon | База | База | Проверить путь по уровням, смену родителя, заблокированную ветку и отмену |
-| Transfer | Button, Checkbox, Input | База | База | Перенести выбранные элементы в обе стороны. Проверить фильтр и сохранение недоступных элементов |
+| Transfer | Button, Checkbox, Input | [Готов](reports/display.md#transfer) | [Готов](reports/display.md#transfer) | Перенести выбранные элементы в обе стороны. Проверить фильтр и сохранение недоступных элементов |
 | DatePicker | Select, Input, Button | База | База | Проверить одиночную дату и диапазон, високосный февраль, запрещённые дни, ввод и переходы по сетке |
 | TimePicker | Input, Button, Popover | База | База | Проверить интервалы, запрещённое время, ручной ввод, полночь и очистку |
 | Upload | Button, Loader, Progress | База | База | Проверить выбор и перетаскивание файлов, отмену, ошибку, повтор и освобождение ресурсов |
