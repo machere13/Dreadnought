@@ -22,6 +22,7 @@ export function mountChart(root, kind, events) {
   function update(opts) {
     const line = kind === 'LineChart';
     const dots = kind === 'ScatterChart';
+    const stages = kind === 'FunnelChart';
     const meter = kind === 'Gauge';
     const c = opts.classes;
     const sections = new Map();
@@ -71,15 +72,17 @@ export function mountChart(root, kind, events) {
       node(
         root,
         'figure',
-        meter
-          ? c.gaugeRoot
-          : kind === 'Histogram'
-            ? c.histogramRoot
-            : dots
-              ? c.scatterRoot
-              : line
-                ? c.lineRoot
-                : c.root,
+        stages
+          ? c.funnelRoot
+          : meter
+            ? c.gaugeRoot
+            : kind === 'Histogram'
+              ? c.histogramRoot
+              : dots
+                ? c.scatterRoot
+                : line
+                  ? c.lineRoot
+                  : c.root,
       ),
     );
     slot('caption', node(figure, 'figcaption', null, opts.label));
@@ -163,7 +166,15 @@ export function mountChart(root, kind, events) {
       node(
         figure,
         'div',
-        bars ? c.plotContainer : dots ? c.scatterContainer : line ? c.lineContainer : c.scroll,
+        stages
+          ? c.funnelPlot
+          : bars
+            ? c.plotContainer
+            : dots
+              ? c.scatterContainer
+              : line
+                ? c.lineContainer
+                : c.scroll,
       ),
     );
     const focusedIndex = () =>
@@ -203,7 +214,7 @@ export function mountChart(root, kind, events) {
       }
       events.rootChange?.(id);
     }
-    const inline = (bars || line || dots) && !opts.parts && !opts.renderParts;
+    const inline = (bars || line || dots || stages) && !opts.parts && !opts.renderParts;
     const details = section('table', node(figure, inline ? 'div' : 'details', c.details));
     arrange();
     const title = dots
@@ -220,19 +231,22 @@ export function mountChart(root, kind, events) {
       ? node(
           details,
           'table',
-          kind === 'Histogram'
-            ? c.histogramTable
-            : dots
-              ? c.scatterTable
-              : line
-                ? c.lineTable
-                : c.barTable,
+          stages
+            ? c.funnelTable
+            : kind === 'Histogram'
+              ? c.histogramTable
+              : dots
+                ? c.scatterTable
+                : line
+                  ? c.lineTable
+                  : c.barTable,
         )
       : node(node(details, 'div', c.scroll), 'table', c.table);
     if (inline) {
       table.dataset.ui = 'table';
-      details.style.display = 'contents';
-      if (dots || line)
+      if (stages) details.className = c.funnelContainer ?? '';
+      else details.style.display = 'contents';
+      if (dots || line || stages)
         node(table, 'caption').append(
           opts.label,
           ': ',
@@ -242,17 +256,32 @@ export function mountChart(root, kind, events) {
     } else table.setAttribute('aria-label', opts.label);
     const head = node(node(table, 'thead'), 'tr');
     const body = node(table, 'tbody');
-    const pages = slot('pagination', node(details, 'div', c.pages));
-    const prev = action(pages, 'Назад', c.button, () => {
-      page--;
-      renderPage();
-    });
+    const pages = slot(
+      'pagination',
+      node(details, 'nav', stages ? c.funnelPagination : c.pagination),
+    );
+    pages.setAttribute('aria-label', 'Страницы данных');
+    pages.dataset.ui = 'chart-pagination';
+    const changePage = (value) => {
+      if (!Number.isInteger(value) || value < 1 || value > Number(input.max)) {
+        input.value = String(page);
+        return;
+      }
+      page = value;
+      if (stages) draw();
+      else renderPage();
+    };
+    const prev = action(pages, 'Назад', c.paginationButton, () => changePage(page - 1));
+    prev.setAttribute('aria-label', 'Предыдущая страница данных');
+    const input = node(pages, 'input', stages ? c.funnelPageInput : c.pageInput);
+    input.type = 'number';
+    input.min = '1';
+    input.setAttribute('aria-label', 'Страница данных');
+    input.oninput = () => changePage(input.valueAsNumber);
     const status = node(pages, 'span');
     status.setAttribute('aria-live', 'polite');
-    const next = action(pages, 'Далее', c.button, () => {
-      page++;
-      renderPage();
-    });
+    const next = action(pages, 'Далее', c.paginationButton, () => changePage(page + 1));
+    next.setAttribute('aria-label', 'Следующая страница данных');
     let rows = [],
       groups;
     function renderPage() {
@@ -275,9 +304,12 @@ export function mountChart(root, kind, events) {
         });
       }
       pages.hidden = count <= 1;
+      pages.style.display = count <= 1 ? 'none' : '';
       prev.disabled = page <= 1;
       next.disabled = page >= count;
-      status.textContent = page + ' из ' + count;
+      input.value = String(page);
+      input.max = String(Math.max(1, count));
+      status.textContent = '/ ' + count;
     }
     draw = () => {
       width = root.clientWidth;
@@ -287,7 +319,7 @@ export function mountChart(root, kind, events) {
       if (kind === 'Treemap')
         result = treemap(viewport, opts, available(), opts.rootId ?? selectedRoot, navigate);
       else if (kind === 'Sankey') result = sankey(viewport, opts, available());
-      else if (kind === 'FunnelChart') result = funnel(viewport, opts, available());
+      else if (stages) result = funnel(viewport, opts, page);
       else if (dots) result = scatter(viewport, opts, hidden, available());
       else result = plot(viewport, kind, opts, hidden, range, available());
       groups = result.groups;

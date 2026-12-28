@@ -57,8 +57,12 @@ export function formatter(format) {
 
 export function enableChartKeys(viewport, restoreIndex = -1) {
   viewport.onscroll = null;
-  const marks = [...viewport.querySelectorAll('svg [aria-label]:not(text):not(svg)')].filter(
-    (mark) => !mark.closest('[aria-hidden=true]') && mark.querySelector(':scope > title'),
+  const marks = [
+    ...viewport.querySelectorAll('svg [aria-label]:not(text):not(svg), [data-ui=funnel-stage]'),
+  ].filter(
+    (mark) =>
+      !mark.closest('[aria-hidden=true]') &&
+      (mark.dataset.ui === 'funnel-stage' || mark.querySelector(':scope > title')),
   );
   if (!marks.length) return;
   const tip = viewport.ownerDocument.createElement('span');
@@ -83,15 +87,12 @@ export function enableChartKeys(viewport, restoreIndex = -1) {
   };
   let current = Math.max(0, Math.min(restoreIndex, marks.length - 1));
   for (const [index, mark] of marks.entries()) {
-    mark.ownerSVGElement.setAttribute('role', 'group');
+    mark.ownerSVGElement?.setAttribute('role', 'group');
     mark.setAttribute('role', 'img');
     mark.setAttribute('tabindex', index === current ? '0' : '-1');
     mark.dataset.chartIndex = String(index);
-    mark.onfocus = () => {
-      marks[current].setAttribute('tabindex', '-1');
-      current = index;
-      mark.setAttribute('tabindex', '0');
-      tip.textContent = mark.getAttribute('aria-label');
+    const show = () => {
+      tip.textContent = mark.dataset.tooltip ?? mark.getAttribute('aria-label');
       tip.hidden = false;
       const rect = mark.getBoundingClientRect();
       const win = viewport.ownerDocument.defaultView;
@@ -110,6 +111,19 @@ export function enableChartKeys(viewport, restoreIndex = -1) {
           top > 0 ? top : Math.min(rect.bottom + 6, win.innerHeight - tip.offsetHeight - 4),
         ) + 'px';
     };
+    mark.onfocus = () => {
+      marks[current].setAttribute('tabindex', '-1');
+      current = index;
+      mark.setAttribute('tabindex', '0');
+      show();
+    };
+    if (mark.dataset.ui === 'funnel-stage') {
+      mark.onpointerenter = show;
+      mark.onpointerleave = () => {
+        if (mark !== mark.ownerDocument.activeElement) tip.hidden = true;
+      };
+      mark.onclick = () => mark.focus();
+    }
     mark.onblur = () => {
       tip.hidden = true;
     };

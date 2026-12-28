@@ -574,8 +574,8 @@ export abstract class DnFunnelChartBinding extends ChartBinding {
   readonly formatValue = input<(value: number) => string>();
   readonly formatPercent = input<(value: number) => string>();
   readonly data = input.required<readonly FunnelDatum[]>();
-  readonly height = input(220);
-  readonly pageSize = input(5);
+  readonly height = input(56);
+  readonly pageSize = input(20);
 }
 @Component({
   selector: 'dn-funnel-chart-adapter',

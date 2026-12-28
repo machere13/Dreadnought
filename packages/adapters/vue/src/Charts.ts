@@ -306,8 +306,8 @@ export const funnelChartProps = {
   formatPercent: Function as PropType<(value: number) => string>,
   label: { type: String, required: true },
   data: { type: Array as unknown as PropType<readonly FunnelDatum[]>, required: true },
-  height: { type: Number, default: 220 },
-  pageSize: { type: Number, default: 5 },
+  height: { type: Number, default: 56 },
+  pageSize: { type: Number, default: 20 },
 } as const;
 export const FunnelChartAdapter = defineComponent({
   props: { ...funnelChartProps, classes: Object as PropType<ChartClasses> },

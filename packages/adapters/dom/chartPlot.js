@@ -193,7 +193,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
   const titleX = caption(g, width, height + (line ? 30 : 34), axisX, width, 'end');
   titleX.dataset.chartAxisTitle = 'x';
   if (horizontal) {
-    for (const t of chart.categories) caption(g, -10, t.position + 4, t.label, left - 12, 'end');
+    for (const t of chart.categories) caption(g, -8, t.position, t.label, left - 12, 'end');
     for (const t of chart.ticks)
       svg(g, 'line', {
         x1: t.position,
@@ -271,9 +271,9 @@ export function plot(parent, kind, opts, hidden, range, available) {
         x,
         y: height + 16,
         'text-anchor':
-          (hist || line) && t.position === 0
+          (horizontal || hist || line) && t.position === 0
             ? 'start'
-            : (hist || line) && t.position === width
+            : (horizontal || hist || line) && t.position === width
               ? 'end'
               : 'middle',
       },

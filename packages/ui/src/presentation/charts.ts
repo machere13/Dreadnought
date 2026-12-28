@@ -1,3 +1,5 @@
+import { buttonPresentation as btn } from './Controls/Button/buttonPresentation.ts';
+import { funnelChartPresentation as funnel } from './Visualization/FunnelChart/index.ts';
 import { gaugePresentation as gauge } from './Visualization/Gauge/index.ts';
 import { markPresentation as mark } from './DataDisplay/Mark/index.ts';
 import { scatterChartPresentation as scatter } from './Visualization/ScatterChart/scatterChartPresentation.ts';
@@ -7,6 +9,16 @@ import { recordsPresentation as r } from './records.ts';
 import { histogramPresentation as histogram } from './Visualization/Histogram/index.ts';
 import css from './Charts.module.css';
 export const chartsPresentation = {
+  pagination: bar.pagination,
+  pageInput: bar.pageInput,
+  paginationButton: [btn.root, btn.variants.secondary, btn.sizes.compact].join(' '),
+  funnelPagination: funnel.pagination,
+  funnelPageInput: funnel.pageInput,
+  funnelRoot: funnel.root,
+  funnelPlot: funnel.plot,
+  funnelStage: funnel.stage,
+  funnelContainer: funnel.tableContainer,
+  funnelTable: ['dreadnought-text-table', r.table, funnel.table].join(' '),
   gaugeRoot: gauge.root,
   gaugePlot: gauge.plot,
   gaugeSegment: gauge.segment,

@@ -5,45 +5,62 @@ import {
   buildTreemapLayout,
 } from '@dreadnought/core';
 import { node, action } from './forms.js';
-import { formatter, number, svg, hint, paint, canvas, text, line, caption } from './chartSvg.js';
+import { formatter, number, svg, hint, paint, canvas, caption } from './chartSvg.js';
 
 function defaultPercent(value) {
   return value === null ? '—' : number(100 * value) + '%';
 }
 
-export function funnel(parent, opts, width) {
-  const number = formatter(opts.formatValue);
+export function funnel(parent, opts, page) {
+  const number = formatter(opts.formatValue ?? String);
   const percent = (ratio) =>
-    ratio == null || !opts.formatPercent ? defaultPercent(ratio) : opts.formatPercent(ratio);
+    ratio == null ? '—' : (opts.formatPercent?.(ratio) ?? Number((ratio * 100).toFixed(1)) + '%');
   const { stages } = buildFunnelLayout(opts);
-  const step = Math.max(40, opts.height / Math.max(1, stages.length));
-  const left = Math.min(160, width * 0.33),
-    right = Math.max(44, ...stages.map((s) => number(s.value).length * 8 + 8));
-  const size = Math.max(80, width - left - right),
-    x = left + size / 2;
-  const root = canvas(parent, opts, left + size + right, step * stages.length);
-  const rows = stages.map((s, i) => {
-    const top = i * step + 2,
-      bottom = (i + 1) * step - 2,
-      y = (top + bottom) / 2;
-    const a = (s.width * size) / 2,
-      b = (s.nextWidth * size) / 2;
-    const color = paint(opts.classes, 0);
-    const mark = a
-      ? svg(root, 'polygon', {
-          points: [
-            [x - a, top],
-            [x + a, top],
-            [x + b, bottom],
-            [x - b, bottom],
-          ].join(' '),
-          ...color,
-          'fill-opacity': 1 - (0.6 * i) / stages.length,
-        })
-      : line(root, x - 4, y, x + 4, y);
-    hint(mark, s.label + ' — ' + number(s.value));
-    caption(root, 0, y + 4, s.label, left - 6, 'start');
-    text(root, left + size + right - 2, y + 4, number(s.value), 'end');
+  const size = Math.max(1, Math.trunc(opts.pageSize) || 20);
+  const start = (Math.min(Math.max(1, Math.ceil(stages.length / size)), page) - 1) * size;
+  const head = ['Этап', 'Количество', 'От первого', 'От предыдущего', 'Потеря'];
+  parent.dataset.ui = 'funnel-plot';
+  for (const s of stages.slice(start, start + size)) {
+    const row = node(parent, 'div');
+    const label = node(row, 'div');
+    label.dataset.ui = 'funnel-stage-label';
+    node(label, 'span', null, s.label);
+    const description = node(label, 'span');
+    description.append(number(s.value), ' — ', head[2], ':', ' ', percent(s.fromFirst));
+    if (s.drop != null) node(description, 'span').append(' / ', head[4], ': ', number(s.drop));
+    const mark = node(row, 'span', opts.classes.funnelStage);
+    mark.dataset.ui = 'funnel-stage';
+    mark.setAttribute('aria-label', s.label + ': ' + number(s.value));
+    mark.dataset.tooltip = [
+      s.label,
+      number(s.value),
+      percent(s.fromFirst),
+      percent(s.fromPrevious),
+      number(s.drop),
+    ]
+      .map((v, i) => head[i] + ': ' + v)
+      .join('\n');
+    const drawing = svg(mark, 'svg', {
+      width: '100%',
+      height: opts.height ?? 56,
+      viewBox: '0 0 100 100',
+      preserveAspectRatio: 'none',
+      'aria-hidden': 'true',
+    });
+    const a = 50 - s.width * 48,
+      b = 50 - s.nextWidth * 48;
+    if (s.width > 0)
+      svg(drawing, 'polygon', {
+        points: [
+          [a, 0],
+          [100 - a, 0],
+          [100 - b, 100],
+          [b, 100],
+        ].join(' '),
+        fill: 'currentColor',
+      });
+  }
+  const rows = stages.map((s) => {
     return [
       s.label,
       number(s.value),
@@ -53,7 +70,7 @@ export function funnel(parent, opts, width) {
     ];
   });
   return {
-    head: ['Этап', 'Количество', 'От начала', 'От предыдущего', 'Потери'],
+    head,
     rows,
     empty: !rows.length,
   };
