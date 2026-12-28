@@ -38,12 +38,15 @@ export function treePicker(items, value, query, multiple, checkStrictly = false,
       : multiple
         ? checked
         : value.slice(0, 1);
-  const title = keys
-    .map((k) => {
-      const item = byKey.get(k)?.record;
-      return item ? (tagRender?.(item) ?? item.label) : k;
-    })
-    .join(', ');
+  const tags = keys.map((key) => {
+    const item = byKey.get(key)?.record;
+    return {
+      key,
+      label: item ? (tagRender?.(item) ?? item.label) : key,
+      disabled: !!(item?.disabled || item?.checkDisabled),
+    };
+  });
+  const title = tags.map((tag) => tag.label).join(', ');
 
   function choose(key) {
     if (!multiple) return [key];
@@ -59,7 +62,7 @@ export function treePicker(items, value, query, multiple, checkStrictly = false,
     const key = options.find((i) => next.includes(i.value) !== checked.includes(i.value))?.value;
     return key === undefined ? [...checked] : choose(key);
   }
-  return { options, checked, title, choose, check };
+  return { options, checked, title, tags, choose, check };
 }
 export function cascadePicker(options, value, path, displayRender) {
   const current = getCascaderState(options, value);

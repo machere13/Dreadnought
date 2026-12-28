@@ -10,6 +10,7 @@ export function treePicker(
 ): {
   options: readonly NavigationItem[];
   checked: readonly string[];
+  tags: { key: string; label: string; disabled: boolean }[];
   title: string;
   choose: (key: string) => string[];
   check: (keys: string[]) => string[];

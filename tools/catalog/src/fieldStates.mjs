@@ -21,6 +21,21 @@ const cities = [
   { label: 'Омск', value: 'o' },
 ];
 export const fields = {
+  TreeSelect: [
+    {},
+    { defaultValue: ['perm'] },
+    { multiple: true, defaultValue: ['perm', 'almaty'] },
+    { disabled: true },
+    { invalid: true },
+    { items: [] },
+  ].map((props) => ({
+    items: options,
+    label: 'Регион',
+    placeholder: 'Выберите регион',
+    showSearch: true,
+    allowClear: true,
+    ...props,
+  })),
   Select: [
     { showSearch: true, allowClear: true },
     { multiple: true, defaultValue: ['p', 'o'], maxCount: 2, maxTagCount: 1, allowClear: true },

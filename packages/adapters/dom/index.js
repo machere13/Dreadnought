@@ -263,6 +263,8 @@ export function bindTrigger(button, panel, options) {
     else button.removeAttribute('aria-describedby');
   }
   const { tooltip, delay, onOpen } = options;
+  const field = options.anchor?.querySelector('input[role=combobox]');
+  const anchor = options.anchor ?? button;
   const isMenu = button.getAttribute('aria-haspopup') === 'menu';
   let edge;
   function menuTarget() {
@@ -286,18 +288,21 @@ export function bindTrigger(button, panel, options) {
     panel.hidden = true;
     if (tooltip) describe(false);
     else button.setAttribute('aria-expanded', 'false');
-    if (restore && !tooltip && button.isConnected) button.focus({ preventScroll: true });
+    field?.setAttribute('aria-expanded', 'false');
+    if (restore && !tooltip && button.isConnected) (field ?? button).focus({ preventScroll: true });
     onOpen(false);
   }
   function show(sync = false) {
     clearTimeout(timer);
     if (cleanup || button.disabled || (!sync && options.requestOpen?.(true) === false)) return;
     panel.hidden = false;
-    cleanup = anchorPopup(button, panel, options.placement, close, options.autoAdjustOverflow);
+    cleanup = anchorPopup(anchor, panel, options.placement, close, options.autoAdjustOverflow);
     if (tooltip) describe(true);
     else {
       button.setAttribute('aria-expanded', 'true');
+      field?.setAttribute('aria-expanded', 'true');
       const target =
+        field ??
         menuTarget() ??
         panel.querySelector('[role=menuitem][tabindex="0"]') ??
         panel.querySelector('button:not(:disabled),input:not(:disabled),a[href]') ??
@@ -356,8 +361,33 @@ export function bindTrigger(button, panel, options) {
       if (cleanup) close();
       else show();
     });
+    if (field) {
+      listen(field, 'click', () => show());
+      listen(field, 'input', () => show());
+      listen(field, 'keydown', (e) => {
+        if (e.isComposing) return;
+        if (e.key === 'ArrowDown' || e.key === 'Enter' || (field.readOnly && e.key === ' ')) {
+          e.preventDefault();
+          show();
+          if (cleanup && e.key === 'ArrowDown') {
+            const tree = panel.querySelector(
+              '[role=treeitem][tabindex="0"],[role=tree][tabindex="0"]',
+            );
+            tree?.focus({ preventScroll: true });
+          }
+        }
+      });
+      listen(anchor, 'focusout', (e) => {
+        if (
+          e.relatedTarget &&
+          !anchor.contains(e.relatedTarget) &&
+          !panel.contains(e.relatedTarget)
+        )
+          close(false);
+      });
+    }
     listen(panel, 'focusout', (e) => {
-      if (e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== button)
+      if (e.relatedTarget && !panel.contains(e.relatedTarget) && !anchor.contains(e.relatedTarget))
         close(false);
     });
   }

@@ -99,10 +99,12 @@ function usePicker(
     local = ref(p.defaultValue ?? []),
     trigger = ref<HTMLButtonElement>(),
     panel = ref<HTMLElement>();
+  const opened = ref(false);
   const value = computed(() => p.modelValue ?? local.value);
   let handler: ReturnType<typeof bindTrigger> | undefined;
   onMounted(() => {
     handler = bindTrigger(trigger.value!, panel.value!, {
+      anchor: trigger.value!.closest<HTMLElement>('[data-tree-field]'),
       placement: p.placement,
       autoAdjustOverflow: p.autoAdjustOverflow,
       delay: 0,
@@ -112,6 +114,7 @@ function usePicker(
         return p.open === undefined;
       },
       onOpen(open) {
+        opened.value = open;
         if (!open) reset();
       },
     });
@@ -145,52 +148,163 @@ function usePicker(
     value,
     set,
     panel,
-    render: (name: string, title: string, content: () => ReturnType<typeof h>[]) => {
-      const c = p.classes ?? {};
+    render: (
+      name: string,
+      title: string,
+      content: () => ReturnType<typeof h>[],
+      tree?: ReturnType<typeof treePicker> & {
+        multiple: boolean;
+        search: boolean;
+        query: string;
+        onQuery: (text: string) => void;
+      },
+    ) => {
+      const c: Classes = p.classes ?? {};
+      const icon = (name: string) =>
+        h(
+          'span',
+          { 'data-slot': 'icon' },
+          h(
+            'span',
+            { class: c.icon, 'data-ui': 'icon' },
+            h(
+              'svg',
+              { viewBox: c[name + 'Box'], fill: 'currentColor', 'aria-hidden': true },
+              h('path', { d: c[name + 'Path'] }),
+            ),
+          ),
+        );
+      const clear =
+        p.allowClear && value.value.length
+          ? h(
+              'button',
+              {
+                type: 'button',
+                class: c.action,
+                'data-slot': 'clear',
+                'aria-label': p.clearLabel ?? 'Очистить выбор',
+                disabled: p.disabled,
+                onClick: () => set([]),
+              },
+              p.clearContent ?? icon('close'),
+            )
+          : null;
+      const field =
+        tree && c.treeRoot
+          ? h('div', { class: c.field, 'data-tree-field': '' }, [
+              h('div', { class: c.selection }, [
+                ...(tree.multiple
+                  ? tree.tags.map((tag) =>
+                      h('span', { key: tag.key, class: c.tag }, [
+                        h('span', { class: c.tagLabel }, tag.label),
+                        h(
+                          'button',
+                          {
+                            class: c.action,
+                            type: 'button',
+                            'aria-label': 'Удалить ' + tag.label,
+                            disabled: p.disabled || tag.disabled,
+                            onClick: () => set(tree.choose(tag.key)),
+                          },
+                          icon('close'),
+                        ),
+                      ]),
+                    )
+                  : []),
+                h(
+                  'span',
+                  { class: c.text, 'data-ui': 'input' },
+                  h('input', {
+                    'data-slot': 'control',
+                    readonly: !tree.search,
+                    role: 'combobox',
+                    'aria-expanded': opened.value,
+                    'aria-invalid': p.invalid || undefined,
+                    autocomplete: 'off',
+                    onInput: (e: Event) => tree.onQuery((e.target as HTMLInputElement).value),
+                    disabled: p.disabled,
+                    'aria-label': p.label,
+                    'aria-haspopup': 'dialog',
+                    'aria-controls': id,
+                    value: tree.search && opened.value ? tree.query : tree.multiple ? '' : title,
+                    placeholder: tree.multiple && tree.tags.length ? undefined : p.placeholder,
+                  }),
+                ),
+              ]),
+              h('span', { class: c.actions }, [
+                clear,
+                h(
+                  'button',
+                  {
+                    ref: trigger,
+                    id: p.triggerId,
+                    class: c.action,
+                    'aria-labelledby': p.labelledBy,
+                    'aria-controls': id,
+                    type: 'button',
+                    'data-slot': 'trigger',
+                    'aria-expanded': 'false',
+                    'aria-haspopup': 'dialog',
+                    'aria-invalid': p.invalid || undefined,
+                    'aria-label': p.label + ': ' + (title || p.placeholder),
+                    disabled: p.disabled,
+                    onKeydown: (e: KeyboardEvent) => {
+                      if (e.key === 'ArrowDown' && panel.value?.hidden) {
+                        e.preventDefault();
+                        trigger.value?.click();
+                      }
+                    },
+                  },
+                  p.indicator ?? icon('down'),
+                ),
+              ]),
+            ])
+          : null;
       return [
         h(
           'div',
           {
-            class: c.field ?? c.root,
+            class: c.treeRoot ?? c.field ?? c.root,
             'data-ui': name,
             'data-invalid': p.invalid || undefined,
             'data-disabled': p.disabled || undefined,
           },
           [
-            h(
-              'button',
-              {
-                ref: trigger,
-                id: p.triggerId,
-                'aria-labelledby': p.labelledBy,
-                'aria-controls': id,
-                type: 'button',
-                'data-slot': 'trigger',
-                'aria-expanded': 'false',
-                'aria-haspopup': 'dialog',
-                'aria-invalid': p.invalid || undefined,
-                'aria-label': p.label + ': ' + (title || p.placeholder),
-                disabled: p.disabled,
-                onKeydown: (e: KeyboardEvent) => {
-                  if (e.key === 'ArrowDown' && panel.value?.hidden) {
-                    e.preventDefault();
-                    trigger.value?.click();
-                  }
+            field ??
+              h(
+                'button',
+                {
+                  ref: trigger,
+                  id: p.triggerId,
+                  'aria-labelledby': p.labelledBy,
+                  'aria-controls': id,
+                  type: 'button',
+                  'data-slot': 'trigger',
+                  'aria-expanded': 'false',
+                  'aria-haspopup': 'dialog',
+                  'aria-invalid': p.invalid || undefined,
+                  'aria-label': p.label + ': ' + (title || p.placeholder),
+                  disabled: p.disabled,
+                  onKeydown: (e: KeyboardEvent) => {
+                    if (e.key === 'ArrowDown' && panel.value?.hidden) {
+                      e.preventDefault();
+                      trigger.value?.click();
+                    }
+                  },
                 },
-              },
-              [
-                h(
-                  'span',
-                  { 'data-slot': 'value', 'data-empty': !title || undefined },
-                  title || p.placeholder,
-                ),
-                h(
-                  'span',
-                  { 'aria-hidden': true, 'data-slot': 'indicator' },
-                  p.indicator ?? slots?.indicator?.() ?? '⌄',
-                ),
-              ],
-            ),
+                [
+                  h(
+                    'span',
+                    { 'data-slot': 'value', 'data-empty': !title || undefined },
+                    title || p.placeholder,
+                  ),
+                  h(
+                    'span',
+                    { 'aria-hidden': true, 'data-slot': 'indicator' },
+                    p.indicator ?? slots?.indicator?.() ?? '⌄',
+                  ),
+                ],
+              ),
             ...(p.name
               ? value.value.map((item, index) =>
                   h('input', {
@@ -203,7 +317,7 @@ function usePicker(
                   }),
                 )
               : []),
-            p.allowClear && value.value.length
+            !field && p.allowClear && value.value.length
               ? h(
                   'button',
                   {
@@ -256,47 +370,61 @@ export const TreeSelectAdapter = defineComponent({
       ),
     );
     return () =>
-      picker.render('tree-select', model.value.title, () => [
-        ...(p.showSearch
-          ? [
-              h('div', { 'data-ui': 'input', class: p.classes?.input }, [
-                h('input', {
-                  'data-slot': 'control',
-                  placeholder: 'Поиск',
-                  'aria-label': 'Поиск: ' + p.label,
-                  value: query.value,
-                  onInput: (e: Event) => (query.value = (e.target as HTMLInputElement).value),
-                }),
-              ]),
-            ]
-          : []),
-        h(
-          'div',
-          { class: p.classes?.viewport },
-          model.value.options.length
+      picker.render(
+        'tree-select',
+        model.value.title,
+        () => [
+          ...(p.showSearch && !p.classes?.treeRoot
             ? [
-                h(TreeAdapter, {
-                  selectable: true,
-                  classes: p.classes,
-                  label: p.label,
-                  items: model.value.options,
-                  renderLabel: p.renderLabel,
-                  checkable: p.multiple,
-                  checkStrictly: p.checkStrictly,
-                  expanded: p.expandedKeys ?? expanded.value,
-                  checked: model.value.checked,
-                  value: p.multiple ? '' : (picker.value.value[0] ?? ''),
-                  onExpandedChange: (v: string[]) => {
-                    if (p.expandedKeys === undefined) expanded.value = v;
-                    emit('expandedKeysChange', v);
-                  },
-                  onValueChange: (key: string) => picker.set(model.value.choose(key), !p.multiple),
-                  onCheckedChange: (keys: string[]) => picker.set(model.value.check(keys), false),
-                }),
+                h('div', { 'data-ui': 'input', class: p.classes?.input }, [
+                  h('input', {
+                    'data-slot': 'control',
+                    placeholder: 'Поиск',
+                    'aria-label': 'Поиск: ' + p.label,
+                    value: query.value,
+                    onInput: (e: Event) => (query.value = (e.target as HTMLInputElement).value),
+                  }),
+                ]),
               ]
-            : [h('div', { role: 'status', class: p.classes?.empty }, p.emptyContent)],
-        ),
-      ]);
+            : []),
+          h(
+            'div',
+            { class: p.classes?.viewport },
+            model.value.options.length
+              ? [
+                  h(TreeAdapter, {
+                    selectable: true,
+                    classes: p.classes,
+                    label: p.label,
+                    items: model.value.options,
+                    renderLabel: p.renderLabel,
+                    checkable: p.multiple,
+                    checkStrictly: p.checkStrictly,
+                    expanded: p.expandedKeys ?? expanded.value,
+                    checked: model.value.checked,
+                    value: p.multiple ? '' : (picker.value.value[0] ?? ''),
+                    onExpandedChange: (v: string[]) => {
+                      if (p.expandedKeys === undefined) expanded.value = v;
+                      emit('expandedKeysChange', v);
+                    },
+                    onValueChange: (key: string) =>
+                      picker.set(model.value.choose(key), !p.multiple),
+                    onCheckedChange: (keys: string[]) => picker.set(model.value.check(keys), false),
+                  }),
+                ]
+              : [h('div', { role: 'status', class: p.classes?.empty }, p.emptyContent)],
+          ),
+        ],
+        {
+          ...model.value,
+          multiple: p.multiple,
+          search: p.showSearch,
+          query: query.value,
+          onQuery: (text) => {
+            query.value = text;
+          },
+        },
+      );
   },
 });
 export const CascaderAdapter = defineComponent({

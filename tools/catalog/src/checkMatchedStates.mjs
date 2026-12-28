@@ -214,6 +214,35 @@ async function verify(page, name, states) {
     assert.equal(await location.innerText(), 'Медиа: 24');
     assert.match(await sections.last().innerText(), /Нет положительных значений/);
   }
+  if(name==='TreeSelect'){
+    const first=sections.first(),input=first.getByRole('combobox');
+    await input.click();
+    await input.fill('Пер');
+    const result=page.getByRole('treeitem').filter({hasText:'Пермь'}).last();
+    await result.click();
+    await settle();
+    assert.equal(await input.inputValue(),'Пермь','search result');
+    await first.getByRole('button',{name:'Очистить выбор'}).click();
+    assert.equal(await input.inputValue(),'');
+    await input.click();
+    const branch=page.getByRole('treeitem').first();
+    await page.locator('[role=tree][tabindex="0"]:visible, [role=treeitem][tabindex="0"]:visible').first().focus();
+    await page.keyboard.press('ArrowRight');
+    await settle();
+    assert.equal(await branch.getAttribute('aria-expanded'),'true','expand');
+    await page.keyboard.press('Escape');
+    await input.click();
+    await settle();
+    assert.equal(await branch.getAttribute('aria-expanded'),'true','preserve branch');
+    await page.keyboard.press('Escape');
+    const multiple=sections.nth(2);
+    await multiple.getByRole('button',{name:'Удалить Россия'}).click();
+    await settle();
+    assert.equal(await multiple.getByRole('button',{name:'Удалить Россия'}).count(),0);
+    assert.equal(await multiple.getByRole('button',{name:'Удалить Казахстан'}).count(),1);
+    assert.ok(await sections.nth(3).getByRole('combobox').isDisabled());
+    assert.equal(await sections.nth(4).getByRole('combobox').getAttribute('aria-invalid'),'true');
+  }
   if (name === 'Select') {
     const box = (i) => sections.nth(i).getByRole('combobox');
     const active = (field) =>

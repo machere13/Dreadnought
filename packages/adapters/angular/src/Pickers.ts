@@ -95,6 +95,7 @@ abstract class PopupPicker extends Picker {
   private local = signal<string[] | undefined>(undefined);
   protected current = computed(() => this.value() ?? this.local() ?? this.defaultValue() ?? []);
   private handler?: ReturnType<typeof bindTrigger>;
+  protected opened = signal(false);
   protected abstract reset(): void;
   constructor() {
     super();
@@ -109,6 +110,7 @@ abstract class PopupPicker extends Picker {
       untracked(() => {
         const initial = !this.handler;
         this.handler ??= bindTrigger(trigger, panel, {
+          anchor: trigger.closest<HTMLElement>('[data-tree-field]'),
           placement,
           autoAdjustOverflow: adjust,
           delay: 0,
@@ -118,6 +120,7 @@ abstract class PopupPicker extends Picker {
             return this.open() === undefined;
           },
           onOpen: (next) => {
+            this.opened.set(next);
             if (!next) this.reset();
           },
         });
@@ -150,29 +153,115 @@ abstract class PopupPicker extends Picker {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnTreeAdapter],
   template: `<div
-      [class]="c().field ?? c().root"
+      [class]="c().treeRoot ?? c().field ?? c().root"
       [attr.data-ui]="kind"
       [attr.data-invalid]="invalid() || null"
       [attr.data-disabled]="disabled() || null"
     >
-      <button
-        #trigger
-        [attr.id]="triggerId()"
-        [attr.aria-controls]="id"
-        type="button"
-        data-slot="trigger"
-        aria-haspopup="dialog"
-        [attr.aria-invalid]="invalid() || null"
-        aria-expanded="false"
-        [disabled]="disabled()"
-        [attr.aria-label]="label() + ': ' + (model().title || placeholder())"
-        (keydown.arrowdown)="show($event)"
-      >
-        <span data-slot="value" [attr.data-empty]="!model().title || null">{{
-          model().title || placeholder()
-        }}</span
-        ><span aria-hidden="true" data-slot="indicator">⌄</span>
-      </button>
+      @if (c().treeRoot) {
+        <div data-tree-field [class]="c().field">
+          <div [class]="c().selection">
+            @if (multiple()) {
+              @for (tag of model().tags; track tag.key) {
+                <span [class]="c().tag">
+                  <span [class]="c().tagLabel">{{ tag.label }}</span>
+                  <button
+                    type="button"
+                    [class]="c().action"
+                    [disabled]="disabled() || tag.disabled"
+                    [attr.aria-label]="'Удалить ' + tag.label"
+                    (click)="set(model().choose(tag.key))"
+                  >
+                    <span data-slot="icon"
+                      ><span data-ui="icon" [class]="c().icon"
+                        ><svg aria-hidden="true" fill="currentColor" [attr.viewBox]="c().closeBox">
+                          <path [attr.d]="c().closePath" /></svg></span
+                    ></span>
+                  </button>
+                </span>
+              }
+            }
+            <span data-ui="input" [class]="c().text">
+              <input
+                data-slot="control"
+                [readOnly]="!showSearch()"
+                role="combobox"
+                autocomplete="off"
+                [attr.aria-expanded]="opened()"
+                [attr.aria-invalid]="invalid() || null"
+                (input)="query.set($any($event.target).value)"
+                [disabled]="disabled()"
+                [attr.aria-label]="label()"
+                aria-haspopup="dialog"
+                [attr.aria-controls]="id"
+                [value]="showSearch() && opened() ? query() : multiple() ? '' : model().title"
+                [attr.placeholder]="multiple() && model().tags.length ? null : placeholder()"
+              />
+            </span>
+          </div>
+          <span [class]="c().actions">
+            @if (allowClear() && current().length) {
+              <button
+                type="button"
+                [class]="c().action"
+                data-slot="clear"
+                [disabled]="disabled()"
+                [attr.aria-label]="clearLabel() ?? 'Очистить выбор'"
+                (click)="set([])"
+              >
+                @if (clearContent() !== undefined) {
+                  {{ clearContent() }}
+                } @else {
+                  <span data-slot="icon"
+                    ><span data-ui="icon" [class]="c().icon"
+                      ><svg aria-hidden="true" fill="currentColor" [attr.viewBox]="c().closeBox">
+                        <path [attr.d]="c().closePath" /></svg></span
+                  ></span>
+                }
+              </button>
+            }
+            <button
+              #trigger
+              type="button"
+              [class]="c().action"
+              [attr.id]="triggerId()"
+              [attr.aria-controls]="id"
+              data-slot="trigger"
+              aria-haspopup="dialog"
+              [attr.aria-invalid]="invalid() || null"
+              aria-expanded="false"
+              [disabled]="disabled()"
+              [attr.aria-label]="label() + ': ' + (model().title || placeholder())"
+              (keydown.arrowdown)="show($event)"
+            >
+              <span data-slot="icon"
+                ><span data-ui="icon" [class]="c().icon"
+                  ><svg aria-hidden="true" fill="currentColor" [attr.viewBox]="c().downBox">
+                    <path [attr.d]="c().downPath" /></svg></span
+              ></span>
+            </button>
+          </span>
+        </div>
+      } @else {
+        <button
+          #trigger
+          [attr.id]="triggerId()"
+          [attr.aria-controls]="id"
+          type="button"
+          data-slot="trigger"
+          aria-haspopup="dialog"
+          [attr.aria-invalid]="invalid() || null"
+          aria-expanded="false"
+          [disabled]="disabled()"
+          [attr.aria-label]="label() + ': ' + (model().title || placeholder())"
+          (keydown.arrowdown)="show($event)"
+        >
+          <span data-slot="value" [attr.data-empty]="!model().title || null">{{
+            model().title || placeholder()
+          }}</span
+          ><span aria-hidden="true" data-slot="indicator">⌄</span>
+        </button>
+      }
       @if (name()) {
         @for (item of current(); track $index) {
           <input
@@ -184,7 +273,7 @@ abstract class PopupPicker extends Picker {
           />
         }
       }
-      @if (allowClear() && current().length) {
+      @if (!c().treeRoot && allowClear() && current().length) {
         <button
           type="button"
           data-slot="clear"
@@ -206,7 +295,7 @@ abstract class PopupPicker extends Picker {
       [class]="(c().popup ?? '') + ' ' + (popupClassName() ?? '')"
       (keydown)="keys($event)"
     >
-      @if (showSearch()) {
+      @if (showSearch() && !c().treeRoot) {
         <div data-ui="input" [class]="c().input">
           <input
             data-slot="control"

@@ -463,6 +463,23 @@ export function renderStates({ name, states }, fw) {
       if (name === 'Popover' && !react) contentSlots = '<button type="button">Сохранить</button>';
       if (name === 'Popconfirm' && !react)
         attr.push(vue ? ':confirmAction="confirmAction"' : '[confirmAction]="confirmAction"');
+      if (react && name === 'TreeSelect') {
+        const { items, label, defaultValue, ...rest } = props;
+        return (
+          '<section data-case="' +
+          i +
+          '"><TreeSelect aria-label="' +
+          label +
+          '" records={' +
+          JSON.stringify(items) +
+          '} getLabel={x=>x.label} getKey={x=>x.value} getChildren={x=>x.children} getDisabled={x=>!!x.disabled} {...' +
+          JSON.stringify({
+            ...rest,
+            defaultValue: rest.multiple ? defaultValue : defaultValue?.[0],
+          }) +
+          '}/></section>'
+        );
+      }
       if (react && name === 'Table') {
         const { label, rows, columns, ...rest } = props;
         const definition = columns.map(({ key, label, sortable, width }) => ({

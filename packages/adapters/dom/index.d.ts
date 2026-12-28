@@ -27,6 +27,7 @@ export function bindTrigger(
   panel: HTMLElement,
   options: {
     tooltip: boolean;
+    anchor?: HTMLElement | null;
     delay: number;
     closeDelay?: number;
     placement: TooltipPlacement;
