@@ -55,7 +55,7 @@
 | Modal | Button, Icon | [Готов](reports/display.md#modal) | [Готов](reports/display.md#modal) | Проверить цикл Tab, два окна, отмену, ожидание сохранения и ошибку без закрытия |
 | Drawer | Modal | [Готов](reports/display.md#drawer) | [Готов](reports/display.md#drawer) | Переиспользовать управление фокусом. Проверить направления, прокрутку содержимого и возврат на исходную строку |
 | Popconfirm | Popover, Button | [Готов](reports/display.md#popconfirm) | [Готов](reports/display.md#popconfirm) | Проверить отмену и повтор после ошибки. Удаление выполняется один раз, фокус остаётся в таблице |
-| FloatingPanel | Button, Icon | База | База | Проверить перенос и изменение размеров у границ, клавиатуру и снятие pointer capture |
+| FloatingPanel | Button, Icon | [Готов](reports/display.md#floatingpanel) | [Готов](reports/display.md#floatingpanel) | Проверить перенос и изменение размеров у границ, клавиатуру и снятие pointer capture |
 | CommandPalette | Modal, Input | [Готов](reports/display.md#commandpalette) | [Готов](reports/display.md#commandpalette) | Проверить горячую клавишу, группы результатов, пустую выдачу, Enter, Escape и возврат фокуса |
 | Slider | Tooltip | [Готов](reports/display.md#slider) | [Готов](reports/display.md#slider) | Проверить шаг, границы, указатель, клавиатуру и обновление подсказки |
 
