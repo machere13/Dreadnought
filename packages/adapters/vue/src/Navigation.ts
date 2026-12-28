@@ -25,7 +25,8 @@ export const accordionEmits = { expandedChange: (_value: string[]) => true };
 export const AccordionAdapter = defineComponent({
   props: { ...accordionProps, classes: Object as PropType<Classes> },
   emits: accordionEmits,
-  setup(props, { emit }) {
+  slots: Object as SlotsType<{ panel?: (item: NavigationItem) => VNode[] }>,
+  setup(props, { emit, slots }) {
     const id = useId(),
       local = ref<string[]>([...(props.defaultExpanded ?? [])]);
     const expanded = computed(() => props.expanded ?? local.value);
@@ -75,7 +76,7 @@ export const AccordionAdapter = defineComponent({
                 class: c.panel,
                 hidden: !open,
               },
-              i.description,
+              slots.panel?.(i) ?? i.description,
             ),
           ]);
         }),
@@ -93,7 +94,10 @@ export const tabsProps = {
 export const tabsEmits = { valueChange: (_value: string) => true };
 export const TabsAdapter = defineComponent({
   props: { ...tabsProps, classes: Object as PropType<Classes> },
-  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  slots: Object as SlotsType<{
+    default?: () => VNode[];
+    panel?: (item: NavigationItem) => VNode[];
+  }>,
   emits: tabsEmits,
   setup(props, { slots, emit }) {
     const id = useId(),
@@ -171,7 +175,7 @@ export const TabsAdapter = defineComponent({
                 id: id + '-panel',
                 'aria-labelledby': id + '-' + items.indexOf(active.value),
               },
-              [active.value.description, slots.default?.()],
+              [slots.panel?.(active.value) ?? active.value.description, slots.default?.()],
             ),
         ],
       );

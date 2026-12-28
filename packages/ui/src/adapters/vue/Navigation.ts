@@ -1,3 +1,4 @@
+import type { NavigationItem } from '@dreadnought/vue/unstyled';
 import { mergeSlotClasses } from '@dreadnought/ui';
 import { type PropType, defineComponent, h, type VNode, type SlotsType } from 'vue';
 import {
@@ -10,6 +11,7 @@ import { AccordionAdapter, accordionProps, accordionEmits } from '@dreadnought/v
 export const DnAccordion = defineComponent({
   props: accordionProps,
   emits: accordionEmits,
+  slots: Object as SlotsType<{ panel?: (item: NavigationItem) => VNode[] }>,
   setup(props, { slots, emit }) {
     return () =>
       h(
@@ -26,7 +28,10 @@ export const DnAccordion = defineComponent({
 import { TabsAdapter, tabsProps, tabsEmits } from '@dreadnought/vue/unstyled';
 export const DnTabs = defineComponent({
   props: tabsProps,
-  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  slots: Object as SlotsType<{
+    default?: () => VNode[];
+    panel?: (item: NavigationItem) => VNode[];
+  }>,
   emits: tabsEmits,
   setup(props, { slots, emit }) {
     return () =>

@@ -13,6 +13,7 @@ import { DnAccordionBinding, DnAccordionAdapter } from '@dreadnought/angular/uns
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnAccordionAdapter],
   template: `<dn-accordion-adapter
+    [panel]="panel()"
     [defaultExpanded]="defaultExpanded()"
     [classes]="styles"
     [items]="items()"
@@ -31,6 +32,7 @@ import { DnTabsBinding, DnTabsAdapter } from '@dreadnought/angular/unstyled';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnTabsAdapter],
   template: `<dn-tabs-adapter
+    [panel]="panel()"
     [orientation]="orientation()"
     [defaultValue]="defaultValue()"
     [classes]="styles"

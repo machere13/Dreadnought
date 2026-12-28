@@ -1103,3 +1103,21 @@ test('delegates edits and queue actions to external models', (t) => {
   fixture.detectChanges();
   fixture.componentInstance.models.check(fixture.nativeElement);
 });
+
+test('renders item-aware tab and accordion content', (t) => {
+  class Host {
+    items = [{ label: 'Overview', value: 'home' }];
+    expanded = ['home'];
+  }
+  Component({
+    imports: [DnTabsAdapter, DnAccordionAdapter],
+    template:
+      '<ng-template #panel let-item><strong>{{item.value}}</strong></ng-template><dn-tabs-adapter label="Sections" [items]="items" [panel]="panel"/><dn-accordion-adapter [items]="items" [defaultExpanded]="expanded" [panel]="panel"/>',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  assert.deepEqual(
+    Array.from(fixture.nativeElement.querySelectorAll('strong'), (n) => n.textContent),
+    ['home', 'home'],
+  );
+});

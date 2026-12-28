@@ -1,6 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { treeItems, type TreeSource } from '@dreadnought/dom';
 import {
   Component,
+  TemplateRef,
   Directive,
   ChangeDetectionStrategy,
   input,
@@ -18,6 +20,7 @@ let instance = 0;
 type Classes = Readonly<Record<string, string>>;
 @Directive()
 export abstract class DnAccordionBinding {
+  readonly panel = input<TemplateRef<{ $implicit: NavigationItem }>>();
   readonly defaultExpanded = input<readonly string[]>();
   readonly items = input.required<readonly NavigationItem[]>();
   readonly multiple = input(false, { transform: booleanAttribute });
@@ -26,6 +29,7 @@ export abstract class DnAccordionBinding {
 }
 @Component({
   selector: 'dn-accordion-adapter',
+  imports: [NgTemplateOutlet],
   styles: [':host {display:contents} [data-optional]:empty{display:none}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div [class]="c.root" data-navigation>
@@ -56,7 +60,14 @@ export abstract class DnAccordionBinding {
           [class]="c.panel"
           [hidden]="!open"
         >
-          {{ i.description }}
+          @if (panel(); as template) {
+            <ng-container
+              [ngTemplateOutlet]="template"
+              [ngTemplateOutletContext]="{ $implicit: i }"
+            />
+          } @else {
+            {{ i.description }}
+          }
         </div>
       </div>
     }
@@ -86,6 +97,7 @@ export class DnAccordionAdapter extends DnAccordionBinding {
 }
 @Directive()
 export abstract class DnTabsBinding {
+  readonly panel = input<TemplateRef<{ $implicit: NavigationItem }>>();
   readonly defaultValue = input<string>();
   readonly orientation = input<'horizontal' | 'vertical'>();
   readonly label = input.required<string>();
@@ -95,6 +107,7 @@ export abstract class DnTabsBinding {
 }
 @Component({
   selector: 'dn-tabs-adapter',
+  imports: [NgTemplateOutlet],
   styles: [':host {display:contents} [data-optional]:empty{display:none}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div #root [attr.data-orientation]="orientation() ?? 'horizontal'" [class]="c.root">
@@ -133,7 +146,15 @@ export abstract class DnTabsBinding {
         [id]="id + '-panel'"
         [attr.aria-labelledby]="id + '-' + items().indexOf(item)"
       >
-        {{ item.description }}<ng-content />
+        @if (panel(); as template) {
+          <ng-container
+            [ngTemplateOutlet]="template"
+            [ngTemplateOutletContext]="{ $implicit: item }"
+          />
+        } @else {
+          {{ item.description }}
+        }
+        <ng-content />
       </div>
     }
   </div>`,

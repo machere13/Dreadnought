@@ -113,10 +113,11 @@ const names = {
   },
   Pagination: { onChange: ['change', 'pageChange'] },
   CodeBlock: { onCopy: both('copied'), onCopyError: both('copyError') },
-  Tabs: { onValueChange: both('valueChange') },
+  Tabs: { children: both('panel'), onValueChange: both('valueChange') },
   Steps: { onChange: both('currentChange') },
   Slider: { onValueChange: both('valueChange') },
   Accordion: {
+    children: both('panel'),
     value: both('expanded'),
     defaultValue: both('defaultExpanded'),
     onValueChange: both('expandedChange'),

@@ -1266,3 +1266,19 @@ it('delegates edits and queue actions to external models', async () => {
   await nextTick();
   models.check(root);
 });
+
+it('renders item-aware tab and accordion content', async () => {
+  const items = [{ label: 'Overview', value: 'home' }];
+  const panel = (item: { value: string }) => [h('strong', item.value)];
+  const root = mount(() =>
+    h('div', [
+      h(TabsAdapter, { items, label: 'Sections' }, { panel }),
+      h(AccordionAdapter, { items, defaultExpanded: ['home'] }, { panel }),
+    ]),
+  );
+  await nextTick();
+  expect(Array.from(root.querySelectorAll('strong'), (n) => n.textContent)).toEqual([
+    'home',
+    'home',
+  ]);
+});
