@@ -48,6 +48,7 @@ export abstract class DnTransferBinding {
           <div data-ui="input" [class]="classes().input">
             <input
               #search
+              type="search"
               [class]="[controls()?.Search?.className].join(' ')"
               [attr.title]="controls()?.Search?.title"
               data-slot="control"

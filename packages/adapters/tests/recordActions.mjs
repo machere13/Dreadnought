@@ -62,6 +62,7 @@ export const filtersCase = {
 export async function checkFilter(root, log, update) {
   const input = () => root.querySelector('input');
   assert.equal(input().getAttribute('aria-label'), 'Find');
+  assert.equal(input().type, 'search');
   assert.equal(input().placeholder, 'Name');
   assert.equal(input().value, 'alpha');
   assert.ok(input().disabled);

@@ -86,6 +86,7 @@ export function mountFilterBar(root, emit) {
         chips.className = c.chips ?? '';
         bar.replaceChildren();
         search = control(bar, { key: 'query', label: 'Поиск' }, c);
+        search.type = 'search';
         search.placeholder = 'Поиск';
         search.oninput = () => change({ type: 'search', query: search.value });
         present(search, opts.renderSearch);
@@ -466,6 +467,8 @@ export function mountRecords(root, events, mode) {
         action(actions, 'Изменить', c.button, () => edit(row)).dataset.focus = 'edit-' + id(row);
         action(actions, 'Удалить', c.danger, () => edit(row, true)).dataset.focus =
           'remove-' + id(row);
+        actions.firstElementChild.setAttribute('aria-label', 'Изменить ' + title);
+        actions.lastElementChild.setAttribute('aria-label', 'Удалить ' + title);
         opts.controls?.RowButton?.(actions.firstElementChild);
         opts.controls?.DeleteAction?.(actions.lastElementChild);
       }

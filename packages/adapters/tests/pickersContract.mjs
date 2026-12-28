@@ -49,6 +49,7 @@ export async function verifyPickers(root, flush, changes) {
   await click(boxes[0]);
   await click(boxes[1]);
   const filter = source.querySelector('input');
+  assert.equal(filter.type, 'search');
   await fill(filter, 'ada');
   await click(source.querySelector('button'));
   assert.deepEqual(changes, [['a']]);

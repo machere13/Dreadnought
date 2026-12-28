@@ -55,6 +55,7 @@ export async function verifyRecords(root, h, remove) {
   await tick();
   assert.deepEqual(h.submitted.pop(), { name: 'Запись', kind: 'B' });
   const search = root.querySelector('[name=query]');
+  assert.equal(search.type, 'search');
   fill(search, 'new');
   await tick();
   assert.equal(h.requests[0].signal.aborted, true);

@@ -52,6 +52,7 @@ export const TransferAdapter = defineComponent({
         h('span', { 'data-slot': 'count', 'aria-live': 'polite' }, transferCaption(list, p.labels)),
         h('div', { 'data-ui': 'input', class: c.input }, [
           h('input', {
+            type: 'search',
             class: [p.controls?.Search?.className],
             title: p.controls?.Search?.title,
             'data-slot': 'control',
