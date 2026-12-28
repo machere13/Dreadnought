@@ -38,7 +38,7 @@
 | Skeleton | — | [Готов](reports/display.md#skeleton) | [Готов](reports/display.md#skeleton) | Сверить размеры с готовым блоком. Исключить фокус на заглушке и мерцание при reduced motion |
 | Progress | — | [Готов](reports/display.md#progress) | [Готов](reports/display.md#progress) | Проверить границы диапазона, подпись и доступное значение при обновлениях |
 | Alert | Icon | [Готов](reports/display.md#alert) | [Готов](reports/display.md#alert) | Проверить варианты сообщений, действие, закрытие с клавиатуры и однократное объявление ошибки |
-| Toast | Icon | База | База | Проверить очередь в ToastViewport, паузу при фокусе, закрытие и очистку таймеров |
+| Toast | Icon | [Готов](reports/display.md#toast) | [Готов](reports/display.md#toast) | Проверить очередь в ToastViewport, паузу при фокусе, закрытие и очистку таймеров |
 
 ## 2. Слои поверх страницы и выбор значений
 
@@ -51,7 +51,7 @@
 | Select | Popover, Input, Checkbox | База | База | Перенести combobox, поиск, группы, множественный выбор, лимит, очистку и виртуализацию. Проверить IME, aria-activedescendant и пропуск недоступных вариантов |
 | Pagination | Select, Input | [Готов](reports/display.md#pagination) | [Готов](reports/display.md#pagination) | Добавить выбор размера и быстрый переход. Сверить пустую, последнюю страницу и уменьшение total |
 | Menu | Icon | [Готов](reports/display.md#menu) | [Готов](reports/display.md#menu) | Проверить вложенные группы, поиск по буквам, выбранный пункт и пропуск disabled |
-| Dropdown | Popover, Menu | База | База | Проверить открытие мышью и клавиатурой, выбор пункта, закрытие вложенного меню и фокус |
+| Dropdown | Popover, Menu | [Готов](reports/display.md#dropdown) | [Готов](reports/display.md#dropdown) | Проверить открытие мышью и клавиатурой, выбор пункта, закрытие вложенного меню и фокус |
 | Modal | Button, Icon | База | База | Проверить цикл Tab, два окна, отмену, ожидание сохранения и ошибку без закрытия |
 | Drawer | Modal | База | База | Переиспользовать управление фокусом. Проверить направления, прокрутку содержимого и возврат на исходную строку |
 | Popconfirm | Popover, Button | База | База | Проверить отмену и повтор после ошибки. Удаление выполняется один раз, фокус остаётся в таблице |
