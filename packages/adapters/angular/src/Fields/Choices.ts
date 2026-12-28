@@ -1,3 +1,5 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { TemplateRef } from '@angular/core';
 import type { ChoiceSlotProps } from '@dreadnought/dom';
 import { mountSelect, restoreRadio, type SelectSettings } from '@dreadnought/dom';
 import { bindField } from '../fieldHost';
@@ -63,6 +65,7 @@ export abstract class DnRadioBinding extends ChoiceBinding {
 
 @Component({
   selector: 'dn-check-view',
+  imports: [NgTemplateOutlet],
   styles: [':host {display:contents}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` @let field = model();
@@ -101,16 +104,20 @@ export abstract class DnRadioBinding extends ChoiceBinding {
         @if (mixed()) {
           <span data-slot="mixed-mark"></span>
         } @else if (field.type === 'checkbox') {
-          <svg
-            viewBox="0 0 16 16"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M3 8l3 3 7-7" />
-          </svg>
+          @if (check(); as icon) {
+            <ng-container [ngTemplateOutlet]="icon" />
+          } @else {
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 8l3 3 7-7" />
+            </svg>
+          }
         } @else {
           <span data-slot="dot"></span>
         }</span
@@ -118,6 +125,7 @@ export abstract class DnRadioBinding extends ChoiceBinding {
     </label>`,
 })
 export class DnCheckView {
+  readonly check = input<TemplateRef<unknown>>();
   protected readonly mixed = computed(() => {
     const field = this.model();
     return field.type === 'checkbox' && field.indeterminate();

@@ -37,7 +37,7 @@ export const radioGroupEmits = {
 export const CheckboxGroupAdapter = defineComponent({
   props: { ...checkboxGroupProps, itemClass: String },
   emits: checkboxGroupEmits,
-  setup(props, { emit }) {
+  setup(props, { emit, slots }) {
     const local = ref([...(props.defaultValue ?? [])]);
     const selected = computed(() => props.modelValue ?? local.value);
     return () => {
@@ -71,7 +71,7 @@ export const CheckboxGroupAdapter = defineComponent({
                   emit('update:modelValue', next);
                 },
               },
-              { default: () => [h('span', o.label)] },
+              { default: () => [h('span', o.label)], check: slots.check },
             ),
           ),
         ],

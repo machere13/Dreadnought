@@ -1,3 +1,5 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { TemplateRef } from '@angular/core';
 import {
   Component,
   Directive,
@@ -58,6 +60,7 @@ export abstract class DnRadioGroupBinding extends Group {
 }
 @Component({
   selector: 'dn-checkbox-group-view',
+  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` @let field = model();
     <fieldset
@@ -86,23 +89,29 @@ export abstract class DnRadioGroupBinding extends Group {
             [checked]="field.selected().includes(item.value)"
             (change)="field.change(item.value, control.checked)"
           />
-          <span data-slot="indicator" aria-hidden="true"
-            ><svg
-              viewBox="0 0 16 16"
-              width="14"
-              height="14"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M3 8l3 3 7-7" /></svg
-          ></span>
+          <span data-slot="indicator" aria-hidden="true">
+            @if (check(); as icon) {
+              <ng-container [ngTemplateOutlet]="icon" />
+            } @else {
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M3 8l3 3 7-7" />
+              </svg>
+            }
+          </span>
           <span data-slot="label">{{ item.label }}</span></label
         >
       }
     </fieldset>`,
 })
 export class DnCheckboxGroupView {
+  readonly check = input<TemplateRef<unknown>>();
   readonly model = input.required<DnCheckboxGroupBinding>();
   readonly rootClass = input('');
   readonly itemClass = input('');

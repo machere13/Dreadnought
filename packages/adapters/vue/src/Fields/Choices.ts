@@ -152,7 +152,7 @@ function choice(
 }
 export const CheckboxAdapter = defineComponent({
   props: checkboxProps,
-  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  slots: Object as SlotsType<{ default: () => VNode[]; check?: () => VNode }>,
   emits: { 'update:modelValue': (v: boolean) => typeof v === 'boolean' },
   setup(props, { emit, slots }) {
     return () =>
@@ -162,18 +162,19 @@ export const CheckboxAdapter = defineComponent({
         props.modelValue ?? props.defaultChecked,
         (v) => emit('update:modelValue', v),
         slots.default?.(),
-        h(
-          'svg',
-          {
-            viewBox: '0 0 16 16',
-            width: 14,
-            height: 14,
-            fill: 'none',
-            stroke: 'currentColor',
-            'stroke-width': 2,
-          },
-          [h('path', { d: 'M3 8l3 3 7-7' })],
-        ),
+        slots.check?.() ??
+          h(
+            'svg',
+            {
+              viewBox: '0 0 16 16',
+              width: 14,
+              height: 14,
+              fill: 'none',
+              stroke: 'currentColor',
+              'stroke-width': 2,
+            },
+            [h('path', { d: 'M3 8l3 3 7-7' })],
+          ),
       );
   },
 });
