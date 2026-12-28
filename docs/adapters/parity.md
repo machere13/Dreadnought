@@ -92,7 +92,7 @@
 | TimePicker | Input, Button, Popover | [Готов](reports/display.md#timepicker) | [Готов](reports/display.md#timepicker) | Проверить интервалы, запрещённое время, ручной ввод, полночь и очистку |
 | Upload | Button, Loader, Progress | [Готов](reports/display.md#upload) | [Готов](reports/display.md#upload) | Проверить выбор и перетаскивание файлов, отмену, ошибку, повтор и освобождение ресурсов |
 | MarkdownPreview | CodeBlock | [Готов](reports/display.md#markdownpreview) | [Готов](reports/display.md#markdownpreview) | Сравнить заголовки, ссылки, списки и код. Проверить экранирование разметки |
-| MarkdownEditor | MarkdownPreview, Toolbar, Alert, Tooltip, TextArea | База | База | Проверить выделение, вставку, отмену, горячие клавиши и переход к предпросмотру |
+| MarkdownEditor | MarkdownPreview, Toolbar, Alert, Tooltip, TextArea | [Готов](reports/display.md#markdowneditor) | [Готов](reports/display.md#markdowneditor) | Проверить выделение, вставку, отмену, горячие клавиши и переход к предпросмотру |
 | Form | Input, Checkbox, Select | База | База | Реализовать FormField и контекст формы. Проверить регистрацию и удаление полей, ошибки, reset, submit и фокус первой ошибки |
 | FormView | Form, Button | База | База | Собрать форму по описанию, сменить зависимое поле, проверить сброс скрытого значения и повторную отправку |
 | FilterBar | Input, Select, Button | База | База | Проверить поиск, снятие одного фильтра, общий сброс и перенос активных условий |
