@@ -6,8 +6,7 @@ import {
   drawerPresentation,
   floatingPanelPresentation,
   sliderPresentation,
-  inputPresentation,
-  menuPresentation,
+  commandPalettePresentation,
 } from '@dreadnought/ui';
 const closeButton = [
   buttonPresentation.root,
@@ -80,16 +79,22 @@ export const DnCommandPalette = defineComponent({
         {
           ...props,
           classes: {
-            ...windowStyles,
-            item: menuPresentation.item,
-            field: inputPresentation.root,
+            root: modalPresentation.root + ' ' + commandPalettePresentation.root,
+            closeHint: commandPalettePresentation.closeHint,
           },
           onOpenChange: (v: boolean) => emit('openChange', v),
           onQueryChange: (v: string) => emit('queryChange', v),
           onCommandSelected: (item) => emit('commandSelected', item),
           onSelectItem: (v: string) => emit('selectItem', v),
         },
-        slots,
+        {
+          ...slots,
+          closeIcon: () =>
+            h('span', { class: commandPalettePresentation.closeHint, 'aria-hidden': 'true' }, [
+              h('kbd', 'Esc'),
+              h(DnIcon, { name: 'close' }),
+            ]),
+        },
       );
   },
 });

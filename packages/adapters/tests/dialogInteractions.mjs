@@ -98,7 +98,14 @@ export async function verifyPalette(root, events, update) {
   enter();
   assert.deepEqual(events, []);
   await update({ loading: false });
-  assert.equal(root.querySelector('[role=group]').getAttribute('aria-label'), 'Результаты');
+  assert.equal(root.querySelector('[role=listbox]').getAttribute('aria-label'), 'Результаты');
+  assert.equal(input.getAttribute('role'), 'combobox');
+  assert.equal(input.getAttribute('aria-controls'), root.querySelector('[role=listbox]').id);
+  assert.equal(
+    input.getAttribute('aria-activedescendant'),
+    root.querySelector('[aria-selected=true]').id,
+  );
+  assert.equal(root.querySelector('[role=option]').getAttribute('aria-disabled'), 'true');
   input.value = 'second';
   input.dispatchEvent(new win.Event('input', { bubbles: true }));
   assert.equal(input.value, '');
@@ -106,7 +113,7 @@ export async function verifyPalette(root, events, update) {
   await update({ query: 'absent' });
   assert.equal(root.querySelector('[role=status]').textContent.trim(), 'Пусто');
   await update({ query: 'second' });
-  assert.equal(root.querySelectorAll('[role=group] button').length, 1);
+  assert.equal(root.querySelectorAll('[role=listbox] [role=option]').length, 1);
   enter();
   assert.deepEqual(events, ['second', false, 'b', paletteSettings.items[1]]);
 }

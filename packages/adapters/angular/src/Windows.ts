@@ -212,8 +212,22 @@ export class DnDrawerAdapter extends DnDrawerBinding {
     });
   }
 }
+let paletteSequence = 0;
 @Directive()
 export abstract class DnCommandPaletteBinding extends DialogBinding {
+  protected readonly resultsId = 'dn-command-results-' + ++paletteSequence;
+  protected groups = computed(() => [...this.state().groups]);
+  private optionIds = computed(
+    () =>
+      new Map(this.state().items.map((item, index) => [item.value, this.resultsId + '-' + index])),
+  );
+  protected optionId(item: CommandPaletteItem) {
+    return this.optionIds().get(item.value)!;
+  }
+  protected activeId = computed(() => {
+    const item = this.state().activeItem;
+    return item ? this.optionId(item) : null;
+  });
   readonly className = input<string>();
   readonly shortcut = input(false, { transform: booleanAttribute });
   readonly items = input.required<readonly CommandPaletteItem[]>();
@@ -221,10 +235,10 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
   readonly query = input<string>();
   readonly defaultQuery = input('');
   readonly loading = input(false, { transform: booleanAttribute });
-  readonly loadingContent = input('Загрузка');
+  readonly loadingContent = input('Загрузка…');
   readonly emptyContent = input('Ничего не найдено');
   readonly inputLabel = input<string>();
-  readonly resultsLabel = input('Команды');
+  readonly resultsLabel = input('Результаты');
   readonly filter = input<CommandPaletteFilter>();
   readonly queryChange = output<string>();
   readonly commandSelected = output<CommandPaletteItem>();
@@ -258,15 +272,29 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
     super.close();
   }
   protected key(e: KeyboardEvent) {
-    if (e.isComposing) return;
+    if (
+      e.defaultPrevented ||
+      e.isComposing ||
+      e.keyCode === 229 ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      e.shiftKey
+    )
+      return;
     const item = this.state().activeItem;
     if (e.key === 'Enter' && item) {
       e.preventDefault();
-      this.choose(item);
+      if (!e.repeat) this.choose(item);
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       this.active.set(this.state().navigate(e.key === 'ArrowDown' ? 'next' : 'previous') ?? '');
+      const id = this.activeId();
+      if (id)
+        (e.target as HTMLElement).ownerDocument
+          .getElementById(id)
+          ?.scrollIntoView?.({ block: 'nearest' });
     }
   }
 }
@@ -283,54 +311,89 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
     }
     @if (windowOpen()) {
       <dialog
+        data-ui="modal"
         #panel
         [attr.aria-label]="title()"
         [class]="(classes()['root'] ?? '') + ' ' + (className() ?? '')"
       >
-        <header
-          [class]="classes()['header']"
-          data-slot="drawer-header"
-          style="display:flex;justify-content:space-between;align-items:center"
-        >
-          <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
-          @if (closable()) {
-            <button
-              type="button"
-              [attr.aria-label]="closeLabel()"
-              [class]="classes()['close']"
-              (click)="close()"
-            >
-              {{ closeIcon() ?? '×' }}
-            </button>
-          }
-        </header>
-        <div [class]="classes()['body']" data-slot="drawer-body">
-          <input
-            autofocus
-            #search
-            style="width:100%"
-            [class]="classes()['field']"
-            [placeholder]="placeholder()"
-            [attr.aria-label]="inputLabel() ?? placeholder()"
-            [value]="text()"
-            (input)="searchInput(search)"
-            (keydown)="key($event)"
-          />
-          <div role="group" [attr.aria-label]="resultsLabel()" [attr.aria-busy]="loading()">
-            @for (item of state().items; track item.value) {
+        <div data-slot="palette">
+          <h2 data-slot="title">{{ title() }}</h2>
+          <div data-slot="controls">
+            <input
+              autofocus
+              #search
+              type="text"
+              role="combobox"
+              data-slot="query"
+              aria-autocomplete="list"
+              autocomplete="off"
+              [attr.aria-controls]="resultsId"
+              [attr.aria-expanded]="state().items.length > 0"
+              [attr.aria-activedescendant]="activeId()"
+              [placeholder]="placeholder()"
+              [attr.aria-label]="inputLabel() ?? title()"
+              [value]="text()"
+              (input)="searchInput(search)"
+              (keydown)="key($event)"
+            />
+            @if (closable()) {
               <button
                 type="button"
-                style="display:block;width:100%"
-                [class]="classes()['item']"
-                [attr.aria-current]="state().activeItem === item ? 'page' : null"
-                [disabled]="!!item.disabled"
-                (click)="choose(item)"
+                data-slot="close"
+                [attr.aria-label]="closeLabel()"
+                (click)="close()"
               >
-                {{ item.label }}
+                @if (closeIcon() !== undefined) {
+                  {{ closeIcon() }}
+                } @else {
+                  <ng-content select="[dnPaletteClose]">{{ closeLabel() }}</ng-content>
+                }
               </button>
-            } @empty {
-              <p role="status">{{ loading() ? loadingContent() : emptyContent() }}</p>
             }
+          </div>
+          <div data-slot="results">
+            @if (!state().items.length) {
+              <div data-slot="status" role="status">
+                {{ loading() ? loadingContent() : emptyContent() }}
+              </div>
+            }
+            <div
+              role="listbox"
+              [id]="resultsId"
+              [attr.aria-label]="resultsLabel()"
+              [attr.aria-busy]="loading()"
+              [hidden]="!state().items.length"
+            >
+              @for (group of groups(); track group[0]) {
+                <div
+                  [attr.role]="group[0] ? 'group' : 'presentation'"
+                  [attr.aria-labelledby]="group[0] ? resultsId + '-group-' + $index : null"
+                >
+                  @if (group[0]) {
+                    <div data-slot="group-label" [id]="resultsId + '-group-' + $index">
+                      {{ group[0] }}
+                    </div>
+                  }
+                  @for (item of group[1]; track item.value) {
+                    <div
+                      role="option"
+                      data-slot="option"
+                      [id]="optionId(item)"
+                      [attr.aria-selected]="state().activeItem?.value === item.value"
+                      [attr.aria-disabled]="item.disabled || null"
+                      (mousedown)="$event.preventDefault()"
+                      (mousemove)="!item.disabled && active.set(item.value)"
+                      (click)="!$event.defaultPrevented && choose(item)"
+                    >
+                      <span data-slot="label">{{ item.label }}</span>
+                      @if (item.description) {
+                        <span data-slot="description">{{ item.description }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
           </div>
         </div>
       </dialog>
@@ -340,7 +403,7 @@ export class DnCommandPaletteAdapter extends DnCommandPaletteBinding {
   private host = inject(ElementRef<HTMLElement>);
   readonly classes = input<Classes>({});
   private panel = viewChild<ElementRef<HTMLDialogElement>>('panel');
-  private handle = viewChild<ElementRef<HTMLElement>>('handle');
+
   constructor() {
     super();
     afterRenderEffect((clean) => {

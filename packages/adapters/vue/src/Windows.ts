@@ -1,5 +1,6 @@
 import {
   useSlots,
+  useId,
   defineComponent,
   h,
   ref,
@@ -52,6 +53,7 @@ function windowView(
   content: (close: () => void) => VNode[] | undefined,
   floating = false,
   footerSlot?: (() => VNode[]) | undefined,
+  palette = false,
 ) {
   const internal = ref(props.defaultOpen);
   const active = computed(() => !props.disabled && (props.open ?? internal.value));
@@ -94,6 +96,7 @@ function windowView(
       floating ? 'section' : 'dialog',
       {
         ref: panel,
+        'data-ui': floating ? 'floating-panel' : 'modal',
         'aria-label': props.title,
         class: [c.root, side && c[side], props.rootClassName, props.className],
         style: floating
@@ -113,46 +116,52 @@ function windowView(
             ? drawerSize(side, props.size)
             : undefined,
       },
-      [
-        h(
-          'header',
-          {
-            class: c.header,
-            'data-slot': 'drawer-header',
-            style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-          },
-          [
+      palette
+        ? content(close)
+        : [
             h(
-              'h2',
+              'header',
               {
-                class: c.title,
-                ref: handle,
-                tabindex: floating ? 0 : undefined,
-                style: floating ? { touchAction: 'none', cursor: 'move', flex: 1 } : undefined,
+                class: c.header,
+                'data-slot': 'drawer-header',
+                style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
               },
-              props.title,
-            ),
-            props.closable === false
-              ? null
-              : h(
-                  'button',
+              [
+                h(
+                  'h2',
                   {
-                    type: 'button',
-                    class: [c.close, !side && c.modalClose],
-                    'aria-label': props.closeLabel,
-                    onClick: close,
+                    class: c.title,
+                    ref: handle,
+                    tabindex: floating ? 0 : undefined,
+                    style: floating ? { touchAction: 'none', cursor: 'move', flex: 1 } : undefined,
                   },
-                  h(
-                    'span',
-                    { 'data-slot': side ? 'label' : 'icon' },
-                    props.closeIcon ?? slots.closeIcon?.() ?? '×',
-                  ),
+                  props.title,
                 ),
+                props.closable === false
+                  ? null
+                  : h(
+                      'button',
+                      {
+                        type: 'button',
+                        class: [c.close, !side && c.modalClose],
+                        'aria-label': props.closeLabel,
+                        onClick: close,
+                      },
+                      h(
+                        'span',
+                        { 'data-slot': side ? 'label' : 'icon' },
+                        props.closeIcon ?? slots.closeIcon?.() ?? '×',
+                      ),
+                    ),
+              ],
+            ),
+            h(
+              'div',
+              { class: c.body, 'data-slot': 'drawer-body' },
+              content(close) ?? props.content,
+            ),
+            footer !== undefined && h('footer', { 'data-slot': 'footer', class: c.footer }, footer),
           ],
-        ),
-        h('div', { class: c.body, 'data-slot': 'drawer-body' }, content(close) ?? props.content),
-        footer !== undefined && h('footer', { 'data-slot': 'footer', class: c.footer }, footer),
-      ],
     );
   };
   return () =>
@@ -233,10 +242,10 @@ export const commandPaletteProps = {
   query: String,
   defaultQuery: { type: String, default: '' },
   loading: { type: Boolean, default: false },
-  loadingContent: { type: String, default: 'Загрузка' },
+  loadingContent: { type: String, default: 'Загрузка…' },
   emptyContent: { type: String, default: 'Ничего не найдено' },
   inputLabel: String,
-  resultsLabel: { type: String, default: 'Команды' },
+  resultsLabel: { type: String, default: 'Результаты' },
   filter: { type: [Boolean, Function] as PropType<CommandPaletteFilter>, default: undefined },
   open: { type: Boolean, default: undefined },
   defaultOpen: Boolean,
@@ -260,9 +269,12 @@ export const CommandPaletteAdapter = defineComponent({
   props: { ...commandPaletteProps, classes: Object as PropType<Classes> },
   emits: commandPaletteEmits,
   slots: Object as SlotsType<{
+    closeIcon?: () => VNode[];
     trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
   }>,
   setup(props, { emit }) {
+    const id = 'dn-commands-' + useId();
+    const slots = useSlots();
     const draft = ref(props.defaultQuery),
       query = computed(() => props.query ?? draft.value),
       active = ref('');
@@ -284,56 +296,141 @@ export const CommandPaletteAdapter = defineComponent({
       emit('selectItem', item.value);
       emit('commandSelected', item);
     }
-    return windowView(props, changeOpen, (close) => [
-      h('input', {
-        autofocus: true,
-        placeholder: props.placeholder,
-        'aria-label': props.inputLabel ?? props.placeholder,
-        value: query.value,
-        style: { width: '100%' },
-        class: props.classes?.field,
-        onInput: (e: Event) => {
-          const next = (e.target as HTMLInputElement).value;
-          if (props.query === undefined) draft.value = next;
-          else (e.target as HTMLInputElement).value = props.query;
-          emit('queryChange', next);
-          active.value = '';
-        },
-        onKeydown: (e: KeyboardEvent) => {
-          if (e.isComposing) return;
-          if (e.key === 'Enter' && state.value.activeItem) {
-            e.preventDefault();
-            choose(state.value.activeItem, close);
-          }
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault();
-            active.value = state.value.navigate(e.key === 'ArrowDown' ? 'next' : 'previous') ?? '';
-          }
-        },
-      }),
-      h(
-        'div',
-        { role: 'group', 'aria-label': props.resultsLabel, 'aria-busy': props.loading },
-        state.value.items.map((i) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              key: i.value,
-              class: props.classes?.item,
-              style: { display: 'block', width: '100%' },
-              'aria-current': state.value.activeItem === i ? 'page' : undefined,
-              disabled: i.disabled,
-              onClick: () => choose(i, close),
-            },
-            i.label,
-          ),
-        ),
-      ),
-      ...(!state.value.items.length
-        ? [h('p', { role: 'status' }, props.loading ? props.loadingContent : props.emptyContent)]
-        : []),
-    ]);
+    const optionIds = computed(
+      () => new Map(state.value.items.map((item, index) => [item.value, id + '-' + index])),
+    );
+    const optionId = (item: CommandPaletteItem) => optionIds.value.get(item.value)!;
+    return windowView(
+      props,
+      changeOpen,
+      (close) => [
+        h('div', { 'data-slot': 'palette' }, [
+          h('h2', { 'data-slot': 'title' }, props.title),
+          h('div', { 'data-slot': 'controls' }, [
+            h('input', {
+              role: 'combobox',
+              type: 'text',
+              autocomplete: 'off',
+              'data-slot': 'query',
+              'aria-autocomplete': 'list',
+              'aria-expanded': Boolean(state.value.items.length),
+              'aria-controls': id,
+              'aria-activedescendant': state.value.activeItem
+                ? optionId(state.value.activeItem)
+                : undefined,
+              autofocus: true,
+              placeholder: props.placeholder,
+              'aria-label': props.inputLabel ?? props.title,
+              value: query.value,
+              class: props.classes?.field,
+              onInput: (e: Event) => {
+                const next = (e.target as HTMLInputElement).value;
+                if (props.query === undefined) draft.value = next;
+                else (e.target as HTMLInputElement).value = props.query;
+                emit('queryChange', next);
+                active.value = '';
+              },
+              onKeydown: (e: KeyboardEvent) => {
+                if (
+                  e.defaultPrevented ||
+                  e.isComposing ||
+                  e.keyCode === 229 ||
+                  e.ctrlKey ||
+                  e.altKey ||
+                  e.metaKey ||
+                  e.shiftKey
+                )
+                  return;
+                if (e.key === 'Enter' && state.value.activeItem) {
+                  e.preventDefault();
+                  if (!e.repeat) choose(state.value.activeItem, close);
+                }
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  active.value =
+                    state.value.navigate(e.key === 'ArrowDown' ? 'next' : 'previous') ?? '';
+                  const item = state.value.activeItem;
+                  if (item)
+                    (e.target as HTMLElement).ownerDocument
+                      .getElementById(optionId(item))
+                      ?.scrollIntoView?.({ block: 'nearest' });
+                }
+              },
+            }),
+            props.closable &&
+              h(
+                'button',
+                {
+                  type: 'button',
+                  'data-slot': 'close',
+                  'aria-label': props.closeLabel,
+                  onClick: close,
+                },
+                props.closeIcon ?? slots.closeIcon?.() ?? props.closeLabel,
+              ),
+          ]),
+          h('div', { 'data-slot': 'results' }, [
+            !state.value.items.length &&
+              h(
+                'div',
+                { role: 'status', 'data-slot': 'status' },
+                props.loading ? props.loadingContent : props.emptyContent,
+              ),
+            h(
+              'div',
+              {
+                id,
+                role: 'listbox',
+                'aria-label': props.resultsLabel,
+                'aria-busy': props.loading,
+                hidden: !state.value.items.length,
+              },
+              [...state.value.groups].map(([group, items], index) =>
+                h(
+                  'div',
+                  {
+                    role: group ? 'group' : 'presentation',
+                    'aria-labelledby': group ? id + '-group-' + index : undefined,
+                  },
+                  [
+                    group &&
+                      h('div', { id: id + '-group-' + index, 'data-slot': 'group-label' }, group),
+                    ...items.map((item) =>
+                      h(
+                        'div',
+                        {
+                          key: item.value,
+                          role: 'option',
+                          id: optionId(item),
+                          'aria-selected': item.value === state.value.activeItem?.value,
+                          'aria-disabled': item.disabled || undefined,
+                          'data-slot': 'option',
+                          onMousedown: (e: MouseEvent) => e.preventDefault(),
+                          onMousemove: () => {
+                            if (!item.disabled) active.value = item.value;
+                          },
+                          onClick: (e: MouseEvent) => {
+                            if (!e.defaultPrevented) choose(item, close);
+                          },
+                        },
+                        [
+                          h('span', { 'data-slot': 'label' }, item.label),
+                          item.description &&
+                            h('span', { 'data-slot': 'description' }, item.description),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ]),
+        ]),
+      ],
+      false,
+      undefined,
+      true,
+    );
   },
 });
 export const floatingPanelProps = {

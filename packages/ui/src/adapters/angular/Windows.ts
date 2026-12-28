@@ -7,8 +7,7 @@ import {
   drawerPresentation,
   floatingPanelPresentation,
   sliderPresentation,
-  inputPresentation,
-  menuPresentation,
+  commandPalettePresentation,
 } from '@dreadnought/ui';
 const closeButton = [
   buttonPresentation.root,
@@ -85,7 +84,7 @@ import { DnCommandPaletteBinding, DnCommandPaletteAdapter } from '@dreadnought/a
   styles: [':host { display: contents; }'],
   selector: 'dn-command-palette',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DnCommandPaletteAdapter],
+  imports: [DnCommandPaletteAdapter, DnIcon],
   template: `<dn-command-palette-adapter
     [className]="className()"
     [shortcut]="shortcut()"
@@ -114,13 +113,14 @@ import { DnCommandPaletteBinding, DnCommandPaletteAdapter } from '@dreadnought/a
     (queryChange)="queryChange.emit($event)"
     (commandSelected)="commandSelected.emit($event)"
     (selectItem)="selectItem.emit($event)"
+    ><span dnPaletteClose [class]="styles.closeHint" aria-hidden="true"
+      ><kbd>Esc</kbd><span><dn-icon name="close" /></span></span
   ></dn-command-palette-adapter>`,
 })
 export class DnCommandPalette extends DnCommandPaletteBinding {
   protected readonly styles = {
-    ...windowStyles,
-    item: menuPresentation.item,
-    field: inputPresentation.root,
+    root: modalPresentation.root + ' ' + commandPalettePresentation.root,
+    closeHint: commandPalettePresentation.closeHint,
   };
 }
 import { DnFloatingPanelBinding, DnFloatingPanelAdapter } from '@dreadnought/angular/unstyled';
