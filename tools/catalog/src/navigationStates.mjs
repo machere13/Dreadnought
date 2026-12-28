@@ -36,6 +36,7 @@ export const navigation = {
       defaultExpandedKeys: ['root'],
       defaultCheckedKeys: ['a'],
     },
+    { label: 'Разделы', items: [{ value: 'root', label: 'Папка', children: items }] },
   ],
   Steps: [
     { items, label: 'Этапы', current: 1 },

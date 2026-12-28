@@ -38,6 +38,31 @@ async function verify(page, name, states) {
     }
   }
   const sections = page.locator('section[data-case]');
+  if (name === 'LineChart') {
+    const chart = sections.first();
+    const start = chart.getByRole('slider', { name: 'Начало диапазона' });
+    const end = chart.getByRole('slider', { name: 'Конец диапазона' });
+    const legend = chart.getByRole('button', { name: 'API' });
+    const rows = chart.locator('tbody tr');
+    const before = await rows.allTextContents();
+    assert.equal(before.length, 3);
+    await start.press('ArrowRight');
+    await settle();
+    assert.equal(await start.inputValue(), '1');
+    assert.equal(await end.inputValue(), '2');
+    assert.deepEqual(await rows.allTextContents(), before);
+    await legend.press('Enter');
+    await settle();
+    assert.equal(await legend.getAttribute('aria-pressed'), 'false');
+    assert.equal(await chart.locator('polyline').count(), 0);
+    assert.deepEqual(await rows.allTextContents(), before);
+    await legend.press('Enter');
+    await settle();
+    assert.equal(await chart.locator('polyline').count(), 1);
+    await start.press('Home');
+    await settle();
+    assert.equal(await start.inputValue(), '0');
+  }
   if (name === 'Mark') {
     const data = await sections.evaluateAll((rows) =>
       rows.map((row) => {
@@ -215,6 +240,13 @@ async function verify(page, name, states) {
   if (name === 'Tree') {
     const root = sections.first().getByRole('tree');
     const branch = root.getByRole('treeitem').first();
+    async function waitForBranch(attr, value) {
+      await page.waitForFunction(
+        ([el, attr, value]) => el.getAttribute(attr) === value,
+        [await branch.elementHandle(), attr, value],
+        { timeout: 1500 },
+      );
+    }
     assert.equal(await branch.getAttribute('aria-checked'), 'mixed');
     await page.keyboard.press('Tab');
     assert.ok(await root.evaluate((el) => el.contains(document.activeElement)));
@@ -222,20 +254,29 @@ async function verify(page, name, states) {
     await settle();
     await page.keyboard.press('ArrowLeft');
     await settle();
-    assert.equal(await branch.getAttribute('aria-expanded'), 'false');
+    await waitForBranch('aria-expanded', 'false');
     await page.keyboard.press('ArrowRight');
     await settle();
-    assert.equal(await branch.getAttribute('aria-expanded'), 'true');
+    await waitForBranch('aria-expanded', 'true');
     await page.keyboard.press('End');
     await settle();
     await page.keyboard.press('Enter');
     await settle();
+    await root.locator('[role=treeitem][aria-selected=true]').waitFor({ timeout: 1800 });
     assert.equal(await root.getByRole('treeitem').last().getAttribute('aria-selected'), 'true');
     await page.keyboard.press('Home');
     await settle();
     await tap(branch.locator('[data-slot=tree-checkbox]').first());
     await settle();
-    assert.equal(await branch.getAttribute('aria-checked'), 'true');
+    await waitForBranch('aria-checked', 'true');
+    const plain = sections.last().getByRole('tree');
+    const folder = plain.getByRole('treeitem').first();
+    assert.equal(await plain.getAttribute('aria-multiselectable'), null);
+    assert.equal(await folder.getAttribute('aria-selected'), null);
+    await folder.getByText('Папка').click();
+    await settle();
+    await plain.getByRole('treeitem').nth(1).waitFor({ state: 'visible', timeout: 1800 });
+    assert.equal(await folder.getAttribute('aria-expanded'), 'true');
   }
   if (name === 'CheckboxGroup' || name === 'RadioGroup') {
     const radio = name === 'RadioGroup';
