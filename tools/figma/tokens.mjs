@@ -12,7 +12,7 @@ function walk(directory) {
     if (entry.isDirectory()) walk(path);
     else if (entry.name.endsWith('.tokens.css')) {
       postcss.parse(readFileSync(path, 'utf8')).walkRules((rule) => {
-        if (rule.selector !== ':root') return;
+        if (rule.parent.type !== 'root' || !rule.selectors.includes(':root')) return;
         rule.walkDecls((declaration) => {
           tokens.set(declaration.prop, {
             css: declaration.prop,

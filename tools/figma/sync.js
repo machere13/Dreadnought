@@ -175,7 +175,8 @@ export async function repairComponents(figma, page, byCss) {
       expression.match(/^calc\(\s*var\((--[\w-]+)\)\s*\*\s*([\d.]+)\s*\)$/);
     const base =
       calculation && byCss.get(calculation[1])?.resolveForConsumer(cardSet.children[0]).value;
-    if (!calculation || typeof base !== 'number')
+    const value = typeof expression === 'number' ? expression : typeof base === 'number' ? base * Number(calculation[2]) : NaN;
+    if (!Number.isFinite(value))
       throw new Error('Не поддерживается текущее выражение card-padding: ' + expression);
     const collections = await figma.variables.getLocalVariableCollectionsAsync();
     resolvedCollection = collections.find((c) => c.name === 'Dreadnought / Figma resolved');
@@ -191,7 +192,7 @@ export async function repairComponents(figma, page, byCss) {
       padding = figma.variables.createVariable('Card/padding', resolvedCollection, 'FLOAT');
     padding.scopes = ['GAP'];
     padding.setVariableCodeSyntax('WEB', 'var(--dreadnought-card-padding)');
-    padding.setValueForMode(resolvedCollection.defaultModeId, base * Number(calculation[2]));
+    padding.setValueForMode(resolvedCollection.defaultModeId, value);
     padding.description = 'Resolved from ' + expression + '; resync after changing CSS tokens.';
     derived.set(padding.id, padding);
     for (const n of cardSet.children) {
@@ -233,7 +234,8 @@ export async function repairComponents(figma, page, byCss) {
         for (const ring of n.children.filter(
           (c) => c.type === 'RECTANGLE' && c.name === 'focus-ring',
         )) {
-          const offset = token('button-focus-offset').resolveForConsumer(n).value;
+          const rawOffset = token('button-focus-offset').resolveForConsumer(n).value;
+          const offset = typeof rawOffset === 'number' ? Math.abs(rawOffset) : token('button-focus-width').resolveForConsumer(n).value;
           ring.resize(n.width + offset * 2, n.height + offset * 2);
           ring.x = -offset;
           ring.y = -offset;

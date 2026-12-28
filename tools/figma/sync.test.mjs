@@ -158,7 +158,7 @@ test('selected PNG export excludes unselected reviews and unrelated artwork', as
   );
 });
 
-test('recalculates Card padding while preserving the existing source expression and derived variable ID', async () => {
+test('updates Card padding from the spacing alias and preserves the derived variable ID', async () => {
   const mock = mockFigma();
   const { byCss } = await syncTokens(mock.api, data);
   const collection = mock.api.variables.createVariableCollection('Dreadnought / Figma resolved');
@@ -171,8 +171,8 @@ test('recalculates Card padding while preserving the existing source expression 
   mock.page.findAllWithCriteria = () => [set];
   byCss.get('--dreadnought-spacing-x4').setValueForMode('default', 20);
   await repairComponents(mock.api, mock.page, byCss);
-  assert.equal(padding.valuesByMode.default, 30);
+  assert.equal(padding.valuesByMode.default, 20);
   assert.equal(area.boundVariables.paddingLeft.id, padding.id);
-  assert.equal(byCss.get('--dreadnought-card-padding').resolvedType, 'STRING');
+  assert.equal(byCss.get('--dreadnought-card-padding').resolvedType, 'FLOAT');
   assert.equal(mock.variables.filter((v) => v.name === 'Card/padding').length, 1);
 });
