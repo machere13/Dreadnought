@@ -16,7 +16,7 @@
   .scroll th {
     overflow-wrap: anywhere;
   }
-  .scroll input[type='checkbox'] {
+  .scroll input[type='checkbox']:not([data-slot='control']) {
     accent-color: currentColor;
     inline-size: 16px;
     block-size: 16px;

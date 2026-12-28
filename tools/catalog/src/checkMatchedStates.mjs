@@ -214,6 +214,44 @@ async function verify(page, name, states) {
     assert.equal(await location.innerText(), 'Медиа: 24');
     assert.match(await sections.last().innerText(), /Нет положительных значений/);
   }
+  if (name === 'Table') {
+    const sample = sections.first(),
+      rows = sample.locator('tbody tr');
+    const sort = sample.getByRole('button', { name: 'Сортировать Город' });
+    assert.equal(await rows.first().locator('td').first().innerText(), 'Пермь');
+    await sort.click();
+    assert.equal(await rows.first().locator('td').first().innerText(), 'Москва');
+    await sort.click();
+    assert.equal(await rows.first().locator('td').first().innerText(), 'Пермь');
+    assert.equal(await sections.nth(1).locator('tbody').innerText(), 'Нет данных');
+    const boxes = sections.nth(2).getByRole('checkbox');
+    assert.equal(await boxes.count(), 3);
+    assert.ok(await boxes.first().evaluate((input) => input.indeterminate));
+    await boxes.first().press('Space');
+    assert.ok(await boxes.nth(1).isChecked());
+    assert.ok(await boxes.last().isChecked());
+    const radios = sections.last().getByRole('radio');
+    await radios.first().press('Space');
+    await radios.last().press('Space');
+    assert.ok(!(await radios.first().isChecked()) && (await radios.last().isChecked()));
+    await page.setViewportSize({ width: 320, height: 720 });
+    const starts = await sections.evaluateAll((nodes) =>
+      nodes
+        .slice(0, 2)
+        .map((node) =>
+          Array.from(node.querySelectorAll('thead th'), (cell) => cell.getBoundingClientRect().x),
+        ),
+    );
+    assert.deepEqual(starts[0], starts[1]);
+    const scroller = sample.locator('[data-slot=scroll-container]');
+    assert.ok(
+      await scroller.evaluate((el) => {
+        el.scrollLeft = 80;
+        return el.scrollLeft > 0;
+      }),
+    );
+    await page.setViewportSize({ width: 1440, height: 720 });
+  }
   if (name === 'Heatmap') {
     const grid = sections.nth(1),
       marks = grid.locator('[data-ui=heatmap-cell]');

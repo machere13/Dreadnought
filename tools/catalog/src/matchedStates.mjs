@@ -1,3 +1,4 @@
+import { tables } from './recordStates.mjs';
 import { fields } from './fieldStates.mjs';
 import { windows, renderWindow } from './windowStates.mjs';
 import { navigation, reactNavigation } from './navigationStates.mjs';
@@ -109,6 +110,7 @@ export function matrix(entries) {
       },
     ],
     ...fields,
+    ...tables,
     Treemap: [
       charts.Treemap,
       {
@@ -461,6 +463,29 @@ export function renderStates({ name, states }, fw) {
       if (name === 'Popover' && !react) contentSlots = '<button type="button">Сохранить</button>';
       if (name === 'Popconfirm' && !react)
         attr.push(vue ? ':confirmAction="confirmAction"' : '[confirmAction]="confirmAction"');
+      if (react && name === 'Table') {
+        const { label, rows, columns, ...rest } = props;
+        const definition = columns.map(({ key, label, sortable, width }) => ({
+          key,
+          dataIndex: key,
+          title: label,
+          width,
+          sorter: sortable !== false,
+        }));
+        return (
+          '<section data-case="' +
+          i +
+          '"><Table aria-label="' +
+          label +
+          '" rowKey="id" dataSource={' +
+          JSON.stringify(rows) +
+          '} columns={' +
+          JSON.stringify(definition) +
+          '.map(c=>({...c,sorter:c.sorter?(a,b)=>a.name.localeCompare(b.name,"ru"):undefined}))} {...' +
+          JSON.stringify(rest) +
+          '}/></section>'
+        );
+      }
       if (name === 'List') {
         if (react) {
           const actions = props.label

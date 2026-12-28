@@ -1,3 +1,4 @@
+import { svg } from './chartSvg.js';
 import { applySlot } from './slots.js';
 function present(element, render, ...args) {
   if (!render) return;
@@ -298,7 +299,10 @@ export function mountRecords(root, events, mode) {
     }
     const table = node(scroll, 'table', c.table);
     table.setAttribute('aria-label', opts.label);
+    table.dataset.ui = 'table';
+    scroll.dataset.slot = 'scroll-container';
     table.dataset.rowHoverable = String(opts.rowHoverable !== false);
+    table.dataset.sticky = String(!!opts.sticky);
     table.dataset.bordered = String(!!opts.bordered);
     table.dataset.size = opts.size ?? 'default';
     const choice = opts.rowSelection;
@@ -319,7 +323,7 @@ export function mountRecords(root, events, mode) {
     const disabled = new Set(
       selectable ? items.filter((r) => choice?.getCheckboxProps?.(r)?.disabled).map(id) : [],
     );
-    table.style.tableLayout = 'fixed';
+    if (grid || !c.table) table.style.tableLayout = 'fixed';
     table.style.width = '100%';
     const widths = [
       ...(selectable ? [48] : []),
@@ -327,9 +331,18 @@ export function mountRecords(root, events, mode) {
       ...columns.map((f) => Math.max(80, f.width ?? 168)),
       ...(crud ? [212] : []),
     ];
-    table.style.minWidth = widths.reduce((a, b) => a + b, 0) + 'px';
-    const group = node(table, 'colgroup');
-    for (const w of widths) node(group, 'col').style.width = w + 'px';
+    if (grid || !c.table) {
+      table.style.minWidth = widths.reduce((a, b) => a + b, 0) + 'px';
+      const group = node(table, 'colgroup');
+      for (const w of widths) node(group, 'col').style.width = w + 'px';
+    } else if (opts.scroll?.x != null) {
+      table.style.minWidth = cssSize(opts.scroll.x);
+    }
+    function sizeColumn(cell, column) {
+      if (!grid && c.table && column.width) {
+        cell.style.width = cell.style.minWidth = cssSize(column.width);
+      }
+    }
     const head = node(node(table, 'thead'), 'tr');
     bindRow(head, opts.headerRowProps?.(columns, 0));
     if (opts.sticky) {
@@ -337,7 +350,7 @@ export function mountRecords(root, events, mode) {
       head.parentNode.style.top = cssSize(opts.sticky.offsetHeader ?? 0);
       head.parentNode.style.zIndex = '1';
     }
-    if (opts.scroll?.x != null) table.style.width = cssSize(opts.scroll.x);
+    if ((grid || !c.table) && opts.scroll?.x != null) table.style.width = cssSize(opts.scroll.x);
     function th(text) {
       const cell = node(head, 'th', c.headerCell, text);
       cell.scope = 'col';
@@ -345,7 +358,38 @@ export function mountRecords(root, events, mode) {
     }
     function toggle(parent, label, checked, fn) {
       parent.dataset.slot = 'selection-cell';
-      const input = node(parent, 'input');
+      const type = radio ? 'radio' : 'checkbox';
+      parent.className = '';
+      parent.dataset.fixed = 'left';
+      Object.assign(parent.style, {
+        position: 'sticky',
+        left: 0,
+        zIndex: parent.tagName === 'TH' ? 3 : 1,
+      });
+      const wrap = c[type] ? node(parent, 'label', c[type]) : parent;
+      const input = node(wrap, 'input');
+      if (wrap !== parent) {
+        wrap.dataset.ui = type;
+        input.dataset.slot = 'control';
+        const indicator = node(wrap, 'span');
+        indicator.dataset.slot = 'indicator';
+        indicator.setAttribute('aria-hidden', 'true');
+        if (radio) node(indicator, 'span', c.dot);
+        else {
+          const icon = node(indicator, 'span', c.icon);
+          icon.dataset.ui = 'icon';
+          svg(
+            svg(icon, 'svg', {
+              viewBox: c.checkBox,
+              fill: 'currentColor',
+              focusable: false,
+              'aria-hidden': true,
+            }),
+            'path',
+            { d: c.checkPath },
+          );
+        }
+      }
       input.type = radio ? 'radio' : 'checkbox';
       input.checked = checked;
       input.style.accentColor = 'currentColor';
@@ -382,20 +426,37 @@ export function mountRecords(root, events, mode) {
     };
     if (selectable) {
       const cell = th();
-      if (!radio) {
+      cell.className = '';
+      cell.dataset.slot = 'selection-cell';
+      cell.setAttribute('aria-label', 'Выбор строк');
+      if (radio) {
+        cell.dataset.fixed = 'left';
+        Object.assign(cell.style, { position: 'sticky', left: 0, zIndex: 3 });
+      } else {
         const eligible = items.filter((r) => !disabled.has(id(r)));
         const count = eligible.filter((r) => checkedKeys.has(id(r))).length;
         const all = toggle(cell, 'Выбрать страницу', count > 0 && count === eligible.length, (on) =>
           eligible.forEach((r) => set(r, on)),
         );
         all.indeterminate = count > 0 && count < eligible.length;
+        if (all.indeterminate) {
+          all.setAttribute('aria-checked', 'mixed');
+          const indicator = all.nextElementSibling;
+          if (indicator) {
+            indicator.replaceChildren();
+            node(indicator, 'span').dataset.slot = 'mixed-mark';
+          }
+        }
         all.disabled = !eligible.length;
+        if (all.disabled && c.checkbox) all.parentElement.dataset.disabled = '';
+
         all.dataset.focus = 'all';
       }
     }
     if (details) th(details.columnTitle).dataset.slot = 'expansion-cell';
     for (const col of columns) {
       const cell = th();
+      sizeColumn(cell, col);
       if (col.sortable === false) {
         cell.textContent = col.label;
         continue;
@@ -413,7 +474,23 @@ export function mountRecords(root, events, mode) {
       });
       b.dataset.slot = 'sort-trigger';
       b.dataset.focus = 'sort-' + col.key;
-      const indicator = node(b, 'span', null, current === 'ascend' ? '↑' : current ? '↓' : '↕︎');
+      b.setAttribute('aria-label', 'Сортировать ' + col.label);
+      const indicator = node(b, 'span');
+      const arrows = svg(indicator, 'svg', {
+        width: '.8em',
+        height: '1em',
+        viewBox: '0 0 12 16',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': 1.4,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        style: 'display:block',
+      });
+      svg(arrows, 'path', { d: 'M6 2v12' });
+      if (current !== 'descend') svg(arrows, 'path', { d: 'm3 5 3-3 3 3' });
+      if (current !== 'ascend') svg(arrows, 'path', { d: 'm3 11 3 3 3-3' });
+
       indicator.dataset.slot = 'sort-indicator';
       indicator.setAttribute('aria-hidden', 'true');
     }
@@ -433,6 +510,7 @@ export function mountRecords(root, events, mode) {
           (on) => set(row, on),
         );
         input.disabled = disabled.has(key);
+        if (input.disabled && c[input.type]) input.parentElement.dataset.disabled = '';
         input.dataset.focus = 'row-' + key;
       }
       if (details) {
@@ -461,7 +539,7 @@ export function mountRecords(root, events, mode) {
           }
         }
       }
-      for (const col of columns) node(tr, 'td', c.cell, row[col.key] ?? '—');
+      for (const col of columns) sizeColumn(node(tr, 'td', c.cell, row[col.key] ?? '—'), col);
       if (crud) {
         const actions = node(node(tr, 'td', c.cell), 'div', c.actions);
         action(actions, 'Изменить', c.button, () => edit(row)).dataset.focus = 'edit-' + id(row);
@@ -474,9 +552,13 @@ export function mountRecords(root, events, mode) {
         opts.controls?.DeleteAction?.(actions.lastElementChild);
       }
     }
-    if (!items.length && !opts.loading)
-      node(node(body, 'tr'), 'td', c.cell, opts.locale?.emptyText ?? 'Нет записей').colSpan =
-        widths.length;
+    if (!items.length && !opts.loading) {
+      const emptyCell = node(node(body, 'tr'), 'td');
+      emptyCell.colSpan = widths.length;
+      emptyCell.dataset.slot = 'empty';
+      node(emptyCell, 'div', null, opts.locale?.emptyText ?? 'Нет данных').dataset.slot =
+        'empty-content';
+    }
     if (opts.summary)
       node(node(node(table, 'tfoot'), 'tr'), 'td', c.cell, opts.summary([...items])).colSpan =
         widths.length;
