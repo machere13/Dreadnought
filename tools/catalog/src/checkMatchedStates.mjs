@@ -204,7 +204,11 @@ async function verify(page, name, states) {
     const buttons = sections.first().getByRole('button');
     assert.equal(await buttons.nth(1).isDisabled(), true);
     await buttons.first().press('Enter');
-    await settle();
+    await sections
+      .first()
+      .locator('[aria-expanded=true]')
+      .filter({ hasText: 'Обзор' })
+      .waitFor({ timeout: 1800 });
     assert.equal(await buttons.first().getAttribute('aria-expanded'), 'true');
     assert.equal(
       await buttons
@@ -230,13 +234,13 @@ async function verify(page, name, states) {
     const input = jump.locator('input');
     await input.fill('4');
     await input.press('Enter');
-    await settle();
+    await jump.locator('[aria-current=page]').filter({ hasText: /^4$/ }).waitFor({ timeout: 1800 });
     assert.equal(await jump.locator('[aria-current=page]').textContent(), '4');
     const size = sections.nth(states.findIndex((s) => s.showSizeChanger));
     const combo = size.getByRole('combobox');
     await combo.press('Enter');
     await page.getByRole('option', { name: /^20/ }).click({ timeout: 2000 });
-    await settle();
+    await size.locator('[aria-current=page][data-page-count="2"]').waitFor({ timeout: 1800 });
     assert.equal(await size.locator('[aria-current=page]').textContent(), '1');
     assert.equal(await size.locator('[aria-current=page]').getAttribute('data-page-count'), '2');
   }
@@ -251,6 +255,52 @@ async function verify(page, name, states) {
     await items.first().dispatchEvent('keydown', { key: 'ф', bubbles: true });
     await settle();
     assert.ok(await items.last().evaluate((el) => el === document.activeElement));
+  }
+  if (name === 'Breadcrumb') {
+    assert.equal(await sections.first().getByRole('navigation').count(), 0);
+    const path = sections.nth(1);
+    const links = path.getByRole('link');
+    assert.equal(await links.count(), 3);
+    await links.first().focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    assert.ok(await links.last().evaluate((el) => el === document.activeElement));
+    assert.equal(await links.last().getAttribute('aria-current'), 'page');
+    assert.equal(await links.last().getAttribute('href'), '#current');
+    assert.equal(await sections.nth(2).locator('strong').count(), 2);
+    assert.equal(await sections.last().locator('span[aria-current=page]').innerText(), 'Файлы');
+  }
+  if (name === 'FunnelChart') {
+    const funnel = sections.last(),
+      stages = funnel.locator('[data-ui=funnel-stage]');
+    assert.equal(await stages.count(), 3);
+    assert.equal(await funnel.locator('polygon').count(), 1);
+    assert.deepEqual(await funnel.locator('tbody th').allTextContents(), [
+      'Просмотры',
+      'Заявки',
+      'Оплаты',
+    ]);
+    assert.equal(await funnel.locator('tbody tr').last().locator('td').nth(2).innerText(), '—');
+    await stages.first().press('ArrowDown');
+    assert.ok(await stages.nth(1).evaluate((el) => el === document.activeElement));
+    await stages.nth(1).press('End');
+    assert.ok(await stages.last().evaluate((el) => el === document.activeElement));
+    await stages.last().press('Escape');
+  }
+  if (name === 'BarChart') {
+    const chart = sections.last(),
+      rows = chart.locator('tbody tr');
+    assert.equal(await rows.count(), 1);
+    assert.match(await rows.innerText(), /Май/);
+    await chart.getByRole('button', { name: /Следующая страница данных|Далее/ }).click();
+    await settle();
+    assert.match(await rows.innerText(), /Июнь/);
+    const legend = chart.locator('[aria-pressed]').first();
+    for (const state of ['false', 'true']) {
+      await legend.press('Enter');
+      await settle();
+      assert.equal(await legend.getAttribute('aria-pressed'), state);
+    }
   }
   if (name === 'Steps') {
     const first = sections.first();

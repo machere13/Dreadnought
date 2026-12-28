@@ -36,6 +36,18 @@ export function matrix(entries) {
     .contracts[0].variants[0].properties.find((p) => p.name === 'name').values;
   return {
     ...Object.fromEntries(Object.entries(charts).map(([name, props]) => [name, [props]])),
+    FunnelChart: [
+      charts.FunnelChart,
+      {
+        label: 'Этапы',
+        data: [
+          { id: 'a', label: 'Просмотры', value: 8 },
+          { id: 'b', label: 'Заявки', value: 0 },
+          { id: 'c', label: 'Оплаты', value: 0 },
+        ],
+      },
+    ],
+    BarChart: [charts.BarChart, { ...charts.BarChart, orientation: 'horizontal', pageSize: 1 }],
     Gauge: [
       charts.Gauge,
       ...[0, 100, null].map((value) => ({ ...charts.Gauge, value })),
@@ -242,6 +254,23 @@ export function renderStates({ name, states }, fw) {
           value +
           '</Badge></section>'
         );
+      }
+      if (name === 'Breadcrumb' && props.label === 'Путь с шаблоном') {
+        if (react)
+          return (
+            '<section data-case="' +
+            i +
+            '"><Breadcrumb aria-label="Путь с шаблоном" items={' +
+            JSON.stringify(props.items) +
+            '.map(item=>({...item,label:<strong>{item.label}</strong>}))}/></section>'
+          );
+        if (vue)
+          contentSlots = '<template #item="{item}"><strong>{{item.label}}</strong></template>';
+        else {
+          attr.push('[itemTemplate]="caption"');
+          contentSlots =
+            '<ng-template #caption let-item><strong>{{item.label}}</strong></ng-template>';
+        }
       }
       if (name === 'Steps' && !react)
         attr.push(vue ? '@current-change="recordStep"' : '(currentChange)="recordStep($event)"');

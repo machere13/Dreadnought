@@ -18,6 +18,22 @@ export const navigation = {
     { total: 37, showSizeChanger: true },
   ],
   Breadcrumb: [
+    { label: 'Пустой путь', items: [] },
+    {
+      label: 'Длинный путь',
+      items: [
+        { value: 'home', label: 'Главная', href: '#home' },
+        { value: 'all', label: 'Все проекты команды разработки', href: '#projects' },
+        { value: 'current', label: 'Документация дизайн-системы', href: '#current' },
+      ],
+    },
+    {
+      label: 'Путь с шаблоном',
+      items: [
+        { value: 'root', label: 'Каталог', href: '/catalog' },
+        { value: 'end', label: 'Компоненты' },
+      ],
+    },
     {
       label: 'Путь',
       items: [
@@ -40,6 +56,19 @@ export const navigation = {
   ],
   Steps: [
     { items, label: 'Этапы', current: 1 },
+    {
+      items: items.map((item, index) =>
+        index === 1
+          ? {
+              ...item,
+              label: 'Проверка данных перед отправкой',
+              description: 'Ошибка. Исправьте адрес электронной почты',
+            }
+          : item,
+      ),
+      label: 'Этапы',
+      current: 2,
+    },
     { items, label: 'Этапы', current: 2, orientation: 'vertical' },
   ],
   Slider: [
