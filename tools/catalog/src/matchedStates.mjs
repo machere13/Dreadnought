@@ -1,3 +1,4 @@
+import { windows, renderWindow } from './windowStates.mjs';
 import { navigation, reactNavigation } from './navigationStates.mjs';
 import { charts } from './chartStates.mjs';
 const each = (key, values, common = {}) => values.map((v) => ({ ...common, [key]: v }));
@@ -156,6 +157,22 @@ export function matrix(entries) {
       placeholder: 'Заметка',
       label: 'Заметка',
     })),
+    MarkdownPreview: [
+      {
+        source:
+          '# План\n\n1. **Аналитика**\n2. [Сайт](https://example.org)\n\n> Пояснение\n\n~~~js\nconst n = 1;\n~~~',
+      },
+      {
+        source:
+          '## Задачи\n\n- [x] Сверстать\n- [ ] ~~Убрать~~\n\n| Поле | Размер |\n| --- | ---: |\n| Код | 12 |',
+      },
+      {
+        source:
+          '[Ссылка](javascript:alert(1))\n\n<script>alert(1)</script>\n\nТекст <b>примера</b>',
+      },
+      { source: '' },
+    ],
+    ...windows,
     ...navigation,
     Card: [
       {},
@@ -392,6 +409,14 @@ export function renderStates({ name, states }, fw) {
         attr.push(vue ? '@current-change="recordStep"' : '(currentChange)="recordStep($event)"');
       if (button && !react && !vue) attr.push('dnButton');
       for (const [key, value] of Object.entries(props)) {
+        if (name === 'MarkdownPreview') {
+          attr.push(
+            react
+              ? 'value={' + JSON.stringify(value) + '}'
+              : (vue ? ':source' : '[source]') + '="cases[' + i + '].source"',
+          );
+          continue;
+        }
         if (name === 'Card' && !react && ['cover', 'footer', 'extra', 'actions'].includes(key)) {
           const html = [value]
             .flat()
@@ -439,8 +464,18 @@ export function renderStates({ name, states }, fw) {
             : buttonMarkup
           : (slot[name] ?? '') + contentSlots;
       const element =
+        (Object.hasOwn(windows, name) && renderWindow(name, fw, props, i, component, attr)) ||
         (react && reactNavigation(name, props)) ||
         '<' + component + ' ' + attr.join(' ') + '>' + children + '</' + component + '>';
+      if (name === 'Popconfirm') {
+        return (
+          '<section data-case="' +
+          i +
+          '"><table><thead><tr><th>Проект</th><th>' +
+          element +
+          '</th></tr></thead><tbody><tr data-record="draft"><td>Черновик</td><td>Выбран</td></tr><tr><td>Макеты</td><td></td></tr></tbody></table></section>'
+        );
+      }
       const content = name === 'Switch' || group ? '<form>' + element + '</form>' : element;
       return '<section data-case="' + i + '">' + content + '</section>';
     })
@@ -450,13 +485,13 @@ export function renderStates({ name, states }, fw) {
       ? "import {useToolbarItem} from '@dreadnought/react/logic';import {Button} from '@dreadnought/ui/react';function Command({value,label,disabled=false}){const {itemProps}=useToolbarItem({value,disabled});return <Button {...itemProps} disabled={disabled} variant='ghosted' size='compact'>{label}</Button>}"
       : '';
   const popupImport =
-    react && ['Tooltip', 'Popover', 'Popconfirm', 'Dropdown'].includes(name)
+    react && ['Drawer', 'Tooltip', 'Popover', 'Popconfirm', 'Dropdown'].includes(name)
       ? "import {Button} from '@dreadnought/ui/react';"
       : '';
   const start = popupImport + helper + 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
   const record =
     name === 'Popconfirm'
-      ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);return count===1?Promise.reject(new Error('retry')):Promise.resolve()}"
+      ? "function confirmAction(){const count=Number(document.body.dataset.calls||0)+1;document.body.dataset.calls=String(count);if(count===1)return Promise.reject(new Error('retry'));document.querySelector('[data-record=draft]')?.remove();return Promise.resolve()}"
       : name === 'Steps'
         ? 'function recordStep(n:number){document.body.dataset.step=String(n)}'
         : '';
@@ -467,7 +502,7 @@ export function renderStates({ name, states }, fw) {
       start +
       record +
       'const cases=' +
-      JSON.stringify(states) +
+      JSON.stringify(states).replaceAll('<', '\\u003c') +
       ';</script><template>' +
       markup +
       '</template>'

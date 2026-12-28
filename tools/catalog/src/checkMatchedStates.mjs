@@ -276,6 +276,70 @@ async function verify(page, name, states) {
     await settle();
     assert.ok(await items.last().evaluate((el) => el === document.activeElement));
   }
+  if (name === 'Modal' || name === 'Drawer') {
+    const panel = page.getByRole('dialog');
+    await panel.waitFor({ state: 'visible', timeout: 2000 });
+    await page.keyboard.press('Escape');
+    await panel.waitFor({ state: 'hidden', timeout: 2000 });
+    for (const [index, state] of states.entries()) {
+      const trigger = sections.nth(index).getByRole('button', { name: 'Открыть ' + (index + 1) });
+      await trigger.click();
+      await panel.waitFor({ state: 'visible', timeout: 2000 });
+      const close = panel.getByRole('button', { name: 'Закрыть' });
+      const save = panel.getByRole('button', { name: 'Сохранить' });
+      await save.press('Tab');
+      assert.ok(await close.evaluate((el) => document.activeElement === el), 'Tab wrap');
+      await close.press('Shift+Tab');
+      assert.ok(await save.evaluate((el) => document.activeElement === el), 'Shift+Tab wrap');
+      if (name === 'Drawer') {
+        const box = await panel.boundingBox();
+        const { width, height } = page.viewportSize();
+        const gap = {
+          left: box.x,
+          right: width - box.x - box.width,
+          top: box.y,
+          bottom: height - box.y - box.height,
+        };
+        assert.ok(Math.abs(gap[state.placement]) < 1);
+        assert.equal(['top', 'bottom'].includes(state.placement) ? box.height : box.width, 260);
+        const body = panel.locator('[data-slot=drawer-body]');
+        assert.ok(
+          await body.evaluate((el) => {
+            const block = document.createElement('div');
+            block.style.height = '1500px';
+            el.append(block);
+            el.scrollTop = 100;
+            return el.scrollTop === 100;
+          }),
+        );
+      }
+      if (index % 2) await page.keyboard.press('Escape');
+      else await close.click();
+      await panel.waitFor({ state: 'hidden', timeout: 2000 });
+      assert.ok(
+        await trigger.evaluate((el) => document.activeElement === el),
+        'restore trigger focus',
+      );
+    }
+  }
+  if (name === 'MarkdownPreview') {
+    const first = sections.first(),
+      tasks = sections.nth(1),
+      html = sections.nth(2);
+    assert.equal(await first.locator('h1').innerText(), 'План');
+    assert.equal(await first.locator('ol a').getAttribute('href'), 'https://example.org');
+    assert.equal(await first.locator('pre code.language-js').textContent(), 'const n = 1;\n');
+    assert.equal(await tasks.locator('input[disabled]').count(), 2);
+    assert.ok(await tasks.locator('input').first().isChecked());
+    assert.equal(await tasks.locator('del').textContent(), 'Убрать');
+    assert.equal(
+      await tasks.locator('[data-ui=markdown-preview-table] tbody td').last().innerText(),
+      '12',
+    );
+    assert.equal(await html.locator('a[href],script,b').count(), 0);
+    assert.doesNotMatch(await html.textContent(), /alert|<b>/);
+    assert.equal(await sections.last().innerText(), '');
+  }
   if (name === 'Dropdown') {
     const button = sections.first().getByRole('button', { name: 'Действия' });
     const menu = page.getByRole('menu');
@@ -301,6 +365,8 @@ async function verify(page, name, states) {
   }
   if (name === 'Popconfirm') {
     const trigger = sections.first().getByRole('button', { name: 'Удалить', exact: true });
+    const rows = sections.first().locator('tbody tr');
+    assert.equal(await rows.count(), 2);
     const dialog = page.getByRole('dialog', { name: 'Удалить запись?' });
     await trigger.click();
     await dialog.getByRole('button', { name: 'Отмена' }).click();
@@ -312,9 +378,12 @@ async function verify(page, name, states) {
     await dialog.getByRole('alert').waitFor({ state: 'visible', timeout: 1800 });
     assert.equal(await dialog.getByRole('alert').innerText(), 'Попробуйте ещё раз');
     assert.equal(await page.evaluate(() => document.body.dataset.calls), '1');
+    assert.equal(await rows.count(), 2);
     await confirm.click();
     await dialog.waitFor({ state: 'hidden', timeout: 1800 });
     assert.equal(await page.evaluate(() => document.body.dataset.calls), '2');
+    assert.equal(await rows.count(), 1);
+    assert.match(await rows.innerText(), /Макеты/);
     assert.ok(await trigger.evaluate((el) => document.activeElement === el));
   }
   if (name === 'Popover' || name === 'Tooltip') {
