@@ -616,8 +616,7 @@ async function verify(page, name, states) {
     }
   }
   function settle() {
-    return;
-    page.evaluate(
+    return page.evaluate(
       () =>
         new Promise((resolve) =>
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
