@@ -26,6 +26,7 @@ function afterPaint(page) {
   );
 }
 async function verify(page, name, states, fw) {
+  const settle = () => afterPaint(page);
   async function tap(target) {
     await target.scrollIntoViewIfNeeded();
     const { x, y, width, height } = await target.boundingBox();
@@ -790,7 +791,7 @@ async function verify(page, name, states, fw) {
       if (max === 1000) assert.equal(await el.innerText(), p.value === 1 ? '<1%' : '>99%');
     }
   }
-  const settle = () => afterPaint(page);
+
   if (name === 'Tabs') {
     const tabs = sections.first().getByRole('tab');
     await tabs.first().press('ArrowRight');
