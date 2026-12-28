@@ -52,6 +52,8 @@
   }
 
   .indicator {
+    display: inline-flex;
+    align-items: center;
     flex: none;
     --dreadnought-icon-size: var(--dreadnought-accordion-indicator-size);
     transform: rotate(var(--dreadnought-accordion-indicator-rotation-closed));

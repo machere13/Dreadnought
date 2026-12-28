@@ -1,5 +1,7 @@
+import { DnIcon } from './Icon.ts';
 import type { NavigationItem } from '@dreadnought/vue/unstyled';
-import { mergeSlotClasses } from '@dreadnought/ui';
+import { CheckboxAdapter } from '@dreadnought/vue/unstyled';
+import { checkboxPresentation, mergeSlotClasses } from '@dreadnought/ui';
 import { type PropType, defineComponent, h, type VNode, type SlotsType } from 'vue';
 import {
   accordionPresentation,
@@ -21,7 +23,7 @@ export const DnAccordion = defineComponent({
           classes: accordionPresentation,
           onExpandedChange: (v: string[]) => emit('expandedChange', v),
         },
-        slots,
+        { indicator: () => [h(DnIcon, { name: 'down' })], ...slots },
       );
   },
 });
@@ -59,7 +61,14 @@ export const DnSteps = defineComponent({
           classes: stepsPresentation,
           onCurrentChange: (v: number) => emit('currentChange', v),
         },
-        slots,
+        {
+          complete: () => [
+            h('span', { 'aria-hidden': true, 'data-slot': 'complete-indicator' }, [
+              h(DnIcon, { name: 'check' }),
+            ]),
+          ],
+          ...slots,
+        },
       );
   },
 });
@@ -84,7 +93,23 @@ export const DnTree = defineComponent({
           onSelectedKeysChange: (v: string[]) => emit('selectedKeysChange', v),
           onCheckedChange: (v: string[]) => emit('checkedChange', v),
         },
-        slots,
+        {
+          indicator: () => [h(DnIcon, { name: 'down' })],
+          checkbox: ({ state, blocked }: { state: string; blocked: boolean }) =>
+            h('span', { inert: true, style: { display: 'contents' } }, [
+              h(
+                CheckboxAdapter,
+                {
+                  class: checkboxPresentation.root,
+                  modelValue: state === 'true',
+                  indeterminate: state === 'mixed',
+                  disabled: blocked,
+                },
+                { check: () => h(DnIcon, { name: 'check' }) },
+              ),
+            ]),
+          ...slots,
+        },
       );
     };
   },

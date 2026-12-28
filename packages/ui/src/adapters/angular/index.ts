@@ -28,7 +28,6 @@ import {
   DnViewportBinding,
   DnAlertView,
   DnToastView,
-  DnCheckboxBinding,
   DnRadioBinding,
   DnSelectBinding,
   DnCheckView,
@@ -120,9 +119,19 @@ export class DnSwitch extends DnSwitchBinding {
 @Component({
   selector: 'dn-pagination',
   styles: [':host, dn-pagination-view { display: block; }'],
-  imports: [DnPaginationView],
+  imports: [DnPaginationView, forwardRef(() => DnSelect)],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<dn-pagination-view [model]="this" [classes]="appearance()" />',
+  template: `<ng-template #sizes let-value="value" let-disabled="disabled" let-options="options">
+      <dn-select
+        label="Строк на странице"
+        placement="bottomLeft"
+        controlSize="compact"
+        [value]="value.toString()"
+        [options]="options"
+        [disabled]="disabled"
+        (valueChange)="changePageSize(+$event)"
+      /> </ng-template
+    ><dn-pagination-view [sizeChanger]="sizes" [model]="this" [classes]="appearance()" />`,
 })
 export class DnPagination extends DnPaginationBinding {
   readonly slotClassNames = input<Partial<Record<keyof typeof paginationPresentation, string>>>();
@@ -175,17 +184,7 @@ export class DnTextArea extends DnTextAreaBinding {
   );
 }
 
-@Component({
-  selector: 'dn-checkbox',
-  styles: [':host {display:contents}'],
-  imports: [DnCheckView],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<dn-check-view [model]="this" [rootClass]="rootClass"><ng-content /></dn-check-view>',
-})
-export class DnCheckbox extends DnCheckboxBinding {
-  protected readonly rootClass = checkboxPresentation.root;
-}
-
+export { DnCheckbox } from './Checkbox';
 @Component({
   selector: 'dn-radio',
   styles: [':host {display:contents}'],
@@ -233,10 +232,10 @@ export class DnLoader extends DnLoaderBinding {
 
 @Component({
   selector: 'dn-checkbox-group',
-  imports: [DnCheckboxGroupView],
+  imports: [DnCheckboxGroupView, DnIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template:
-    '<dn-checkbox-group-view [model]="this" [rootClass]="classes.group" [itemClass]="classes.root" />',
+    '<ng-template #check><span style="display:inline-flex"><dn-icon name="check" /></span></ng-template><dn-checkbox-group-view [check]="check" [model]="this" [rootClass]="classes.group" [itemClass]="classes.root" />',
 })
 export class DnCheckboxGroup extends DnCheckboxGroupBinding {
   protected readonly classes = checkboxPresentation;

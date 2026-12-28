@@ -156,7 +156,30 @@ export const DnPagination = defineComponent({
           'onUpdate:pageSize': (value: number) => emit('update:pageSize', value),
           onChange: (value: PaginationChange) => emit('change', value),
         },
-        slots,
+        {
+          ...slots,
+          sizeChanger: ({
+            value,
+            disabled,
+            options,
+            change,
+          }: {
+            value: number;
+            disabled: boolean;
+            options: readonly number[];
+            change: (size: number) => void;
+          }) => [
+            h(DnSelect, {
+              label: 'Строк на странице',
+              placement: 'bottomLeft',
+              controlSize: 'compact',
+              disabled,
+              modelValue: String(value),
+              options: options.map((n) => ({ value: String(n), label: n + ' / стр.' })),
+              'onUpdate:modelValue': (v: string) => change(Number(v)),
+            }),
+          ],
+        },
       );
     };
   },
@@ -231,7 +254,7 @@ export const DnCheckbox = defineComponent({
           class: checkboxPresentation.root,
           'onUpdate:modelValue': (v) => emit('update:modelValue', v),
         },
-        slots,
+        { ...slots, check: () => h(DnIcon, { name: 'check' }) },
       );
   },
 });
@@ -321,12 +344,16 @@ export const DnCheckboxGroup = defineComponent({
   emits: checkboxGroupEmits,
   setup(props, { emit }) {
     return () =>
-      h(CheckboxGroupAdapter, {
-        ...props,
-        class: checkboxPresentation.group,
-        itemClass: checkboxPresentation.root,
-        'onUpdate:modelValue': (value: string[]) => emit('update:modelValue', value),
-      });
+      h(
+        CheckboxGroupAdapter,
+        {
+          ...props,
+          class: checkboxPresentation.group,
+          itemClass: checkboxPresentation.root,
+          'onUpdate:modelValue': (value: string[]) => emit('update:modelValue', value),
+        },
+        { check: () => h(DnIcon, { name: 'check' }) },
+      );
   },
 });
 export const DnRadioGroup = defineComponent({

@@ -69,6 +69,10 @@
   }
   .root > [data-slot='quick-jumper'] > input {
     width: var(--dreadnought-pagination-quick-jumper-width);
+    min-height: var(--dreadnought-size-control-compact-min-height);
+    padding: var(--dreadnought-spacing-x1) var(--dreadnought-spacing-x2);
+    border-color: var(--dreadnought-color-border-muted);
+    background: var(--dreadnought-control-filled-bg, var(--dreadnought-color-surface-wash));
   }
   .root > [data-slot='size-changer'] > select {
     width: 100%;
