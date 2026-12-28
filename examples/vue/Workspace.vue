@@ -23,7 +23,7 @@ function run(value: string) {
   <DnLayout sidebar>
     <template #header><DnBreadcrumb label="Навигация" :items="data.path" /></template>
     <template #sidebar
-      ><DnTree
+      ><DnTree selectable
         label="Разделы"
         :items="data.files"
         @value-change="file = data.labels[$event] ?? $event"
@@ -40,7 +40,7 @@ function run(value: string) {
       </DnCard>
       <DnSplitter label="Ширина списка" :min-first="150" :min-second="58" :default-size="200">
         <template #first
-          ><DnTree
+          ><DnTree selectable
             label="Файлы"
             :items="data.files"
             checkable

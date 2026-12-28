@@ -217,6 +217,7 @@ abstract class PopupPicker extends Picker {
       <div [class]="c().viewport">
         @if (model().options.length) {
           <dn-tree-adapter
+            selectable
             [renderLabel]="renderLabel()"
             [classes]="c()"
             [items]="model().options"

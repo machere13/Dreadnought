@@ -28,7 +28,7 @@ import { workspace } from '../queue/workspace';
     <dn-layout sidebar>
       <div dnHeader><dn-breadcrumb label="Навигация" [items]="data.path" /></div>
       <div dnSidebar>
-        <dn-tree
+        <dn-tree selectable
           label="Разделы"
           [items]="data.files"
           (valueChange)="file = data.labels[$event] ?? $event"
@@ -51,7 +51,7 @@ import { workspace } from '../queue/workspace';
         </dn-card>
         <dn-splitter label="Ширина списка" [minFirst]="150" [minSecond]="58" [defaultSize]="200">
           <div dnFirst>
-            <dn-tree
+            <dn-tree selectable
               label="Файлы"
               [items]="data.files"
               checkable

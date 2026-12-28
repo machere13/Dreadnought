@@ -275,7 +275,7 @@ export const treeProps = {
   renderLabel: Function as PropType<(item: NavigationItem) => string>,
   ...treeSourceProps,
   disabled: { type: Boolean, default: false },
-  selectable: { type: Boolean, default: true },
+  selectable: Boolean,
   multiple: { type: Boolean, default: false },
   checkStrictly: { type: Boolean, default: false },
   defaultExpandedKeys: Array as PropType<readonly string[]>,
@@ -397,7 +397,9 @@ export const TreeAdapter = defineComponent({
                       ? 'expand'
                       : target.closest('[data-slot=tree-checkbox]')
                         ? 'check'
-                        : 'select',
+                        : props.selectable
+                          ? 'select'
+                          : 'expand',
                     r.key,
                   );
                 },
@@ -447,7 +449,7 @@ export const TreeAdapter = defineComponent({
           ref: root,
           class: c.root,
           role: 'tree',
-          'aria-multiselectable': props.multiple,
+          'aria-multiselectable': props.selectable ? props.multiple : undefined,
           'aria-disabled': props.disabled,
           tabindex: props.disabled ? -1 : 0,
           'aria-label': props.label,

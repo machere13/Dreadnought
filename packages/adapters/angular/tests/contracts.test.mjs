@@ -402,7 +402,7 @@ test('restores tab focus, isolates accordions and propagates branch selection', 
  <dn-tabs-adapter label="Sections" [items]="items()"/>
  <dn-accordion-adapter [items]="sections"/>
  <dn-accordion-adapter [items]="sections"/>
- <dn-tree-adapter label="Folders" [items]="branches" checkable/>
+ <dn-tree-adapter label="Folders" [items]="branches" selectable checkable/>
  `,
   })(Host);
   const fixture = mount(t, Host);

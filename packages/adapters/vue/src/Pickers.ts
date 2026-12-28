@@ -265,6 +265,7 @@ export const TreeSelectAdapter = defineComponent({
           model.value.options.length
             ? [
                 h(TreeAdapter, {
+                  selectable: true,
                   classes: p.classes,
                   label: p.label,
                   items: model.value.options,

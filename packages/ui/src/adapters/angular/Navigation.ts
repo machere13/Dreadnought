@@ -85,7 +85,8 @@ import { DnTreeBinding, DnTreeAdapter } from '@dreadnought/angular/unstyled';
         [disabled]="blocked"
         [checked]="state === 'true'"
         [indeterminate]="state === 'mixed'" /></ng-template
-    ><ng-template #glyph><dn-icon name="down" /></ng-template
+    ><ng-template #glyph
+      ><span style="display:inline-flex"><dn-icon name="down" /></span></ng-template
     ><dn-tree-adapter
       [checkboxTemplate]="check"
       [indicatorTemplate]="glyph"

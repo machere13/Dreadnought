@@ -15,6 +15,7 @@ export const scenarios = {
     multiple: true,
     checkStrictly: true,
     defaultExpandedKeys: ['root'],
+    selectable: true,
     defaultSelectedKeys: ['a'],
     defaultCheckedKeys: ['root'],
   },

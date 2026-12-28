@@ -451,7 +451,7 @@ it('restores tab focus, isolates accordions and propagates branch selection', as
       h(TabsAdapter, { label: 'Sections', items: items.value }),
       h(AccordionAdapter, { items: sections }),
       h(AccordionAdapter, { items: sections }),
-      h(TreeAdapter, { label: 'Folders', items: branches, checkable: true }),
+      h(TreeAdapter, { label: 'Folders', items: branches, checkable: true, selectable:true }),
     ]),
   );
   await verifyNavigation(root, nextTick, () => (items.value = sections.slice(0, 2)));

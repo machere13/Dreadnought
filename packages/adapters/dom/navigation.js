@@ -110,7 +110,9 @@ export function treeModel(items, expanded, checked, checkStrictly = false, selec
   const selection = getTreeCheckState(items, options);
   const enabled = rows.filter((row) => !row.record.disabled);
   function allows(type, key) {
-    const node = enabled.find((row) => row.key === key)?.record;
+    const row = enabled.find((row) => row.key === key);
+    if (type === 'expand') return !!row?.expandable;
+    const node = row?.record;
     if (!node) return false;
     if (type === 'select') return selectable && node.selectable !== false;
     if (type === 'check') return !node.checkDisabled;

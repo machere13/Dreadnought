@@ -304,7 +304,7 @@ export abstract class DnTreeBinding {
   readonly renderLabel = input<(item: NavigationItem) => string>();
   readonly selectedKeysChange = output<string[]>();
   readonly disabled = input(false, { transform: booleanAttribute });
-  readonly selectable = input(true, { transform: booleanAttribute });
+  readonly selectable = input(false, { transform: booleanAttribute });
   readonly multiple = input(false, { transform: booleanAttribute });
   readonly checkStrictly = input(false, { transform: booleanAttribute });
   readonly defaultExpandedKeys = input<readonly string[]>();
@@ -336,7 +336,7 @@ export abstract class DnTreeBinding {
   template: `<ul
     #root
     role="tree"
-    [attr.aria-multiselectable]="multiple()"
+    [attr.aria-multiselectable]="selectable() ? multiple() : null"
     [attr.aria-disabled]="disabled()"
     [tabIndex]="disabled() ? -1 : 0"
     [class]="c.root"
@@ -486,7 +486,9 @@ export class DnTreeAdapter extends DnTreeBinding {
         ? 'expand'
         : t.closest('[data-slot=tree-checkbox]')
           ? 'check'
-          : 'select',
+          : this.selectable()
+            ? 'select'
+            : 'expand',
       key,
     );
   }
