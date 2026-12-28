@@ -3,7 +3,6 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 async function exercise(page, fw, name) {
   const react = fw === 'react';
   const button = (text) => page.getByRole('button', { name: text, exact: true }).first();
@@ -160,9 +159,10 @@ async function exercise(page, fw, name) {
     }
   }
 }
-try {
-  for (const fw of process.argv.length > 2 ? process.argv.slice(2) : ['react', 'vue', 'angular']) {
-    assert.ok(['react', 'vue', 'angular'].includes(fw));
+for (const fw of process.argv.length > 2 ? process.argv.slice(2) : ['react', 'vue', 'angular']) {
+  assert.ok(['react', 'vue', 'angular'].includes(fw));
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  try {
     const server = await preview({
       root: resolve('examples', fw),
       configFile: false,
@@ -209,7 +209,7 @@ try {
     } finally {
       await server.close();
     }
+  } finally {
+    await browser.close();
   }
-} finally {
-  await browser.close();
 }
