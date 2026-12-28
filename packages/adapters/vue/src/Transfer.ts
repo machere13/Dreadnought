@@ -3,6 +3,9 @@ import { defineComponent, h, computed, ref, type PropType } from 'vue';
 import { getTransferState, type TransferItem, type TransferSide } from '@dreadnought/core';
 import { CheckboxAdapter } from './Fields/Choices.ts';
 export const transferProps = {
+  controls: Object as PropType<
+    Partial<Record<'Search' | 'Action' | 'Checkbox', { className?: string; title?: string }>>
+  >,
   labels: Object as PropType<TransferLabels>,
   items: { type: Array as PropType<readonly TransferItem[]>, required: true },
   modelValue: Array as PropType<readonly string[]>,
@@ -49,6 +52,8 @@ export const TransferAdapter = defineComponent({
         h('span', { 'data-slot': 'count', 'aria-live': 'polite' }, transferCaption(list, p.labels)),
         h('div', { 'data-ui': 'input', class: c.input }, [
           h('input', {
+            class: [p.controls?.Search?.className],
+            title: p.controls?.Search?.title,
             'data-slot': 'control',
             placeholder: p.labels?.search ?? 'Поиск',
             'aria-label': (p.labels?.search ?? 'Поиск') + ': ' + title,
@@ -70,7 +75,8 @@ export const TransferAdapter = defineComponent({
                     h(
                       CheckboxAdapter,
                       {
-                        class: c.checkbox,
+                        class: [c.checkbox, p.controls?.Checkbox?.className],
+                        title: p.controls?.Checkbox?.title,
                         'data-ui': 'checkbox',
                         modelValue: list.selectedKeys.includes(item.id),
                         disabled: p.disabled || item.disabled,
@@ -105,7 +111,8 @@ export const TransferAdapter = defineComponent({
             {
               type: 'button',
               disabled,
-              class: disabled ? c.inactive : c.action,
+              class: [disabled ? c.inactive : c.action, p.controls?.Action?.className],
+              title: p.controls?.Action?.title,
               'data-direction': add ? 'add' : 'remove',
               onClick: (e: MouseEvent) => move(side, e),
             },

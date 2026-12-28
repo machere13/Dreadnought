@@ -7,6 +7,7 @@ import { DnTransferAdapter, DnTransferBinding } from '@dreadnought/angular/unsty
   imports: [DnTransferAdapter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<dn-transfer-adapter
+    [controls]="controls()"
     [classes]="styles"
     [label]="label()"
     [value]="value()"

@@ -12,6 +12,10 @@ import {
 import { getTransferState, type TransferItem, type TransferSide } from '@dreadnought/core';
 @Directive()
 export abstract class DnTransferBinding {
+  readonly controls =
+    input<
+      Partial<Record<'Search' | 'Action' | 'Checkbox', { className?: string; title?: string }>>
+    >();
   readonly labels = input<TransferLabels>();
   readonly label = input.required<string>();
   readonly items = input.required<readonly TransferItem[]>();
@@ -44,6 +48,8 @@ export abstract class DnTransferBinding {
           <div data-ui="input" [class]="classes().input">
             <input
               #search
+              [class]="[controls()?.Search?.className].join(' ')"
+              [attr.title]="controls()?.Search?.title"
               data-slot="control"
               [placeholder]="labels()?.search ?? 'Поиск'"
               [attr.aria-label]="(labels()?.search ?? 'Поиск') + ': ' + title"
@@ -60,7 +66,8 @@ export abstract class DnTransferBinding {
                   <li data-slot="entry">
                     <label
                       data-ui="checkbox"
-                      [class]="classes().checkbox"
+                      [class]="[classes().checkbox, controls()?.Checkbox?.className].join(' ')"
+                      [attr.title]="controls()?.Checkbox?.title"
                       [attr.data-disabled]="disabled() || item.disabled || null"
                       ><input
                         #control
@@ -105,7 +112,13 @@ export abstract class DnTransferBinding {
             <button
               type="button"
               [disabled]="inactive"
-              [class]="inactive ? classes().inactive : classes().action"
+              [class]="
+                [
+                  inactive ? classes().inactive : classes().action,
+                  controls()?.Action?.className,
+                ].join(' ')
+              "
+              [attr.title]="controls()?.Action?.title"
               [attr.data-direction]="add ? 'add' : 'remove'"
               (click)="move(side, search)"
             >
