@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseTheme, themeCss } from '../../packages/themes/src/generator.mjs';
+import { parseTheme, themeCss, importVariables } from '../../packages/themes/src/generator.mjs';
 const [input, path, flag] = process.argv.slice(2);
 if (!input || !path || !path.endsWith('.css') || (flag && flag !== '--apply'))
   throw Error('node tools/figma-theme/sync.mjs button.figma.json theme.css [--apply]');
@@ -9,7 +9,9 @@ const lock = path + '.json';
 if (resolve(input).toLowerCase() === resolve(lock).toLowerCase())
   throw Error('Для входного JSON и файла сопоставлений нужны разные пути.');
 const source = JSON.parse(read(input));
-const next = parseTheme(source);
+const imported = source.format ? importVariables(source) : null;
+const next = imported?.theme ?? parseTheme(source);
+for (const name of imported?.skipped ?? []) console.warn('Пропущено', name);
 const previous = existsSync(lock) ? parseTheme(JSON.parse(read(lock))) : null;
 if (
   previous

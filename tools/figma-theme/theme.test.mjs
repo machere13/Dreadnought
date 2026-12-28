@@ -135,3 +135,54 @@ test('variables import accepts only typed tokens and reports unmapped names', ()
   assert.deepEqual(skipped, ['unknown']);
   assert.throws(() => importVariables({ ...v, variables: v.variables.concat(v.variables) }));
 });
+test('Figma plugin resolves cross-collection aliases in the selected mode and stops cycles', async () => {
+  const modes = [
+    { modeId: 'a', name: 'Dark' },
+    { modeId: 'b', name: 'Light' },
+  ];
+  const alias = (id) => ({ type: 'VARIABLE_ALIAS', id });
+  const figma = {
+    showUI() {},
+    on() {},
+    ui: {
+      postMessage(m) {
+        this.result = m;
+      },
+    },
+    variables: {
+      getLocalVariableCollectionsAsync: async () =>
+        ['components', 'global'].map((id) => ({ id, name: id, defaultModeId: 'a', modes })),
+      getLocalVariablesAsync: async () => [
+        {
+          id: '1',
+          variableCollectionId: 'components',
+          name: 'Button/button-radius',
+          resolvedType: 'FLOAT',
+          valuesByMode: { a: alias('2'), b: alias('2') },
+        },
+        {
+          id: '2',
+          variableCollectionId: 'global',
+          name: 'base',
+          resolvedType: 'FLOAT',
+          valuesByMode: { a: 4, b: 9 },
+        },
+        {
+          id: '3',
+          variableCollectionId: 'components',
+          name: 'cycle',
+          resolvedType: 'FLOAT',
+          valuesByMode: { b: alias('3') },
+        },
+      ],
+    },
+  };
+  runInNewContext(readFileSync(new URL('main.js', import.meta.url), 'utf8'), {
+    figma,
+    __html__: '',
+  });
+  await figma.ui.onmessage({ source: 'variables', index: 1 });
+  const result = importVariables(figma.ui.result);
+  assert.equal(result.theme.tokens['button-radius'], '9px');
+  assert.deepEqual(result.skipped, ['cycle']);
+});

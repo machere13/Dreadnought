@@ -19,29 +19,56 @@
     overflow-wrap: anywhere;
   }
 </style>
-<strong>Тема Button</strong>
+<select id="source" aria-label="Источник">
+  <option value="button">Button</option>
+  <option value="variables">Figma Variables</option>
+</select>
+<select hidden id="modes" aria-label="Коллекция и режим" style="max-width: 100%"></select>
 <p id="status"></p>
 <button disabled>Скачать JSON</button>
 <pre></pre>
 <script>
   const button = document.querySelector('button');
+  const source = document.querySelector('#source');
+  const modes = document.querySelector('#modes');
+  function load(index) {
+    button.disabled = true;
+    parent.postMessage({ pluginMessage: { source: source.value, index } }, '*');
+  }
+  source.onchange = () => {
+    modes.hidden = true;
+    load(0);
+  };
+  modes.onchange = () => load(modes.selectedIndex);
   onmessage = ({ data: { pluginMessage: m } }) => {
     if (!m) return;
+    if (m.variables) {
+      modes.hidden = false;
+      modes.replaceChildren(...m.choices.map((c) => new Option(c.label)));
+      modes.selectedIndex = m.index;
+      document.querySelector('#status').textContent = 'Переменных: ' + m.variables.length;
+      document.querySelector('pre').textContent = m.variables.map((v) => v.name).join('\n');
+      button.disabled = !m.variables.length;
+      button.onclick = () =>
+        download({ format: m.format, variables: m.variables }, 'variables.figma.json');
+      return;
+    }
     button.disabled = !!m.error;
     document.querySelector('#status').textContent =
       m.error || 'Токенов для импорта: ' + Object.keys(m.tokens).length;
     document.querySelector('pre').textContent = m.error
       ? ''
       : [...m.warnings, JSON.stringify(m.tokens, null, 2)].join('\n');
-    button.onclick = () => {
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(
-        new Blob([JSON.stringify(m, null, 2)], { type: 'application/json' }),
-      );
-      link.download = 'button.figma.json';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    };
+    button.onclick = () => download(m, 'button.figma.json');
   };
-  parent.postMessage({ pluginMessage: 'ready' }, '*');
+  function download(m, name) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(
+      new Blob([JSON.stringify(m, null, 2)], { type: 'application/json' }),
+    );
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+  load(0);
 </script>

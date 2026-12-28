@@ -111,5 +111,55 @@ function refresh() {
     figma.ui.postMessage({ error: error.message });
   }
 }
-figma.on('selectionchange', refresh);
-figma.ui.onmessage = refresh;
+let request = 0;
+let source = 'button';
+figma.on('selectionchange', () => {
+  if (source === 'button') refresh();
+});
+figma.ui.onmessage = async (message = {}) => {
+  const revision = ++request;
+  source = message.source || 'button';
+  if (source === 'button') return refresh();
+  try {
+    const collections = await figma.variables.getLocalVariableCollectionsAsync();
+    const choices = collections.flatMap((c) =>
+      c.modes.map((m) => ({ collection: c.id, mode: m.modeId, label: c.name + ' / ' + m.name })),
+    );
+    if (!choices.length) throw Error('В файле нет локальных коллекций');
+    const choice = choices[message.index || 0];
+    const all = await figma.variables.getLocalVariablesAsync();
+    const byId = new Map(all.map((v) => [v.id, v]));
+    function resolve(v, seen) {
+      if (!v || seen.has(v.id)) return;
+      seen.add(v.id);
+      const collection = collections.find((c) => c.id === v.variableCollectionId);
+      if (!collection) return;
+      const active = collections
+        .find((c) => c.id === choice.collection)
+        .modes.find((m) => m.modeId === choice.mode);
+      const mode =
+        collection.modes.find((m) => m.name === active.name) ||
+        collection.modes.find((m) => m.modeId === collection.defaultModeId);
+      const value = v.valuesByMode[mode.modeId];
+      if (value && value.type === 'VARIABLE_ALIAS') return resolve(byId.get(value.id), seen);
+      return value;
+    }
+    const variables = all
+      .filter((v) => v.variableCollectionId === choice.collection)
+      .map((v) => ({
+        id: [fileKey || 'local', v.id, choice.mode].join('/'),
+        name: v.name,
+        type: v.resolvedType,
+        value: resolve(v, new Set()),
+      }));
+    if (request === revision)
+      figma.ui.postMessage({
+        format: 'dreadnought-variables-v1',
+        variables,
+        choices,
+        index: message.index || 0,
+      });
+  } catch (error) {
+    if (request === revision) figma.ui.postMessage({ error: error.message });
+  }
+};
