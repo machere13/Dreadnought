@@ -1,4 +1,14 @@
-import { defineComponent, h, ref, vModelText, withDirectives, nextTick, type PropType } from 'vue';
+import { observeTextArea } from '@dreadnought/dom';
+import {
+  watchPostEffect,
+  defineComponent,
+  h,
+  ref,
+  vModelText,
+  withDirectives,
+  nextTick,
+  type PropType,
+} from 'vue';
 import { getInputState, getTextAreaState } from '@dreadnought/core';
 
 const fieldProps = {
@@ -24,7 +34,7 @@ export const inputProps = {
   step: Number,
   prefix: String,
   suffix: String,
-  passwordToggle: Boolean,
+  passwordToggle: { type: Boolean, default: true },
   passwordVisibilityContent: Object as PropType<{ show: string; hide: string }>,
   renderStepButton: Function as PropType<(direction: 'increase' | 'decrease') => string>,
   passwordVisibilityLabels: Object as PropType<{ show: string; hide: string }>,
@@ -64,13 +74,16 @@ function useField(
           control.value.value = props.modelValue;
       });
   }
-  function extras(options: {
-    allowClear: boolean;
-    clearLabel?: string;
-    clearContent?: string;
-    showCount: boolean;
-    maxLength?: number;
-  }) {
+  function extras(
+    options: {
+      allowClear: boolean;
+      clearLabel?: string;
+      clearContent?: string;
+      showCount: boolean;
+      maxLength?: number;
+    },
+    clear?: () => import('vue').VNode[],
+  ) {
     const value = props.modelValue ?? local.value;
     return [
       options.allowClear && value && !props.disabled && !props.readOnly
@@ -85,7 +98,7 @@ function useField(
                 control.value?.focus();
               },
             },
-            options.clearContent ?? '×',
+            options.clearContent ?? clear?.() ?? '×',
           )
         : null,
       options.showCount
@@ -111,7 +124,7 @@ function useField(
       [[vModelText, value]],
     );
   }
-  return { render, extras, control };
+  return { render, extras, control, local };
 }
 
 function nativeProps(
@@ -134,7 +147,7 @@ export const InputAdapter = defineComponent({
   inheritAttrs: false,
   props: inputProps,
   emits: textFieldEmits,
-  setup(props, { attrs, emit }) {
+  setup(props, { attrs, emit, slots }) {
     const field = useField(props, emit);
     const revealed = ref(false);
     return () => {
@@ -160,7 +173,7 @@ export const InputAdapter = defineComponent({
             step: props.step,
             'data-slot': 'control',
           }),
-          ...field.extras(props),
+          ...field.extras(props, slots.clear),
           props.type === 'number' && !props.readOnly
             ? h(
                 'span',
@@ -186,7 +199,9 @@ export const InputAdapter = defineComponent({
                         input.focus();
                       },
                     },
-                    props.renderStepButton?.(up ? 'increase' : 'decrease') ?? (up ? '+' : '−'),
+                    props.renderStepButton?.(up ? 'increase' : 'decrease') ??
+                      slots.step?.() ??
+                      (up ? '+' : '−'),
                   ),
                 ),
               )
@@ -208,8 +223,8 @@ export const InputAdapter = defineComponent({
                   },
                 },
                 revealed.value
-                  ? (props.passwordVisibilityContent?.hide ?? 'Скрыть')
-                  : (props.passwordVisibilityContent?.show ?? 'Показать'),
+                  ? (props.passwordVisibilityContent?.hide ?? slots.hide?.() ?? 'Скрыть')
+                  : (props.passwordVisibilityContent?.show ?? slots.show?.() ?? 'Показать'),
               )
             : null,
           props.suffix ? h('span', { 'data-slot': 'suffix' }, props.suffix) : null,
@@ -224,14 +239,21 @@ export const TextAreaAdapter = defineComponent({
   inheritAttrs: false,
   props: textAreaProps,
   emits: textFieldEmits,
-  setup(props, { attrs, emit }) {
+  setup(props, { attrs, emit, slots }) {
     const field = useField(props, emit);
+    watchPostEffect((cleanup) => {
+      const area = field.control.value;
+      if (area?.tagName !== 'TEXTAREA' || !props.autoSize) return;
+      void (props.modelValue ?? field.local.value);
+      const state = getTextAreaState(props);
+      cleanup(observeTextArea(area as HTMLTextAreaElement, state));
+    });
     return () => {
       const state = getTextAreaState(props);
       const area = field.render('textarea', {
         ...attrs,
         ...nativeProps(props, state),
-        rows: state.rows,
+        rows: state.autoSize ? 1 : state.rows,
         'data-clearable': props.allowClear ? '' : undefined,
         'data-auto-size': state.autoSize ? '' : undefined,
         'data-min-rows': state.minRows ?? (state.autoSize ? state.rows : undefined),
@@ -245,9 +267,10 @@ export const TextAreaAdapter = defineComponent({
         ],
         'data-ui': 'text-area',
       });
-      return props.allowClear || props.showCount
-        ? h('div', { 'data-ui': 'text-area-field' }, [area, ...field.extras(props)])
-        : area;
+      return h('div', { 'data-ui': 'text-area-field' }, [
+        area,
+        ...field.extras(props, slots.clear),
+      ]);
     };
   },
 });

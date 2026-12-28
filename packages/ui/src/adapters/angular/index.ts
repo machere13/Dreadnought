@@ -79,7 +79,8 @@ import {
   },
 })
 export class DnButton {
-  private readonly controlHost = inject<ElementRef<HTMLButtonElement | HTMLAnchorElement>>(ElementRef);
+  private readonly controlHost =
+    inject<ElementRef<HTMLButtonElement | HTMLAnchorElement>>(ElementRef);
   getControl(): HTMLButtonElement | HTMLAnchorElement | null {
     return this.controlHost.nativeElement;
   }
@@ -135,9 +136,10 @@ export class DnPagination extends DnPaginationBinding {
 @Component({
   selector: 'dn-input',
   styles: [':host {display:contents}'],
-  imports: [DnInputView],
+  imports: [DnInputView, forwardRef(() => DnIcon)],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<dn-input-view [model]="this" [rootClass]="classes()" />',
+  template:
+    '<dn-input-view [model]="this" [rootClass]="classes()"><dn-icon dnClear name="close"/><dn-icon dnincrease name="down" data-step-arrow/><dn-icon dndecrease name="down" data-step-arrow/><dn-icon dnShow name="eye"/><dn-icon dnHide name="eye-off"/></dn-input-view>',
 })
 export class DnInput extends DnInputBinding {
   readonly variant = input<keyof typeof inputPresentation.variants>('filled');
@@ -156,9 +158,10 @@ export class DnInput extends DnInputBinding {
 @Component({
   selector: 'dn-text-area',
   styles: [':host {display:contents}'],
-  imports: [DnTextAreaView],
+  imports: [DnTextAreaView, forwardRef(() => DnIcon)],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<dn-text-area-view [model]="this" [rootClass]="classes()" />',
+  template:
+    '<dn-text-area-view [model]="this" [rootClass]="classes()"><dn-icon dnClear name="close"/></dn-text-area-view>',
 })
 export class DnTextArea extends DnTextAreaBinding {
   readonly variant = input<keyof typeof textAreaPresentation.variants>('filled');

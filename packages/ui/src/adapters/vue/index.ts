@@ -180,11 +180,20 @@ export const DnInput = defineComponent({
     return () => {
       const { variant, controlSize, ...field } = props;
       const classes = inputPresentation;
-      return h(InputAdapter, {
-        ...field,
-        class: [classes.root, classes.sizes[controlSize], classes.variants[variant]],
-        'onUpdate:modelValue': (value: string) => emit('update:modelValue', value),
-      });
+      return h(
+        InputAdapter,
+        {
+          ...field,
+          class: [classes.root, classes.sizes[controlSize], classes.variants[variant]],
+          'onUpdate:modelValue': (value: string) => emit('update:modelValue', value),
+        },
+        {
+          clear: () => h(DnIcon, { name: 'close' }),
+          step: () => h(DnIcon, { name: 'down', 'data-step-arrow': '' }),
+          show: () => h(DnIcon, { name: 'eye' }),
+          hide: () => h(DnIcon, { name: 'eye-off' }),
+        },
+      );
     };
   },
 });
@@ -197,11 +206,15 @@ export const DnTextArea = defineComponent({
     return () => {
       const { variant, controlSize, ...field } = props;
       const classes = textAreaPresentation;
-      return h(TextAreaAdapter, {
-        ...field,
-        class: [classes.root, classes.sizes[controlSize], classes.variants[variant]],
-        'onUpdate:modelValue': (value: string) => emit('update:modelValue', value),
-      });
+      return h(
+        TextAreaAdapter,
+        {
+          ...field,
+          class: [classes.root, classes.sizes[controlSize], classes.variants[variant]],
+          'onUpdate:modelValue': (value: string) => emit('update:modelValue', value),
+        },
+        { clear: () => h(DnIcon, { name: 'close' }) },
+      );
     };
   },
 });

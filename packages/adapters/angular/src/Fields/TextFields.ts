@@ -1,4 +1,8 @@
+import { observeTextArea } from '@dreadnought/dom';
 import {
+  afterRenderEffect,
+  viewChild,
+  ElementRef,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -59,7 +63,7 @@ export abstract class DnInputBinding extends TextFieldBinding {
   readonly passwordVisibilityContent = input<{ show: string; hide: string }>();
   readonly renderStepButton = input<(direction: 'increase' | 'decrease') => string>();
   readonly stepButtonLabels = input<{ increase: string; decrease: string }>();
-  readonly passwordToggle = input(false, { transform: booleanAttribute });
+  readonly passwordToggle = input(true, { transform: booleanAttribute });
   readonly state = computed(() => getInputState(this.options()));
 }
 
@@ -107,7 +111,11 @@ export abstract class DnInputBinding extends TextFieldBinding {
           [attr.aria-label]="field.clearLabel() ?? 'Очистить'"
           (click)="field.update(''); control.focus()"
         >
-          {{ field.clearContent() ?? '×' }}
+          @if (field.clearContent() !== undefined) {
+            {{ field.clearContent() }}
+          } @else {
+            <ng-content select="[dnClear]">×</ng-content>
+          }
         </button>
       }
       @if (field.type() === 'number' && !state.readOnly) {
@@ -119,7 +127,11 @@ export abstract class DnInputBinding extends TextFieldBinding {
             [attr.aria-label]="field.stepButtonLabels()?.increase ?? 'Увеличить'"
             (click)="stepBy(control, true)"
           >
-            {{ field.renderStepButton()?.('increase') ?? '+' }}
+            @if (field.renderStepButton(); as render) {
+              {{ render('increase') }}
+            } @else {
+              <ng-content select="[dnincrease]">+</ng-content>
+            }
           </button>
           <button
             type="button"
@@ -128,7 +140,11 @@ export abstract class DnInputBinding extends TextFieldBinding {
             [attr.aria-label]="field.stepButtonLabels()?.decrease ?? 'Уменьшить'"
             (click)="stepBy(control, false)"
           >
-            {{ field.renderStepButton()?.('decrease') ?? '−' }}
+            @if (field.renderStepButton(); as render) {
+              {{ render('decrease') }}
+            } @else {
+              <ng-content select="[dndecrease]">−</ng-content>
+            }
           </button>
         </span>
       }
@@ -145,11 +161,13 @@ export abstract class DnInputBinding extends TextFieldBinding {
           [attr.aria-pressed]="revealed()"
           (click)="revealed.set(!revealed()); control.focus()"
         >
-          {{
-            revealed()
-              ? (field.passwordVisibilityContent()?.hide ?? 'Скрыть')
-              : (field.passwordVisibilityContent()?.show ?? 'Показать')
-          }}
+          @if (field.passwordVisibilityContent(); as content) {
+            {{ revealed() ? content.hide : content.show }}
+          } @else if (revealed()) {
+            <ng-content select="[dnHide]">Скрыть</ng-content>
+          } @else {
+            <ng-content select="[dnShow]">Показать</ng-content>
+          }
         </button>
       }
       @if (field.suffix()) {
@@ -225,7 +243,7 @@ export abstract class DnTextAreaBinding extends TextFieldBinding {
         [style.--dreadnought-text-area-max-rows]="state.maxRows"
         #control
         data-ui="text-area"
-        [rows]="state.rows"
+        [rows]="state.autoSize ? 1 : state.rows"
         [class]="rootClass()"
         [attr.id]="field.inputId()"
         [attr.name]="field.name()"
@@ -247,7 +265,11 @@ export abstract class DnTextAreaBinding extends TextFieldBinding {
           [attr.aria-label]="field.clearLabel() ?? 'Очистить'"
           (click)="field.update(''); control.focus()"
         >
-          {{ field.clearContent() ?? '×' }}
+          @if (field.clearContent() !== undefined) {
+            {{ field.clearContent() }}
+          } @else {
+            <ng-content select="[dnClear]">×</ng-content>
+          }
         </button>
       }
       @if (field.showCount()) {
@@ -262,6 +284,16 @@ export abstract class DnTextAreaBinding extends TextFieldBinding {
   `,
 })
 export class DnTextAreaView {
+  private readonly area = viewChild.required<ElementRef<HTMLTextAreaElement>>('control');
+  constructor() {
+    afterRenderEffect((cleanup) => {
+      const field = this.model();
+      const state = field.state();
+      if (!state.autoSize) return;
+      field.text();
+      cleanup(observeTextArea(this.area().nativeElement, state));
+    });
+  }
   readonly model = input.required<DnTextAreaBinding>();
   readonly rootClass = input('');
   protected onInput(event: Event, value: string) {

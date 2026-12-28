@@ -179,3 +179,8 @@ export type ChoiceSlotProps = Partial<
 >;
 
 export function restoreRadio(control: HTMLInputElement, selected: string | undefined): void;
+
+export function observeTextArea(
+  control: HTMLTextAreaElement,
+  state: import('@dreadnought/core').TextAreaCore,
+): () => void;
