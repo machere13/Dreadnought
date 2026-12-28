@@ -3,6 +3,11 @@ import { type PropType, defineComponent, h } from 'vue';
 import { datePickerProps, DatePickerAdapter, datePickerEmits } from '@dreadnought/vue/unstyled';
 import { datePickerFieldPresentation } from '@dreadnought/ui';
 export const DnDatePicker = defineComponent({
+  methods: {
+    getControl(): HTMLInputElement | null {
+      return this.$el?.querySelector('input') ?? null;
+    },
+  },
   props: {
     ...datePickerProps,
     slotClassNames: Object as PropType<
@@ -26,6 +31,11 @@ export const DnDatePicker = defineComponent({
 import { timePickerProps, TimePickerAdapter, timePickerEmits } from '@dreadnought/vue/unstyled';
 import { timePickerFieldPresentation } from '@dreadnought/ui';
 export const DnTimePicker = defineComponent({
+  methods: {
+    getControl(): HTMLInputElement | null {
+      return this.$el?.querySelector('input') ?? null;
+    },
+  },
   props: {
     ...timePickerProps,
     slotClassNames: Object as PropType<

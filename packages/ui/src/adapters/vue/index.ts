@@ -67,6 +67,11 @@ import {
 } from '@dreadnought/vue/unstyled';
 
 export const DnButton = defineComponent({
+  methods: {
+    getControl(): HTMLButtonElement | HTMLAnchorElement | null {
+      return this.$el ?? null;
+    },
+  },
   name: 'DnButton',
   slots: Object as SlotsType<{ default: () => VNode[]; icon: () => VNode[] }>,
   props: {

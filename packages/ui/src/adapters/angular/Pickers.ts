@@ -1,3 +1,4 @@
+import { ElementRef, inject } from '@angular/core';
 import { mergeSlotClasses } from '@dreadnought/ui';
 import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
 import { treeFieldPresentation } from '@dreadnought/ui';
@@ -48,6 +49,14 @@ import { DnTreeSelectAdapter, DnTreeSelectBinding } from '@dreadnought/angular/u
   />`,
 })
 export class DnTreeSelect extends DnTreeSelectBinding {
+  private readonly controlHost = inject<ElementRef<HTMLElement>>(ElementRef);
+  getControl(): HTMLButtonElement | null {
+    return (
+      this.controlHost.nativeElement.querySelector?.<HTMLButtonElement>(
+        'button[data-slot="trigger"]',
+      ) ?? null
+    );
+  }
   readonly slotClassNames = input<Partial<Record<keyof typeof treeFieldPresentation, string>>>();
   protected readonly styles = computed(() =>
     mergeSlotClasses(treeFieldPresentation, this.slotClassNames()),

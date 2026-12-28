@@ -4,6 +4,12 @@ import { type PropType, defineComponent, h } from 'vue';
 import { treeFieldPresentation } from '@dreadnought/ui';
 import { treeSelectProps, TreeSelectAdapter } from '@dreadnought/vue/unstyled';
 export const DnTreeSelect = defineComponent({
+  methods: {
+    getControl(): HTMLButtonElement | null {
+      const adapter = this.$refs.adapter as { getControl(): HTMLButtonElement | null } | undefined;
+      return adapter?.getControl() ?? null;
+    },
+  },
   props: {
     ...treeSelectProps,
     slotClassNames: Object as PropType<Partial<Record<keyof typeof treeFieldPresentation, string>>>,
@@ -14,6 +20,7 @@ export const DnTreeSelect = defineComponent({
       const { slotClassNames, ...adapterProps } = props;
       const classes = mergeSlotClasses(treeFieldPresentation, slotClassNames);
       return h(TreeSelectAdapter, {
+        ref: 'adapter',
         ...adapterProps,
         classes,
         onExpandedKeysChange: (v: string[]) => emit('expandedKeysChange', v),

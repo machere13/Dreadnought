@@ -1,3 +1,4 @@
+import { ElementRef, inject } from '@angular/core';
 import { mergeSlotClasses } from '@dreadnought/ui';
 import { computed, input, Component, ChangeDetectionStrategy } from '@angular/core';
 import { DnDatePickerAdapter, DnDatePickerBinding } from '@dreadnought/angular/unstyled';
@@ -33,6 +34,10 @@ import { datePickerFieldPresentation } from '@dreadnought/ui';
   />`,
 })
 export class DnDatePicker extends DnDatePickerBinding {
+  private readonly controlHost = inject<ElementRef<HTMLElement>>(ElementRef);
+  getControl(): HTMLInputElement | null {
+    return this.controlHost.nativeElement.querySelector?.<HTMLInputElement>('input') ?? null;
+  }
   readonly slotClassNames =
     input<Partial<Record<keyof typeof datePickerFieldPresentation, string>>>();
   protected readonly styles = computed(() =>
@@ -73,6 +78,10 @@ import { timePickerFieldPresentation } from '@dreadnought/ui';
   />`,
 })
 export class DnTimePicker extends DnTimePickerBinding {
+  private readonly controlHost = inject<ElementRef<HTMLElement>>(ElementRef);
+  getControl(): HTMLInputElement | null {
+    return this.controlHost.nativeElement.querySelector?.<HTMLInputElement>('input') ?? null;
+  }
   readonly slotClassNames =
     input<Partial<Record<keyof typeof timePickerFieldPresentation, string>>>();
   protected readonly styles = computed(() =>

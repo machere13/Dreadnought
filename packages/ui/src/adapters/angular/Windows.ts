@@ -1,3 +1,4 @@
+import { ElementRef, inject } from '@angular/core';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {
   modalPresentation,
@@ -177,5 +178,12 @@ import { DnSliderBinding, DnSliderAdapter } from '@dreadnought/angular/unstyled'
   ></dn-slider-adapter>`,
 })
 export class DnSlider extends DnSliderBinding {
+  private readonly controlHost = inject<ElementRef<HTMLElement>>(ElementRef);
+  getControl(): HTMLDivElement | null {
+    return (
+      this.controlHost.nativeElement.querySelector?.<HTMLDivElement>('dn-slider-adapter > div') ??
+      null
+    );
+  }
   protected readonly styles = { root: sliderPresentation.root };
 }

@@ -1,3 +1,4 @@
+import { ElementRef, inject } from '@angular/core';
 import { mergeSlotClasses } from '@dreadnought/ui';
 import {
   ChangeDetectionStrategy,
@@ -63,6 +64,7 @@ import {
 
 @Directive({
   selector: 'button[dnButton],a[dnButton]',
+  exportAs: 'dnButton',
   hostDirectives: [
     {
       directive: DnButtonAdapter,
@@ -77,6 +79,10 @@ import {
   },
 })
 export class DnButton {
+  private readonly controlHost = inject<ElementRef<HTMLButtonElement | HTMLAnchorElement>>(ElementRef);
+  getControl(): HTMLButtonElement | HTMLAnchorElement | null {
+    return this.controlHost.nativeElement;
+  }
   readonly variant = input<keyof typeof buttonPresentation.variants>('primary');
   readonly size = input<keyof typeof buttonPresentation.sizes>('default');
   protected readonly classes = computed(() =>

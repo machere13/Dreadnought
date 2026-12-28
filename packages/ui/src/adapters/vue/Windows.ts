@@ -120,6 +120,11 @@ export const DnFloatingPanel = defineComponent({
 });
 import { SliderAdapter, sliderProps, sliderEmits } from '@dreadnought/vue/unstyled';
 export const DnSlider = defineComponent({
+  methods: {
+    getControl(): HTMLDivElement | null {
+      return this.$el ?? null;
+    },
+  },
   props: sliderProps,
   emits: sliderEmits,
   setup(props, { emit, slots }) {

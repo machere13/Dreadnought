@@ -139,6 +139,7 @@ function usePicker(
     }
   }
   return {
+    trigger,
     value,
     set,
     panel,
@@ -227,10 +228,11 @@ function usePicker(
 export const TreeSelectAdapter = defineComponent({
   props: { ...treeSelectProps, classes: Object as PropType<Classes> },
   emits: treePickerEmits,
-  setup(p, { emit }) {
+  setup(p, { emit, expose }) {
     const query = ref(''),
       expanded = ref<readonly string[]>(p.defaultExpandedKeys ?? []);
     const picker = usePicker(p, emit, () => (query.value = ''));
+    expose({ getControl: () => picker.trigger.value ?? null });
     const nodes = computed(() => treeItems(p));
     const model = computed(() =>
       treePicker(
