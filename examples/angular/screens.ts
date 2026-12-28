@@ -131,6 +131,10 @@ import { ScreensModel } from '../queue/screens';
           [xDomain]="[0, m.period - 1]"
           [yDomain]="[0, 350]"
           [formatX]="m.formatDay"
+          xLabel="День"
+          yLabel="Количество"
+          [pageSize]="10"
+          [zoom]="true"
           rangeControls
         />
       }

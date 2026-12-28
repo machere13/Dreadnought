@@ -41,7 +41,14 @@ async function exercise(page, fw, name) {
     case 'analytics': {
       await choose(0, 'Сайт');
       await choose(1, '1000 дней');
-      await page.locator('svg').first().waitFor();
+      await page
+        .locator('svg')
+        .filter({ has: page.locator('path,polyline') })
+        .first()
+        .waitFor();
+      await page.getByText('Количество', { exact: true }).first().waitFor({ state: 'attached' });
+      await choose(2, 'Пусто');
+      await see('За этот период данных нет');
       await choose(2, 'Ошибка');
       await button('Повторить загрузку').click();
       await see('Запросы и ошибки');
@@ -54,6 +61,9 @@ async function exercise(page, fw, name) {
       await code.fill('admin');
       await button('Отправить заявку').click();
       await see('Этот код занят');
+      await code.fill('offline');
+      await button('Отправить заявку').press('Enter');
+      await see('Не удалось отправить заявку');
       await code.fill('test-42');
       await button('Отправить заявку').click();
       await see('Заявка отправлена');
@@ -75,6 +85,11 @@ async function exercise(page, fw, name) {
         .first()
         .click();
       await see('Анна Иванова');
+      if (react) await choose(1, 'Ошибка загрузки');
+      else await button('Ошибка загрузки').press('Enter');
+      await see('Не удалось загрузить участников');
+      await button('Повторить загрузку').click();
+      await see('Анна Смирнова');
       break;
     }
     case 'chat': {
@@ -95,6 +110,14 @@ async function exercise(page, fw, name) {
       await button('Показать длинную историю').press('Enter');
       await see('Вопрос 20:');
       await button('Очистить чат').click();
+      const failure = page.getByRole('checkbox', { name: 'Ошибка следующего ответа' });
+      await failure.press('Space');
+      assert.equal(await failure.isChecked(), true);
+      await field.fill('Проверка повтора');
+      await button('Отправить').click();
+      await see('Ошибка ответа');
+      await button('Повторить ответ').click();
+      await see('Ответ готов');
       await page.getByText('Вопрос 20:').first().waitFor({ state: 'hidden' });
       break;
     }
@@ -137,7 +160,7 @@ try {
           await page.setViewportSize({ width: 360, height: 800 });
           await exercise(page, fw, name);
         } catch (e) {
-          errors.push(e.message.slice(0, 320));
+          errors.push(e.message.slice(0, 1300));
         } finally {
           await page.close();
         }

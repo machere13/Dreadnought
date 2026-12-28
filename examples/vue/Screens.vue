@@ -134,6 +134,10 @@ onBeforeUnmount(() => m.dispose());
           :xDomain="[0, m.period - 1]"
           :yDomain="[0, 350]"
           :formatX="m.formatDay"
+          xLabel="День"
+          yLabel="Количество"
+          :pageSize="10"
+          zoom
           rangeControls
       /></template>
       <template v-if="m.mode === 'empty'"><p>За этот период данных нет</p></template>
