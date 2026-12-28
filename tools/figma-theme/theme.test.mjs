@@ -93,3 +93,45 @@ test('sync previews, updates and refuses changed IDs or manual CSS', (t) => {
   assert.match(run(exportSet(18), '--apply').stderr, /Конфликт/);
   assert.equal(readFileSync(output, 'utf8'), 'manual');
 });
+import {
+  density,
+  typography,
+  palette,
+  rounding,
+  themeStyle,
+  importVariables,
+} from '../../packages/themes/src/generator.mjs';
+test('global settings rebind dependent component tokens inside a surface', () => {
+  const settings = {
+    version: 1,
+    tokens: { ...palette('#332211'), ...density(1.2), ...typography(16), ...rounding(10) },
+  };
+  const style = themeStyle(settings);
+  assert.equal(style['--dreadnought-input-radius'], 'var(--dreadnought-border-radius-x1)');
+  assert.equal(style['--dreadnought-font-size-body-2'], '16px');
+  assert.equal(style['--dreadnought-spacing-cell'], '14.4px');
+  assert.equal(style['--dreadnought-button-primary-bg'], '#332211');
+  assert.throws(() =>
+    parseTheme({ version: 1, tokens: { 'font-family-ui': 'Arial; display:none' } }),
+  );
+});
+test('variables import accepts only typed tokens and reports unmapped names', () => {
+  const v = {
+    format: 'dreadnought-variables-v1',
+    variables: [
+      {
+        id: 'm/1',
+        name: 'colors/color-action-primary',
+        type: 'COLOR',
+        value: { r: 1, g: 0, b: 0, a: 0.5 },
+      },
+      { id: 'm/2', name: 'sizing/border-radius-x1', type: 'FLOAT', value: 5 },
+      { name: 'unknown', type: 'FLOAT', value: 3 },
+    ],
+  };
+  const { theme, skipped } = importVariables(v);
+  assert.equal(theme.tokens['color-action-primary'], '#ff000080');
+  assert.equal(theme.tokens['border-radius-x1'], '5px');
+  assert.deepEqual(skipped, ['unknown']);
+  assert.throws(() => importVariables({ ...v, variables: v.variables.concat(v.variables) }));
+});

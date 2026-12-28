@@ -6,6 +6,7 @@
   ],
   "files": [
     "src/default",
+    "src/contract.mjs",
     "src/generator.mjs",
     "src/generator.d.mts"
   ],

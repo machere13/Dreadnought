@@ -1,3 +1,4 @@
+import contract from './contract.mjs';
 const prefix = '--dreadnought-';
 const limits = {
   'button-radius': 100,
@@ -9,9 +10,6 @@ const limits = {
   'button-compact-padding-x': 64,
   'button-compact-padding-y': 48,
 };
-const colors =
-  /^(button-(primary|secondary|outlined|ghosted)-(bg(-hover)?|fg|border-color)|color-(action-primary(-hover)?|text-on-action-primary|focus-ring))$/;
-
 export function parseTheme(data) {
   if (
     data?.version !== 1 ||
@@ -23,13 +21,7 @@ export function parseTheme(data) {
   const tokens = {};
   const sources = {};
   for (const [key, value] of Object.entries(data.tokens)) {
-    const valid =
-      typeof value === 'string' &&
-      (colors.test(key)
-        ? /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value)
-        : Object.hasOwn(limits, key) &&
-          /^\d+(\.\d+)?px$/.test(value) &&
-          parseFloat(value) <= limits[key]);
+    const valid = validToken(key, value);
     if (!valid) throw Error('Проверьте токен ' + key);
     tokens[key] = value;
     const source = data.sources?.[key];
@@ -83,7 +75,7 @@ export function generateTheme({ accent, radius, padding }) {
 
 export function themeStyle(data) {
   return Object.fromEntries(
-    Object.entries(parseTheme(data).tokens)
+    Object.entries(expand(parseTheme(data).tokens))
       .sort()
       .map(([k, v]) => [prefix + k, v]),
   );
@@ -101,4 +93,128 @@ export function themeCss(data) {
     '}',
     '',
   ].join('\n');
+}
+const dependencies = new Map();
+for (const [key, raw] of Object.entries(contract)) {
+  for (const [, dep] of raw.matchAll(/var\(--dreadnought-([\w-]+)/g)) {
+    if (!dependencies.has(dep)) dependencies.set(dep, []);
+    dependencies.get(dep).push(key);
+  }
+}
+function expand(tokens) {
+  const result = { ...tokens };
+  const queue = Object.keys(tokens);
+  for (const name of queue) {
+    for (const child of dependencies.get(name) ?? []) {
+      if (Object.hasOwn(result, child)) continue;
+      result[child] = contract[child];
+      queue.push(child);
+    }
+  }
+  return result;
+}
+function kind(key) {
+  if (!Object.hasOwn(contract, key)) return;
+  let raw = contract[key];
+  const seen = new Set();
+  while (raw) {
+    if (seen.has(raw)) return;
+    seen.add(raw);
+    const ref = raw.match(/^var\(--dreadnought-([\w-]+)\)$/);
+    if (!ref) break;
+    raw = contract[ref[1]];
+  }
+  if (/^(rgb\(|#|transparent|currentColor)/.test(raw)) return 'color';
+  if (/^\d+(\.\d+)?(rem|px)$/.test(raw)) return 'length';
+  if (key.startsWith('font-family-')) return 'font';
+  if (/^\d+(\.\d+)?$/.test(raw)) return 'number';
+}
+function validToken(key, value) {
+  if (typeof value !== 'string') return false;
+  switch (kind(key)) {
+    case 'color':
+      return /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value);
+    case 'length':
+      return /^\d+(\.\d+)?px$/.test(value) && parseFloat(value) <= (limits[key] ?? 10000);
+    case 'number':
+      return (
+        /^\d+(\.\d+)?$/.test(value) &&
+        Number(value) <= (key.includes('opacity') ? 1 : key.includes('line-height') ? 4 : 1000)
+      );
+    case 'font':
+      return /^[\p{L}\d][\p{L}\d -]{0,62}(, (sans-serif|serif|monospace))?$/u.test(value);
+    default:
+      return false;
+  }
+}
+export function palette(accent) {
+  const result = generateTheme({ accent, radius: 8, padding: 12 }).tokens;
+  delete result['button-radius'];
+  delete result['button-padding-x'];
+  return result;
+}
+function scaleTokens(pattern, scale) {
+  const result = {};
+  for (const [key, value] of Object.entries(contract)) {
+    if (!pattern.test(key) || !/^\d+(\.\d+)?(rem|px)$/.test(value)) continue;
+    const n = parseFloat(value) * (value.endsWith('rem') ? 16 : 1) * scale;
+    result[key] = Math.round(n * 100) / 100 + 'px';
+  }
+  return result;
+}
+export function typography(size) {
+  return scaleTokens(/^font-size-/, size / 14);
+}
+export function density(scale) {
+  return scaleTokens(/^(spacing-|size-control-)/, scale);
+}
+export function rounding(radius) {
+  return {
+    'border-radius-x1': radius + 'px',
+    'border-radius-panel': radius + 'px',
+    'border-radius-compact': Math.round(radius * 0.75) + 'px',
+    'border-radius-choice': Math.round(radius * 0.5) + 'px',
+  };
+}
+export function importVariables(data) {
+  if (data?.format !== 'dreadnought-variables-v1' || !Array.isArray(data.variables))
+    throw Error('Нужен экспорт Figma Variables');
+  const tokens = {},
+    sources = {},
+    skipped = [];
+  for (const item of data.variables) {
+    const key = String(item.name)
+      .split('/')
+      .pop()
+      .replace(/^--dreadnought-/, '');
+    const raw = item.value;
+    let value;
+    if (item.type === 'COLOR' && raw) {
+      const channels = [raw.r, raw.g, raw.b, raw.a ?? 1];
+      if (channels.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) {
+        if (channels[3] === 1) channels.pop();
+        value =
+          '#' +
+          channels
+            .map((n) =>
+              Math.round(n * 255)
+                .toString(16)
+                .padStart(2, '0'),
+            )
+            .join('');
+      }
+    } else if (item.type === 'FLOAT' && Number.isFinite(raw)) {
+      value = String(Math.round(raw * 10000) / 10000) + (kind(key) === 'length' ? 'px' : '');
+    } else if (item.type === 'STRING' && kind(key) === 'font' && typeof raw === 'string') {
+      value = raw.replace(/^'([^']+)', system-ui, sans-serif$/, '$1, sans-serif');
+    }
+    if (!validToken(key, value)) {
+      skipped.push(String(item.name));
+      continue;
+    }
+    if (Object.hasOwn(tokens, key)) throw Error('Повторяется переменная ' + key);
+    tokens[key] = value;
+    sources[key] = item.id;
+  }
+  return { theme: parseTheme({ version: 1, tokens, sources }), skipped };
 }
