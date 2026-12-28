@@ -1,4 +1,5 @@
 import {
+  useSlots,
   defineComponent,
   h,
   ref,
@@ -75,7 +76,11 @@ function windowView(
         : enterDialog(panel.value, close, props),
     );
   });
-  return () => {
+  const slots = useSlots();
+  const open = () => {
+    if (!props.disabled && !active.value) request(true);
+  };
+  const view = () => {
     if (
       props.disabled ||
       (!active.value &&
@@ -146,6 +151,10 @@ function windowView(
       ],
     );
   };
+  return () =>
+    slots.trigger
+      ? [slots.trigger({ open, expanded: active.value, disabled: !!props.disabled }), view()]
+      : view();
 }
 export const modalProps = {
   content: String,
@@ -164,7 +173,11 @@ export const modalProps = {
 export const modalEmits = { openChange: (_value: boolean) => true };
 export const ModalAdapter = defineComponent({
   props: { ...modalProps, classes: Object as PropType<Classes> },
-  slots: Object as SlotsType<{ default: () => VNode[]; footer?: () => VNode[] }>,
+  slots: Object as SlotsType<{
+    trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
+    default: () => VNode[];
+    footer?: () => VNode[];
+  }>,
   emits: modalEmits,
   setup(props, { slots, emit }) {
     return windowView(
@@ -195,7 +208,10 @@ export const drawerProps = {
 export const drawerEmits = { openChange: (_value: boolean) => true };
 export const DrawerAdapter = defineComponent({
   props: { ...drawerProps, classes: Object as PropType<Classes> },
-  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  slots: Object as SlotsType<{
+    trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
+    default: () => VNode[];
+  }>,
   emits: drawerEmits,
   setup(props, { slots, emit }) {
     return windowView(
@@ -238,6 +254,9 @@ export const commandPaletteEmits = {
 export const CommandPaletteAdapter = defineComponent({
   props: { ...commandPaletteProps, classes: Object as PropType<Classes> },
   emits: commandPaletteEmits,
+  slots: Object as SlotsType<{
+    trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
+  }>,
   setup(props, { emit }) {
     const draft = ref(props.defaultQuery),
       query = computed(() => props.query ?? draft.value),
@@ -329,7 +348,11 @@ export const floatingPanelProps = {
 export const floatingPanelEmits = { openChange: (_value: boolean) => true };
 export const FloatingPanelAdapter = defineComponent({
   props: { ...floatingPanelProps, classes: Object as PropType<Classes> },
-  slots: Object as SlotsType<{ default: () => VNode[]; footer?: () => VNode[] }>,
+  slots: Object as SlotsType<{
+    trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
+    default: () => VNode[];
+    footer?: () => VNode[];
+  }>,
   emits: floatingPanelEmits,
   setup(props, { slots, emit }) {
     return windowView(

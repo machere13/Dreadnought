@@ -34,6 +34,7 @@ import { DnModalBinding, DnModalAdapter } from '@dreadnought/angular/unstyled';
     [closeOnBackdrop]="closeOnBackdrop()"
     [closeOnEscape]="closeOnEscape()"
     [title]="title()"
+    [trigger]="trigger()"
     (openChange)="openChange.emit($event)"
     ><ng-content select="[dnFooter]" /><ng-content
   /></dn-modal-adapter>`,
@@ -62,6 +63,7 @@ import { DnDrawerBinding, DnDrawerAdapter } from '@dreadnought/angular/unstyled'
     [closeOnBackdrop]="closeOnBackdrop()"
     [closeOnEscape]="closeOnEscape()"
     [title]="title()"
+    [trigger]="trigger()"
     [side]="side()"
     (openChange)="openChange.emit($event)"
     ><ng-content
@@ -89,6 +91,7 @@ import { DnCommandPaletteBinding, DnCommandPaletteAdapter } from '@dreadnought/a
     [closeOnBackdrop]="closeOnBackdrop()"
     [closeOnEscape]="closeOnEscape()"
     [title]="title()"
+    [trigger]="trigger()"
     [items]="items()"
     [placeholder]="placeholder()"
     (openChange)="openChange.emit($event)"
@@ -132,6 +135,7 @@ import { DnFloatingPanelBinding, DnFloatingPanelAdapter } from '@dreadnought/ang
     [closable]="closable()"
     [disabled]="disabled()"
     [title]="title()"
+    [trigger]="trigger()"
     (openChange)="openChange.emit($event)"
     ><ng-content select="[dnFooter]" /><ng-content
   /></dn-floating-panel-adapter>`,

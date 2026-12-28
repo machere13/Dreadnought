@@ -17,7 +17,11 @@ const windowStyles = { ...modalPresentation, close: closeButton };
 import { ModalAdapter, modalProps, modalEmits } from '@dreadnought/vue/unstyled';
 export const DnModal = defineComponent({
   props: modalProps,
-  slots: Object as SlotsType<{ default: () => VNode[]; footer?: () => VNode[] }>,
+  slots: Object as SlotsType<{
+    trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
+    default: () => VNode[];
+    footer?: () => VNode[];
+  }>,
   emits: modalEmits,
   setup(props, { emit, slots }) {
     return () =>
@@ -35,7 +39,10 @@ export const DnModal = defineComponent({
 import { DrawerAdapter, drawerProps, drawerEmits } from '@dreadnought/vue/unstyled';
 export const DnDrawer = defineComponent({
   props: drawerProps,
-  slots: Object as SlotsType<{ default: () => VNode[] }>,
+  slots: Object as SlotsType<{
+    trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
+    default: () => VNode[];
+  }>,
   emits: drawerEmits,
   setup(props, { emit, slots }) {
     return () =>
@@ -58,6 +65,9 @@ import {
 export const DnCommandPalette = defineComponent({
   props: commandPaletteProps,
   emits: commandPaletteEmits,
+  slots: Object as SlotsType<{
+    trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
+  }>,
   setup(props, { emit, slots }) {
     return () =>
       h(
@@ -85,7 +95,11 @@ import {
 } from '@dreadnought/vue/unstyled';
 export const DnFloatingPanel = defineComponent({
   props: floatingPanelProps,
-  slots: Object as SlotsType<{ default: () => VNode[]; footer?: () => VNode[] }>,
+  slots: Object as SlotsType<{
+    trigger?: (props: { open: () => void; expanded: boolean; disabled: boolean }) => VNode[];
+    default: () => VNode[];
+    footer?: () => VNode[];
+  }>,
   emits: floatingPanelEmits,
   setup(props, { emit, slots }) {
     return () =>

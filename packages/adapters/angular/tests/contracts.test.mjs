@@ -1067,3 +1067,24 @@ test('retains grouped records during refresh', async (t) => {
     fixture.detectChanges();
   });
 });
+
+test('opens a modal from a trigger template', async (t) => {
+  const restore = mockDialog(document);
+  t.after(restore);
+  class Host {}
+  Component({
+    imports: [DnModalAdapter],
+    template:
+      '<ng-template #opener let-open="open" let-expanded="expanded"><button [attr.aria-expanded]="expanded" (click)="open()">Open</button></ng-template><dn-modal-adapter title="Details" [trigger]="opener" />',
+  })(Host);
+  const fixture = mount(t, Host);
+  fixture.detectChanges();
+  const root = fixture.nativeElement;
+  root.querySelector('button').click();
+  fixture.detectChanges();
+  assert.equal(root.querySelector('button').getAttribute('aria-expanded'), 'true');
+  assert.ok(root.querySelector('dialog'));
+  root.querySelector('dialog button').click();
+  fixture.detectChanges();
+  assert.equal(root.querySelector('button').getAttribute('aria-expanded'), 'false');
+});

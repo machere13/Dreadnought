@@ -1,5 +1,7 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  TemplateRef,
   inject,
   Directive,
   ChangeDetectionStrategy,
@@ -28,6 +30,11 @@ import {
 type Classes = Readonly<Record<string, string>>;
 @Directive()
 abstract class WindowBinding {
+  readonly trigger =
+    input<TemplateRef<{ open: () => void; expanded: boolean; disabled: boolean }>>();
+  protected readonly show = () => {
+    if (!this.disabled() && !this.windowOpen()) this.request(true);
+  };
   readonly title = input.required<string>();
   readonly open = input<boolean | undefined, unknown>(undefined, {
     transform: (v) => (v === undefined ? undefined : booleanAttribute(v)),
@@ -76,36 +83,43 @@ export abstract class DnModalBinding extends DialogBinding {
   styles: [':host { display: contents; }'],
   selector: 'dn-modal-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (
-    !disabled() &&
-    (windowOpen() || mountPolicy() === 'eager' || (mountPolicy() === 'lazy' && visited()))
-  ) {
-    <dialog #panel [attr.aria-label]="title()" [class]="classes()['root']">
-      <header
-        [class]="classes()['header']"
-        data-slot="drawer-header"
-        style="display:flex;justify-content:space-between;align-items:center"
-      >
-        <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
-        @if (closable()) {
-          <button
-            type="button"
-            [attr.aria-label]="closeLabel()"
-            [class]="classes()['close']"
-            (click)="close()"
-          >
-            {{ closeIcon() ?? '×' }}
-          </button>
-        }
-      </header>
-      <div [class]="classes()['body']" data-slot="drawer-body">
-        <ng-content>{{ content() }}</ng-content>
-      </div>
-      <footer data-slot="footer" [class]="classes()['footer']">
-        <ng-content select="[dnFooter]">{{ footer() }}</ng-content>
-      </footer>
-    </dialog>
-  }`,
+  imports: [NgTemplateOutlet],
+  template: `@if (trigger(); as opener) {
+      <ng-container
+        [ngTemplateOutlet]="opener"
+        [ngTemplateOutletContext]="{ open: show, expanded: windowOpen(), disabled: disabled() }"
+      />
+    }
+    @if (
+      !disabled() &&
+      (windowOpen() || mountPolicy() === 'eager' || (mountPolicy() === 'lazy' && visited()))
+    ) {
+      <dialog #panel [attr.aria-label]="title()" [class]="classes()['root']">
+        <header
+          [class]="classes()['header']"
+          data-slot="drawer-header"
+          style="display:flex;justify-content:space-between;align-items:center"
+        >
+          <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
+          @if (closable()) {
+            <button
+              type="button"
+              [attr.aria-label]="closeLabel()"
+              [class]="classes()['close']"
+              (click)="close()"
+            >
+              {{ closeIcon() ?? '×' }}
+            </button>
+          }
+        </header>
+        <div [class]="classes()['body']" data-slot="drawer-body">
+          <ng-content>{{ content() }}</ng-content>
+        </div>
+        <footer data-slot="footer" [class]="classes()['footer']">
+          <ng-content select="[dnFooter]">{{ footer() }}</ng-content>
+        </footer>
+      </dialog>
+    }`,
 })
 export class DnModalAdapter extends DnModalBinding {
   protected visited = signal(false);
@@ -136,38 +150,45 @@ export abstract class DnDrawerBinding extends DialogBinding {
   styles: [':host { display: contents; }'],
   selector: 'dn-drawer-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (
-    !disabled() &&
-    (windowOpen() || mountPolicy() === 'eager' || (mountPolicy() === 'lazy' && visited()))
-  ) {
-    <dialog
-      #panel
-      [attr.aria-label]="title()"
-      [class]="classes()['root'] + ' ' + classes()[placement() ?? side()]"
-      [style]="dimensions()"
-    >
-      <header
-        [class]="classes()['header']"
-        data-slot="drawer-header"
-        style="display:flex;justify-content:space-between;align-items:center"
+  imports: [NgTemplateOutlet],
+  template: `@if (trigger(); as opener) {
+      <ng-container
+        [ngTemplateOutlet]="opener"
+        [ngTemplateOutletContext]="{ open: show, expanded: windowOpen(), disabled: disabled() }"
+      />
+    }
+    @if (
+      !disabled() &&
+      (windowOpen() || mountPolicy() === 'eager' || (mountPolicy() === 'lazy' && visited()))
+    ) {
+      <dialog
+        #panel
+        [attr.aria-label]="title()"
+        [class]="classes()['root'] + ' ' + classes()[placement() ?? side()]"
+        [style]="dimensions()"
       >
-        <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
-        @if (closable()) {
-          <button
-            type="button"
-            [attr.aria-label]="closeLabel()"
-            [class]="classes()['close']"
-            (click)="close()"
-          >
-            {{ closeIcon() ?? '×' }}
-          </button>
-        }
-      </header>
-      <div [class]="classes()['body']" data-slot="drawer-body">
-        <ng-content>{{ content() }}</ng-content>
-      </div>
-    </dialog>
-  }`,
+        <header
+          [class]="classes()['header']"
+          data-slot="drawer-header"
+          style="display:flex;justify-content:space-between;align-items:center"
+        >
+          <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
+          @if (closable()) {
+            <button
+              type="button"
+              [attr.aria-label]="closeLabel()"
+              [class]="classes()['close']"
+              (click)="close()"
+            >
+              {{ closeIcon() ?? '×' }}
+            </button>
+          }
+        </header>
+        <div [class]="classes()['body']" data-slot="drawer-body">
+          <ng-content>{{ content() }}</ng-content>
+        </div>
+      </dialog>
+    }`,
 })
 export class DnDrawerAdapter extends DnDrawerBinding {
   protected visited = signal(false);
@@ -247,60 +268,67 @@ export abstract class DnCommandPaletteBinding extends DialogBinding {
   styles: [':host { display: contents; }'],
   selector: 'dn-command-palette-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (windowOpen()) {
-    <dialog
-      #panel
-      [attr.aria-label]="title()"
-      [class]="(classes()['root'] ?? '') + ' ' + (className() ?? '')"
-    >
-      <header
-        [class]="classes()['header']"
-        data-slot="drawer-header"
-        style="display:flex;justify-content:space-between;align-items:center"
+  imports: [NgTemplateOutlet],
+  template: `@if (trigger(); as opener) {
+      <ng-container
+        [ngTemplateOutlet]="opener"
+        [ngTemplateOutletContext]="{ open: show, expanded: windowOpen(), disabled: disabled() }"
+      />
+    }
+    @if (windowOpen()) {
+      <dialog
+        #panel
+        [attr.aria-label]="title()"
+        [class]="(classes()['root'] ?? '') + ' ' + (className() ?? '')"
       >
-        <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
-        @if (closable()) {
-          <button
-            type="button"
-            [attr.aria-label]="closeLabel()"
-            [class]="classes()['close']"
-            (click)="close()"
-          >
-            {{ closeIcon() ?? '×' }}
-          </button>
-        }
-      </header>
-      <div [class]="classes()['body']" data-slot="drawer-body">
-        <input
-          autofocus
-          #search
-          style="width:100%"
-          [class]="classes()['field']"
-          [placeholder]="placeholder()"
-          [attr.aria-label]="inputLabel() ?? placeholder()"
-          [value]="text()"
-          (input)="searchInput(search)"
-          (keydown)="key($event)"
-        />
-        <div role="group" [attr.aria-label]="resultsLabel()" [attr.aria-busy]="loading()">
-          @for (item of state().items; track item.value) {
+        <header
+          [class]="classes()['header']"
+          data-slot="drawer-header"
+          style="display:flex;justify-content:space-between;align-items:center"
+        >
+          <h2 [class]="classes()['title']" #handle>{{ title() }}</h2>
+          @if (closable()) {
             <button
               type="button"
-              style="display:block;width:100%"
-              [class]="classes()['item']"
-              [attr.aria-current]="state().activeItem === item ? 'page' : null"
-              [disabled]="!!item.disabled"
-              (click)="choose(item)"
+              [attr.aria-label]="closeLabel()"
+              [class]="classes()['close']"
+              (click)="close()"
             >
-              {{ item.label }}
+              {{ closeIcon() ?? '×' }}
             </button>
-          } @empty {
-            <p role="status">{{ loading() ? loadingContent() : emptyContent() }}</p>
           }
+        </header>
+        <div [class]="classes()['body']" data-slot="drawer-body">
+          <input
+            autofocus
+            #search
+            style="width:100%"
+            [class]="classes()['field']"
+            [placeholder]="placeholder()"
+            [attr.aria-label]="inputLabel() ?? placeholder()"
+            [value]="text()"
+            (input)="searchInput(search)"
+            (keydown)="key($event)"
+          />
+          <div role="group" [attr.aria-label]="resultsLabel()" [attr.aria-busy]="loading()">
+            @for (item of state().items; track item.value) {
+              <button
+                type="button"
+                style="display:block;width:100%"
+                [class]="classes()['item']"
+                [attr.aria-current]="state().activeItem === item ? 'page' : null"
+                [disabled]="!!item.disabled"
+                (click)="choose(item)"
+              >
+                {{ item.label }}
+              </button>
+            } @empty {
+              <p role="status">{{ loading() ? loadingContent() : emptyContent() }}</p>
+            }
+          </div>
         </div>
-      </div>
-    </dialog>
-  }`,
+      </dialog>
+    }`,
 })
 export class DnCommandPaletteAdapter extends DnCommandPaletteBinding {
   private host = inject(ElementRef<HTMLElement>);
@@ -331,46 +359,53 @@ export abstract class DnFloatingPanelBinding extends WindowBinding {
   styles: [':host { display: contents; }'],
   selector: 'dn-floating-panel-adapter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@if (windowOpen()) {
-    <section
-      #panel
-      [attr.aria-label]="title()"
-      [class]="(classes()['root'] ?? '') + ' ' + (rootClassName() ?? '')"
-      [style]="rootStyle()"
-      style="position:fixed;top:20vh;left:10vw;width:min(360px,100vw);max-width:100vw;max-height:100dvh;overflow:auto;resize:both;z-index:999"
-    >
-      <header
-        [class]="classes()['header']"
-        data-slot="drawer-header"
-        style="display:flex;justify-content:space-between;align-items:center"
+  imports: [NgTemplateOutlet],
+  template: `@if (trigger(); as opener) {
+      <ng-container
+        [ngTemplateOutlet]="opener"
+        [ngTemplateOutletContext]="{ open: show, expanded: windowOpen(), disabled: disabled() }"
+      />
+    }
+    @if (windowOpen()) {
+      <section
+        #panel
+        [attr.aria-label]="title()"
+        [class]="(classes()['root'] ?? '') + ' ' + (rootClassName() ?? '')"
+        [style]="rootStyle()"
+        style="position:fixed;top:20vh;left:10vw;width:min(360px,100vw);max-width:100vw;max-height:100dvh;overflow:auto;resize:both;z-index:999"
       >
-        <h2
-          [class]="classes()['title']"
-          #handle
-          tabindex="0"
-          style="touch-action:none;cursor:move;flex:1"
+        <header
+          [class]="classes()['header']"
+          data-slot="drawer-header"
+          style="display:flex;justify-content:space-between;align-items:center"
         >
-          {{ title() }}
-        </h2>
-        @if (closable()) {
-          <button
-            type="button"
-            [attr.aria-label]="closeLabel()"
-            [class]="classes()['close']"
-            (click)="close()"
+          <h2
+            [class]="classes()['title']"
+            #handle
+            tabindex="0"
+            style="touch-action:none;cursor:move;flex:1"
           >
-            {{ closeIcon() ?? '×' }}
-          </button>
-        }
-      </header>
-      <div [class]="classes()['body']" data-slot="drawer-body">
-        <ng-content>{{ content() }}</ng-content>
-      </div>
-      <footer data-slot="footer" [class]="classes()['footer']">
-        <ng-content select="[dnFooter]">{{ footer() }}</ng-content>
-      </footer>
-    </section>
-  }`,
+            {{ title() }}
+          </h2>
+          @if (closable()) {
+            <button
+              type="button"
+              [attr.aria-label]="closeLabel()"
+              [class]="classes()['close']"
+              (click)="close()"
+            >
+              {{ closeIcon() ?? '×' }}
+            </button>
+          }
+        </header>
+        <div [class]="classes()['body']" data-slot="drawer-body">
+          <ng-content>{{ content() }}</ng-content>
+        </div>
+        <footer data-slot="footer" [class]="classes()['footer']">
+          <ng-content select="[dnFooter]">{{ footer() }}</ng-content>
+        </footer>
+      </section>
+    }`,
 })
 export class DnFloatingPanelAdapter extends DnFloatingPanelBinding {
   readonly classes = input<Classes>({});

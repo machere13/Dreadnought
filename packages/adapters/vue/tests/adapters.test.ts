@@ -1228,3 +1228,28 @@ it('retains grouped records during refresh', async () => {
     return nextTick();
   });
 });
+
+it('opens an uncontrolled dialog from a scoped trigger', async () => {
+  const restore = mockDialog(document);
+  try {
+    const root = mount(() =>
+      h(
+        ModalAdapter,
+        { title: 'Details' },
+        {
+          trigger: ({ open, expanded }: { open: () => void; expanded: boolean }) =>
+            h('button', { 'aria-expanded': expanded, onClick: open }, 'Open'),
+        },
+      ),
+    );
+    root.querySelector('button')!.click();
+    await nextTick();
+    expect(root.querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('dialog')).toBeTruthy();
+    root.querySelector<HTMLButtonElement>('dialog button')!.click();
+    await nextTick();
+    expect(root.querySelector('button')?.getAttribute('aria-expanded')).toBe('false');
+  } finally {
+    restore();
+  }
+});
