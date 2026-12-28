@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -86,6 +86,10 @@ test('sync previews, updates and refuses changed IDs or manual CSS', (t) => {
     assert.equal(run(exportSet(radius), '--apply').status, 0);
     assert.ok(readFileSync(output, 'utf8').includes('radius: ' + radius + 'px'));
   }
+  const files = [output, output + '.json'];
+  for (const path of files) utimesSync(path, 1000000000, 1000000000);
+  assert.equal(run(exportSet(14), '--apply').status, 0);
+  for (const path of files) assert.equal(statSync(path).mtimeMs, 1000000000000);
   const changed = exportSet(12);
   changed.sources['button-radius'] = 'different';
   assert.match(run(changed, '--apply').stderr, /источник/);
@@ -187,7 +191,98 @@ test('Figma plugin resolves cross-collection aliases in the selected mode and st
   assert.equal(result.theme.tokens['button-radius'], '9px');
   assert.deepEqual(result.skipped, ['cycle']);
 });
-test('Figma Web code syntax maps custom design names',()=>{
- const {theme}=importVariables({format:'dreadnought-variables-v1',variables:[{id:'m/4',name:'Custom/Corner',web:'var(--dreadnought-border-radius-panel)',type:'FLOAT',value:13}]})
- assert.equal(theme.tokens['border-radius-panel'],'13px')
-})
+test('Figma Web code syntax maps custom design names', () => {
+  const { theme } = importVariables({
+    format: 'dreadnought-variables-v1',
+    variables: [
+      {
+        id: 'm/4',
+        name: 'Custom/Corner',
+        web: 'var(--dreadnought-border-radius-panel)',
+        type: 'FLOAT',
+        value: 13,
+      },
+    ],
+  });
+  assert.equal(theme.tokens['border-radius-panel'], '13px');
+});
+test('library export preserves CSS references across collections and excludes derived Figma values', async () => {
+  const names = ['Global', 'Components / Controls', 'Figma resolved'];
+  const collections = names.map((name, i) => ({
+    name: 'Dreadnought / ' + name,
+    id: String(i),
+    defaultModeId: 'm' + i,
+    modes: [{ name: 'Default', modeId: 'm' + i }],
+  }));
+  const variables = [
+    {
+      id: 'base',
+      variableCollectionId: '0',
+      name: 'colors/color-action-primary',
+      resolvedType: 'COLOR',
+      codeSyntax: { WEB: 'var(--dreadnought-color-action-primary)' },
+      valuesByMode: { m0: { r: 1, g: 1, b: 1 } },
+    },
+    {
+      id: 'alias',
+      variableCollectionId: '1',
+      name: 'Button/button-primary-bg',
+      resolvedType: 'COLOR',
+      codeSyntax: { WEB: 'var(--dreadnought-button-primary-bg)' },
+      valuesByMode: { m1: { type: 'VARIABLE_ALIAS', id: 'base' } },
+    },
+    {
+      id: 'derived',
+      variableCollectionId: '2',
+      name: 'Opacity/button-disabled-opacity',
+      resolvedType: 'FLOAT',
+      valuesByMode: { m2: 55 },
+    },
+  ];
+  const figma = {
+    on() {},
+    showUI() {},
+    ui: {
+      postMessage(m) {
+        this.result = m;
+      },
+    },
+    variables: {
+      getLocalVariableCollectionsAsync: async () => collections,
+      getLocalVariablesAsync: async () => variables,
+    },
+  };
+  runInNewContext(readFileSync(new URL('main.js', import.meta.url), 'utf8'), {
+    figma,
+    __html__: '',
+  });
+  await figma.ui.onmessage({ source: 'variables', index: 3 });
+  const result = importVariables(figma.ui.result);
+  assert.equal(figma.ui.result.variables.length, 2);
+  assert.equal(result.theme.tokens['button-primary-bg'], 'var(--dreadnought-color-action-primary)');
+  assert.match(result.theme.sources['button-primary-bg'], /m1$/);
+  assert.equal(result.skipped.length, 0);
+});
+test('legacy Figma values use known CSS literals and reject arbitrary calculations', () => {
+  const values = {
+    'button-radius': 9999,
+    'button-icon-size': '1em',
+    'button-focus-offset': 3,
+    'font-letter-spacing-button': 'normal',
+    'card-padding': 'calc(var(--dreadnought-spacing-x4) * 1.5)',
+  };
+  const result = importVariables({
+    format: 'dreadnought-variables-v1',
+    variables: Object.entries(values).map(([name, value]) => ({
+      name,
+      value,
+      id: name,
+      type: typeof value === 'number' ? 'FLOAT' : 'STRING',
+    })),
+  });
+  assert.equal(result.skipped.length, 0);
+  assert.equal(result.theme.tokens['button-focus-offset'], '-3px');
+  assert.throws(() =>
+    parseTheme({ version: 1, tokens: { 'card-padding': 'calc(1px);background:url(unsafe)' } }),
+  );
+});

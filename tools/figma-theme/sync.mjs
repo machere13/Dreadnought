@@ -20,7 +20,7 @@ if (
 )
   throw Error('Конфликт локальных изменений. Создайте CSS с другим именем и сравните файлы.');
 for (const warning of source.warnings || []) console.warn(warning);
-const merged = previous || { version: 1, tokens: {}, sources: {} };
+const merged = { version: 1, tokens: { ...previous?.tokens }, sources: { ...previous?.sources } };
 for (const [key, value] of Object.entries(next.tokens)) {
   if (merged.sources[key] && merged.sources[key] !== next.sources[key])
     throw Error('Изменился источник ' + key + '. Проверьте соответствие узлов.');
@@ -29,6 +29,7 @@ for (const [key, value] of Object.entries(next.tokens)) {
   if (next.sources[key]) merged.sources[key] = next.sources[key];
 }
 if (flag === '--apply') {
-  writeFileSync(path, themeCss(merged));
-  writeFileSync(lock, JSON.stringify(merged, null, 2) + '\n');
+  if (!previous || themeCss(previous) !== themeCss(merged)) writeFileSync(path, themeCss(merged));
+  if (!previous || JSON.stringify(previous) !== JSON.stringify(merged))
+    writeFileSync(lock, JSON.stringify(merged, null, 2) + '\n');
 } else console.log('Предпросмотр. Для записи добавьте --apply');

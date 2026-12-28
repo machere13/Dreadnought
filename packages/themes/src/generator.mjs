@@ -113,7 +113,7 @@ function expand(tokens) {
   }
   return result;
 }
-function kind(key) {
+function literal(key) {
   if (!Object.hasOwn(contract, key)) return;
   let raw = contract[key];
   const seen = new Set();
@@ -124,13 +124,36 @@ function kind(key) {
     if (!ref) break;
     raw = contract[ref[1]];
   }
+  return raw;
+}
+function kind(key) {
+  const raw = literal(key);
+  if (!raw) return;
   if (/^(rgb\(|#|transparent|currentColor)/.test(raw)) return 'color';
+  if (/^(calc\(|min\(|clamp\()/.test(raw) && !key.includes('z-index')) return 'length';
+  if (raw.includes('sans-serif') || raw.includes('monospace')) return 'font';
   if (/^\d+(\.\d+)?(rem|px)$/.test(raw)) return 'length';
   if (key.startsWith('font-family-')) return 'font';
   if (/^\d+(\.\d+)?$/.test(raw)) return 'number';
 }
+function compatibleLiteral(key, value) {
+  if (!Object.hasOwn(contract, key) || typeof value !== 'string') return false;
+  if (value === contract[key] && /^var\(--dreadnought-[\w-]+\)$/.test(value)) return true;
+  if (
+    /^(button|pagination)-focus-offset$/.test(key) &&
+    /^-\d+(\.\d+)?px$/.test(value) &&
+    parseFloat(value) >= -100
+  )
+    return true;
+  if (value === literal(key)) return true;
+  if (key.startsWith('font-letter-spacing-')) return value === 'normal';
+  if (key === 'button-icon-size') return value === '1em';
+  return key === 'card-padding' && value === 'calc(var(--dreadnought-spacing-x4) * 1.5)';
+}
 function validToken(key, value) {
   if (typeof value !== 'string') return false;
+  if (compatibleLiteral(key, value)) return true;
+  if (key === 'button-radius' && value === '9999px') return true;
   switch (kind(key)) {
     case 'color':
       return /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value);
@@ -210,7 +233,10 @@ export function importVariables(data) {
             .join('');
       }
     } else if (item.type === 'FLOAT' && Number.isFinite(raw)) {
-      value = String(Math.round(raw * 10000) / 10000) + (kind(key) === 'length' ? 'px' : '');
+      const n = /^(button|pagination)-focus-offset$/.test(key) ? -Math.abs(raw) : raw;
+      value = String(Math.round(n * 10000) / 10000) + (kind(key) === 'length' ? 'px' : '');
+    } else if (item.type === 'STRING' && compatibleLiteral(key, raw)) {
+      value = raw;
     } else if (item.type === 'STRING' && kind(key) === 'font' && typeof raw === 'string') {
       value = raw.replace(/^'([^']+)', system-ui, sans-serif$/, '$1, sans-serif');
     }
@@ -221,6 +247,20 @@ export function importVariables(data) {
     if (Object.hasOwn(tokens, key)) throw Error('Повторяется переменная ' + key);
     tokens[key] = value;
     sources[key] = item.id;
+  }
+  for (const item of data.variables) {
+    if (typeof item.alias !== 'string') continue;
+    const ref = item.alias.match(/^var\(--dreadnought-([\w-]+)\)$/)?.[1];
+    const key = item.web?.match?.(/^var\(--dreadnought-([\w-]+)\)$/)?.[1];
+    if (
+      ref &&
+      key &&
+      Object.hasOwn(tokens, ref) &&
+      Object.hasOwn(tokens, key) &&
+      contract[key] === item.alias &&
+      sources[key] === item.id
+    )
+      tokens[key] = item.alias;
   }
   return { theme: parseTheme({ version: 1, tokens, sources }), skipped };
 }
