@@ -111,17 +111,22 @@ export abstract class DnBadgeBinding {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
   template: `@let over = overlay() || target() !== undefined;
-    @if (over || text() || icon()) {
+    @if (over || text() || icon() || count() === undefined) {
       <span
         data-ui="badge"
         [attr.data-phase]="status()"
         [attr.data-mode]="over ? 'overlay' : 'standalone'"
         [class]="(classes()?.root ?? '') + ' ' + (classes()?.appearances?.[appearance()] ?? '')"
       >
-        @if (over) {
-          <span data-slot="target"
+        @if (!over && icon() && iconPosition() === 'start') {
+          <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
+        }
+        @if (over || !text()) {
+          <span [attr.data-slot]="over ? 'target' : null"
             ><ng-content>{{ target() }}</ng-content></span
           >
+        }
+        @if (over) {
           @if (text() || icon()) {
             <span data-slot="badge">
               @if (icon() && iconPosition() === 'start') {
@@ -134,9 +139,6 @@ export abstract class DnBadgeBinding {
             </span>
           }
         } @else {
-          @if (icon() && iconPosition() === 'start') {
-            <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
-          }
           {{ text() }}
           @if (icon() && iconPosition() === 'end') {
             <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
