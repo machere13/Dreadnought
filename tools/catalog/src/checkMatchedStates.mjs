@@ -214,34 +214,94 @@ async function verify(page, name, states) {
     assert.equal(await location.innerText(), 'Медиа: 24');
     assert.match(await sections.last().innerText(), /Нет положительных значений/);
   }
-  if(name==='TreeSelect'){
-    const first=sections.first(),input=first.getByRole('combobox');
-    await input.click();
-    await input.fill('Пер');
-    const result=page.getByRole('treeitem').filter({hasText:'Пермь'}).last();
-    await result.click();
+  if (name === 'DatePicker') {
+    const field = sections.nth(1).getByRole('textbox');
+    await field.press('Alt+ArrowDown');
+    const calendar = page.getByRole('dialog');
+    await calendar.waitFor({ state: 'visible' });
     await settle();
-    assert.equal(await input.inputValue(),'Пермь','search result');
-    await first.getByRole('button',{name:'Очистить выбор'}).click();
-    assert.equal(await input.inputValue(),'');
-    await input.click();
-    const branch=page.getByRole('treeitem').first();
-    await page.locator('[role=tree][tabindex="0"]:visible, [role=treeitem][tabindex="0"]:visible').first().focus();
     await page.keyboard.press('ArrowRight');
     await settle();
-    assert.equal(await branch.getAttribute('aria-expanded'),'true','expand');
+    await page.keyboard.press('Enter');
+    await settle();
+    assert.equal(await field.inputValue(), '2024-02-29', 'leap day');
+    await field.fill('2024-03-01');
+    await field.press('Enter');
+    await settle();
+    assert.equal(await field.getAttribute('aria-invalid'), 'true');
+    await field.press('Escape');
+    assert.equal(await field.inputValue(), '2024-02-29');
+    const range = sections.nth(2).getByRole('textbox');
+    assert.equal(await range.nth(1).inputValue(), '2024-02-29');
+    await range.first().fill('2024-02-12');
+    await range.first().press('Enter');
+    await range.last().fill('2024-02-16');
+    await range.last().press('Enter');
+    await range.last().press('Escape');
+    assert.equal(await range.first().inputValue(), '2024-02-12');
+    assert.equal(await range.last().inputValue(), '2024-02-16');
+  }
+  if (name === 'TimePicker') {
+    const field = sections.first().getByRole('textbox');
+    await field.fill('00:00');
+    await field.press('Enter');
+    await field.press('Alt+ArrowDown');
+    const panel = page.getByRole('dialog');
+    await panel.waitFor({ state: 'visible' });
+    const cols = panel.getByRole('listbox'),
+      hours = cols.first().getByRole('option');
+    assert.equal(await cols.nth(1).getByRole('option').count(), 4);
+    assert.ok(await hours.nth(2).isDisabled());
+    await hours.nth(1).click();
+    await cols.nth(1).getByRole('option').nth(2).click();
+    assert.equal(await field.inputValue(), '01:30');
+    await page.keyboard.press('Escape');
+    await settle();
+    assert.equal(await field.inputValue(), '00:00', 'cancel');
+    await field.press('Alt+ArrowDown');
+    await hours.nth(3).click();
+    await cols.nth(1).getByRole('option').nth(1).click();
+    await panel.getByRole('button', { name: /Confirm time|Подтвердить время/ }).click();
+    assert.equal(await field.inputValue(), '03:15');
+    await sections
+      .first()
+      .getByRole('button', { name: /Clear time|Очистить/ })
+      .click();
+    assert.equal(await field.inputValue(), '');
+    assert.equal(await sections.nth(2).getByRole('textbox').inputValue(), '17:05:45');
+  }
+  if (name === 'TreeSelect') {
+    const first = sections.first(),
+      input = first.getByRole('combobox');
+    await input.click();
+    await input.fill('Пер');
+    const result = page.getByRole('treeitem').filter({ hasText: 'Пермь' }).last();
+    await result.click();
+    await settle();
+    assert.equal(await input.inputValue(), 'Пермь', 'search result');
+    await first.getByRole('button', { name: 'Очистить выбор' }).click();
+    assert.equal(await input.inputValue(), '');
+    await input.click();
+    const branch = page.getByRole('treeitem').first();
+    await page
+      .locator('[role=tree][tabindex="0"]:visible, [role=treeitem][tabindex="0"]:visible')
+      .first()
+      .focus();
+    await page.keyboard.press('ArrowRight');
+    await settle();
+    assert.equal(await branch.getAttribute('aria-expanded'), 'true', 'expand');
     await page.keyboard.press('Escape');
     await input.click();
     await settle();
-    assert.equal(await branch.getAttribute('aria-expanded'),'true','preserve branch');
+    assert.equal(await branch.getAttribute('aria-expanded'), 'true', 'preserve branch');
     await page.keyboard.press('Escape');
-    const multiple=sections.nth(2);
-    await multiple.getByRole('button',{name:'Удалить Россия'}).click();
+    const multiple = sections.nth(2);
+    await multiple.getByRole('button', { name: 'Удалить Россия' }).click();
     await settle();
-    assert.equal(await multiple.getByRole('button',{name:'Удалить Россия'}).count(),0);
-    assert.equal(await multiple.getByRole('button',{name:'Удалить Казахстан'}).count(),1);
+    assert.equal(await multiple.getByRole('button', { name: 'Удалить Россия' }).count(), 0);
+    assert.equal(await multiple.getByRole('button', { name: 'Удалить Казахстан' }).count(), 1);
     assert.ok(await sections.nth(3).getByRole('combobox').isDisabled());
-    assert.equal(await sections.nth(4).getByRole('combobox').getAttribute('aria-invalid'),'true');
+    assert.equal(await sections.nth(4).getByRole('combobox').getAttribute('aria-invalid'), 'true');
   }
   if (name === 'Select') {
     const box = (i) => sections.nth(i).getByRole('combobox');

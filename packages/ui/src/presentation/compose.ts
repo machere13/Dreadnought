@@ -1,3 +1,12 @@
+import { iconPresentation, iconGeometry } from './DataDisplay/Icon/index.ts';
+const calendar = iconGeometry('calendar'),
+  clock = iconGeometry('clock'),
+  close = iconGeometry('close');
+const pickerIcons = {
+  icon: iconPresentation.root,
+  closeBox: close.viewBox,
+  closePath: close.paths.join(' '),
+};
 import { buttonPresentation as btn } from './Controls/Button/buttonPresentation.ts';
 import { textAreaPresentation as area } from './Fields/TextArea/textAreaPresentation.ts';
 import { inputPresentation } from './Fields/Input/inputPresentation.ts';
@@ -10,6 +19,9 @@ const button = [btn.root, btn.sizes.compact, btn.variants.ghosted].join(' ');
 const input = [inputPresentation.root, inputPresentation.variants.borderless].join(' ');
 export const datePickerFieldPresentation = {
   root: date.root,
+  ...pickerIcons,
+  openBox: calendar.viewBox,
+  openPath: calendar.paths.join(' '),
   ...date.slots,
   input,
   button,
@@ -17,7 +29,11 @@ export const datePickerFieldPresentation = {
 };
 export const timePickerFieldPresentation = {
   root: time.root,
+  ...pickerIcons,
+  openBox: clock.viewBox,
+  openPath: clock.paths.join(' '),
   ...time.slots,
+  confirm: [btn.root, btn.sizes.compact, btn.variants.primary].join(' '),
   input,
   button,
   option: button + ' ' + time.slots.option,

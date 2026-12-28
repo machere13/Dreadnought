@@ -1,3 +1,4 @@
+import { svg } from './chartSvg.js';
 import {
   parseCalendarDate,
   isCalendarDateAllowed,
@@ -62,13 +63,16 @@ function mount(root, change, time, openChange) {
     wrap.dataset.ui = 'input';
     const node = el(wrap, 'input', 'control');
     node.placeholder = time ? 'ЧЧ:ММ' : 'ГГГГ-ММ-ДД';
-    node.onchange = submit;
+    node.onchange = () => {
+      if (panel.hidden) submit();
+    };
     node.onkeydown = (e) => {
-      if (e.key === 'Enter') {
+      if (e.isComposing || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Enter' && !e.altKey) {
         e.preventDefault();
         submit();
       }
-      if (e.key === 'ArrowDown') {
+      if (e.key === 'ArrowDown' && e.altKey) {
         e.preventDefault();
         open.click();
       }
@@ -88,6 +92,8 @@ function mount(root, change, time, openChange) {
     first.focus();
   });
   const open = button(actions, '▾', time ? 'Выбрать время' : 'Открыть календарь');
+  clear.dataset.action = 'clear';
+  open.dataset.action = time ? 'clock' : 'calendar';
   const error = el(root, 'span', 'error');
   error.setAttribute('role', 'alert');
   const panel = el(root, 'div', 'popup');
@@ -111,6 +117,7 @@ function mount(root, change, time, openChange) {
     onOpen(show) {
       rangeStart = null;
       if (!show) {
+        if (time) reset();
         panel.replaceChildren();
         return;
       }
@@ -129,6 +136,7 @@ function mount(root, change, time, openChange) {
   });
   function invalid(flag) {
     draftInvalid = flag;
+    root.toggleAttribute('data-invalid', flag || !!opts.invalid);
     error.textContent = flag ? (time ? 'Недоступное время' : 'Недоступная дата') : '';
     error.style.display = flag ? '' : 'none';
     for (const node of [first, last])
@@ -257,7 +265,7 @@ function mount(root, change, time, openChange) {
       cell.toggleAttribute('data-outside', !inMonth);
       cell.toggleAttribute('data-today', date === current);
       const b = button(cell, String(Number(date.slice(-2))), date, () => choose(date), 'day');
-      b.disabled = !isCalendarDateAllowed(date, opts, rangeStart ?? undefined);
+      b.disabled = !!opts.readOnly || !isCalendarDateAllowed(date, opts, rangeStart ?? undefined);
       b.tabIndex = -1;
       if (!b.disabled && (!focus || date === active)) focus = b;
       b.onkeydown = (e) => {
@@ -292,24 +300,42 @@ function mount(root, change, time, openChange) {
           option.label,
           () => {
             selection = getTimeSelection(selection, part, option.value, opts);
-            if (part === (opts.showSeconds ? 'second' : 'minute'))
-              commit(formatClockTime(selection));
-            else drawTime(part === 'hour' ? 'minute' : 'second');
+            if (Object.values(selection).some((v) => v === null)) return;
+            const draft = formatClockTime(selection);
+            first.value = opts.showSeconds ? draft : draft.slice(0, 5);
+            invalid(false);
+            drawTime(part);
           },
           'option',
         );
-        b.disabled = option.disabled;
+        b.disabled = !!opts.readOnly || option.disabled;
+        b.dataset.action = 'option';
         b.setAttribute('role', 'option');
         b.tabIndex = -1;
         b.setAttribute('aria-selected', String(option.value === selection[part]));
         if (!b.disabled && (!selected || option.value === selection[part])) selected = b;
+        b.dataset.timePart = part;
+        b.dataset.timeValue = String(option.value);
         b.onkeydown = (e) => {
-          if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+          if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const neighbor =
+              e.key === 'ArrowRight' ? col.nextElementSibling : col.previousElementSibling;
+            neighbor?.querySelector('button[tabindex="0"]')?.focus();
+            return;
+          }
+          if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
           e.preventDefault();
           const list = Array.from(col.querySelectorAll('button:enabled'));
-          const next = list[list.indexOf(b) + (e.key === 'ArrowUp' ? -1 : 1)];
+          const next =
+            e.key === 'Home'
+              ? list[0]
+              : e.key === 'End'
+                ? list.at(-1)
+                : list[list.indexOf(b) + (e.key === 'ArrowUp' ? -1 : 1)];
           if (next) {
-            b.tabIndex = -1;
+            col.querySelector('button[tabindex="0"]')?.setAttribute('tabindex', '-1');
             next.tabIndex = 0;
             next.focus();
           }
@@ -321,6 +347,9 @@ function mount(root, change, time, openChange) {
         if (part === focusPart) target = selected;
       }
     }
+    const footer = el(panel, 'div', 'footer');
+    const confirm = button(footer, 'Подтвердить', 'Подтвердить время', submit, 'confirm');
+    confirm.disabled = opts.readOnly || draftInvalid || !first.value;
     (target ?? panel).focus({ preventScroll: true });
   }
   return {
@@ -336,20 +365,39 @@ function mount(root, change, time, openChange) {
         : { ...options, range: options.mode ? options.mode === 'range' : options.range };
       c = opts.classes;
       root.className = c.root ?? '';
+      root.dataset.ui = time ? 'time-picker' : 'date-picker';
       root.toggleAttribute('data-disabled', opts.disabled);
+      if (c.icon && c !== old.classes) {
+        for (const [button, key] of [
+          [clear, 'close'],
+          [open, 'open'],
+        ]) {
+          button.replaceChildren();
+          const holder = el(button, 'span', 'icon');
+          holder.className = '';
+          holder.setAttribute('aria-hidden', 'true');
+          const icon = el(holder, 'span');
+          icon.className = c.icon;
+          icon.dataset.ui = 'icon';
+          svg(svg(icon, 'svg', { viewBox: c[key + 'Box'], fill: 'currentColor' }), 'path', {
+            d: c[key + 'Path'],
+          });
+        }
+      }
       if (endField) {
         if (opts.range) fields.insertBefore(endField, actions);
         else endField.remove();
       }
       for (const node of root.querySelectorAll('[data-slot]'))
-        node.className = c[node.dataset.slot] ?? '';
+        if (node.dataset.slot !== 'icon') node.className = c[node.dataset.slot] ?? '';
       for (const node of [first, last])
         if (node) {
           node.disabled = opts.disabled;
           node.readOnly = !!opts.readOnly;
           node.required = !!opts.required;
         }
-      clear.disabled = open.disabled = opts.disabled || !!opts.readOnly;
+      open.disabled = !!opts.disabled;
+      clear.disabled = open.disabled || !!opts.readOnly;
       const placeholder =
         opts.placeholder ?? (time ? (opts.showSeconds ? 'ЧЧ:ММ:СС' : 'ЧЧ:ММ') : 'ГГГГ-ММ-ДД');
       first.placeholder = Array.isArray(placeholder) ? placeholder[0] : placeholder;

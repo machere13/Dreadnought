@@ -569,6 +569,10 @@ export function renderStates({ name, states }, fw) {
           contentSlots += vue ? '<template #' + key + '>' + html + '</template>' : html;
           continue;
         }
+        if (react && name === 'DatePicker' && props.mode === 'range' && key === 'defaultValue') {
+          attr.push('defaultValue={' + JSON.stringify(value.split('/')) + '}');
+          continue;
+        }
         let prop = key;
         if (
           key === 'label' &&
@@ -581,6 +585,8 @@ export function renderStates({ name, states }, fw) {
               'Breadcrumb',
               'Menu',
               'Slider',
+              'DatePicker',
+              'TimePicker',
               'Cascader',
               'Select',
             ].includes(name)) ||

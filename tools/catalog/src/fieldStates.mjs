@@ -21,6 +21,22 @@ const cities = [
   { label: 'Омск', value: 'o' },
 ];
 export const fields = {
+  DatePicker: [
+    {},
+    { defaultValue: '2024-02-28', maxDate: '2024-02-29', minDate: '2024-02-01' },
+    { mode: 'range', placeholder: ['Начало', 'Конец'], defaultValue: '2024-02-01/2024-02-29' },
+    { invalid: true },
+    { disabled: true },
+    { readOnly: true, defaultValue: '2025-01-01' },
+  ].map((props) => ({ label: 'Дата', placeholder: 'ГГГГ-ММ-ДД', allowClear: true, ...props })),
+  TimePicker: [
+    { minuteStep: 15, disabledTime: { hours: [2] } },
+    { defaultValue: '00:00:00' },
+    { showSeconds: true, defaultValue: '17:05:45' },
+    { invalid: true },
+    { disabled: true },
+    { readOnly: true, defaultValue: '12:00:00' },
+  ].map((props) => ({ label: 'Время', placeholder: 'ЧЧ:ММ', allowClear: true, ...props })),
   TreeSelect: [
     {},
     { defaultValue: ['perm'] },
