@@ -11,6 +11,7 @@
     line-height: 1;
   }
 
+  .icon > span,
   .icon svg {
     display: block;
     width: 100%;
