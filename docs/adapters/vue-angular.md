@@ -404,3 +404,21 @@ function renderParts({ plot, legend, table, controls }: Partial<Record<'plot' | 
 В FilterBar renderSearch, renderFilter и renderAction получают готовые элементы. В DataGrid renderFilters и renderTable задают обёртки панели и таблицы. В CrudView renderGrid и renderFields получают таблицу и форму, renderDialog получает элемент dialog и функцию закрытия. Возвращайте исходный узел или обёртку с ним. При замене узла обработчики на новый элемент не переносятся.
 
 В Form свойство form принимает значения, ошибки, setValue и reset. В Upload свойство upload принимает снимок очереди и методы для действий с файлами. Приложение обновляет входные данные после изменения. При работе с внешней очередью приложение отвечает за запросы и их отмену.
+
+## Доступ к элементу управления
+
+У DnButton, DnDatePicker, DnTimePicker, DnSlider и DnTreeSelect вызов `getControl()` после монтирования возвращает DOM-элемент. У кнопки это сам button или a, у полей даты и времени — первый input, у TreeSelect — кнопка раскрытия. Для Slider метод возвращает контейнер. Для управления с клавиатуры переведите фокус на нужный дочерний элемент с ролью slider. При изменении разметки запросите элемент заново.
+
+В Vue ссылка на экземпляр доступна через ref.
+
+```vue
+<DnDatePicker ref="date" label="Дата" />
+<button type="button" @click="$refs.date?.getControl()?.focus()">К дате</button>
+```
+
+В Angular у компонента достаточно ссылки в шаблоне. Чтобы сослаться на директиву кнопки, укажите её экспорт.
+
+```html
+<button dnButton #save="dnButton" name="action" value="save">Сохранить</button>
+<button type="button" (click)="save.getControl()?.focus()">К сохранению</button>
+```

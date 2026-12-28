@@ -6,17 +6,21 @@
 
 Это список для ручной проверки. Свойства с единственным типом undefined или never исключены. Нативные атрибуты HTML, проекция содержимого и события могут передаваться напрямую. Из унаследованных свойств отдельно проверяются основные атрибуты Button, Switch и Icon. Совпадение имени не подтверждает поведение.
 
+Отдельные механизмы проверяет режим PARITY_CONTRACTS=1 у hydrateExamples.mjs. На пяти компонентах getControl() даёт доступ к элементу после монтирования. TreeSelect возвращает кнопку открытия, тогда как React типизирует ref как input. У Slider фокус получает вложенный ползунок. В Angular атрибуты name, value и target принадлежат самому элементу Button, иконку передают через dn-icon.
+
+Для 14 графиков renderParts получает готовые DOM-узлы. Проверена возможность оставить область графика и обернуть её своим элементом. В React children поддерживает составные компоненты. Проверка не доказывает эквивалентность произвольных композиций.
+
 | Компонент | Vue | Angular | Привязки без пары |
 | --- | --- | --- | --- |
 | Accordion | — | — | 7 / 7 |
 | Alert | — | — | 0 / 0 |
 | Avatar | — | — | 0 / 0 |
 | Badge | — | — | 0 / 0 |
-| BarChart | children | children | 12 / 12 |
-| BoxPlot | children | children | 12 / 12 |
+| BarChart | — | — | 12 / 12 |
+| BoxPlot | — | — | 12 / 12 |
 | Breadcrumb | — | — | 0 / 0 |
-| Button | ref | icon, name, ref, value, target | 1 / 1 |
-| CandlestickChart | children | children | 10 / 10 |
+| Button | — | — | 1 / 1 |
+| CandlestickChart | — | — | 10 / 10 |
 | Card | — | — | 0 / 0 |
 | Cascader | — | — | 1 / 1 |
 | Checkbox | — | — | 0 / 0 |
@@ -24,7 +28,7 @@
 | CommandPalette | — | — | 0 / 0 |
 | CrudView | — | — | 1 / 1 |
 | DataGrid | — | — | 1 / 1 |
-| DatePicker | ref | ref | 1 / 1 |
+| DatePicker | — | — | 1 / 1 |
 | Descriptions | — | — | 0 / 0 |
 | Drawer | — | — | 1 / 1 |
 | Dropdown | — | — | 0 / 0 |
@@ -33,14 +37,14 @@
 | FloatingPanel | — | — | 1 / 1 |
 | Form | — | — | 1 / 1 |
 | FormView | — | — | 0 / 0 |
-| FunnelChart | children | children | 10 / 10 |
-| Gauge | children | children | 6 / 6 |
-| Heatmap | children | children | 12 / 12 |
-| Histogram | children | children | 10 / 10 |
+| FunnelChart | — | — | 10 / 10 |
+| Gauge | — | — | 6 / 6 |
+| Heatmap | — | — | 12 / 12 |
+| Histogram | — | — | 10 / 10 |
 | Icon | — | — | 0 / 0 |
 | Input | — | — | 1 / 1 |
 | Layout | — | — | 8 / 8 |
-| LineChart | children | children | 14 / 14 |
+| LineChart | — | — | 14 / 14 |
 | List | — | — | 0 / 0 |
 | Loader | — | — | 0 / 0 |
 | Mark | — | — | 0 / 0 |
@@ -49,17 +53,17 @@
 | Menu | — | — | 1 / 1 |
 | Modal | — | — | 1 / 1 |
 | Pagination | — | — | 0 / 0 |
-| PieChart | children | children | 10 / 10 |
+| PieChart | — | — | 10 / 10 |
 | Popconfirm | — | — | 0 / 0 |
 | Popover | — | — | 3 / 3 |
 | Progress | — | — | 0 / 0 |
-| RadarChart | children | children | 8 / 8 |
+| RadarChart | — | — | 8 / 8 |
 | Radio | — | — | 0 / 0 |
-| Sankey | children | children | 10 / 10 |
-| ScatterChart | children | children | 12 / 12 |
+| Sankey | — | — | 10 / 10 |
+| ScatterChart | — | — | 12 / 12 |
 | Select | — | — | 1 / 1 |
 | Skeleton | — | — | 0 / 0 |
-| Slider | ref | ref | 1 / 1 |
+| Slider | — | — | 1 / 1 |
 | Splitter | — | — | 1 / 1 |
 | Statistic | — | — | 0 / 0 |
 | Steps | — | — | 0 / 0 |
@@ -67,17 +71,17 @@
 | Table | — | — | 0 / 0 |
 | Tabs | — | — | 7 / 7 |
 | TextArea | — | — | 1 / 1 |
-| TimePicker | ref | ref | 1 / 1 |
+| TimePicker | — | — | 1 / 1 |
 | Timeline | — | — | 0 / 0 |
 | Toast | — | — | 2 / 2 |
 | Toolbar | — | — | 1 / 1 |
 | Tooltip | — | — | 1 / 1 |
 | Transfer | — | — | 0 / 0 |
 | Tree | — | — | 1 / 1 |
-| TreeSelect | ref | ref | 1 / 1 |
-| Treemap | children | children | 14 / 14 |
+| TreeSelect | — | — | 1 / 1 |
+| Treemap | — | — | 14 / 14 |
 | Upload | — | — | 1 / 1 |
-| WaterfallChart | children | children | 10 / 10 |
+| WaterfallChart | — | — | 10 / 10 |
 
 ## События основного UI
 

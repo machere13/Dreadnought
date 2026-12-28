@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { controls, charts } from './adapterContracts.mjs';
 const catalog = JSON.parse(readFileSync(new URL('../dist/catalog.json', import.meta.url), 'utf8'));
 const native = {
   Button: ['onClick', 'type', 'name', 'value', 'href', 'target', 'tabIndex'],
@@ -196,9 +197,23 @@ const entries = catalog.entries
         const targets = frameworks.map((fw, index) => {
           const target = describe(byId.get(b.id.replace(/^react-/, fw + '-')), e.name);
           const mapping = Object.keys(source.fields).map((key) => {
-            const name = names[e.name]?.[key]?.[index] ?? key;
+            const ui = b.id === 'react-ui';
+            const composition = ui && key === 'children' && charts.includes(e.name);
+            const name = composition ? 'renderParts' : (names[e.name]?.[key]?.[index] ?? key);
             const path = b.id + '.' + key;
             if (!target) return { path, status: 'missing-binding' };
+            if (ui && key === 'ref' && controls.includes(e.name))
+              return {
+                path,
+                target: target.id + '.getControl()',
+                status: 'instance-method',
+                flags: e.name === 'TreeSelect' ? ['trigger-button'] : [],
+              };
+            if (ui && fw === 'angular' && e.name === 'Button') {
+              if (['name', 'value', 'target'].includes(key))
+                return { path, target: 'host.' + key, status: 'native-attribute' };
+              if (key === 'icon') return { path, target: 'dn-icon', status: 'projection' };
+            }
             if (target.slots.includes(name))
               return { path, target: target.id + '.slots.' + name, status: 'slot' };
             if (!Object.hasOwn(target.fields, name)) return { path, status: 'unmatched' };
@@ -213,7 +228,7 @@ const entries = catalog.entries
             return {
               path,
               target: target.id + '.' + name,
-              status: name === key ? 'same-name' : 'alias',
+              status: composition ? 'dom-composition' : name === key ? 'same-name' : 'alias',
               flags,
             };
           });
@@ -231,6 +246,10 @@ const lines = [
   'В таблице перечислены имена из основного React UI, для которых в соответствующем UI не найдено одноимённого свойства, слота или известного аналога. Последняя колонка считает привязки React без прямой пары по идентификатору, включая хуки и составные части. Числа приведены в порядке Vue / Angular.',
   '',
   'Это список для ручной проверки. Свойства с единственным типом undefined или never исключены. Нативные атрибуты HTML, проекция содержимого и события могут передаваться напрямую. Из унаследованных свойств отдельно проверяются основные атрибуты Button, Switch и Icon. Совпадение имени не подтверждает поведение.',
+  '',
+  'Отдельные механизмы проверяет режим PARITY_CONTRACTS=1 у hydrateExamples.mjs. На пяти компонентах getControl() даёт доступ к элементу после монтирования. TreeSelect возвращает кнопку открытия, тогда как React типизирует ref как input. У Slider фокус получает вложенный ползунок. В Angular атрибуты name, value и target принадлежат самому элементу Button, иконку передают через dn-icon.',
+  '',
+  'Для 14 графиков renderParts получает готовые DOM-узлы. Проверена возможность оставить область графика и обернуть её своим элементом. В React children поддерживает составные компоненты. Проверка не доказывает эквивалентность произвольных композиций.',
   '',
   '| Компонент | Vue | Angular | Привязки без пары |',
   '| --- | --- | --- | --- |',
