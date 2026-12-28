@@ -1,3 +1,4 @@
+import { navigation, reactNavigation } from './navigationStates.mjs';
 import { charts } from './chartStates.mjs';
 const each = (key, values, common = {}) => values.map((v) => ({ ...common, [key]: v }));
 const pairs = (left, right) => left.flatMap((a) => right.map((b) => ({ ...a, ...b })));
@@ -10,6 +11,15 @@ const input = [
   { allowClear: true, defaultValue: 'Текст', maxLength: 12, showCount: true },
   ...each('variant', ['outlined', 'filled', 'borderless'], { controlSize: 'compact' }),
 ];
+const groupFields = {
+  label: 'Каналы',
+  name: 'channels',
+  options: [
+    { label: 'Почта', value: 'mail' },
+    { label: 'Чат', value: 'chat', disabled: true },
+    { label: 'Звонок', value: 'call' },
+  ],
+};
 const toggle = [{}, { disabled: true }, { invalid: true }, { required: true }];
 const slot = {
   Button: 'Сохранить',
@@ -43,6 +53,16 @@ export function matrix(entries) {
       name: 'alerts',
       value: 'enabled',
     })),
+    CheckboxGroup: [
+      groupFields,
+      { ...groupFields, defaultValue: ['mail', 'call'] },
+      { ...groupFields, disabled: true },
+    ],
+    RadioGroup: [
+      { ...groupFields, defaultValue: 'mail' },
+      { ...groupFields, defaultValue: 'call' },
+      { ...groupFields, disabled: true },
+    ],
     Checkbox: [...toggle, { indeterminate: true }],
     Radio: toggle.map((p) => ({ ...p, name: 'choice', value: 'a' })),
     Input: [...input, ...each('type', ['number', 'password', 'search', 'email', 'url', 'tel'])].map(
@@ -53,6 +73,7 @@ export function matrix(entries) {
       placeholder: 'Заметка',
       label: 'Заметка',
     })),
+    ...navigation,
     Card: pairs(
       each('variant', ['outlined', 'borderless']),
       each('size', ['default', 'compact'], { title: 'Проект' }),
@@ -93,11 +114,24 @@ export function matrix(entries) {
       each('size', ['default', 'compact', 'large'], { name: 'Анна Орлова' }),
     ),
     Badge: each('appearance', ['outline', 'ghosted', 'solid']),
-    Empty: each('reason', ['empty', 'no-results'], { description: 'Нет записей' }),
-    Alert: pairs(
-      each('variant', ['filled', 'outlined']),
-      each('type', ['success', 'error', 'warning', 'info'], { title: 'Проверка', showIcon: true }),
-    ),
+    Empty: [
+      ...each('reason', ['empty', 'no-results'], { description: 'Нет записей' }),
+      {
+        reason: 'no-results',
+        description: 'Очистите фильтры, чтобы увидеть все доступные проекты и документы',
+        announce: true,
+      },
+    ],
+    Alert: [
+      { type: 'error', title: 'Ошибка', closable: true },
+      ...pairs(
+        each('variant', ['filled', 'outlined']),
+        each('type', ['success', 'error', 'warning', 'info'], {
+          title: 'Проверка',
+          showIcon: true,
+        }),
+      ),
+    ],
     Skeleton: [
       ...each('variant', ['text', 'block', 'circle'], { label: 'Загрузка', count: 2 }),
       { variant: 'block', width: 180, height: 44 },
@@ -136,20 +170,35 @@ export function matrix(entries) {
 export function renderStates({ name, states }, fw) {
   const react = fw === 'react',
     vue = fw === 'vue';
-  const symbol = (react ? '' : 'Dn') + name;
+  const group = name === 'CheckboxGroup' || name === 'RadioGroup';
+  const symbol = react && group ? name.slice(0, -5) : (react ? '' : 'Dn') + name;
   const tag = name.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
   const markup = states
     .map((props, i) => {
       const button = name === 'Button',
         anchor = button && props.href;
-      const component = react || vue ? symbol : button ? (anchor ? 'a' : 'button') : 'dn' + tag;
+      const component =
+        react && group
+          ? symbol + '.Group'
+          : react || vue
+            ? symbol
+            : button
+              ? anchor
+                ? 'a'
+                : 'button'
+              : 'dn' + tag;
       const attr = [];
+      if (name === 'Steps' && !react)
+        attr.push(vue ? '@current-change="recordStep"' : '(currentChange)="recordStep($event)"');
       if (button && !react && !vue) attr.push('dnButton');
       for (const [key, value] of Object.entries(props)) {
         let prop = key;
         if (
           key === 'label' &&
-          ((react && ['Progress', 'Input', 'TextArea', 'Icon'].includes(name)) ||
+          ((react &&
+            ['Progress', 'Input', 'TextArea', 'Icon', 'Breadcrumb', 'Menu', 'Slider'].includes(
+              name,
+            )) ||
             (vue && ['Input', 'TextArea'].includes(name)))
         )
           prop = 'aria-label';
@@ -163,18 +212,31 @@ export function renderStates({ name, states }, fw) {
               '"',
           );
       }
+      const action = (name === 'Empty' && props.announce) || (name === 'Alert' && props.closable);
+      const buttonMarkup = '<button type="button">Повторить</button>';
+      if (action && react) attr.push('action={' + buttonMarkup + '}');
+      const children =
+        action && !react
+          ? vue
+            ? '<template #action>' + buttonMarkup + '</template>'
+            : buttonMarkup
+          : (slot[name] ?? '');
       const element =
-        '<' + component + ' ' + attr.join(' ') + '>' + (slot[name] ?? '') + '</' + component + '>';
-      const content = name === 'Switch' ? '<form>' + element + '</form>' : element;
+        (react && reactNavigation(name, props)) ||
+        '<' + component + ' ' + attr.join(' ') + '>' + children + '</' + component + '>';
+      const content = name === 'Switch' || group ? '<form>' + element + '</form>' : element;
       return '<section data-case="' + i + '">' + content + '</section>';
     })
     .join('');
   const start = 'import {' + symbol + "} from '@dreadnought/ui/" + fw + "';";
-  if (react) return start + 'export default function Sample(){return <>' + markup + '</>}';
+  const record =
+    name === 'Steps' ? 'function recordStep(n:number){document.body.dataset.step=String(n)}' : '';
+  if (react) return start + record + 'export default function Sample(){return <>' + markup + '</>}';
   if (vue)
     return (
       '<script setup lang="ts">' +
       start +
+      record +
       'const cases=' +
       JSON.stringify(states) +
       ';</script><template>' +
@@ -187,7 +249,9 @@ export function renderStates({ name, states }, fw) {
     symbol +
     '],template:' +
     JSON.stringify(markup) +
-    '})export class ExampleComponent {readonly cases=' +
+    '})export class ExampleComponent {' +
+    record.replace('function ', '') +
+    'readonly cases=' +
     JSON.stringify(states) +
     ';}'
   );

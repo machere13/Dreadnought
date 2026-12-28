@@ -13,6 +13,30 @@ const output = resolve('tools/catalog/dist/states');
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 async function verify(page, name, states) {
+  async function tap(target) {
+    await target.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await target.boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+      await target.evaluate((el) =>
+        el.addEventListener('click', () => (el.dataset.tapped = 'true'), { once: true }),
+      );
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x: x + width / 2, y: y + height / 2 }],
+      });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.waitForFunction(
+        (el) => el.dataset.tapped === 'true',
+        await target.elementHandle(),
+        { timeout: 1500 },
+      );
+      await settle();
+    } finally {
+      await cdp.detach();
+    }
+  }
   const sections = page.locator('section[data-case]');
   if (name === 'Mark') {
     const data = await sections.evaluateAll((rows) =>
@@ -75,6 +99,10 @@ async function verify(page, name, states) {
       await page.evaluate(() => window.clicks),
       states.flatMap((p, i) => (p.disabled || p.loading ? [] : [i])),
     );
+    const button = sections.first().getByRole('button');
+    await button.click();
+    await tap(button);
+    assert.deepEqual(await page.evaluate(() => window.clicks.slice(-2)), [0, 0]);
   }
   if (name === 'Progress') {
     const bars = page.getByRole('progressbar', { name: 'Импорт' });
@@ -91,6 +119,164 @@ async function verify(page, name, states) {
       if (p.showPercent === false) assert.equal(await el.locator('[data-slot=label]').count(), 0);
       if (max === 1000) assert.equal(await el.innerText(), p.value === 1 ? '<1%' : '>99%');
     }
+  }
+  function settle() {
+    return;
+    page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+  }
+  if (name === 'Tabs') {
+    const tabs = sections.first().getByRole('tab');
+    await tabs.first().press('ArrowRight');
+    await settle();
+    assert.ok(await tabs.last().evaluate((el) => el === document.activeElement));
+    assert.equal(await tabs.last().getAttribute('aria-selected'), 'true');
+    assert.equal(await sections.first().getByRole('tabpanel').innerText(), 'Материалы проекта');
+    await tabs.last().press('Home');
+    await settle();
+    assert.equal(await tabs.first().getAttribute('aria-selected'), 'true');
+  }
+  if (name === 'Accordion') {
+    const buttons = sections.first().getByRole('button');
+    assert.equal(await buttons.nth(1).isDisabled(), true);
+    await buttons.first().press('Enter');
+    await settle();
+    assert.equal(await buttons.first().getAttribute('aria-expanded'), 'true');
+    assert.equal(
+      await buttons
+        .first()
+        .evaluate((el) =>
+          document.getElementById(el.getAttribute('aria-controls'))?.innerText.trim(),
+        ),
+      'Данные проекта',
+    );
+    await buttons.last().press('Space');
+    await settle();
+    assert.equal(await buttons.first().getAttribute('aria-expanded'), 'false');
+    assert.equal(await buttons.last().getAttribute('aria-expanded'), 'true');
+    assert.equal(await sections.last().locator('[aria-expanded=true]').count(), 2);
+  }
+  if (name === 'Pagination') {
+    const jump = sections.nth(states.findIndex((s) => s.showQuickJumper));
+    const input = jump.locator('input');
+    await input.fill('4');
+    await input.press('Enter');
+    await settle();
+    assert.equal(await jump.locator('[aria-current=page]').textContent(), '4');
+    const size = sections.nth(states.findIndex((s) => s.showSizeChanger));
+    const combo = size.getByRole('combobox');
+    await combo.press('Enter');
+    await page.getByRole('option', { name: /^20/ }).click({ timeout: 2000 });
+    await settle();
+    assert.equal(await size.locator('[aria-current=page]').textContent(), '1');
+    assert.equal(await size.locator('[aria-current=page]').getAttribute('data-page-count'), '2');
+  }
+  if (name === 'Menu') {
+    const items = sections.first().getByRole('menuitem');
+    await items.first().press('ArrowDown');
+    await settle();
+    assert.ok(await items.last().evaluate((el) => el === document.activeElement));
+    await items.last().press('Home');
+    await settle();
+    assert.ok(await items.first().evaluate((el) => el === document.activeElement));
+    await items.first().dispatchEvent('keydown', { key: 'ф', bubbles: true });
+    await settle();
+    assert.ok(await items.last().evaluate((el) => el === document.activeElement));
+  }
+  if (name === 'Steps') {
+    const first = sections.first();
+    assert.equal(await first.locator('[aria-current=step]').count(), 1);
+    assert.equal(await first.getByRole('button').count(), 1);
+    await first.getByRole('button').press('Enter');
+    await settle();
+    assert.equal(await page.evaluate(() => document.body.dataset.step), '3');
+    assert.equal(await sections.last().locator('[data-slot=complete-indicator] svg').count(), 1);
+  }
+  if (name === 'Slider') {
+    const handle = sections.first().getByRole('slider');
+    for (const [key, value] of [
+      ['ArrowRight', 30],
+      ['End', 100],
+      ['Home', 0],
+    ]) {
+      await handle.press(key);
+      await settle();
+      assert.equal(await handle.getAttribute('aria-valuenow'), String(value));
+    }
+    const box = await sections.first().locator('[data-slot=rail]').first().boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await settle();
+    assert.equal(await handle.getAttribute('aria-valuenow'), '50');
+  }
+  if (name === 'Tree') {
+    const root = sections.first().getByRole('tree');
+    const branch = root.getByRole('treeitem').first();
+    assert.equal(await branch.getAttribute('aria-checked'), 'mixed');
+    await page.keyboard.press('Tab');
+    assert.ok(await root.evaluate((el) => el.contains(document.activeElement)));
+    await page.keyboard.press('Home');
+    await settle();
+    await page.keyboard.press('ArrowLeft');
+    await settle();
+    assert.equal(await branch.getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('ArrowRight');
+    await settle();
+    assert.equal(await branch.getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('End');
+    await settle();
+    await page.keyboard.press('Enter');
+    await settle();
+    assert.equal(await root.getByRole('treeitem').last().getAttribute('aria-selected'), 'true');
+    await page.keyboard.press('Home');
+    await settle();
+    await tap(branch.locator('[data-slot=tree-checkbox]').first());
+    await settle();
+    assert.equal(await branch.getAttribute('aria-checked'), 'true');
+  }
+  if (name === 'CheckboxGroup' || name === 'RadioGroup') {
+    const radio = name === 'RadioGroup';
+    const controls = sections.first().locator('input');
+    const other = sections.nth(1).locator('input');
+    assert.ok(await controls.nth(1).isDisabled());
+    assert.equal(await sections.last().locator('input:enabled').count(), 0);
+    await page.keyboard.press('Tab');
+    assert.ok(await controls.first().evaluate((el) => document.activeElement === el));
+    if (radio) {
+      await page.keyboard.press('ArrowRight');
+      await settle();
+      assert.ok(await controls.last().isChecked());
+      assert.ok(!(await controls.first().isChecked()));
+      assert.ok(await other.last().isChecked());
+      await page.keyboard.press('Tab');
+      assert.ok(await other.last().evaluate((el) => document.activeElement === el));
+      await page.keyboard.press('ArrowLeft');
+      assert.ok(await other.first().isChecked());
+      assert.ok(await controls.last().isChecked());
+    } else {
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Space');
+      await settle();
+      assert.deepEqual(await controls.evaluateAll((els) => els.map((el) => el.checked)), [
+        true,
+        false,
+        true,
+      ]);
+    }
+  }
+  if (name === 'Empty' || name === 'Alert') {
+    const sample = name === 'Empty' ? sections.last() : sections.first();
+    assert.equal(await sample.getByRole('button', { name: 'Повторить' }).count(), 1);
+    if (name === 'Alert') {
+      assert.equal(await sample.getByRole('alert').count(), 1);
+      const close = sample.getByRole('button').filter({ hasNotText: 'Повторить' });
+      await close.press('Enter', { timeout: 1800 });
+      await sample.getByRole('alert').waitFor({ state: 'hidden', timeout: 1800 });
+    } else assert.equal(await sample.getByRole('status').count(), 1);
   }
   if (name === 'CodeBlock') {
     const sample = sections.first();
