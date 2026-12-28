@@ -12,6 +12,13 @@ export function hint(mark, label) {
   svg(mark, 'title', {}, label);
   mark.setAttribute('aria-label', label);
 }
+export function getChartSeriesIndex(id, count) {
+  let hash = 0;
+  for (const character of id) {
+    hash = (Math.imul(hash, 31) + character.codePointAt(0)) >>> 0;
+  }
+  return hash % count;
+}
 export function paint(c, index) {
   return {
     class: c['series' + index],
@@ -39,7 +46,9 @@ export function line(g, x1, y1, x2, y2, attrs = {}) {
 export function caption(g, x, y, label, space, anchor) {
   const max = Math.max(2, Math.floor(space / 8));
   if (label.length <= max) return text(g, x, y, label, anchor);
-  hint(text(g, x, y, label.slice(0, max - 1) + '…', anchor), label);
+  const el = text(g, x, y, label.slice(0, max - 1) + '…', anchor);
+  hint(el, label);
+  return el;
 }
 
 export function formatter(format) {

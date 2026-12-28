@@ -6,7 +6,7 @@ import {
   buildHistogram,
 } from '@dreadnought/core';
 
-import { formatter, number, hint, svg, paint, caption } from './chartSvg.js';
+import { formatter, number, getChartSeriesIndex, hint, svg, paint, caption } from './chartSvg.js';
 import { radar, heatmap, distributionPlot } from './chartAnalysis.js';
 export { number } from './chartSvg.js';
 function histogram(opts) {
@@ -24,8 +24,8 @@ function histogram(opts) {
     series: total
       ? [
           {
-            id: 'count',
-            label: opts.valueLabel ?? 'Количество',
+            id: 'histogram',
+            label: opts.valueLabel ?? 'Наблюдения',
             values: Object.fromEntries(counts.map((v, i) => [i, v])),
           },
         ]
@@ -91,11 +91,7 @@ export function plot(parent, kind, opts, hidden, range, available) {
   const c = opts.classes;
   const items = opts.series ?? (kind === 'PieChart' ? opts.data : []);
   let series = items.filter((s) => !hidden.has(s.id));
-  const colors = new Map(items.map((s, i) => [s.id, i]));
-  const style = (id) => {
-    const index = (colors.get(id) ?? 0) % 6;
-    return paint(c, index);
-  };
+  const style = (id) => paint(c, getChartSeriesIndex(id, 6));
   if (kind === 'RadarChart') return radar(parent, opts, series, style, available);
   if (kind === 'Heatmap') return heatmap(parent, opts, available);
   if (['BoxPlot', 'CandlestickChart', 'WaterfallChart'].includes(kind))
@@ -107,6 +103,10 @@ export function plot(parent, kind, opts, hidden, range, available) {
   if (hist) series = hist.series;
   const horizontal = kind === 'BarChart' && opts.orientation === 'horizontal';
   const minBand = opts.minCategorySize ?? (hist ? 7 : Math.max(40, series.length * 14));
+  const categoryLabel = opts.categoryLabel ?? (hist ? 'Интервал' : 'Категория');
+  const valueLabel = opts.valueLabel ?? (hist ? 'Наблюдения' : 'Значение');
+  const axisX = bar ? (horizontal ? valueLabel : categoryLabel) : (opts.xLabel ?? 'X');
+  const axisY = bar ? (horizontal ? categoryLabel : valueLabel) : (opts.yLabel ?? 'Y');
   const height = horizontal ? Math.max(opts.height, opts.categories.length * minBand) : opts.height;
   const fx = formatter(hist ? opts.formatBoundary : opts.formatX),
     fy = formatter(bar ? opts.formatTick : opts.formatY),
@@ -156,12 +156,15 @@ export function plot(parent, kind, opts, hidden, range, available) {
   const chart = layout(width);
   const root = svg(parent, 'svg', {
     width: left + width + right,
-    height: height + 48,
+    height: height + 60,
     role: 'img',
     'aria-label': opts.label,
     class: c.plot,
   });
-  const g = svg(root, 'g', { transform: 'translate(' + left + ' 14)' });
+  const g = svg(root, 'g', { transform: 'translate(' + left + ' 20)' });
+  caption(g, 0, -6, axisY, width, 'start');
+  const titleX = caption(g, width, height + 34, axisX, width, 'end');
+  titleX.dataset.chartAxisTitle = 'x';
   if (horizontal) {
     for (const t of chart.categories) caption(g, -10, t.position + 4, t.label, left - 12, 'end');
     for (const t of chart.ticks)
@@ -256,8 +259,10 @@ export function plot(parent, kind, opts, hidden, range, available) {
     }
     return {
       head: [
-        opts.categoryLabel ?? (hist ? 'Интервал' : 'Категория'),
-        ...series.map((s) => s.label),
+        categoryLabel,
+        ...series.map((s) =>
+          s.label === valueLabel ? s.label : (s.label || s.id) + ' (' + valueLabel + ')',
+        ),
       ],
       rows: series.length
         ? categories.map((item) => [item.label, ...series.map((s) => fv(s.values[item.id]))])

@@ -63,7 +63,7 @@ export function verifyFlows(root, changes) {
   ]);
   const paths = sankey.querySelectorAll('path');
   assert.equal(+paths[0].getAttribute('stroke-width'), 2 * paths[1].getAttribute('stroke-width'));
-  tree.querySelector('summary').click();
+  assert.ok(tree.querySelector('details').open);
   tree.querySelector('details button:last-child').click();
   tree.querySelector('tbody button').click();
   assert.equal(tree.querySelector('[aria-current="location"]').textContent, 'Папка');

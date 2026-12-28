@@ -1,6 +1,6 @@
 import { getSelectionValue, paginateTableRows } from '@dreadnought/core';
 import { node, action } from './forms.js';
-import { formatter, enableChartKeys } from './chartSvg.js';
+import { formatter, enableChartKeys, getChartSeriesIndex } from './chartSvg.js';
 import { plot, number } from './chartPlot.js';
 import { gauge, funnel, sankey, treemap } from './chartFlow.js';
 export function mountChart(root, kind, events) {
@@ -10,7 +10,7 @@ export function mountChart(root, kind, events) {
     page = 1,
     width,
     draw,
-    expanded = false;
+    expanded = true;
   const observer =
     typeof ResizeObserver === 'undefined'
       ? null
@@ -48,11 +48,10 @@ export function mountChart(root, kind, events) {
         figure.append(...opts.renderParts(available));
         return;
       }
-      if (opts.parts)
-        for (const key of new Set(opts.parts)) {
-          const part = sections.get(key);
-          if (part) figure.append(part);
-        }
+      for (const key of new Set(opts.parts ?? ['plot', 'controls', 'legend', 'table'])) {
+        const part = sections.get(key);
+        if (part) figure.append(part);
+      }
     }
     const items = opts.series ?? (kind === 'PieChart' ? opts.data : []);
     const ids = items.map((s) => s.id);
@@ -69,12 +68,12 @@ export function mountChart(root, kind, events) {
     if (items.length) {
       const legend = section('legend', node(figure, 'div', c.legend));
       legend.setAttribute('role', 'group');
-      legend.setAttribute('aria-label', labels.legend ?? 'Легенда');
-      items.forEach(({ label, id, value }, i) => {
+      legend.setAttribute('aria-label', labels.legend ?? 'Серии');
+      items.forEach(({ label, id, value }) => {
         const b = action(
           legend,
           kind === 'PieChart' ? label + ' ' + number(value) : label,
-          [c.legendButton, c['series' + (i % 6)]].join(' '),
+          [c.legendButton, c['series' + getChartSeriesIndex(id, 6)]].join(' '),
           () => {
             const next = [...getSelectionValue(visible(), { type: 'toggle', value: id })];
             if (controlled === undefined) {
@@ -166,7 +165,7 @@ export function mountChart(root, kind, events) {
     }
     const details = section('table', node(figure, 'details', c.details));
     arrange();
-    node(details, 'summary', null, labels.dataTable ?? 'Данные');
+    node(details, 'summary', null, labels.dataTable ?? opts.label + ': Данные');
     details.open = expanded;
     details.ontoggle = () => {
       if (root.contains(details)) expanded = details.open;

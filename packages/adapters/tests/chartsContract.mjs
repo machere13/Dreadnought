@@ -89,6 +89,12 @@ export function checkCharts(root, changes) {
   keyboard(negative, 'Home');
   assert.equal(root.ownerDocument.activeElement, positive);
   keyboard(positive, 'Escape');
+  assert.ok(bar.querySelector('details').open);
+  assert.equal(bar.querySelector('summary').textContent, 'Баланс: Данные');
+  assert.equal(bar.querySelector('th:last-child').textContent, 'Итого (Значение)');
+  assert.equal(bar.querySelector('[data-chart-axis-title]').textContent, 'Категория');
+  bar.querySelector('summary').click();
+  assert.equal(bar.querySelector('details').open, false);
   bar.querySelector('summary').click();
   bar.querySelector('details button:last-child').click();
   assert.match(bar.querySelector('tbody').textContent, /Июнь-10/);
@@ -97,10 +103,17 @@ export function checkCharts(root, changes) {
   bar.querySelector('[aria-pressed]').click();
   assert.deepEqual(changes, [[], ['net']]);
   assert.match(hist.querySelector('tbody').textContent, /3$/);
-  for (const tick of hist.querySelectorAll('svg text[text-anchor="end"]')) {
+  for (const tick of hist.querySelectorAll(
+    'svg text[text-anchor="end"]:not([data-chart-axis-title])',
+  )) {
     assert.match(tick.textContent, /^\d+$/);
   }
   assert.equal(line.querySelectorAll('polyline').length, 2);
+  assert.equal(
+    line.querySelector('figcaption').nextElementSibling.querySelector('svg')?.localName,
+    'svg',
+  );
+  assert.equal(hist.querySelector('[data-chart-axis-title]').textContent, 'Интервал');
   const select = line.querySelector('select');
   select.value = '1';
   select.dispatchEvent(new select.ownerDocument.defaultView.Event('change'));
