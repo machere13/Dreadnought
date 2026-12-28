@@ -18,7 +18,7 @@ export const listProps = {
   label: { type: String },
   bordered: { type: Boolean, default: false },
   compact: { type: Boolean, default: false },
-  emptyText: { type: String, default: 'Нет данных' },
+  emptyText: { type: String, default: 'Нет элементов' },
   loadingText: { type: String, default: 'Загрузка…' },
 };
 export const ListAdapter = defineComponent({
@@ -32,13 +32,17 @@ export const ListAdapter = defineComponent({
   }>,
   setup(p, { slots }) {
     const state = computed(() => displayList(p.items, p.loading, p.getKey, p.getGroup));
+    const grouped = computed(
+      () => state.value.groups.length !== 1 || state.value.groups[0][0] !== undefined,
+    );
     return () =>
       h(
         'div',
         {
           class: p.classes?.root,
           'data-ui': 'list',
-          'aria-busy': p.loading,
+          role: grouped.value && p.label ? 'group' : undefined,
+          'aria-label': grouped.value ? p.label : undefined,
           'data-bordered': p.bordered || undefined,
           'data-size': p.size ?? (p.compact ? 'compact' : 'default'),
         },
@@ -55,7 +59,12 @@ export const ListAdapter = defineComponent({
               group ? h('div', { 'data-slot': 'group-label' }, group) : null,
               h(
                 'ul',
-                { 'data-slot': 'items', 'aria-label': group || p.label },
+                {
+                  role: 'list',
+                  'aria-busy': p.loading || undefined,
+                  'data-slot': 'items',
+                  'aria-label': group || p.label,
+                },
                 rows.map(({ key, item, index }) =>
                   h('li', { key, 'data-slot': 'item' }, [
                     h('div', { 'data-slot': 'content' }, [

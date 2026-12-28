@@ -33,6 +33,6 @@ export async function verifyDisplay(root, update) {
   await update(2);
   assert.equal(text('[role=status]'), 'Загрузка…');
   await update(3);
-  assert.equal(text('[role=status]'), 'Нет данных');
+  assert.equal(text('[role=status]'), 'Нет элементов');
   assert.equal(records[0].id, 'a');
 }

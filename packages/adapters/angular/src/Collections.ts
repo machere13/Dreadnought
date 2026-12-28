@@ -31,7 +31,7 @@ export abstract class DnListBinding {
   readonly label = input<string>();
   readonly bordered = input<boolean, unknown>(false, { transform: booleanAttribute });
   readonly compact = input<boolean, unknown>(false, { transform: booleanAttribute });
-  readonly emptyText = input<string>('Нет данных');
+  readonly emptyText = input<string>('Нет элементов');
   readonly loadingText = input<string>('Загрузка…');
   readonly itemTemplate = input<TemplateRef<{ $implicit: DisplayRow; index: number }>>();
   readonly actionsTemplate = input<TemplateRef<{ $implicit: DisplayRow; index: number }>>();
@@ -46,7 +46,8 @@ export abstract class DnListBinding {
     [class]="classes()?.root"
     [attr.data-bordered]="bordered() || null"
     [attr.data-size]="size() ?? (compact() ? 'compact' : 'default')"
-    [attr.aria-busy]="loading()"
+    [attr.role]="grouped() && label() ? 'group' : null"
+    [attr.aria-label]="grouped() ? label() : null"
   >
     @if (state().empty || loading()) {
       <div role="status" data-slot="status">
@@ -62,7 +63,12 @@ export abstract class DnListBinding {
         @if (group[0]) {
           <div data-slot="group-label">{{ group[0] }}</div>
         }
-        <ul data-slot="items" [attr.aria-label]="group[0] || label()">
+        <ul
+          role="list"
+          [attr.aria-busy]="loading() || null"
+          data-slot="items"
+          [attr.aria-label]="group[0] || label()"
+        >
           @for (row of group[1]; track row.key) {
             <li data-slot="item">
               <div data-slot="content">
@@ -103,6 +109,9 @@ export abstract class DnListBinding {
   </div>`,
 })
 export class DnListAdapter extends DnListBinding {
+  protected readonly grouped = computed(
+    () => this.state().groups.length !== 1 || this.state().groups[0][0] !== undefined,
+  );
   readonly classes = input<Classes>();
   readonly state = computed(() =>
     displayList(this.items(), this.loading(), this.getKey(), this.getGroup()),
