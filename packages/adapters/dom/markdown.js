@@ -1,3 +1,4 @@
+import { svg } from './chartSvg.js';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { applyMarkdownCommand, pickFiles, safeMarkdownUrl } from '@dreadnought/core';
 
@@ -203,7 +204,7 @@ export function mountMarkdownEditor(root, change, previewChange) {
     sync();
   }
   function run(key) {
-    if (composing || area.disabled) return;
+    if (composing || (area.disabled && !(options.classes.icon && modes.includes(key)))) return;
     if (modes.includes(key)) {
       if (key === mode) return;
       if (!controlledMode) display(key);
@@ -242,9 +243,53 @@ export function mountMarkdownEditor(root, change, previewChange) {
   }
   const buttons = Array.from(group.children);
   const controls = Object.freeze(Object.fromEntries(buttons.map((b) => [b.dataset.command, b])));
+  const groups = [
+    ['bold', 'italic', 'strikethrough'],
+    ['heading', 'quote', 'unorderedList', 'orderedList'],
+    ['inlineCode', 'codeBlock'],
+    ['link', 'image', 'table'],
+    ['undo', 'redo'],
+    modes,
+  ];
+  function toolbar(c) {
+    bar.replaceChildren();
+    for (const keys of groups) {
+      const section = make(bar, 'div');
+      section.className = c.toolbarGroup;
+      section.setAttribute('role', 'group');
+      for (const key of keys) section.append(controls[key]);
+    }
+    bar.children[4].append(cancel);
+  }
+  bar.onkeydown = (e) => {
+    if (
+      bar.getAttribute('role') !== 'toolbar' ||
+      !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)
+    )
+      return;
+    const enabled = Array.from(bar.querySelectorAll('button:enabled:not([hidden])'));
+    const index = enabled.indexOf(e.target);
+    if (index < 0) return;
+    const next =
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? enabled.length - 1
+          : (index + (e.key === 'ArrowRight' ? 1 : -1) + enabled.length) % enabled.length;
+    e.preventDefault();
+    enabled[index].tabIndex = -1;
+    enabled[next].tabIndex = 0;
+    enabled[next].focus();
+  };
   function drawPreview(text) {
     if (options.renderPreview) preview.replaceChildren(options.renderPreview(text));
-    else render(preview, text);
+    else if (options.classes.preview) {
+      preview.replaceChildren();
+      const body = make(preview, 'div');
+      body.className = options.classes.preview;
+      body.dataset.ui = 'markdown-preview';
+      render(body, text);
+    } else render(preview, text);
   }
   function sync() {
     clear.hidden = !options.allowClear || !area.value || area.disabled || area.readOnly;
@@ -269,12 +314,17 @@ export function mountMarkdownEditor(root, change, previewChange) {
       const view = modes.includes(key);
       if (view) b.setAttribute('aria-pressed', String(key === mode));
       b.disabled =
-        area.disabled ||
+        (area.disabled && (!view || !options.classes.icon)) ||
         (!view &&
           (edit.hidden ||
             area.readOnly ||
             (key === 'undo' && !undo.length) ||
             (key === 'redo' && !redo.length)));
+    }
+    if (bar.getAttribute('role') === 'toolbar') {
+      const active =
+        bar.querySelector('button:enabled[tabindex="0"]') ?? bar.querySelector('button:enabled');
+      for (const b of buttons) b.tabIndex = b === active ? 0 : -1;
     }
   }
   area.oncompositionstart = () => {
@@ -332,14 +382,31 @@ export function mountMarkdownEditor(root, change, previewChange) {
       options = nextOptions;
       bar.hidden = options.toolbar === false;
       bar.style.display = bar.hidden ? 'none' : '';
-      bar.setAttribute('role', 'group');
+      const styled = c.icon && !options.renderToolbar;
+      bar.setAttribute('role', styled ? 'toolbar' : 'group');
       bar.setAttribute('aria-label', options.labels?.toolbar ?? 'Форматирование Markdown');
       clear.setAttribute('aria-label', options.clearLabel ?? 'Очистить');
       cancel.hidden = !request;
       cancel.textContent = options.labels?.cancelUpload ?? 'Отменить загрузку изображения';
       for (const b of buttons) {
         const key = b.dataset.command;
-        b.textContent = options.labels?.[key] ?? commands[key];
+        const label = options.labels?.[key] ?? commands[key];
+        if (styled) {
+          b.title = label;
+          b.setAttribute('aria-label', label);
+          if (!b.firstElementChild) {
+            b.replaceChildren();
+            const holder = make(b, 'span');
+            holder.dataset.slot = 'icon';
+            const icon = make(holder, 'span');
+            icon.className = c.icon;
+            icon.dataset.ui = 'icon';
+            icon.setAttribute('aria-hidden', 'true');
+            svg(svg(icon, 'svg', { viewBox: c[key + 'Box'], fill: 'currentColor' }), 'path', {
+              d: c[key + 'Path'],
+            });
+          }
+        } else b.textContent = label;
       }
 
       if (!Number.isInteger(historyLimit) || historyLimit < 1)
@@ -361,13 +428,18 @@ export function mountMarkdownEditor(root, change, previewChange) {
       bar.className = c.toolbar ?? '';
       group.style.gridColumn = '1 / -1';
       group.className = c.toolbarGroup ?? '';
-      if (toolbarChanged) group.replaceChildren(...(options.renderToolbar?.(controls) ?? buttons));
+      if (styled) {
+        if (!bar.querySelector('[role=group]') || toolbarChanged) toolbar(c);
+      } else if (toolbarChanged) {
+        bar.replaceChildren(group, cancel);
+        group.replaceChildren(...(options.renderToolbar?.(controls) ?? buttons));
+      }
       for (const b of buttons) b.className = c.button ?? '';
-      preview.className = c.preview ?? '';
+      area.dataset.ui = 'markdown-editor-input';
       area.className = c.field ?? '';
       area.rows = Math.max(
         1,
-        Math.min(options.minRows ?? (options.autoSize ? 5 : 6), options.maxRows ?? Infinity),
+        Math.min(options.minRows ?? (options.autoSize ? 5 : 8), options.maxRows ?? Infinity),
       );
       area.disabled = disabled;
       area.setAttribute('aria-label', label);

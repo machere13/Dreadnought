@@ -48,9 +48,45 @@ export const uploadFieldPresentation = {
   button: [btn.root, btn.sizes.compact, btn.variants.primary].join(' '),
 };
 export const markdownPreviewFieldPresentation = markdownPreviewPresentation;
+import { toolbarPresentation } from './Controls/Toolbar/toolbarPresentation.ts';
+const commands = {
+  bold: 'bold',
+  italic: 'italic',
+  strikethrough: 'strikethrough',
+  heading: 'heading',
+  quote: 'quote',
+  unorderedList: 'unordered-list',
+  orderedList: 'ordered-list',
+  inlineCode: 'code',
+  codeBlock: 'code-block',
+  link: 'link',
+  image: 'image',
+  table: 'table',
+  undo: 'undo',
+  redo: 'redo',
+  edit: 'code',
+  live: 'columns',
+  preview: 'eye',
+} as const;
+const editorIcons = Object.fromEntries(
+  Object.entries(commands).flatMap(([key, name]) => {
+    const data = iconGeometry(name);
+    return [
+      [key + 'Box', data.viewBox],
+      [key + 'Path', data.paths.join(' ')],
+    ];
+  }),
+);
 export const markdownEditorFieldPresentation = {
+  ...editorIcons,
+  icon: iconPresentation.root,
   ...markdownEditorPresentation,
-  field: [area.root, area.variants.borderless, markdownEditorPresentation.field].join(' '),
+  toolbar: [
+    toolbarPresentation.root,
+    toolbarPresentation.orientations.horizontal,
+    markdownEditorPresentation.toolbar,
+  ].join(' '),
+  field: [area.root, markdownEditorPresentation.field].join(' '),
   button,
   preview: markdownPreviewPresentation.root,
 };

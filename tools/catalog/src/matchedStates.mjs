@@ -595,6 +595,7 @@ export function renderStates({ name, states }, fw) {
               'Breadcrumb',
               'Menu',
               'Slider',
+              'MarkdownEditor',
               'DatePicker',
               'TimePicker',
               'Cascader',

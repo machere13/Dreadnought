@@ -21,6 +21,14 @@ const cities = [
   { label: 'Омск', value: 'o' },
 ];
 export const fields = {
+  MarkdownEditor: [
+    {},
+    { defaultPreview: 'live' },
+    { defaultPreview: 'preview' },
+    { disabled: true },
+    { invalid: true, toolbar: false },
+    { readOnly: true },
+  ].map((props) => ({ label: 'Описание', defaultValue: 'План', ...props })),
   Upload: [{}, { disabled: true }, { dropzone: false }].map((props) => ({
     label: 'Выбрать файл',
     accept: '.pdf',

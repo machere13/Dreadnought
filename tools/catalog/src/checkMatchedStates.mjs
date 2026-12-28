@@ -214,6 +214,22 @@ async function verify(page, name, states) {
     assert.equal(await location.innerText(), 'Медиа: 24');
     assert.match(await sections.last().innerText(), /Нет положительных значений/);
   }
+  if (name === 'MarkdownEditor') {
+    const sample = sections.first(),
+      input = sample.getByRole('textbox');
+    await input.selectText();
+    await input.press('Control+b');
+    assert.equal(await input.inputValue(), '**План**');
+    await sample.getByRole('button', { name: 'Отменить', exact: true }).click();
+    assert.equal(await input.inputValue(), 'План');
+    await sample.getByRole('button', { name: 'Повторить', exact: true }).click();
+    await sample.getByRole('button', { name: 'Предпросмотр', exact: true }).click();
+    assert.equal(await sample.locator('strong').innerText(), 'План');
+    assert.ok(await input.isHidden());
+    assert.ok(await sections.nth(3).getByRole('textbox').isDisabled());
+    assert.equal(await sections.nth(4).getByRole('toolbar').count(), 0);
+    assert.ok(await sections.nth(5).getByRole('button', { name: 'Жирный' }).isDisabled());
+  }
   if (name === 'Upload') {
     const sample = sections.first(),
       zone = sample.locator('[data-slot=dropzone]');
