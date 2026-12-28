@@ -1,3 +1,4 @@
+import { applySlot } from './slots.js';
 import { getSelectState, getVirtualWindow } from '@dreadnought/core';
 
 let serial = 0;
@@ -234,6 +235,15 @@ export function mountSelect(root, events) {
     list.onscroll = null;
     list.replaceChildren();
     list.hidden = !open;
+    for (const [key, el] of Object.entries({
+      root: box,
+      popup: list,
+      control: field,
+      selection,
+      indicator: toggle,
+      clear,
+    }))
+      applySlot(el, props.slotProps?.[key]);
     field.removeAttribute('aria-activedescendant');
     if (!open) return;
     list.setAttribute('aria-multiselectable', String(!!props.multiple));
@@ -262,6 +272,7 @@ export function mountSelect(root, events) {
 
       const option = make('div');
       option.className = classes.option ?? '';
+      applySlot(option, props.slotProps?.option);
       option.id = list.id + '-' + index;
       option.dataset.value = item.value;
       option.setAttribute('role', 'option');

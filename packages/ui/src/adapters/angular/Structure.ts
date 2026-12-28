@@ -37,6 +37,7 @@ import { DnSplitterBinding, DnSplitterAdapter } from '@dreadnought/angular/unsty
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnSplitterAdapter],
   template: `<dn-splitter-adapter
+    [slotProps]="slotProps()"
     [classes]="styles"
     [label]="label()"
     [defaultSize]="defaultSize()"

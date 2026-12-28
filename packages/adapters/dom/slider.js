@@ -1,3 +1,4 @@
+import { applySlot } from './slots.js';
 import { getSteppedRange, getSteppedValue, getNavigationDirection } from '@dreadnought/core';
 import { node } from './forms.js';
 export function mountSlider(root, change) {
@@ -164,6 +165,8 @@ export function mountSlider(root, change) {
       button.toggleAttribute('data-active', (!range || values[0] <= v) && v <= values.at(-1));
       prop(button, 'mark-progress', pct(v));
     }
+    applySlot(root, settings.slotProps?.root);
+    for (const el of root.children) applySlot(el, settings.slotProps?.[el.dataset.slot]);
   }
   function pointerValue(e) {
     const rect = root.getBoundingClientRect();

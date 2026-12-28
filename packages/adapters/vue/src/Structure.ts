@@ -101,6 +101,11 @@ export const LayoutAdapter = defineComponent({
   },
 });
 export const splitterProps = {
+  slotProps: Object as PropType<
+    Partial<
+      Record<'root' | 'first' | 'second' | 'separator', { className?: string; title?: string }>
+    >
+  >,
   size: { type: Number },
   minSize: { type: Number },
   minSecondarySize: { type: Number },
@@ -164,7 +169,8 @@ export const SplitterAdapter = defineComponent({
         'div',
         {
           ref: root,
-          class: c.root,
+          class: [c.root, props.slotProps?.root?.className],
+          title: props.slotProps?.root?.title,
           style: {
             display: 'grid',
             gridTemplateColumns: b.columns,
@@ -175,9 +181,19 @@ export const SplitterAdapter = defineComponent({
           'data-orientation': props.orientation,
         },
         [
-          h('div', { id, class: c.panel, style: { overflow: 'auto' } }, slots.first?.()),
+          h(
+            'div',
+            {
+              id,
+              class: [c.panel, props.slotProps?.first?.className],
+              title: props.slotProps?.first?.title,
+              style: { overflow: 'auto' },
+            },
+            slots.first?.(),
+          ),
           h('div', {
-            class: c.separator,
+            class: [c.separator, props.slotProps?.separator?.className],
+            title: props.slotProps?.separator?.title,
             role: 'separator',
             hidden: b.stacked,
             tabindex: b.locked ? -1 : 0,
@@ -194,7 +210,15 @@ export const SplitterAdapter = defineComponent({
               display: b.stacked ? 'none' : undefined,
             },
           }),
-          h('div', { class: c.panel, style: { overflow: 'auto' } }, slots.default?.()),
+          h(
+            'div',
+            {
+              class: [c.panel, props.slotProps?.second?.className],
+              title: props.slotProps?.second?.title,
+              style: { overflow: 'auto' },
+            },
+            slots.default?.(),
+          ),
         ],
       );
     };

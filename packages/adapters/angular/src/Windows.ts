@@ -388,6 +388,15 @@ export class DnFloatingPanelAdapter extends DnFloatingPanelBinding {
 import { bindField } from './fieldHost';
 @Directive()
 export abstract class DnSliderBinding {
+  readonly slotProps =
+    input<
+      Partial<
+        Record<
+          'root' | 'rail' | 'track' | 'thumb' | 'mark' | 'field',
+          { className?: string; title?: string }
+        >
+      >
+    >();
   readonly tooltip = input<false | { formatter?: (value: number) => string }>();
   readonly renderThumb = input<(value: number, index: 0 | 1) => string>();
   readonly label = input.required<string>();
@@ -437,6 +446,7 @@ export class DnSliderAdapter extends DnSliderBinding {
         marks: this.marks(),
         tooltip: this.tooltip(),
         renderThumb: this.renderThumb(),
+        slotProps: this.slotProps(),
         orientation: this.orientation(),
         min: this.min(),
         max: this.max(),

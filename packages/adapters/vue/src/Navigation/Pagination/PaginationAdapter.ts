@@ -7,6 +7,11 @@ export type PaginationSummary = { from: number; to: number; total: number };
 type SlotClasses = Partial<Record<'summary' | 'ellipsis' | 'button', string>>;
 
 export const paginationProps = {
+  slotProps: Object as PropType<
+    Partial<
+      Record<'root' | 'button' | 'summary' | 'ellipsis', { className?: string; title?: string }>
+    >
+  >,
   total: { type: Number, required: true },
   current: Number,
   defaultCurrent: { type: Number, default: 1 },
@@ -54,7 +59,8 @@ export const PaginationAdapter = defineComponent({
           ButtonAdapter,
           {
             key,
-            class: classes?.button,
+            class: [classes?.button, props.slotProps?.button?.className],
+            title: props.slotProps?.button?.title,
             'aria-label': label,
             'aria-current': selected ? 'page' : undefined,
             'data-page-count': selected ? pageCount : undefined,
@@ -64,63 +70,90 @@ export const PaginationAdapter = defineComponent({
           () => text,
         );
       }
-      return h('nav', { 'aria-label': props.label }, [
-        (props.showTotal || Boolean(slots.summary)) &&
-          h(
-            'span',
-            {
-              'data-slot': 'total',
-              class: classes?.summary,
-            },
-            slots.summary?.({ from, to: end, total }) ?? `${from}–${end} из ${total}`,
-          ),
-        button(previous, '‹', 'Предыдущая страница', 'previous'),
-        ...(props.simple
-          ? [h('span', { class: classes?.summary }, current + ' / ' + pageCount)]
-          : items.map((item) =>
-              typeof item === 'number'
-                ? button(item, String(item), `Страница ${item}`, item)
-                : h('span', { key: item, 'aria-hidden': 'true', class: classes?.ellipsis }, '…'),
-            )),
-        button(next, '›', 'Следующая страница', 'next'),
-        props.showSizeChanger &&
-          h('div', { 'data-slot': 'size-changer' }, [
+      return h(
+        'nav',
+        {
+          class: props.slotProps?.root?.className,
+          title: props.slotProps?.root?.title,
+          'aria-label': props.label,
+        },
+        [
+          (props.showTotal || Boolean(slots.summary)) &&
             h(
-              'select',
+              'span',
               {
-                'aria-label': 'Строк на странице',
-                disabled,
-                value: state.value.pageSize,
-                onChange: (event: Event) => {
-                  const select = event.target as HTMLSelectElement;
-                  changePageSize(Number(select.value));
-                  select.value = String(state.value.pageSize);
-                },
+                'data-slot': 'total',
+                class: [classes?.summary, props.slotProps?.summary?.className],
+                title: props.slotProps?.summary?.title,
               },
-              getPaginationSizes(state.value.pageSize, props.pageSizeOptions).map((size) =>
-                h('option', { key: size, value: size }, size + ' / стр.'),
-              ),
+              slots.summary?.({ from, to: end, total }) ?? `${from}–${end} из ${total}`,
             ),
-          ]),
-        props.showQuickJumper &&
-          h('label', { 'data-slot': 'quick-jumper' }, [
-            'К странице',
-            h('input', {
-              'aria-label': 'Перейти на страницу',
-              inputmode: 'numeric',
-              disabled,
-              onKeydown: (event: KeyboardEvent) => {
-                if (event.key !== 'Enter' || event.isComposing) return;
-                event.preventDefault();
-                const field = event.currentTarget as HTMLInputElement;
-                const page = parsePaginationPage(field.value);
-                if (page === undefined || disabled) return;
-                changePage(page);
-                field.value = '';
-              },
-            }),
-          ]),
-      ]);
+          button(previous, '‹', 'Предыдущая страница', 'previous'),
+          ...(props.simple
+            ? [
+                h(
+                  'span',
+                  {
+                    class: [classes?.summary, props.slotProps?.summary?.className],
+                    title: props.slotProps?.summary?.title,
+                  },
+                  current + ' / ' + pageCount,
+                ),
+              ]
+            : items.map((item) =>
+                typeof item === 'number'
+                  ? button(item, String(item), `Страница ${item}`, item)
+                  : h(
+                      'span',
+                      {
+                        key: item,
+                        'aria-hidden': 'true',
+                        class: [classes?.ellipsis, props.slotProps?.ellipsis?.className],
+                        title: props.slotProps?.ellipsis?.title,
+                      },
+                      '…',
+                    ),
+              )),
+          button(next, '›', 'Следующая страница', 'next'),
+          props.showSizeChanger &&
+            h('div', { 'data-slot': 'size-changer' }, [
+              h(
+                'select',
+                {
+                  'aria-label': 'Строк на странице',
+                  disabled,
+                  value: state.value.pageSize,
+                  onChange: (event: Event) => {
+                    const select = event.target as HTMLSelectElement;
+                    changePageSize(Number(select.value));
+                    select.value = String(state.value.pageSize);
+                  },
+                },
+                getPaginationSizes(state.value.pageSize, props.pageSizeOptions).map((size) =>
+                  h('option', { key: size, value: size }, size + ' / стр.'),
+                ),
+              ),
+            ]),
+          props.showQuickJumper &&
+            h('label', { 'data-slot': 'quick-jumper' }, [
+              'К странице',
+              h('input', {
+                'aria-label': 'Перейти на страницу',
+                inputmode: 'numeric',
+                disabled,
+                onKeydown: (event: KeyboardEvent) => {
+                  if (event.key !== 'Enter' || event.isComposing) return;
+                  event.preventDefault();
+                  const field = event.currentTarget as HTMLInputElement;
+                  const page = parsePaginationPage(field.value);
+                  if (page === undefined || disabled) return;
+                  changePage(page);
+                  field.value = '';
+                },
+              }),
+            ]),
+        ],
+      );
     };
   },
 });

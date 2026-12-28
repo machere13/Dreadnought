@@ -150,6 +150,7 @@ import { DnSliderBinding, DnSliderAdapter } from '@dreadnought/angular/unstyled'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnSliderAdapter],
   template: `<dn-slider-adapter
+    [slotProps]="slotProps()"
     (valuesChange)="valuesChange.emit($event)"
     [defaultValue]="defaultValue()"
     [name]="name()"

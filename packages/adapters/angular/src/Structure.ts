@@ -102,6 +102,12 @@ export class DnLayoutAdapter extends DnLayoutBinding {
 }
 @Directive()
 export abstract class DnSplitterBinding {
+  readonly slotProps =
+    input<
+      Partial<
+        Record<'root' | 'first' | 'second' | 'separator', { className?: string; title?: string }>
+      >
+    >();
   readonly size = input<number>();
   readonly minSize = input<number>();
   readonly maxSize = input<number>();
@@ -123,7 +129,8 @@ export abstract class DnSplitterBinding {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
     #root
-    [class]="c.root"
+    [class]="[c.root, slotProps()?.root?.className].join(' ')"
+    [attr.title]="slotProps()?.root?.title"
     style="display:grid"
     data-ui="splitter"
     [attr.data-orientation]="orientation()"
@@ -131,13 +138,20 @@ export abstract class DnSplitterBinding {
     [style.grid-template-columns]="bounds().columns"
     [style.grid-template-rows]="bounds().rows"
   >
-    <div [class]="c.panel" style="overflow:auto"><ng-content select="[dnFirst]" /></div>
+    <div
+      [class]="[c.panel, slotProps()?.first?.className].join(' ')"
+      [attr.title]="slotProps()?.first?.title"
+      style="overflow:auto"
+    >
+      <ng-content select="[dnFirst]" />
+    </div>
     <div
       role="separator"
       [hidden]="bounds().stacked"
       [attr.aria-orientation]="bounds().vertical ? 'horizontal' : 'vertical'"
       [style.display]="bounds().stacked ? 'none' : null"
-      [class]="c.separator"
+      [class]="[c.separator, slotProps()?.separator?.className].join(' ')"
+      [attr.title]="slotProps()?.separator?.title"
       [attr.aria-label]="label()"
       [attr.aria-valuenow]="bounds().size"
       [attr.aria-valuemin]="bounds().min"
@@ -147,7 +161,13 @@ export abstract class DnSplitterBinding {
       [style.cursor]="bounds().cursor"
       style="touch-action:none"
     ></div>
-    <div [class]="c.panel" style="overflow:auto"><ng-content /></div>
+    <div
+      [class]="[c.panel, slotProps()?.second?.className].join(' ')"
+      [attr.title]="slotProps()?.second?.title"
+      style="overflow:auto"
+    >
+      <ng-content />
+    </div>
   </div>`,
 })
 export class DnSplitterAdapter extends DnSplitterBinding {

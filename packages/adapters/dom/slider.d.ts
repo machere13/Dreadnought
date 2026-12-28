@@ -1,4 +1,12 @@
 export interface SliderSettings {
+  slotProps?:
+    | Partial<
+        Record<
+          'root' | 'rail' | 'track' | 'thumb' | 'mark' | 'field',
+          { className?: string; title?: string }
+        >
+      >
+    | undefined;
   tooltip?: false | { formatter?: (value: number) => string };
   renderThumb?: (value: number, index: 0 | 1) => string;
   label: string;

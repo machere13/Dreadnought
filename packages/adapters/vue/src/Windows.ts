@@ -343,6 +343,14 @@ export const FloatingPanelAdapter = defineComponent({
 });
 import { useField } from './fieldHost.ts';
 export const sliderProps = {
+  slotProps: Object as PropType<
+    Partial<
+      Record<
+        'root' | 'rail' | 'track' | 'thumb' | 'mark' | 'field',
+        { className?: string; title?: string }
+      >
+    >
+  >,
   tooltip: {
     type: [Boolean, Object] as PropType<false | { formatter?: (value: number) => string }>,
     default: undefined,

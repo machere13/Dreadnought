@@ -1,5 +1,13 @@
 import type { SelectCoreOptions } from '@dreadnought/core';
 export interface SelectSettings extends SelectCoreOptions {
+  slotProps?:
+    | Partial<
+        Record<
+          'root' | 'popup' | 'control' | 'selection' | 'indicator' | 'clear' | 'option',
+          { className?: string; title?: string }
+        >
+      >
+    | undefined;
   open?: boolean;
   defaultOpen?: boolean;
   defaultValue?: string | readonly string[];

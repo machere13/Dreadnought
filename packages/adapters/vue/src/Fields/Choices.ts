@@ -26,6 +26,14 @@ export const radioProps = {
   name: { type: String, required: true },
 } as const;
 export const selectProps = {
+  slotProps: Object as PropType<
+    Partial<
+      Record<
+        'root' | 'popup' | 'control' | 'selection' | 'indicator' | 'clear' | 'option',
+        { className?: string; title?: string }
+      >
+    >
+  >,
   ...common,
   modelValue: String,
   multiple: Boolean,
@@ -229,6 +237,7 @@ export const SelectAdapter = defineComponent({
         props.removeLabel ||
         props.tagRender ||
         props.optionRender ||
+        props.slotProps ||
         props.options.some((o) => 'options' in o)
       )
         return h(SelectField, {

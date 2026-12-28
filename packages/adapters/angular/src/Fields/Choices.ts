@@ -126,6 +126,15 @@ export class DnCheckView {
 }
 @Directive()
 export abstract class DnSelectBinding extends ChoiceBinding {
+  readonly slotProps =
+    input<
+      Partial<
+        Record<
+          'root' | 'popup' | 'control' | 'selection' | 'indicator' | 'clear' | 'option',
+          { className?: string; title?: string }
+        >
+      >
+    >();
   readonly name = input<string>();
   readonly value = input<string>();
   readonly values = input<readonly string[]>();
@@ -163,6 +172,7 @@ export abstract class DnSelectBinding extends ChoiceBinding {
       !!this.removeLabel() ||
       !!this.tagRender() ||
       !!this.optionRender() ||
+      !!this.slotProps() ||
       this.options().some((o) => 'options' in o),
   );
   readonly valuesChange = output<string[]>();
@@ -228,6 +238,7 @@ export class DnSelectField {
           removeLabel: f.removeLabel(),
           tagRender: f.tagRender(),
           optionRender: f.optionRender(),
+          slotProps: f.slotProps(),
           options: f.options(),
           label: f.label(),
           name: f.name(),

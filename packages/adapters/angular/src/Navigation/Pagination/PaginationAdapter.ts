@@ -21,6 +21,12 @@ export interface PaginationSummary {
 
 @Directive()
 export abstract class DnPaginationBinding {
+  readonly slotProps =
+    input<
+      Partial<
+        Record<'root' | 'button' | 'summary' | 'ellipsis', { className?: string; title?: string }>
+      >
+    >();
   readonly total = input.required<number>();
   readonly current = input<number>();
   readonly pageSize = input<number>();
@@ -66,9 +72,17 @@ export abstract class DnPaginationBinding {
   imports: [NgTemplateOutlet],
   template: `
     @let page = state();
-    <nav [attr.aria-label]="model().label()" [class]="classes().root">
+    <nav
+      [attr.aria-label]="model().label()"
+      [class]="[classes().root, model().slotProps()?.root?.className].join(' ')"
+      [attr.title]="model().slotProps()?.root?.title"
+    >
       @if (model().showTotal() || model().summary()) {
-        <span data-slot="total" [class]="classes().summary">
+        <span
+          data-slot="total"
+          [class]="[classes().summary, model().slotProps()?.summary?.className].join(' ')"
+          [attr.title]="model().slotProps()?.summary?.title"
+        >
           @if (model().summary(); as custom) {
             <ng-container [ngTemplateOutlet]="custom" [ngTemplateOutletContext]="range()" />
           } @else {
@@ -79,7 +93,8 @@ export abstract class DnPaginationBinding {
       <button
         type="button"
         data-ui="button"
-        [class]="classes().button"
+        [class]="[classes().button, model().slotProps()?.button?.className].join(' ')"
+        [attr.title]="model().slotProps()?.button?.title"
         aria-label="Предыдущая страница"
         [disabled]="page.previous === undefined"
         (click)="model().changePage(page.previous ?? page.current)"
@@ -87,14 +102,19 @@ export abstract class DnPaginationBinding {
         ‹
       </button>
       @if (model().simple()) {
-        <span [class]="classes().summary">{{ page.current }} / {{ page.pageCount }}</span>
+        <span
+          [class]="[classes().summary, model().slotProps()?.summary?.className].join(' ')"
+          [attr.title]="model().slotProps()?.summary?.title"
+          >{{ page.current }} / {{ page.pageCount }}</span
+        >
       } @else {
         @for (item of page.items; track item) {
           @if (typeof item === 'number') {
             <button
               type="button"
               data-ui="button"
-              [class]="classes().button"
+              [class]="[classes().button, model().slotProps()?.button?.className].join(' ')"
+              [attr.title]="model().slotProps()?.button?.title"
               [disabled]="page.disabled"
               [attr.aria-label]="'Страница ' + item"
               [attr.aria-current]="item === page.current ? 'page' : null"
@@ -104,14 +124,20 @@ export abstract class DnPaginationBinding {
               <span data-slot="label">{{ item }}</span>
             </button>
           } @else {
-            <span aria-hidden="true" [class]="classes().ellipsis">…</span>
+            <span
+              aria-hidden="true"
+              [class]="[classes().ellipsis, model().slotProps()?.ellipsis?.className].join(' ')"
+              [attr.title]="model().slotProps()?.ellipsis?.title"
+              >…</span
+            >
           }
         }
       }
       <button
         type="button"
         data-ui="button"
-        [class]="classes().button"
+        [class]="[classes().button, model().slotProps()?.button?.className].join(' ')"
+        [attr.title]="model().slotProps()?.button?.title"
         aria-label="Следующая страница"
         [disabled]="page.next === undefined"
         (click)="model().changePage(page.next ?? page.current)"
