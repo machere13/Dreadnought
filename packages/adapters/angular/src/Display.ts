@@ -1,5 +1,8 @@
 import {
   Component,
+  viewChild,
+  ElementRef,
+  afterRenderEffect,
   Directive,
   output,
   input,
@@ -13,7 +16,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { getAvatarState, getAvatarGroupState } from '@dreadnought/core';
-import { type AvatarMember, markParts, badgeText, copyCode } from '@dreadnought/dom';
+import { bindTrigger, type AvatarMember, markParts, badgeText, copyCode } from '@dreadnought/dom';
 type Classes = Readonly<Record<string, string>>;
 @Directive()
 export abstract class DnAvatarBinding {
@@ -54,6 +57,7 @@ export class DnAvatarAdapter extends DnAvatarBinding {
     getAvatarState({ name: this.name(), decorative: this.decorative() }),
   );
 }
+let avatarPopupId = 0;
 @Directive()
 export abstract class DnAvatarGroupBinding {
   readonly items = input.required<readonly AvatarMember[]>();
@@ -66,32 +70,76 @@ export abstract class DnAvatarGroupBinding {
   styles: [':host{display:contents}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnAvatarAdapter],
-  template: `<span role="group" [attr.aria-label]="label()" [class]="classes()?.group">
-    @for (member of open() ? items() : state().visible; track member.id) {
-      <dn-avatar-adapter
-        [classes]="classes()"
-        [size]="size()"
-        [name]="member.name"
-        [src]="member.src"
-      />
-    }
-    @if (state().overflow.length) {
-      <button
-        type="button"
-        [class]="classes()?.more"
-        [attr.data-avatar-size]="size()"
-        [attr.aria-expanded]="open()"
-        [attr.aria-label]="open() ? 'Свернуть' : 'Показать ещё ' + state().overflow.length"
-        (click)="open.set(!open())"
-      >
-        {{ open() ? '−' : '+' + state().overflow.length }}
-      </button>
-    }
-  </span>`,
+  template: `@if (items().length) {
+    <div role="group" data-ui="avatar-group" [attr.aria-label]="label()" [class]="classes()?.group">
+      @for (member of state().visible; track member.id) {
+        <dn-avatar-adapter
+          [classes]="classes()"
+          [size]="size()"
+          [name]="member.name"
+          [src]="member.src"
+        />
+      }
+      @if (state().overflow.length) {
+        <button
+          #trigger
+          type="button"
+          [class]="classes()?.more"
+          [attr.data-avatar-size]="size()"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          [attr.aria-controls]="id"
+          [attr.aria-label]="label() + ', показать ещё ' + state().overflow.length"
+        >
+          +{{ state().overflow.length }}
+        </button>
+        <div
+          #panel
+          [id]="id"
+          hidden
+          tabindex="-1"
+          role="dialog"
+          [attr.aria-label]="label()"
+          [class]="classes()?.popup"
+        >
+          <ul data-slot="members">
+            @for (member of state().overflow; track member.id) {
+              <li>
+                <dn-avatar-adapter
+                  [classes]="classes()"
+                  size="compact"
+                  [decorative]="true"
+                  [name]="member.name"
+                  [src]="member.src"
+                /><span>{{ member.name }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  }`,
 })
 export class DnAvatarGroupAdapter extends DnAvatarGroupBinding {
   readonly classes = input<Classes>();
-  readonly open = signal(false);
+  protected readonly id = 'dn-avatars-' + ++avatarPopupId;
+  private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  constructor() {
+    super();
+    afterRenderEffect((cleanup) => {
+      const button = this.trigger()?.nativeElement,
+        popup = this.panel()?.nativeElement;
+      if (!button || !popup) return;
+      const binding = bindTrigger(button, popup, {
+        tooltip: false,
+        delay: 0,
+        placement: 'bottom',
+        onOpen: () => {},
+      });
+      cleanup(() => binding.destroy());
+    });
+  }
   readonly state = computed(() => getAvatarGroupState(this.items(), this.maxCount()));
 }
 @Directive()
@@ -117,31 +165,40 @@ export abstract class DnBadgeBinding {
       <span
         data-ui="badge"
         [attr.data-phase]="status()"
+        [style.display]="over && !text() && !icon() ? 'contents' : null"
         [attr.data-mode]="over ? 'overlay' : 'standalone'"
-        [class]="(classes()?.root ?? '') + ' ' + (classes()?.appearances?.[appearance()] ?? '')"
+        [class]="
+          over && !text() && !icon()
+            ? ''
+            : (classes()?.root ?? '') + ' ' + (classes()?.appearances?.[appearance()] ?? '')
+        "
       >
         @if (!over && icon() && iconPosition() === 'start') {
           <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
         }
         @if (over || !text()) {
-          <span [attr.data-slot]="over ? 'target' : null"
+          <span
+            [attr.data-slot]="over ? 'target' : null"
+            [style.display]="over && !text() && !icon() ? 'inline' : null"
             ><ng-content>{{ target() }}</ng-content></span
           >
         }
         @if (over) {
           @if (text() || icon()) {
-            <span data-slot="badge">
+            <span data-slot="badge" aria-hidden="true">
               @if (icon() && iconPosition() === 'start') {
                 <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
               }
-              {{ text() }}
+              <span data-slot="label">{{ text() }}</span>
               @if (icon() && iconPosition() === 'end') {
                 <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
               }
             </span>
           }
         } @else {
-          {{ text() }}
+          @if (text()) {
+            <span data-slot="label">{{ text() }}</span>
+          }
           @if (icon() && iconPosition() === 'end') {
             <span data-slot="icon" aria-hidden="true">{{ icon() }}</span>
           }

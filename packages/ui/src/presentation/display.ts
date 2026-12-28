@@ -1,3 +1,4 @@
+import { popoverPresentation } from './Overlays/Popover/index.ts';
 import { buttonPresentation } from './Controls/Button/buttonPresentation.ts';
 import Avatar from './DataDisplay/Avatar/Avatar.module.css';
 import List from './DataDisplay/List/List.module.css';
@@ -8,6 +9,7 @@ import Descriptions from './DataDisplay/Descriptions/Descriptions.module.css';
 export const avatarPresentation = {
   root: Avatar.root,
   group: Avatar.group,
+  popup: [popoverPresentation.root, Avatar.popup].join(' '),
   more: [
     buttonPresentation.root,
     buttonPresentation.variants.secondary,

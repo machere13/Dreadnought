@@ -1,5 +1,6 @@
 import {
   defineComponent,
+  useId,
   h,
   ref,
   watch,
@@ -9,7 +10,13 @@ import {
   type VNode,
 } from 'vue';
 import { getAvatarState, getAvatarGroupState } from '@dreadnought/core';
-import { type AvatarMember as Member, markParts, badgeText, copyCode } from '@dreadnought/dom';
+import {
+  bindTrigger,
+  type AvatarMember as Member,
+  markParts,
+  badgeText,
+  copyCode,
+} from '@dreadnought/dom';
 export interface AvatarMember extends Member {}
 type Classes = Readonly<Record<string, string>>;
 export const avatarProps = {
@@ -57,34 +64,86 @@ export const avatarGroupProps = {
 export const AvatarGroupAdapter = defineComponent({
   props: { ...avatarGroupProps, classes: Object as PropType<Classes> },
   setup(p) {
-    const open = ref(false);
+    const trigger = ref<HTMLButtonElement>(),
+      panel = ref<HTMLElement>(),
+      id = useId();
+    watch(
+      [trigger, panel],
+      ([button, popup], _, cleanup) => {
+        if (!button || !popup) return;
+        const binding = bindTrigger(button, popup, {
+          tooltip: false,
+          delay: 0,
+          placement: 'bottom',
+          onOpen: () => {},
+        });
+        cleanup(() => binding.destroy());
+      },
+      { flush: 'post' },
+    );
     return () => {
       const { visible, overflow } = getAvatarGroupState(p.items, p.maxCount);
-      return h('span', { class: p.classes?.group, role: 'group', 'aria-label': p.label }, [
-        ...(open.value ? p.items : visible).map((m) =>
-          h(AvatarAdapter, {
-            name: m.name,
-            src: m.src,
-            key: m.id,
-            classes: p.classes,
-            size: p.size,
-          }),
-        ),
-        overflow.length
-          ? h(
-              'button',
-              {
-                type: 'button',
-                class: p.classes?.more,
-                'data-avatar-size': p.size,
-                'aria-expanded': open.value,
-                'aria-label': open.value ? 'Свернуть' : 'Показать ещё ' + overflow.length,
-                onClick: () => (open.value = !open.value),
-              },
-              open.value ? '−' : '+' + overflow.length,
-            )
-          : null,
-      ]);
+      if (!p.items.length) return null;
+      const avatar = (m: Member, decorative = false) =>
+        h(AvatarAdapter, {
+          name: m.name,
+          src: m.src,
+          key: m.id,
+          classes: p.classes,
+          size: decorative ? 'compact' : p.size,
+          decorative,
+        });
+      return h(
+        'div',
+        {
+          class: p.classes?.group,
+          role: 'group',
+          'aria-label': p.label,
+          'data-ui': 'avatar-group',
+        },
+        [
+          ...visible.map((m) => avatar(m)),
+          ...(overflow.length
+            ? [
+                h(
+                  'button',
+                  {
+                    ref: trigger,
+                    type: 'button',
+                    class: p.classes?.more,
+                    'data-avatar-size': p.size,
+                    'aria-haspopup': 'dialog',
+                    'aria-expanded': 'false',
+                    'aria-controls': id,
+                    'aria-label': p.label + ', показать ещё ' + overflow.length,
+                  },
+                  '+' + overflow.length,
+                ),
+                h(
+                  'div',
+                  {
+                    ref: panel,
+                    id,
+                    hidden: true,
+                    tabindex: -1,
+                    role: 'dialog',
+                    'aria-label': p.label,
+                    class: p.classes?.popup,
+                  },
+                  [
+                    h(
+                      'ul',
+                      { 'data-slot': 'members' },
+                      overflow.map((m) =>
+                        h('li', { key: m.id }, [avatar(m, true), h('span', m.name)]),
+                      ),
+                    ),
+                  ],
+                ),
+              ]
+            : []),
+        ],
+      );
     };
   },
 });
@@ -110,6 +169,7 @@ export const BadgeAdapter = defineComponent({
     return () => {
       const text = badgeText(p.label, p.count, p.max, p.showZero);
       const overlay = p.overlay || p.target !== undefined;
+      if (overlay && !text && !p.icon) return h('span', slots.default?.() ?? p.target);
       if (!overlay && !text && !p.icon && !slots.default) return null;
       const icon = p.icon ? h('span', { 'aria-hidden': true, 'data-slot': 'icon' }, p.icon) : null;
       const body = text || (!overlay ? slots.default?.() : undefined);
@@ -125,7 +185,7 @@ export const BadgeAdapter = defineComponent({
         overlay
           ? [
               h('span', { 'data-slot': 'target' }, slots.default?.() ?? p.target),
-              text || icon ? h('span', { 'data-slot': 'badge' }, badge) : null,
+              text || icon ? h('span', { 'data-slot': 'badge', 'aria-hidden': true }, badge) : null,
             ]
           : badge,
       );

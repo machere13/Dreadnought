@@ -30,7 +30,8 @@
     gap: var(--dreadnought-card-header-gap);
     padding: var(--dreadnought-card-padding);
     padding-block-end: 0;
-    border-bottom: var(--dreadnought-card-divider-width, 0px) solid var(--dreadnought-color-border-faint);
+    border-bottom: var(--dreadnought-card-divider-width, 0px) solid
+      var(--dreadnought-color-border-faint);
   }
 
   .header:not(:empty) + .body {
@@ -93,7 +94,7 @@
     padding-block-end: 0;
   }
 
-  .footer + .actions {
+  .footer:not(:empty) + .actions {
     padding-block-start: var(--dreadnought-card-header-gap);
     border-block-start: 0;
   }
