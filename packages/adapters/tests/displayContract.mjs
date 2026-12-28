@@ -20,7 +20,13 @@ export async function verifyDisplay(root, update) {
   const row = find('[data-ui=list] li');
   const img = find('img');
   img.dispatchEvent(new img.ownerDocument.defaultView.Event('error'));
+  assert.equal(text('[data-custom-stat] dt b'), 'Total');
+  assert.equal(text('[data-custom-stat] [data-slot=unit] i'), 'pcs');
+  assert.equal(text('[data-custom-stat] [data-slot=change-label] small'), 'Today');
   await update(1);
+  assert.equal(text('[data-custom-stat] [data-slot=number] em'), 'Missing');
+  assert.equal(find('[data-custom-stat] [data-slot=change]'), null);
+  assert.equal(find('[data-custom-stat] [data-slot=unit]'), null);
   assert.equal(text('[data-ui=avatar]'), 'АО');
   assert.equal(find('[data-ui=list] li:last-child'), row);
   assert.equal(text('[data-ui=statistic] [data-slot=number]'), '0');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-export async function verifyFeedback(root, flush) {
+export async function verifyFeedback(root, flush, setProgress) {
   const get = (selector) => root.querySelector(selector);
   const fieldset = get('[data-ui=checkbox-group]');
   const [first, blocked] = fieldset.querySelectorAll('input');
@@ -19,6 +19,17 @@ export async function verifyFeedback(root, flush) {
   const progress = get('[role=progressbar]');
   assert.equal(progress.getAttribute('aria-valuenow'), '999');
   assert.equal(progress.textContent.trim(), '>99%');
+  for (const [value, expected, label] of [
+    [1, '1', '<1%'],
+    [-1, '0', '0%'],
+    [500, '500', '50%'],
+    [1001, '1000', '100%'],
+  ]) {
+    await setProgress(value);
+    assert.equal(get('[role=progressbar]'), progress);
+    assert.equal(progress.getAttribute('aria-valuenow'), expected);
+    assert.equal(progress.textContent.trim(), label);
+  }
   const alert = get('[data-ui=alert]');
   assert.equal(alert.getAttribute('role'), 'alert');
   alert.querySelector('button').click();

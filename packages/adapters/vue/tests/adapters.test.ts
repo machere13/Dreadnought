@@ -349,6 +349,7 @@ it('steps within limits and toggles password visibility', async () => {
 
 import { verifyFeedback } from '../../tests/feedbackContract.mjs';
 it('supports shared groups, placeholders and notifications', async () => {
+  const progress = ref(999);
   const options = [
     { label: 'Mail', value: 'mail' },
     { label: 'Chat', value: 'chat' },
@@ -362,7 +363,7 @@ it('supports shared groups, placeholders and notifications', async () => {
       h(RadioGroupAdapter, { name: 'radio', options, defaultValue: 'mail' }),
       h(EmptyAdapter, { reason: 'no-results', announce: true }),
       h(SkeletonAdapter, { count: 3 }),
-      h(ProgressAdapter, { value: 999, max: 1000 }),
+      h(ProgressAdapter, { value: progress.value, max: 1000 }),
       h(AlertAdapter, { type: 'error', title: 'Error', closable: true }),
       h(
         ToastViewportAdapter,
@@ -371,7 +372,14 @@ it('supports shared groups, placeholders and notifications', async () => {
       ),
     ]),
   );
-  await verifyFeedback(root, () => nextTick());
+  await verifyFeedback(
+    root,
+    () => nextTick(),
+    (n: number) => {
+      progress.value = n;
+      return nextTick();
+    },
+  );
 });
 it('resumes toast after hover and focus using the remaining duration', async () => {
   vi.useFakeTimers();
@@ -473,6 +481,18 @@ it('preserves keyed list rows and handles display edge cases', async () => {
       h(DescriptionsAdapter, { items: records }),
       h(TimelineAdapter, { items: records, reverse: true }),
       h(StatisticAdapter, { label: 'Value', value: step.value ? 0 : -23 }),
+      h('div', { 'data-custom-stat': '' }, [
+        h(
+          StatisticAdapter,
+          { label: 'Value', value: step.value ? null : 0, change: { value: 1 } },
+          {
+            label: () => h('b', 'Total'),
+            unit: () => h('i', 'pcs'),
+            empty: () => h('em', 'Missing'),
+            changeLabel: () => h('small', 'Today'),
+          },
+        ),
+      ]),
       h(ListAdapter, {
         items: step.value === 0 ? records : step.value === 1 ? [...records].reverse() : [],
         loading: step.value === 2,

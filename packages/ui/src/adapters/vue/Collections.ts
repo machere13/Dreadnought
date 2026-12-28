@@ -37,6 +37,12 @@ export const DnTimeline = defineComponent({
 import { StatisticAdapter, statisticProps } from '@dreadnought/vue/unstyled';
 export const DnStatistic = defineComponent({
   props: statisticProps,
+  slots: Object as SlotsType<{
+    label?: () => VNode[];
+    unit?: () => VNode[];
+    empty?: () => VNode[];
+    changeLabel?: () => VNode[];
+  }>,
   setup(props, { slots }) {
     return () => h(StatisticAdapter, { ...props, classes: statisticPresentation }, slots);
   },

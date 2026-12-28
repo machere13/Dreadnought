@@ -168,7 +168,13 @@ export const statisticProps = {
 };
 export const StatisticAdapter = defineComponent({
   props: { ...statisticProps, classes: Object as PropType<Classes> },
-  setup(p) {
+  slots: Object as SlotsType<{
+    label?: () => VNode[];
+    unit?: () => VNode[];
+    empty?: () => VNode[];
+    changeLabel?: () => VNode[];
+  }>,
+  setup(p, { slots }) {
     const state = computed(() => getStatisticState(p));
     return () => {
       const { value, change } = state.value;
@@ -180,10 +186,12 @@ export const StatisticAdapter = defineComponent({
           'data-variant': p.variant ?? (p.outlined ? 'outlined' : 'plain'),
         },
         [
-          h('dt', { 'data-slot': 'label' }, p.label),
+          h('dt', { 'data-slot': 'label' }, slots.label?.() ?? p.label),
           h('dd', { 'data-slot': 'value' }, [
-            h('span', { 'data-slot': 'number' }, value ?? p.emptyText),
-            value !== null && p.unit ? h('span', { 'data-slot': 'unit' }, p.unit) : null,
+            h('span', { 'data-slot': 'number' }, value ?? slots.empty?.() ?? p.emptyText),
+            value !== null && (slots.unit || p.unit)
+              ? h('span', { 'data-slot': 'unit' }, slots.unit?.() ?? p.unit)
+              : null,
           ]),
           change
             ? h(
@@ -195,8 +203,12 @@ export const StatisticAdapter = defineComponent({
                 },
                 [
                   h('span', { 'data-slot': 'delta' }, change.text),
-                  p.change?.label
-                    ? h('span', { 'data-slot': 'change-label' }, p.change.label)
+                  slots.changeLabel || p.change?.label
+                    ? h(
+                        'span',
+                        { 'data-slot': 'change-label' },
+                        slots.changeLabel?.() ?? p.change?.label,
+                      )
                     : null,
                 ],
               )

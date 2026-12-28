@@ -75,6 +75,10 @@ import { DnStatisticBinding, DnStatisticAdapter } from '@dreadnought/angular/uns
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DnStatisticAdapter],
   template: `<dn-statistic-adapter
+    [labelTemplate]="labelTemplate()"
+    [unitTemplate]="unitTemplate()"
+    [emptyTemplate]="emptyTemplate()"
+    [changeLabelTemplate]="changeLabelTemplate()"
     [variant]="variant()"
     [classes]="styles"
     [label]="label()"

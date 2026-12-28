@@ -191,6 +191,10 @@ export class DnTimelineAdapter extends DnTimelineBinding {
 }
 @Directive()
 export abstract class DnStatisticBinding {
+  readonly labelTemplate = input<TemplateRef<unknown>>();
+  readonly unitTemplate = input<TemplateRef<unknown>>();
+  readonly emptyTemplate = input<TemplateRef<unknown>>();
+  readonly changeLabelTemplate = input<TemplateRef<unknown>>();
   readonly variant = input<'outlined' | 'plain'>();
   readonly label = input.required<string>();
   readonly value = input.required<number | null>();
@@ -205,17 +209,39 @@ export abstract class DnStatisticBinding {
   selector: 'dn-statistic-adapter',
   styles: [':host{display:contents}'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [],
+  imports: [NgTemplateOutlet],
   template: `<dl
     data-ui="statistic"
     [class]="classes()?.root"
     [attr.data-variant]="variant() ?? (outlined() ? 'outlined' : 'plain')"
   >
-    <dt data-slot="label">{{ label() }}</dt>
+    <dt data-slot="label">
+      @if (labelTemplate(); as tpl) {
+        <ng-container [ngTemplateOutlet]="tpl" />
+      } @else {
+        {{ label() }}
+      }
+    </dt>
     <dd data-slot="value">
-      <span data-slot="number">{{ state().value ?? emptyText() }}</span>
-      @if (state().value !== null && unit()) {
-        <span data-slot="unit">{{ unit() }}</span>
+      <span data-slot="number">
+        @if (state().value !== null) {
+          {{ state().value }}
+        } @else {
+          @if (emptyTemplate(); as tpl) {
+            <ng-container [ngTemplateOutlet]="tpl" />
+          } @else {
+            {{ emptyText() }}
+          }
+        }
+      </span>
+      @if (state().value !== null && (unit() || unitTemplate())) {
+        <span data-slot="unit">
+          @if (unitTemplate(); as tpl) {
+            <ng-container [ngTemplateOutlet]="tpl" />
+          } @else {
+            {{ unit() }}
+          }
+        </span>
       }
     </dd>
     @if (state().change; as delta) {
@@ -225,8 +251,14 @@ export abstract class DnStatisticBinding {
         [attr.data-tone]="change()?.tone ?? tone(delta.direction)"
       >
         <span data-slot="delta">{{ delta.text }}</span>
-        @if (change()?.label) {
-          <span data-slot="change-label">{{ change()?.label }}</span>
+        @if (change()?.label || changeLabelTemplate()) {
+          <span data-slot="change-label">
+            @if (changeLabelTemplate(); as tpl) {
+              <ng-container [ngTemplateOutlet]="tpl" />
+            } @else {
+              {{ change()?.label }}
+            }
+          </span>
         }
       </dd>
     }

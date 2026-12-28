@@ -327,6 +327,7 @@ test('supports shared groups, placeholders and notifications', async (t) => {
       { label: 'Mail', value: 'mail' },
       { label: 'Chat', value: 'chat' },
     ];
+    progress = 999;
     channels = [this.options[0], { ...this.options[1], disabled: true }];
   }
   Component({
@@ -345,14 +346,22 @@ test('supports shared groups, placeholders and notifications', async (t) => {
  <dn-radio-group-adapter name="radio" [options]="options" defaultValue="mail"/>
  <dn-empty-adapter reason="no-results" announce/>
  <dn-skeleton-adapter [count]="3"/>
- <dn-progress-adapter [value]="999" [max]="1000"/>
+ <dn-progress-adapter [value]="progress" [max]="1000"/>
  <dn-alert-adapter title="Error" type="error" closable/>
  <dn-toast-viewport-adapter><dn-toast-adapter title="OK" [duration]="0"/></dn-toast-viewport-adapter>
  `,
   })(Host);
   const fixture = mount(t, Host);
   fixture.detectChanges();
-  await verifyFeedback(fixture.nativeElement, () => fixture.detectChanges());
+  await verifyFeedback(
+    fixture.nativeElement,
+    () => fixture.detectChanges(),
+    (n) => {
+      fixture.componentInstance.progress = n;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+    },
+  );
 });
 
 import { menuOptions, verifyOverlays } from '../../tests/overlayContract.mjs';
@@ -443,6 +452,11 @@ test('preserves keyed list rows and handles display edge cases', async (t) => {
 <dn-descriptions-adapter [items]="records"/>
 <dn-timeline-adapter [items]="records" reverse/>
 <dn-statistic-adapter label="Value" [value]="step?0:-23"/>
+<ng-template #caption><b>Total</b></ng-template>
+<ng-template #unit><i>pcs</i></ng-template>
+<ng-template #missing><em>Missing</em></ng-template>
+<ng-template #period><small>Today</small></ng-template>
+<div data-custom-stat><dn-statistic-adapter label="Value" [value]="step?null:0" [change]="{value:1}" [labelTemplate]="caption" [unitTemplate]="unit" [emptyTemplate]="missing" [changeLabelTemplate]="period"/></div>
 <dn-list-adapter [items]="rows" [loading]="step===2"/>
 `,
   })(Host);
