@@ -97,8 +97,8 @@
 | FormView | Form, Button | [Готов](reports/display.md#formview) | [Готов](reports/display.md#formview) | Собрать форму по описанию, сменить зависимое поле, проверить сброс скрытого значения и повторную отправку |
 | FilterBar | Input, Select, Button | [Готов](reports/display.md#filterbar) | [Готов](reports/display.md#filterbar) | Проверить поиск, снятие одного фильтра, общий сброс и перенос активных условий |
 | Table | Checkbox, Radio, Input, Button, Pagination | [Готов](reports/display.md#table) | [Готов](reports/display.md#table) | Собрать Head, Body, Row, HeaderCell и Cell. Проверить сортировку, выбор, ширины при пустой выдаче и горизонтальную прокрутку |
-| DataGrid | Table, FilterBar | База | База | Проверить единое состояние фильтров, сортировки и страниц. При смене запроса не показывать устаревший ответ |
-| CrudView | DataGrid, Dropdown, Card, Modal, Form | База | База | Создать, изменить и удалить запись. Проверить ошибку сохранения, отмену и удаление последней строки страницы |
+| DataGrid | Table, FilterBar | [Готов](reports/display.md#datagrid) | [Готов](reports/display.md#datagrid) | Проверить единое состояние фильтров, сортировки и страниц. При смене запроса не показывать устаревший ответ |
+| CrudView | DataGrid, Dropdown, Card, Modal, Form | [Готов](reports/display.md#crudview) | [Готов](reports/display.md#crudview) | Создать, изменить и удалить запись. Проверить ошибку сохранения, отмену и удаление последней строки страницы |
 
 ## 5. Визуализация данных
 
