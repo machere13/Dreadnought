@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ThemeGenerator } from './ThemeGenerator.tsx';
 import { DocsShell } from '../../app/DocsShell.tsx';
 import { Avatar, Badge, Breadcrumb, Button, Card, CodeBlock, Icon, Input, Table } from '@dreadnought/ui/react';
 import styles from '../../shared/Documentation.module.css';
@@ -90,7 +89,12 @@ export function ThemingGuide() {
       <p className={styles.lead}>Настраивайте внешний вид на нужном уровне: общая роль дизайн-системы, токен компонента или один экземпляр.</p>
     </div>
 
-    <ThemeGenerator />
+    <section className={styles.section} aria-labelledby="generator">
+      <h2 className={styles.sectionTitle} id="generator">Генератор тем</h2>
+      <p className={styles.bodyText}>Настройте светлую и тёмную темы, проверьте их на четырёх экранах и скачайте CSS. Для переключения задайте корневому элементу <code>data-dreadnought-surface="light"</code> или <code>data-dreadnought-surface="dark"</code>.</p>
+      <div><Button href="/theming/builder/">Открыть генератор</Button></div>
+      <details><summary>Как импортировать тему из Figma</summary><p className={styles.bodyText}>В Figma Desktop импортируйте tools/figma-theme/manifest.json через Plugins → Development. Запустите Dreadnought Theme Export, выберите Figma Variables, коллекцию и режим. Для сопоставления укажите в поле Web значение <code>var(--dreadnought-color-action-primary)</code> или используйте имя <code>colors/color-action-primary</code>. В генераторе выберите режим и нажмите «Импорт JSON». Подключите скачанный CSS после стандартной темы.</p></details>
+    </section>
     <GraphiteDemo />
 
     <section data-knowledge className={styles.section} aria-labelledby="library-settings">

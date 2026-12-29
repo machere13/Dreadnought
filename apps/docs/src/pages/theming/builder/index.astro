@@ -1,0 +1,17 @@
+---
+import '@dreadnought/themes/default.css';
+import { ThemeGenerator } from '../../../content/guides/ThemeGenerator.tsx';
+---
+<!doctype html>
+<html lang="ru" data-dreadnought-surface="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/brand/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Создайте светлую и тёмную темы Dreadnought, импортируйте переменные из Figma и скачайте CSS." />
+    <title>Генератор тем — Dreadnought</title>
+  </head>
+  <body style="margin:0;background:var(--dreadnought-color-surface-sidebar)">
+    <ThemeGenerator client:load />
+  </body>
+</html>

@@ -22,6 +22,7 @@ export function Sidebar({ section }: { section: DocsSection }) {
             { value: 'overview', label: 'Обзор', href: '/' },
             { value: 'getting-started', label: 'Начало работы', href: '/getting-started/' },
             { value: 'theming', label: 'Тема и токены', href: '/theming/' },
+            { value: 'builder', label: 'Генератор тем', href: '/theming/builder/' },
             { value: 'custom-components', label: 'Свой компонент', href: '/custom-components/' },
           ]}
         />
