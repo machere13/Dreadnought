@@ -371,6 +371,21 @@
   max-height: 40vh;
   overflow: auto;
 }
+.mappingRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+}
+@media (max-width: 760px) {
+  .mappingRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .mappingRow span,
+  .mappingRow input {
+    grid-column: 1 / -1;
+  }
+}
 @container (max-width:470px) {
   .metrics,
   .navigation {

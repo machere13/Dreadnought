@@ -120,6 +120,38 @@ try {
   await p.locator('#theme-json').setInputFiles(json);
   await click('Применить');
   assert.equal(await accent(), '#934609');
+  const foreign = async (names, red = 1) => {
+    const variables = names.map((name, i) => ({
+      name,
+      id: 'foreign/' + i,
+      type: 'COLOR',
+      value: { r: red, g: 0, b: 0 },
+    }));
+    await p
+      .locator('#theme-json')
+      .setInputFiles({
+        name: 'foreign.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({ format: 'dreadnought-variables-v1', variables })),
+      });
+  };
+  await foreign(['Brand/Primary', 'Colors/Primary', 'Unmapped']);
+  const review = p.getByRole('region', { name: 'Сопоставление переменных' });
+  await review.waitFor();
+  assert.equal(await review.getByText('Токен занят').count(), 2);
+  await review.getByRole('button', { name: 'Выбрать', exact: true }).first().click();
+  await review.getByLabel('Токен для Unmapped').fill('color-status-info');
+  await p.setViewportSize({ width: 375, height: 815 });
+  await checkLayout('mapping');
+  await click('Проверить изменения');
+  await click('Применить');
+  assert.equal(await accent(), '#ff0000');
+  await foreign(['Renamed', 'Colors/Primary', 'Renamed secondary'], 0);
+  await review.waitFor();
+  assert.equal(await review.getByText(/По ID/).count(), 2);
+  await click('Проверить изменения');
+  await click('Применить');
+  assert.equal(await accent(), '#000000');
   assert.deepEqual(errors, []);
   console.log('Theme Builder PASS');
 } finally {

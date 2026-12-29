@@ -6,6 +6,7 @@ import {
   typography,
   rounding,
   importVariables,
+  reviewVariables,
   editableTokens,
   parseTheme,
   themePairCss,
@@ -15,6 +16,7 @@ import {
 } from '@dreadnought/themes/generator';
 import { useThemeWorkspace, preset, presets, type Mode } from './useThemeWorkspace';
 import { ThemeScreen } from './ThemeScreens';
+import { VariableMapping } from './VariableMapping';
 import docs from '../../shared/Documentation.module.css';
 import styles from './ThemeGenerator.module.css';
 const modes: Mode[] = ['dark', 'light'];
@@ -26,6 +28,7 @@ export function ThemeGenerator() {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<ThemePair>();
+  const [variables, setVariables] = useState<unknown>(null);
   const [message, setMessage] = useState('');
   const tokens = theme.tokens;
   const radius = parseFloat(tokens['border-radius-x1'] ?? '8');
@@ -34,8 +37,29 @@ export function ThemeGenerator() {
   function update(values: Theme['tokens'], group?: string) {
     change({ ...theme, tokens: { ...tokens, ...values } }, group);
   }
+  function prepareVariables(raw: unknown, overrides: Record<number, string>) {
+    const { theme: partial, skipped } = importVariables(raw, theme.sources, overrides);
+    const sources = { ...theme.sources };
+    const updated = new Set(Object.values(partial.sources));
+    for (const [key, id] of Object.entries(sources)) {
+      if (updated.has(id) || Object.hasOwn(partial.tokens, key)) delete sources[key];
+    }
+    setPending({
+      ...pair,
+      [mode]: {
+        version: 1,
+        tokens: { ...tokens, ...partial.tokens },
+        sources: { ...sources, ...partial.sources },
+      },
+    });
+    setVariables(null);
+    setMessage(
+      'Распознано ' + Object.keys(partial.tokens).length + ', пропущено ' + skipped.length,
+    );
+  }
   async function load(file: File) {
     setPending(undefined);
+    setVariables(null);
     try {
       if (file.size > 2097152) throw Error('Файл больше 2 МБ');
       const raw = JSON.parse(await file.text());
@@ -43,23 +67,13 @@ export function ThemeGenerator() {
         setPending(parseThemePair(raw));
         setMessage('Оба режима');
       } else if (raw.format === 'dreadnought-variables-v1') {
-        const { theme: partial, skipped } = importVariables(raw);
-        setPending({
-          ...pair,
-          [mode]: {
-            version: 1,
-            tokens: { ...tokens, ...partial.tokens },
-            sources: { ...theme.sources, ...partial.sources },
-          },
-        });
-        setMessage(
-          'Распознано ' +
-            Object.keys(partial.tokens).length +
-            ', пропущено ' +
-            skipped.length +
-            ' ' +
-            skipped.slice(0, 4).join(', '),
-        );
+        const rows = reviewVariables(raw, theme.sources);
+        if (
+          rows.some((row) => row.issue || row.reason === 'inferred' || row.reason === 'unknown')
+        ) {
+          setVariables(raw);
+          setMessage('');
+        } else prepareVariables(raw, {});
       } else {
         setPending({ ...pair, [mode]: parseTheme(raw) });
         setMessage(
@@ -102,6 +116,15 @@ export function ThemeGenerator() {
           <Button onClick={() => download('theme.css', themePairCss(pair))}>Скачать CSS</Button>
         </div>
       </header>
+      {variables !== null && (
+        <VariableMapping
+          data={variables}
+          sources={theme.sources}
+          mode={label[mode]}
+          onCancel={() => setVariables(null)}
+          onNext={(overrides) => prepareVariables(variables, overrides)}
+        />
+      )}
       {pending ? (
         <div className={styles.diff}>
           <strong>Изменения темы</strong> {message}
@@ -140,7 +163,7 @@ export function ThemeGenerator() {
           </div>
         </div>
       ) : null}
-      <main className={styles.space} inert={!!pending}>
+      <main className={styles.space} inert={!!pending || variables !== null}>
         <aside className={styles.settings}>
           <div className={styles.tabs}>
             {modes.map((m) => (
