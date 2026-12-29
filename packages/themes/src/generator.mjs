@@ -81,18 +81,29 @@ export function themeStyle(data) {
   );
 }
 
-export function themeCss(data) {
+function rule(data, selectors) {
   const lines = Object.entries(themeStyle(data)).map(
     ([key, value]) => '  ' + key + ': ' + value + ';',
   );
-  return [
-    ':root,',
-    '[data-dreadnought-surface="dark"],',
-    '[data-dreadnought-surface="light"] {',
-    ...lines,
-    '}',
-    '',
-  ].join('\n');
+  return [selectors.join(',\n') + ' {', ...lines, '}', ''].join('\n');
+}
+const dark = '[data-dreadnought-surface="dark"]';
+const light = '[data-dreadnought-surface="light"]';
+export function themeCss(data) {
+  return rule(data, [':root', dark, light]);
+}
+export function parseThemePair(data) {
+  if (data?.format !== 'dreadnought-themes-v1')
+    throw Error('Нужны светлая и тёмная темы Dreadnought');
+  return { format: data.format, dark: parseTheme(data.dark), light: parseTheme(data.light) };
+}
+export function themePairCss(data) {
+  const pair = parseThemePair(data);
+  return (
+    rule(pair.dark, [':root:not([data-dreadnought-surface])', dark]) +
+    '\n' +
+    rule(pair.light, [light])
+  );
 }
 const dependencies = new Map();
 for (const [key, raw] of Object.entries(contract)) {

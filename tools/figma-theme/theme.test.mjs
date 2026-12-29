@@ -286,3 +286,17 @@ test('legacy Figma values use known CSS literals and reject arbitrary calculatio
     parseTheme({ version: 1, tokens: { 'card-padding': 'calc(1px);background:url(unsafe)' } }),
   );
 });
+import { parseThemePair, themePairCss } from '../../packages/themes/src/generator.mjs';
+test('a pair keeps independent surface rules and validates both modes', () => {
+  const dark = generateTheme({ accent: '#ff7700', padding: 12, radius: 5 });
+  const light = generateTheme({ accent: '#003399', padding: 10, radius: 3 });
+  const pair = parseThemePair({ format: 'dreadnought-themes-v1', dark, light });
+  const [a, b] = themePairCss(pair).split('\n\n');
+  assert.match(a, /:root:not\(\[data-dreadnought-surface\]\)/);
+  assert.match(a, /#ff7700/);
+  assert.doesNotMatch(a, /#003399/);
+  assert.match(b, /surface="light"/);
+  assert.match(b, /#003399/);
+  assert.doesNotMatch(b, /#ff7700/);
+  assert.throws(() => parseThemePair({ ...pair, light: null }));
+});

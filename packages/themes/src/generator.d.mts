@@ -7,6 +7,13 @@ export function parseTheme(data: unknown): Theme;
 export function generateTheme(options: { accent: string; radius: number; padding: number }): Theme;
 export function themeStyle(data: Theme): Record<string, string>;
 export function themeCss(data: Theme): string;
+export interface ThemePair {
+  format: 'dreadnought-themes-v1';
+  dark: Theme;
+  light: Theme;
+}
+export function parseThemePair(data: unknown): ThemePair;
+export function themePairCss(data: ThemePair): string;
 export function editableTokens(): string[];
 export function palette(accent: string): Theme['tokens'];
 export function density(scale: number): Theme['tokens'];
