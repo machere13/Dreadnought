@@ -19,4 +19,21 @@ export function palette(accent: string): Theme['tokens'];
 export function density(scale: number): Theme['tokens'];
 export function typography(size: number): Theme['tokens'];
 export function rounding(radius: number): Theme['tokens'];
-export function importVariables(data: unknown): { theme: Theme; skipped: string[] };
+export interface VariableMatch {
+  index: number;
+  name: string;
+  key: string;
+  value?: string;
+  reason: 'exact' | 'saved' | 'inferred' | 'manual' | 'unknown';
+  issue: '' | 'invalid' | 'conflict';
+}
+export function reviewVariables(
+  data: unknown,
+  previousSources?: Theme['sources'],
+  overrides?: Record<number, string>,
+): VariableMatch[];
+export function importVariables(
+  data: unknown,
+  previousSources?: Theme['sources'],
+  overrides?: Record<number, string>,
+): { theme: Theme; skipped: string[] };

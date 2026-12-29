@@ -213,49 +213,174 @@ export function editableTokens() {
     .filter((key) => kind(key))
     .sort();
 }
-export function importVariables(data) {
+const aliases = new Map(
+  Object.entries({
+    'color-action-primary': [
+      'primary',
+      'brand',
+      'accent',
+      'brand-primary',
+      'primary-main',
+      'action-primary',
+      'primary-default',
+      'interactive-primary',
+    ],
+    'color-action-primary-hover': ['primary-hover', 'brand-hover', 'action-primary-hover'],
+    'color-text-on-action-primary': [
+      'on-primary',
+      'primary-foreground',
+      'primary-contrast-text',
+      'text-on-primary',
+    ],
+    'color-text-primary': ['foreground', 'text', 'text-primary', 'text-default', 'on-surface'],
+    'color-text-placeholder': ['text-placeholder', 'placeholder'],
+    'color-surface-default': ['background', 'background-default', 'bg', 'bg-default', 'surface'],
+    'color-surface-panel': ['card', 'background-paper', 'surface-panel', 'surface-card', 'bg-card'],
+    'color-border-default': ['border', 'border-default', 'outline', 'divider'],
+    'color-focus-ring': ['ring', 'focus-ring'],
+    'color-status-error': ['error', 'error-main', 'danger', 'destructive', 'status-error'],
+    'color-status-warning': ['warning', 'warning-main', 'status-warning'],
+    'color-status-success': ['success', 'success-main', 'status-success'],
+    'color-status-info': ['info', 'info-main', 'status-info'],
+    'border-radius-x1': [
+      'radius',
+      'radius-md',
+      'radius-default',
+      'border-radius',
+      'border-radius-md',
+      'corner-radius-md',
+    ],
+    'border-radius-compact': ['radius-sm', 'border-radius-sm'],
+    'border-radius-panel': ['radius-lg', 'border-radius-lg'],
+    'spacing-x2': ['space-sm', 'spacing-sm'],
+    'spacing-x3': ['space-md', 'spacing-md'],
+    'spacing-x4': ['space-lg', 'spacing-lg'],
+    'font-family-ui': [
+      'font-family',
+      'font-family-base',
+      'font-family-sans',
+      'font-sans',
+      'body-font-family',
+    ],
+    'font-size-body-2': [
+      'font-size-base',
+      'font-size-md',
+      'body-font-size',
+      'body-size',
+      'font-size-body',
+    ],
+    'size-control-min-height': ['control-height', 'control-height-md'],
+  }).flatMap(([key, names]) => names.map((name) => [name, key])),
+);
+
+function identify(item, previous) {
+  const mapped = String(item.web ?? '').match(/^(?:var\()?--dreadnought-([\w-]+)\)?$/);
+  const name = String(item.name);
+  const leaf = name
+    .split('/')
+    .pop()
+    .replace(/^--dreadnought-/, '');
+  if (mapped) return [mapped[1], 'exact'];
+  if (previous.has(item.id)) return [previous.get(item.id), 'saved'];
+  if (Object.hasOwn(contract, leaf)) return [leaf, 'exact'];
+  for (const input of [name, item.web]) {
+    if (!input) continue;
+    const slug = String(input)
+      .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+      .toLowerCase()
+      .replace(/^var\(/, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const role = slug.replace(
+      /^(?:(?:semantic|global|theme|sys|md-sys|palette|colors?|typography|tokens?|light|dark)-)+/,
+      '',
+    );
+    const key =
+      [slug, role, 'color-' + role].find((k) => Object.hasOwn(contract, k)) ?? aliases.get(role);
+    if (key) return [key, 'inferred'];
+  }
+  return ['', 'unknown'];
+}
+
+export function reviewVariables(data, previousSources = {}, overrides = {}) {
   if (data?.format !== 'dreadnought-variables-v1' || !Array.isArray(data.variables))
     throw Error('Нужен экспорт Figma Variables');
+  const previous = new Map(Object.entries(previousSources).map(([key, id]) => [id, key]));
+  const groups = new Map();
+  const rows = data.variables.map((item, index) => {
+    if (!item || typeof item.name !== 'string') throw Error('У переменной нет имени');
+    const [key, reason] = Object.hasOwn(overrides, index)
+      ? [overrides[index], 'manual']
+      : identify(item, previous);
+    const value = key && Object.hasOwn(contract, key) ? variableValue(item, key) : undefined;
+    const row = {
+      index,
+      name: item.name,
+      key,
+      reason,
+      value,
+      issue: key && !value ? 'invalid' : '',
+    };
+    if (value) {
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    }
+    return row;
+  });
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const priority = { manual: 3, exact: 2, saved: 2, inferred: 1 };
+    const best = group.reduce((max, row) => Math.max(max, priority[row.reason]), 0);
+    const winners = group.filter((row) => priority[row.reason] === best);
+    for (const row of group) if (winners.length !== 1 || row !== winners[0]) row.issue = 'conflict';
+  }
+  return rows;
+}
+
+function variableValue(item, key) {
+  const raw = item.value;
+  let value;
+  if (item.type === 'COLOR' && raw) {
+    const channels = [raw.r, raw.g, raw.b, raw.a ?? 1];
+    if (channels.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) {
+      if (channels[3] === 1) channels.pop();
+      value =
+        '#' +
+        channels
+          .map((n) =>
+            Math.round(n * 255)
+              .toString(16)
+              .padStart(2, '0'),
+          )
+          .join('');
+    }
+  } else if (item.type === 'FLOAT' && Number.isFinite(raw)) {
+    const n = /^(button|pagination)-focus-offset$/.test(key) ? -Math.abs(raw) : raw;
+    value = String(Math.round(n * 10000) / 10000) + (kind(key) === 'length' ? 'px' : '');
+  } else if (item.type === 'STRING' && compatibleLiteral(key, raw)) {
+    value = raw;
+  } else if (item.type === 'STRING' && kind(key) === 'font' && typeof raw === 'string') {
+    value = raw.replace(/^'([^']+)', system-ui, sans-serif$/, '$1, sans-serif');
+  }
+  return validToken(key, value) ? value : undefined;
+}
+
+export function importVariables(data, previousSources, overrides) {
   const tokens = {},
     sources = {},
     skipped = [];
-  for (const item of data.variables) {
-    const mapped = String(item.web ?? '').match(/^(?:var\()?--dreadnought-([\w-]+)\)?$/);
-    const key =
-      mapped?.[1] ??
-      String(item.name)
-        .split('/')
-        .pop()
-        .replace(/^--dreadnought-/, '');
-    const raw = item.value;
-    let value;
-    if (item.type === 'COLOR' && raw) {
-      const channels = [raw.r, raw.g, raw.b, raw.a ?? 1];
-      if (channels.every((n) => Number.isFinite(n) && n >= 0 && n <= 1)) {
-        if (channels[3] === 1) channels.pop();
-        value =
-          '#' +
-          channels
-            .map((n) =>
-              Math.round(n * 255)
-                .toString(16)
-                .padStart(2, '0'),
-            )
-            .join('');
-      }
-    } else if (item.type === 'FLOAT' && Number.isFinite(raw)) {
-      const n = /^(button|pagination)-focus-offset$/.test(key) ? -Math.abs(raw) : raw;
-      value = String(Math.round(n * 10000) / 10000) + (kind(key) === 'length' ? 'px' : '');
-    } else if (item.type === 'STRING' && compatibleLiteral(key, raw)) {
-      value = raw;
-    } else if (item.type === 'STRING' && kind(key) === 'font' && typeof raw === 'string') {
-      value = raw.replace(/^'([^']+)', system-ui, sans-serif$/, '$1, sans-serif');
-    }
-    if (!validToken(key, value)) {
-      skipped.push(String(item.name));
+  for (const { index, key, value, issue, name, reason } of reviewVariables(
+    data,
+    previousSources,
+    overrides,
+  )) {
+    if (issue === 'conflict' && reason === 'exact' && !overrides)
+      throw Error('Повторяется переменная ' + key);
+    if (issue || !value) {
+      skipped.push(name);
       continue;
     }
-    if (Object.hasOwn(tokens, key)) throw Error('Повторяется переменная ' + key);
+    const item = data.variables[index];
     tokens[key] = value;
     sources[key] = item.id;
   }

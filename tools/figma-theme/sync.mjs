@@ -9,10 +9,10 @@ const lock = path + '.json';
 if (resolve(input).toLowerCase() === resolve(lock).toLowerCase())
   throw Error('Для входного JSON и файла сопоставлений нужны разные пути.');
 const source = JSON.parse(read(input));
-const imported = source.format ? importVariables(source) : null;
+const previous = existsSync(lock) ? parseTheme(JSON.parse(read(lock))) : null;
+const imported = source.format ? importVariables(source, previous?.sources) : null;
 const next = imported?.theme ?? parseTheme(source);
 for (const name of imported?.skipped ?? []) console.warn('Пропущено', name);
-const previous = existsSync(lock) ? parseTheme(JSON.parse(read(lock))) : null;
 if (
   previous
     ? !existsSync(path) || read(path).replaceAll('\r\n', '\n') !== themeCss(previous)
