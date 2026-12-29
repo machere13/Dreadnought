@@ -94,6 +94,15 @@ export function ThemingGuide() {
       <p className={styles.bodyText}>Настройте светлую и тёмную темы, проверьте их на четырёх экранах и скачайте CSS. Для переключения задайте корневому элементу <code>data-dreadnought-surface="light"</code> или <code>data-dreadnought-surface="dark"</code>.</p>
       <div><Button href="/theming/builder/">Открыть генератор</Button></div>
       <details><summary>Как импортировать тему из Figma</summary><p className={styles.bodyText}>В Figma Desktop импортируйте tools/figma-theme/manifest.json через Plugins → Development. Запустите Dreadnought Theme Export, выберите Figma Variables, коллекцию и режим. Для сопоставления укажите в поле Web значение <code>var(--dreadnought-color-action-primary)</code> или используйте имя <code>colors/color-action-primary</code>. В генераторе выберите режим и нажмите «Импорт JSON». Подключите скачанный CSS после стандартной темы.</p></details>
+      <details>
+        <summary>Как перенести тему из генератора в Figma</summary>
+        <p className={styles.bodyText}>
+          Скачайте JSON в генераторе. Откройте Dreadnought Theme Export в Figma Desktop,
+          выберите «Из генератора в Figma» и загрузите файл. Выберите тему и место записи.
+          Нажмите «Проверить», сверьте названия переменных, режимы и значения. Для записи нажмите
+          «Применить». Для второй темы повторите эти шаги.
+        </p>
+      </details>
     </section>
     <GraphiteDemo />
 

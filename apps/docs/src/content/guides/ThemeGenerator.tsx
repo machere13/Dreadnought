@@ -325,7 +325,20 @@ export function ThemeGenerator() {
             ))}
           </details>
           <details>
-            <summary>Импорт из Figma</summary>
+            <summary>Синхронизация с Figma</summary>
+            <h3>В Figma</h3>
+            <p>
+              Скачайте JSON обеих тем. В плагине Dreadnought Theme Export выберите «Из генератора
+              в Figma», откройте файл и выберите тему. Для первого запуска используйте отдельную
+              коллекцию. Чтобы обновить исходные переменные, выберите «Только привязанные переменные».
+            </p>
+            <Button
+              size="compact"
+              onClick={() => download('theme.json', JSON.stringify(pair, null, 2))}
+            >
+              Скачать JSON для Figma
+            </Button>
+            <h3>Из Figma</h3>
             <p>
               В Dreadnought Theme Export выберите Figma Variables и режим коллекции. Через «Импорт
               JSON» загрузите файл для активной темы. JSON из генератора восстанавливает оба режима.

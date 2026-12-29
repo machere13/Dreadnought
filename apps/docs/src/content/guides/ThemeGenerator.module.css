@@ -442,7 +442,7 @@
     grid-row: 1;
   }
   .settings {
-    padding: 18px;
+    padding: 18px 18px 72px;
     border: 0;
   }
   .canvas {
