@@ -97,7 +97,249 @@ function extract(selection, file) {
     throw Error('Выберите Button/primary или набор с Variant и State');
   return { version: 1, tokens, sources, warnings };
 }
-figma.showUI(__html__, { width: 360, height: 320 });
+function figmaValue(key, value) {
+  if (typeof value !== 'string') return;
+  if (/^#[\da-f]{6}([\da-f]{2})?$/i.test(value)) {
+    const [r, g, b, a = 1] = value
+      .slice(1)
+      .match(/../g)
+      .map((x) => parseInt(x, 16) / 255);
+    return { type: 'COLOR', value: { r, g, b, a } };
+  }
+  if (/^-?\d+(\.\d+)?(px|rem)?$/.test(value)) {
+    const n = parseFloat(value) * (value.endsWith('rem') ? 16 : 1);
+    if (Number.isFinite(n))
+      return {
+        type: 'FLOAT',
+        value: /^(button|pagination)-focus-offset$/.test(key) ? Math.abs(n) : n,
+      };
+  }
+  if (value.length && value.length <= 512 && !/[;{}]/.test(value) && !value.startsWith('var('))
+    return { type: 'STRING', value };
+}
+function orderedTokens(tokens) {
+  const sorted = new Map();
+  const visiting = new Set();
+  function visit(key) {
+    if (sorted.has(key)) return;
+    if (visiting.has(key)) throw Error('Циклическая ссылка в теме');
+    visiting.add(key);
+    const ref = /^var\(--dreadnought-([\w-]+)\)$/.exec(tokens[key]);
+    if (ref && Object.prototype.hasOwnProperty.call(tokens, ref[1])) visit(ref[1]);
+    sorted.set(key, ref && ref[1]);
+    visiting.delete(key);
+  }
+  for (const key of Object.keys(tokens).sort()) visit(key);
+  return sorted;
+}
+function displayValue(value) {
+  if (value && typeof value === 'object')
+    return (
+      '#' +
+      [value.r, value.g, value.b, value.a === undefined ? 1 : value.a]
+        .map((n) => ('0' + Math.round(n * 255).toString(16)).slice(-2))
+        .join('')
+    );
+  return String(value);
+}
+async function buildPlan({ data, mode, target }) {
+  if (
+    !data ||
+    data.format !== 'dreadnought-themes-v1' ||
+    !['dark', 'light'].includes(mode) ||
+    !['copy', 'linked'].includes(target)
+  )
+    throw Error('Выберите JSON из генератора тем');
+  const theme = data[mode];
+  if (
+    !theme ||
+    theme.version !== 1 ||
+    !theme.tokens ||
+    typeof theme.tokens !== 'object' ||
+    Array.isArray(theme.tokens)
+  )
+    throw Error('Не найдены токены темы');
+  const collections = await figma.variables.getLocalVariableCollectionsAsync();
+  const variables = await figma.variables.getLocalVariablesAsync();
+  const byId = new Map(variables.map((v) => [v.id, v]));
+  const groups = new Map(collections.map((c) => [c.id, c]));
+  const name = 'Dreadnought Theme / ' + (mode === 'dark' ? 'Dark' : 'Light');
+  const copies = collections.filter((c) => c.name === name);
+  const copy = copies[0];
+  if (
+    target === 'copy' &&
+    copy &&
+    (copies.length !== 1 || copy.getPluginData('themeMode') !== mode)
+  )
+    throw Error('Имя «' + name + '» уже занято другой коллекцией');
+  const existing = new Map(
+    variables.filter((v) => copy && v.variableCollectionId === copy.id).map((v) => [v.name, v]),
+  );
+  const rows = [],
+    used = new Set();
+  const types = new Map();
+  for (const [key, ref] of orderedTokens(theme.tokens)) {
+    if (!/^[a-z][a-z0-9-]{0,150}$/.test(key)) throw Error('Некорректное имя токена');
+    let variable,
+      collection = copy,
+      modeId = copy && copy.defaultModeId;
+    const skip = (reason) => rows.push({ key, reason });
+    if (target === 'linked') {
+      const source = theme.sources && theme.sources[key];
+      const parts = typeof source === 'string' ? source.split('/') : [];
+      if (parts.length !== 3) {
+        skip('Нет привязки');
+        continue;
+      }
+      if (parts[0] !== (fileKey || 'local')) {
+        skip('Другой файл');
+        continue;
+      }
+      variable = byId.get(parts[1]);
+      collection = variable && groups.get(variable.variableCollectionId);
+      modeId = parts[2];
+      if (!collection || !collection.modes.some((m) => m.modeId === modeId)) {
+        skip('Источник недоступен');
+        continue;
+      }
+      if (used.has(source)) throw Error('Несколько токенов привязаны к одной переменной');
+      used.add(source);
+    } else {
+      variable = existing.get(key);
+      if (variable && variable.getPluginData('themeToken') !== key) {
+        skip('Имя занято');
+        continue;
+      }
+    }
+    const before = variable && variable.valuesByMode[modeId];
+    if (before && before.type === 'VARIABLE_ALIAS') {
+      if (
+        target === 'copy' &&
+        ref &&
+        types.has(ref) &&
+        existing.has(ref) &&
+        existing.get(ref).id === before.id
+      ) {
+        types.set(key, variable.resolvedType);
+        continue;
+      }
+      skip('Ссылка сохранена');
+      continue;
+    }
+    const next =
+      ref && target === 'copy' && types.has(ref)
+        ? { type: types.get(ref), ref, value: '→ ' + ref }
+        : figmaValue(key, theme.tokens[key]);
+    if (!next) {
+      skip(ref ? 'Нет доступной переменной для ссылки' : 'Нет прямого значения');
+      continue;
+    }
+    if (variable && (variable.resolvedType !== next.type || before === undefined)) {
+      skip('Несовместимый тип или режим');
+      continue;
+    }
+    types.set(key, next.type);
+    if (variable && !next.ref && displayValue(before) === displayValue(next.value)) continue;
+    const destination = collection
+      ? collection.name + ' / ' + collection.modes.find((m) => m.modeId === modeId).name
+      : name;
+    rows.push({
+      key,
+      destination,
+      variableName: variable ? variable.name : key,
+      id: variable && variable.id,
+      modeId,
+      before,
+      next,
+    });
+  }
+  return { rows, byId, copy, name, mode, existing };
+}
+function writePlan(plan) {
+  const rollback = [];
+  let collection = plan.copy;
+  try {
+    for (const row of plan.rows) {
+      if (row.reason) continue;
+      let variable = plan.byId.get(row.id);
+      if (!variable) {
+        if (!collection) {
+          collection = figma.variables.createVariableCollection(plan.name);
+          rollback.push(() => collection.remove());
+          collection.setPluginData('themeMode', plan.mode);
+        }
+        variable = figma.variables.createVariable(row.key, collection, row.next.type);
+        rollback.push(() => variable.remove());
+        variable.setPluginData('themeToken', row.key);
+        variable.setVariableCodeSyntax('WEB', 'var(--dreadnought-' + row.key + ')');
+      } else rollback.push(() => variable.setValueForMode(row.modeId, row.before));
+      const value = row.next.ref
+        ? figma.variables.createVariableAlias(plan.existing.get(row.next.ref))
+        : row.next.value;
+      variable.setValueForMode(row.modeId || collection.defaultModeId, value);
+      plan.existing.set(row.key, variable);
+    }
+    figma.commitUndo();
+  } catch (error) {
+    let incomplete = false;
+    for (const undo of rollback.reverse()) {
+      try {
+        undo();
+      } catch {
+        incomplete = true;
+      }
+    }
+    if (incomplete) throw Error('Не удалось отменить все изменения. Проверьте переменные в Figma.');
+    throw error;
+  }
+}
+let pending;
+async function syncTheme(message, revision) {
+  const apply = message.action === 'apply';
+  const input = apply ? pending : message;
+  pending = undefined;
+  if (!input || (apply && message.ticket !== input.ticket))
+    throw Error('Сначала проверьте изменения');
+  const plan = await buildPlan(input);
+  if (request !== revision) return;
+  const signature = JSON.stringify(plan.rows);
+  const changes = plan.rows.filter((row) => !row.reason);
+  if (apply) {
+    if (signature !== input.signature)
+      throw Error('Переменные изменились. Обновите список изменений.');
+    writePlan(plan);
+    figma.ui.postMessage({ applied: changes.length });
+    return;
+  }
+  if (changes.length)
+    pending = {
+      data: input.data,
+      mode: input.mode,
+      target: input.target,
+      signature,
+      ticket: revision,
+    };
+  const lines = changes.map(
+    (row) =>
+      row.destination +
+      ' / ' +
+      row.variableName +
+      '\n' +
+      row.key +
+      '   ' +
+      (row.id ? displayValue(row.before) : 'Создать') +
+      ' → ' +
+      displayValue(row.next.value),
+  );
+  const skipped = plan.rows.filter((row) => row.reason).map((row) => row.key + ' — ' + row.reason);
+  figma.ui.postMessage({
+    ticket: revision,
+    lines,
+    skipped,
+    local: !fileKey && input.target === 'linked',
+  });
+}
+figma.showUI(__html__, { width: 440, height: 530 });
 let fileKey;
 try {
   fileKey = figma.fileKey;
@@ -119,8 +361,14 @@ figma.on('selectionchange', () => {
 figma.ui.onmessage = async (message = {}) => {
   const revision = ++request;
   source = message.source || 'button';
+  if (source === 'sync' && message.action === 'reset') {
+    pending = undefined;
+    return;
+  }
+  if (source !== 'sync') pending = undefined;
   if (source === 'button') return refresh();
   try {
+    if (source === 'sync') return await syncTheme(message, revision);
     const collections = await figma.variables.getLocalVariableCollectionsAsync();
     const choices = collections.flatMap((c) =>
       c.modes.map((m) => ({ collection: c.id, mode: m.modeId, label: c.name + ' / ' + m.name })),

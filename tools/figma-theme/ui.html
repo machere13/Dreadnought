@@ -14,7 +14,26 @@
   button:disabled {
     opacity: 0.5;
   }
+  select,
+  input {
+    width: 100%;
+    margin: 4px 0 12px;
+    padding: 8px;
+    box-sizing: border-box;
+    font: inherit;
+  }
+  select {
+    border-radius: 7px;
+    border: 1px solid #9997;
+  }
+  button:enabled {
+    cursor: pointer;
+  }
+  button + button {
+    margin-left: 6px;
+  }
   pre {
+    font: 12px/1.5 system-ui;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -22,26 +41,124 @@
 <select id="source" aria-label="Источник">
   <option value="button">Button</option>
   <option value="variables">Figma Variables</option>
+  <option value="sync">Из генератора в Figma</option>
 </select>
 <select hidden id="modes" aria-label="Коллекция и режим" style="max-width: 100%"></select>
-<p id="status"></p>
-<button disabled>Скачать JSON</button>
+<section hidden id="sync">
+  <label
+    >JSON из генератора тем<input id="file" type="file" accept=".json,application/json"
+  /></label>
+  <label
+    >Тема<select id="theme">
+      <option value="dark">Тёмная</option>
+      <option value="light">Светлая</option>
+    </select></label
+  >
+  <label
+    >Куда записать<select id="target">
+      <option value="copy">Отдельная коллекция Dreadnought Theme</option>
+      <option value="linked">Только привязанные переменные</option>
+    </select></label
+  >
+  <button id="review" disabled>Проверить</button>
+  <button id="apply" disabled>Применить</button>
+</section>
+<p id="status" role="status"></p>
+<button id="download" disabled>Скачать JSON</button>
 <pre></pre>
 <script>
-  const button = document.querySelector('button');
+  const button = document.querySelector('#download');
   const source = document.querySelector('#source');
   const modes = document.querySelector('#modes');
+  const sync = document.querySelector('#sync');
+  const file = document.querySelector('#file');
+  const theme = document.querySelector('#theme');
+  const target = document.querySelector('#target');
+  const review = document.querySelector('#review');
+  const apply = document.querySelector('#apply');
+  const info = document.querySelector('#status');
+  const output = document.querySelector('pre');
+  let ticket;
+  function busy(value) {
+    for (const element of [source, file, theme, target, review]) element.disabled = value;
+    apply.disabled = true;
+  }
+  function reset() {
+    output.textContent = info.textContent = '';
+    apply.disabled = true;
+    review.disabled = !file.files.length;
+    ticket = undefined;
+  }
+  file.onchange = theme.onchange = target.onchange = reset;
+  review.onclick = async () => {
+    reset();
+    busy(true);
+    try {
+      const input = file.files[0];
+      if (input.size > 2097152) throw Error('Файл больше 2 МБ');
+      const data = JSON.parse(await input.text());
+      parent.postMessage(
+        {
+          pluginMessage: {
+            source: 'sync',
+            action: 'preview',
+            data,
+            mode: theme.value,
+            target: target.value,
+          },
+        },
+        '*',
+      );
+    } catch (error) {
+      busy(false);
+      info.textContent = error.message;
+    }
+  };
+  apply.onclick = () => {
+    busy(true);
+    parent.postMessage({ pluginMessage: { source: 'sync', action: 'apply', ticket } }, '*');
+  };
   function load(index) {
     button.disabled = true;
     parent.postMessage({ pluginMessage: { source: source.value, index } }, '*');
   }
   source.onchange = () => {
     modes.hidden = true;
+    reset();
+    button.hidden = source.value === 'sync';
+    sync.hidden = !button.hidden;
+    if (button.hidden) {
+      parent.postMessage({ pluginMessage: { source: 'sync', action: 'reset' } }, '*');
+      return;
+    }
     load(0);
   };
   modes.onchange = () => load(modes.selectedIndex);
   onmessage = ({ data: { pluginMessage: m } }) => {
     if (!m) return;
+    if (!sync.hidden) {
+      if (!m.error && !m.lines && m.applied === undefined) return;
+      busy(false);
+      reset();
+      if (m.error) {
+        info.textContent = m.error;
+        return;
+      }
+      if (m.applied !== undefined) {
+        info.textContent = 'Записано переменных — ' + m.applied;
+        return;
+      }
+      ticket = m.ticket;
+      apply.disabled = !m.lines.length;
+      info.textContent =
+        'Изменений — ' +
+        m.lines.length +
+        ', пропущено — ' +
+        m.skipped.length +
+        (m.local ? '. Ключ файла недоступен. Сверьте имена и режимы с исходным документом.' : '');
+      output.textContent = [...m.lines, ...m.skipped].join('\n\n');
+      return;
+    }
     if (m.variables) {
       modes.hidden = false;
       modes.replaceChildren(...m.choices.map((c) => new Option(c.label)));
