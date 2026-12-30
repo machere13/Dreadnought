@@ -15,6 +15,9 @@ test('native export keeps Float32 precision and non-CSS aliases after saving the
   });
   const saved = parseTheme(JSON.parse(JSON.stringify(theme)));
   const out = figmaTokens(saved);
+  saved.tokens['spacing-tight'] = '5px';
+  assert.deepEqual(figmaTokens(saved, { linkedOnly: true }), out);
+  assert.equal(figmaTokens(saved)['spacing-tight'].$value, 5);
   assert.deepEqual(
     out.colors['color-action-primary'].$value.components,
     [0.1, 0.2, 0.3].map(Math.fround),

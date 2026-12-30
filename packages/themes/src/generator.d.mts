@@ -14,7 +14,10 @@ export interface Theme {
     }
   >;
 }
-export function figmaTokens(theme: Theme): Record<string, unknown>;
+export function figmaTokens(
+  theme: Theme,
+  options?: { linkedOnly?: boolean },
+): Record<string, unknown>;
 export function parseTheme(data: unknown): Theme;
 export function generateTheme(options: { accent: string; radius: number; padding: number }): Theme;
 export function themeStyle(data: Theme): Record<string, string>;

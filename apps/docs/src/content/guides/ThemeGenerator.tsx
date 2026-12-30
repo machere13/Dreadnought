@@ -6,6 +6,7 @@ import {
   typography,
   rounding,
   importVariables,
+  figmaTokens,
   reviewVariables,
   editableTokens,
   parseTheme,
@@ -31,6 +32,17 @@ export function ThemeGenerator() {
   const [variables, setVariables] = useState<unknown>(null);
   const [message, setMessage] = useState('');
   const tokens = theme.tokens;
+  const linkedCount = Object.keys(theme.sources).length;
+  function exportMode(linkedOnly: boolean) {
+    try {
+      download(
+        `dreadnought-${mode}${linkedOnly ? '-linked' : ''}.tokens.json`,
+        JSON.stringify(figmaTokens(theme, { linkedOnly }), null, 2),
+      );
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Ошибка экспорта');
+    }
+  }
   const radius = parseFloat(tokens['border-radius-x1'] ?? '8');
   const font = parseFloat(tokens['font-size-body-2'] ?? '14');
   const scale = Math.round((parseFloat(tokens['spacing-cell'] ?? '12') / 12) * 100);
@@ -46,11 +58,12 @@ export function ThemeGenerator() {
     }
     setPending({
       ...pair,
-      [mode]: {
+      [mode]: parseTheme({
         version: 1,
         tokens: { ...tokens, ...partial.tokens },
         sources: { ...sources, ...partial.sources },
-      },
+        figma: { ...theme.figma, ...partial.figma },
+      }),
     });
     setVariables(null);
     setMessage(
@@ -326,17 +339,35 @@ export function ThemeGenerator() {
           </details>
           <details>
             <summary>Синхронизация с Figma</summary>
-            <h3>В Figma</h3>
+            <h3>Активная тема без плагина</h3>
             <p>
-              Скачайте JSON обеих тем. В плагине Dreadnought Theme Export выберите «Из генератора
-              в Figma», откройте файл и выберите тему. Для первого запуска используйте отдельную
-              коллекцию. Чтобы обновить исходные переменные, выберите «Только привязанные переменные».
+              В Variables импортируйте файл в отдельную коллекцию. Для повторной синхронизации
+              откройте меню того же режима и выберите Import mode.
+            </p>
+            <Button
+              size="compact"
+              disabled={!!pending || !!variables}
+              onClick={() => exportMode(linkedCount > 0)}
+            >
+              Скачать .tokens.json{linkedCount > 0 && ` (${linkedCount} привязанных)`}
+            </Button>
+            {linkedCount > 0 && linkedCount < Object.keys(tokens).length && (
+              <Button size="compact" variant="ghosted" onClick={() => exportMode(false)}>
+                Вся тема для новой коллекции
+              </Button>
+            )}
+            <h3>Обе темы через плагин</h3>
+            <p>
+              Скачайте JSON обеих тем. В плагине Dreadnought Theme Export выберите «Из генератора в
+              Figma», откройте файл и выберите тему. Для первого запуска используйте отдельную
+              коллекцию. Чтобы обновить исходные переменные, выберите «Только привязанные
+              переменные».
             </p>
             <Button
               size="compact"
               onClick={() => download('theme.json', JSON.stringify(pair, null, 2))}
             >
-              Скачать JSON для Figma
+              Скачать JSON для плагина
             </Button>
             <h3>Из Figma</h3>
             <p>
@@ -425,7 +456,7 @@ function TokenEditor({ theme, change }: { theme: Theme; change: (theme: Theme) =
       delete sources[name];
     } else tokens[name] = value.trim();
     try {
-      change(parseTheme({ version: 1, tokens, sources }));
+      change(parseTheme({ ...theme, tokens, sources }));
       setResult(remove ? 'Переопределение удалено' : 'Применено');
       if (remove) setValue('');
     } catch {

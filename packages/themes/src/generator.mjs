@@ -464,13 +464,15 @@ function nativeValue(key, value, meta) {
   return { $type: 'string', $value: value };
 }
 
-export function figmaTokens(data) {
-  const { tokens, figma } = parseTheme(data);
+export function figmaTokens(data, { linkedOnly = false } = {}) {
+  const { tokens, figma, sources } = parseTheme(data);
+  const keys = Object.keys(linkedOnly ? sources : tokens);
+  if (!keys.length) throw Error('Нет привязанных переменных Figma');
   const result = {},
     paths = new Map(),
     types = new Map(),
     visiting = new Set();
-  for (const key of Object.keys(tokens)) {
+  for (const key of keys) {
     const name = figma?.[key]?.name;
     const parts = name?.split('/');
     paths.set(
