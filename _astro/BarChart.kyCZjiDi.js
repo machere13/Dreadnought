@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime.BzgyUtJl.js";import{n as t,t as n}from"./getBarChartAppearance.CrAyo3Pt.js";var r=e();function i({className:e,slotProps:i,...a}){return(0,r.jsx)(t,{...a,...n(e,i)})}var a=Object.assign(i,{Plot:t.Plot,Legend:t.Legend,Table:t.Table,Pagination:t.Pagination,Empty:t.Empty});export{a as t};
