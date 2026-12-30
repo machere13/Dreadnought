@@ -32,7 +32,12 @@ export function parseTheme(data) {
     }
   }
   if (!Object.keys(tokens).length) throw Error('Нет подходящих токенов');
-  return { version: 1, tokens, sources };
+  const figma = {};
+  for (const key of Object.keys(sources)) {
+    const meta = data.figma?.[key];
+    if (meta && meta.id === sources[key] && typeof meta.name === 'string') figma[key] = meta;
+  }
+  return { version: 1, tokens, sources, ...(Object.keys(figma).length ? { figma } : {}) };
 }
 
 export function generateTheme({ accent, radius, padding }) {
@@ -398,5 +403,107 @@ export function importVariables(data, previousSources, overrides) {
     )
       tokens[key] = item.alias;
   }
-  return { theme: parseTheme({ version: 1, tokens, sources }), skipped };
+  const figma = {};
+  const byWeb = new Map(data.variables.filter((v) => v.web).map((v) => [v.web, v]));
+  const byId = new Map(
+    Object.entries(sources)
+      .filter(([, id]) => id)
+      .map(([k, id]) => [id, k]),
+  );
+  for (const item of data.variables) {
+    const key = byId.get(item.id);
+    if (!key) continue;
+    const ref = byId.get(byWeb.get(item.alias)?.id);
+    figma[key] = {
+      id: item.id,
+      name: item.name.endsWith('/' + key) ? item.name : key,
+      original: tokens[key],
+      ref,
+      ...(item.type === 'COLOR'
+        ? { color: item.value }
+        : item.type === 'FLOAT'
+          ? { number: item.value }
+          : {}),
+    };
+  }
+  return { theme: parseTheme({ version: 1, tokens, sources, figma }), skipped };
+}
+
+function nativeValue(key, value, meta) {
+  if (/^#[\da-f]{6}([\da-f]{2})?$/i.test(value)) {
+    const raw = meta?.color;
+    const channels =
+      raw && variableValue({ type: 'COLOR', value: raw }, key) === value
+        ? [raw.r, raw.g, raw.b, raw.a ?? 1]
+        : value
+            .slice(1)
+            .match(/../g)
+            .map((x) => parseInt(x, 16) / 255);
+    const [r, g, b, alpha = 1] = channels.map(Math.fround);
+    return {
+      $type: 'color',
+      $value: {
+        colorSpace: 'srgb',
+        components: [r, g, b],
+        alpha,
+        hex: value.slice(0, 7).toUpperCase(),
+      },
+    };
+  }
+  if (/^-?\d+(\.\d+)?(px|rem)?$/.test(value)) {
+    const raw = meta?.number;
+    const n =
+      Number.isFinite(raw) && variableValue({ type: 'FLOAT', value: raw }, key) === value
+        ? raw
+        : parseFloat(value) * (value.endsWith('rem') ? 16 : 1);
+    return {
+      $type: 'number',
+      $value: Math.fround(/^(button|pagination)-focus-offset$/.test(key) ? Math.abs(n) : n),
+    };
+  }
+  return { $type: 'string', $value: value };
+}
+
+export function figmaTokens(data) {
+  const { tokens, figma } = parseTheme(data);
+  const result = {},
+    paths = new Map(),
+    types = new Map(),
+    visiting = new Set();
+  for (const key of Object.keys(tokens)) {
+    const name = figma?.[key]?.name;
+    const parts = name?.split('/');
+    paths.set(
+      key,
+      parts?.length === 2 &&
+        parts[1] === key &&
+        /^[a-zA-Z0-9_-]+$/.test(parts[0]) &&
+        !Object.hasOwn(Object.prototype, parts[0]) &&
+        !Object.hasOwn(tokens, parts[0])
+        ? parts
+        : [key],
+    );
+  }
+  function add(key) {
+    if (types.has(key)) return types.get(key);
+    if (visiting.has(key)) throw Error('Циклическая ссылка в теме');
+    visiting.add(key);
+    const value = tokens[key],
+      meta = figma?.[key];
+    const ref =
+      /^var\(--dreadnought-([\w-]+)\)$/.exec(value)?.[1] ??
+      (meta?.original === value && paths.has(meta.ref) ? meta.ref : undefined);
+    if (ref && !paths.has(ref)) throw Error('Для экспорта добавьте токен ' + ref);
+    const entry = ref
+      ? { $type: add(ref), $value: '{' + paths.get(ref).join('.') + '}' }
+      : nativeValue(key, value, meta);
+    const path = paths.get(key);
+    const group = path.length === 1 ? result : (result[path[0]] ??= {});
+    group[key] = entry;
+    types.set(key, entry.$type);
+    visiting.delete(key);
+    return entry.$type;
+  }
+  for (const key of paths.keys()) add(key);
+  return result;
 }

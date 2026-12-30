@@ -2,7 +2,19 @@ export interface Theme {
   version: 1;
   tokens: Record<string, string>;
   sources: Record<string, string>;
+  figma?: Record<
+    string,
+    {
+      id: string;
+      name: string;
+      original: string;
+      ref?: string;
+      color?: { r: number; g: number; b: number; a?: number };
+      number?: number;
+    }
+  >;
 }
+export function figmaTokens(theme: Theme): Record<string, unknown>;
 export function parseTheme(data: unknown): Theme;
 export function generateTheme(options: { accent: string; radius: number; padding: number }): Theme;
 export function themeStyle(data: Theme): Record<string, string>;
